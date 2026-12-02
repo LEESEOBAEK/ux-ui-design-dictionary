@@ -1,0 +1,453 @@
+{
+  "domain_id": "ux-ia-psychology",
+  "entries": [
+    {
+      "id": "ch01-01-ia-information-architecture",
+      "term": "IA (Information Architecture, 정보 구조)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/ia-vs-navigation/"
+      ],
+      "notes": "NN/g의 정보 구조(IA) 정의(콘텐츠 조직화·구조화·라벨링을 통한 탐색성 및 사용성 지원)와 일치함."
+    },
+    {
+      "id": "ch01-02-user-flow",
+      "term": "User Flow (사용자 흐름)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/ux-mapping-cheat-sheet/"
+      ],
+      "notes": "NN/g UX 매핑 분류에서 특정 과업 달성을 위한 화면·분기 단위 경로 정의와 일치함."
+    },
+    {
+      "id": "ch01-03-happy-path-edge-case",
+      "term": "Happy Path / Edge Case",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/error-message-guidelines/"
+      ],
+      "notes": "정상 기본 경로(Happy Path)와 예외·경계 조건(Edge Case) 구분이 실무 UX 및 소프트웨어 설계 기준과 일치함."
+    },
+    {
+      "id": "ch01-04-persona",
+      "term": "Persona (페르소나)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/persona/"
+      ],
+      "notes": "리서치 데이터에 근거한 대표 사용자 모델이라는 NN/g 핵심 기준을 정확히 반영함."
+    },
+    {
+      "id": "ch01-05-user-journey-map",
+      "term": "User Journey Map (사용자 여정 지도)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/journey-mapping-101/"
+      ],
+      "notes": "NN/g Journey Mapping 101의 단계별 행동·감정·페인 포인트 시각화 정의와 일치함."
+    },
+    {
+      "id": "ch01-06-jtbd-jobs-to-be-done",
+      "term": "JTBD (Jobs To Be Done)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/jobs-to-be-done/",
+        "https://hbr.org/2016/09/know-your-customers-jobs-to-be-done"
+      ],
+      "notes": "Clayton Christensen(HBR) 및 NN/g의 '과업(Job) 해결을 위해 제품을 고용한다'는 프레임워크 정의와 일치함."
+    },
+    {
+      "id": "ch01-07-mental-model",
+      "term": "Mental Model (멘탈 모델)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/mental-models/"
+      ],
+      "notes": "과거 경험을 바탕으로 시스템 동작을 예측하는 사고 구조라는 NN/g 정의와 일치함."
+    },
+    {
+      "id": "ch01-08-wireframe",
+      "term": "Wireframe (와이어프레임)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/ux-prototype-hi-lo-fidelity/"
+      ],
+      "notes": "시각 장식을 배제하고 정보 배치와 구조에 집중하는 저충실도 초안 정의와 일치함."
+    },
+    {
+      "id": "ch01-09-mockup",
+      "term": "Mockup (목업)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/ux-prototype-hi-lo-fidelity/"
+      ],
+      "notes": "색상·타이포그래피·아이콘 등 시각 디자인을 반영한 정적 고충실도 시안 정의와 일치함."
+    },
+    {
+      "id": "ch01-10-prototype",
+      "term": "Prototype (프로토타입)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/ux-prototype-hi-lo-fidelity/"
+      ],
+      "notes": "상호작용과 흐름을 직접 조작·검증하는 인터랙티브 시제품 정의와 일치함."
+    },
+    {
+      "id": "ch01-11-card-sorting-tree-testing",
+      "term": "Card Sorting / Tree Testing",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/card-sorting-definition/",
+        "https://www.nngroup.com/articles/tree-testing/"
+      ],
+      "notes": "생성적 IA 설계(Card Sorting)와 평가적 탐색성 검증(Tree Testing)의 구분이 NN/g 1차 출처와 일치함."
+    },
+    {
+      "id": "ch01-12-usability-testing",
+      "term": "Usability Testing (사용성 테스트)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/usability-testing-101/"
+      ],
+      "notes": "실제 사용자에게 현실적 과제를 수행하게 하고 행동을 관찰하는 NN/g 정의와 일치함."
+    },
+    {
+      "id": "ch01-13-heuristic-evaluation",
+      "term": "Heuristic Evaluation (휴리스틱 평가)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/how-to-conduct-a-heuristic-evaluation/",
+        "https://www.nngroup.com/articles/ten-usability-heuristics/"
+      ],
+      "notes": "Jakob Nielsen의 10대 사용성 휴리스틱 기반 전문가 점검 방식 정의와 일치함."
+    },
+    {
+      "id": "ch01-14-onboarding",
+      "term": "Onboarding (온보딩)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/mobile-app-onboarding/"
+      ],
+      "notes": "초기 사용자가 제품 가치를 이해하고 첫 성공에 도달하도록 돕는 안내 흐름 정의와 일치함."
+    },
+    {
+      "id": "ch01-15-funnel-drop-off",
+      "term": "Funnel / Drop-off (퍼널 / 이탈)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/analytics-reports-ux-strategists/"
+      ],
+      "notes": "단계별 전환 흐름(Funnel)과 단계별 이탈률(Drop-off) 정의가 NN/g UX 애널리틱스 기준과 일치함."
+    },
+    {
+      "id": "ch01-16-ttv-time-to-value",
+      "term": "TTV (Time to Value)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/ux-metrics-roi/"
+      ],
+      "notes": "서비스 시작 후 첫 실질적 가치 체감까지 소요되는 시간이라는 표준 프로덕트·UX 지표 정의와 일치함."
+    },
+    {
+      "id": "ch02-01-app-shell",
+      "term": "App Shell (앱 셸)",
+      "status": "Verified",
+      "sources": [
+        "https://developer.chrome.com/docs/workbox/architecture"
+      ],
+      "notes": "콘텐츠 전환 시에도 유지되는 고정 UI 외곽 프레임(PWA App Shell 모델 포함) 정의와 일치함."
+    },
+    {
+      "id": "ch02-02-chrome-chrome-less",
+      "term": "Chrome / Chrome-less",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/browser-and-gui-chrome/"
+      ],
+      "notes": "NN/g의 Browser and GUI Chrome 정의(콘텐츠 외곽의 툴바·메뉴·프레임)와 일치함."
+    },
+    {
+      "id": "ch02-03-gnb-global-navigation-bar",
+      "term": "GNB (Global Navigation Bar)",
+      "status": "Corrected",
+      "sources": [
+        "https://www.nngroup.com/articles/ia-vs-navigation/",
+        "https://www.nngroup.com/articles/local-navigation/"
+      ],
+      "notes": "GNB 약어는 한국 웹/앱 업계에서 널리 쓰이는 실무 관용어이며, NN/g·W3C 등 글로벌 영문 표준 문서에서는 약어 대신 Global Navigation 또는 Primary Navigation으로 표기함을 구분 명시.",
+      "proposed_description": "서비스 전체에서 공통으로 노출되는 최상위 내비게이션. *(참고: `GNB`는 한국 웹/앱 실무 관용 약어이며, 영미권·글로벌 표준 문서에서는 `Global Navigation` 또는 `Primary Navigation`으로 표기)*"
+    },
+    {
+      "id": "ch02-04-lnb-local-navigation-bar",
+      "term": "LNB (Local Navigation Bar)",
+      "status": "Corrected",
+      "sources": [
+        "https://www.nngroup.com/articles/local-navigation/"
+      ],
+      "notes": "LNB 약어는 한국 실무 관용어이며, 글로벌 문서에서는 Local Navigation 또는 Sub-navigation으로 표기함을 구분하고 형제·하위 항목 범위를 명확히 보정.",
+      "proposed_description": "현재 선택된 상위 섹션 내부의 하위·형제 항목을 보여주는 내비게이션. *(참고: `LNB`는 한국 실무 관용 약어이며, 영미권 표준에서는 `Local Navigation` 또는 `Sub-navigation`으로 표기)*"
+    },
+    {
+      "id": "ch02-05-snb-side-navigation-bar",
+      "term": "SNB (Side Navigation Bar)",
+      "status": "Corrected",
+      "sources": [
+        "https://www.nngroup.com/articles/vertical-nav/",
+        "https://m3.material.io/components/navigation-rail/overview"
+      ],
+      "notes": "SNB 약어는 한국 실무 관용어이며, 영미권·플랫폼 가이드에서는 Side Navigation, Sidebar, Material Design 3의 Navigation Rail/Drawer 등으로 표기함을 구분 명시.",
+      "proposed_description": "화면 좌측 또는 우측에 배치된 세로형 사이드바 메뉴. *(참고: `SNB`는 한국 실무 관용 약어이며, 글로벌 표준에서는 `Side Navigation`, `Sidebar`, Material의 `Navigation Rail/Drawer`로 표기)*"
+    },
+    {
+      "id": "ch02-06-fnb-footer-navigation-bar",
+      "term": "FNB (Footer Navigation Bar)",
+      "status": "Corrected",
+      "sources": [
+        "https://www.nngroup.com/articles/footers/"
+      ],
+      "notes": "FNB 약어는 한국 실무 관용어이며, 글로벌 문서에서는 Footer 또는 Footer Navigation으로 표기함을 구분 명시.",
+      "proposed_description": "페이지 최하단에 정책·문의·사이트맵·보조 링크를 배치하는 푸터 영역. *(참고: `FNB`는 한국 실무 관용 약어이며, 글로벌 표준에서는 `Footer` 또는 `Footer Navigation`으로 표기)*"
+    },
+    {
+      "id": "ch02-07-hero-section",
+      "term": "Hero Section (히어로 영역)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/image-focused-design/"
+      ],
+      "notes": "페이지 최상단 도입부에서 핵심 가치 제안과 주요 CTA를 제시하는 패턴 정의와 일치함."
+    },
+    {
+      "id": "ch02-08-above-the-fold",
+      "term": "Above the Fold",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/scrolling-and-attention/"
+      ],
+      "notes": "스크롤 없이 초기 뷰포트에 즉시 노출되는 영역이라는 NN/g 정의와 일치함."
+    },
+    {
+      "id": "ch02-09-master-detail-split-view",
+      "term": "Master-Detail / Split View",
+      "status": "Corrected",
+      "sources": [
+        "https://m3.material.io/foundations/layout/canonical-layouts/list-detail",
+        "https://developer.apple.com/design/human-interface-guidelines/split-views"
+      ],
+      "notes": "기존 Master-Detail 용어가 최신 플랫폼 가이드에서 포용적 표현인 Material Design 3의 List-Detail 및 Apple HIG의 Split View로 정착된 점과, 좁은 화면에서의 단일 화면 전환 동작을 보강.",
+      "proposed_description": "좌측 목록에서 항목을 선택하면 우측 영역에 상세 내용이 즉시 열리는 2단 구조(좁은 화면에서는 단일 화면 전환). *(참고: 최신 Material 3는 포용적 용어로 `List-Detail`, Apple HIG는 `Split View`로 표기)*"
+    },
+    {
+      "id": "ch02-10-canvas-outliner-inspector",
+      "term": "Canvas / Outliner / Inspector",
+      "status": "Verified",
+      "sources": [
+        "https://developer.apple.com/design/human-interface-guidelines/inspectors"
+      ],
+      "notes": "Apple HIG의 Inspector 가이드 및 주요 디자인 툴·IDE의 3분할(Outliner–Canvas–Inspector) 관례와 일치함."
+    },
+    {
+      "id": "ch02-11-breadcrumb",
+      "term": "Breadcrumb (브레드크럼)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/breadcrumbs/",
+        "https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/"
+      ],
+      "notes": "NN/g 브레드크럼 가이드 및 WAI-ARIA APG Breadcrumb 패턴 정의와 일치함."
+    },
+    {
+      "id": "ch02-12-tab-bar-bottom-navigation",
+      "term": "Tab Bar / Bottom Navigation",
+      "status": "Verified",
+      "sources": [
+        "https://developer.apple.com/design/human-interface-guidelines/tab-bars",
+        "https://m3.material.io/components/navigation-bar/overview"
+      ],
+      "notes": "Apple HIG Tab Bars 및 Material Design 3 Navigation Bar(모바일 3~5개 최상위 목적지 전환) 기준과 일치함."
+    },
+    {
+      "id": "ch02-13-segmented-control",
+      "term": "Segmented Control",
+      "status": "Verified",
+      "sources": [
+        "https://developer.apple.com/design/human-interface-guidelines/segmented-controls",
+        "https://m3.material.io/components/segmented-buttons/overview"
+      ],
+      "notes": "Apple HIG Segmented Controls 및 Material Design 3 Segmented Buttons의 보기·옵션 전환 컨트롤 정의와 일치함."
+    },
+    {
+      "id": "ch02-14-command-palette-cmd-k",
+      "term": "Command Palette (`Cmd+K`)",
+      "status": "Verified",
+      "sources": [
+        "https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette"
+      ],
+      "notes": "키보드 단축키로 검색·이동·명령 실행을 통합 제공하는 오버레이 입력창 정의와 일치함."
+    },
+    {
+      "id": "ch02-15-stepper-wizard",
+      "term": "Stepper / Wizard",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/wizards/"
+      ],
+      "notes": "복잡한 다단계 과업을 순차 안내하고 진행 상태를 표시하는 NN/g Wizards 정의와 일치함."
+    },
+    {
+      "id": "ch02-16-pagination-infinite-scroll-load-more",
+      "term": "Pagination / Infinite Scroll / Load More",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/infinite-scrolling-tips/"
+      ],
+      "notes": "NN/g의 목록 로딩 3대 패턴(Pagination, Infinite Scroll, Load More) 구분과 일치함."
+    },
+    {
+      "id": "ch11-01-fitts-s-law",
+      "term": "Fitts's Law (피츠의 법칙)",
+      "status": "Verified",
+      "sources": [
+        "https://lawsofux.com/fittss-law/",
+        "https://www.nngroup.com/articles/fitts-law/"
+      ],
+      "notes": "Paul Fitts(1954)의 목표물 거리·크기 비율 기반 도달 시간 법칙 및 UI 적용 맥락과 일치함."
+    },
+    {
+      "id": "ch11-02-thumb-zone",
+      "term": "Thumb Zone (엄지 영역)",
+      "status": "Verified",
+      "sources": [
+        "https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php"
+      ],
+      "notes": "Steven Hoober(2013, UXmatters)의 스마트폰 한 손 파지 관찰 연구에 기반한 엄지 도달 영역 정의와 일치함."
+    },
+    {
+      "id": "ch11-03-hick-s-law",
+      "term": "Hick's Law (힉의 법칙)",
+      "status": "Verified",
+      "sources": [
+        "https://lawsofux.com/hicks-law/",
+        "https://www.nngroup.com/articles/simplicity-vs-choice/"
+      ],
+      "notes": "Hick-Hyman Law의 선택지 수·복잡도에 따른 의사결정 시간의 로그 비례 증가 정의와 일치함."
+    },
+    {
+      "id": "ch11-04-miller-s-law-chunking",
+      "term": "Miller's Law & Chunking",
+      "status": "Corrected",
+      "sources": [
+        "https://lawsofux.com/millers-law/",
+        "https://www.nngroup.com/articles/chunking/"
+      ],
+      "notes": "George Miller(1956)의 7±2를 고정 메뉴 개수 제한처럼 오용하는 통념을 바로잡고, 현대 인지심리학(Nelson Cowan, 2001)의 순수 작업 기억 한계 4±1 및 NN/g·Laws of UX의 청킹(Chunking) 중심 해석을 보강.",
+      "proposed_description": "George Miller(1956)가 제시한 단기 기억 용량 `7±2`개 개념과, 정보를 의미 단위로 묶는 **Chunking(청킹)** 원칙(예: 카드번호 `4-4-4-4`). *(보완: 현대 인지심리학 Nelson Cowan 연구에서는 순수 작업 기억 한계를 `4±1`개로 보며, 핵심은 \"메뉴를 7개로 제한\"이 아니라 청킹으로 인지 부하를 줄이는 것)*"
+    },
+    {
+      "id": "ch11-05-jakob-s-law",
+      "term": "Jakob's Law (제이콥의 법칙)",
+      "status": "Verified",
+      "sources": [
+        "https://lawsofux.com/jakobs-law/",
+        "https://www.nngroup.com/videos/jakobs-law-internet-ux/"
+      ],
+      "notes": "Jakob Nielsen(2000)이 정립한 익숙한 멘탈 모델·패턴 재사용 원칙과 일치함."
+    },
+    {
+      "id": "ch11-06-doherty-threshold",
+      "term": "Doherty Threshold (도허티 임계값)",
+      "status": "Corrected",
+      "sources": [
+        "https://lawsofux.com/doherty-threshold/"
+      ],
+      "notes": "1982년 IBM Walter J. Doherty & Ahrvind J. Thadani 원출처와 '서로 기다리지 않는 400ms 미만에서 생산성 급증' 원문 맥락 및 400ms 초과 시 체감 성능 보완 뉘앙스를 명시.",
+      "proposed_description": "시스템과 사용자가 **400ms(0.4초) 미만**의 속도로 상호작용해 서로 기다리지 않을 때 생산성과 몰입도가 급격히 높아진다는 원칙(IBM Doherty & Thadani, 1982). 400ms를 초과하면 스켈레톤·진행률 표시 등 체감 성능 기법이 필요하다."
+    },
+    {
+      "id": "ch11-07-progressive-disclosure",
+      "term": "Progressive Disclosure (점진적 공개)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/progressive-disclosure/"
+      ],
+      "notes": "핵심 옵션만 우선 노출하고 세부·고급 옵션을 요청 시 공개해 인지 부하를 줄이는 NN/g 원칙과 일치함."
+    },
+    {
+      "id": "ch11-08-cognitive-load",
+      "term": "Cognitive Load (인지 부하)",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/minimize-cognitive-load/"
+      ],
+      "notes": "작업 기억에서 화면 이해·과업 수행에 소모되는 정신적 노력이라는 NN/g 정의와 일치함."
+    },
+    {
+      "id": "ch11-09-friction-positive-friction",
+      "term": "Friction / Positive Friction",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/confirmation-dialog/",
+        "https://www.nngroup.com/articles/ten-usability-heuristics/"
+      ],
+      "notes": "불필요한 마찰 제거와 고위험·비가역 동작에 대한 의도적 확인(오류 방지) 구분이 NN/g 가이드와 일치함."
+    },
+    {
+      "id": "ch11-10-tesler-s-law",
+      "term": "Tesler's Law (복잡성 보존의 법칙)",
+      "status": "Verified",
+      "sources": [
+        "https://lawsofux.com/teslers-law/"
+      ],
+      "notes": "Larry Tesler의 본질적 복잡성 보존 및 사용자·시스템 간 복잡성 분배 원칙과 일치함."
+    },
+    {
+      "id": "ch11-11-zeigarnik-effect",
+      "term": "Zeigarnik Effect (자이가르닉 효과)",
+      "status": "Verified",
+      "sources": [
+        "https://lawsofux.com/zeigarnik-effect/"
+      ],
+      "notes": "Bluma Zeigarnik(1927)의 미완료 과업 기억 우위 효과 및 진행률·체크리스트 UX 적용과 일치함."
+    },
+    {
+      "id": "ch11-12-peak-end-rule",
+      "term": "Peak-End Rule (절정-종결 법칙)",
+      "status": "Verified",
+      "sources": [
+        "https://lawsofux.com/peak-end-rule/",
+        "https://www.nngroup.com/articles/peak-end-rule/"
+      ],
+      "notes": "Daniel Kahneman 등의 절정(Peak)과 종결(End) 순간 중심 경험 평가 원칙과 일치함."
+    },
+    {
+      "id": "ch11-13-von-restorff-effect",
+      "term": "Von Restorff Effect (고립 효과)",
+      "status": "Verified",
+      "sources": [
+        "https://lawsofux.com/von-restorff-effect/"
+      ],
+      "notes": "Hedwig von Restorff(1933)의 유사 항목 중 시각적으로 두드러진 대상의 기억 우위 효과와 일치함."
+    },
+    {
+      "id": "ch11-14-aesthetic-usability-effect",
+      "term": "Aesthetic-Usability Effect (심미적 사용성 효과)",
+      "status": "Verified",
+      "sources": [
+        "https://lawsofux.com/aesthetic-usability-effect/",
+        "https://www.nngroup.com/articles/aesthetic-usability-effect/"
+      ],
+      "notes": "Kurosu & Kashimura(1995) 연구 및 NN/g의 심미적 디자인이 사용성 인식을 높인다는 정의와 일치함."
+    },
+    {
+      "id": "ch11-15-dark-pattern",
+      "term": "Dark Pattern (다크 패턴)",
+      "status": "Corrected",
+      "sources": [
+        "https://www.deceptive.design/",
+        "https://www.nngroup.com/articles/deceptive-patterns/"
+      ],
+      "notes": "원저자 Harry Brignull(2010) 출처와 함께, 최근 deceptive.design 및 NN/g 등 업계 표준에서 Dark Pattern 대신 Deceptive Patterns(기만적 패턴) 명칭을 병행·권장하는 최신 용어 변화를 반영.",
+      "proposed_description": "해지 버튼 숨기기, 몰래 체크된 유료 옵션처럼 사용자를 기만해 원치 않는 행동을 유도하는 비윤리적 UX(Harry Brignull, 2010 명명). 최근 원저자(`deceptive.design`)와 NN/g 등에서는 **Deceptive Patterns(기만적 패턴)**라는 용어를 권장한다."
+    }
+  ]
+}

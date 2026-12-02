@@ -1,0 +1,382 @@
+{
+  "domain_id": "layout-visual-motion-ds",
+  "entries": [
+    {
+      "id": "ch06-01-grid-system-column-gutter-margin",
+      "status": "Verified",
+      "sources": [
+        "https://m3.material.io/foundations/layout/understanding-layout/overview",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout"
+      ],
+      "notes": "Column(열), Gutter(열 간격), Margin(외부 여백) 3요소 정의와 데스크톱 12열 관례가 Material Design 3 반응형 레이아웃 그리드 및 MDN CSS Grid 문서와 일치한다."
+    },
+    {
+      "id": "ch06-02-4px-8px-spacing-scale",
+      "status": "Corrected",
+      "sources": [
+        "https://m3.material.io/foundations/layout/understanding-layout/spacing"
+      ],
+      "notes": "Material Design 3는 8dp를 기본 레이아웃·컴포넌트 간격 스케일로 두고, 4dp를 아이콘·타이포그래피·세밀한 정렬용 보조 단위로 구분한다. 원문은 4px/8px를 동등한 배수처럼 서술해 기준 단위(8dp/8px)와 보조 단위(4dp/4px)의 위계 및 dp/px 맥락을 보강했다.",
+      "proposed_description": "기본 레이아웃·컴포넌트 간격은 `8dp`(웹 `8px`) 배수를 기준 그리드로 삼고, 아이콘·타이포그래피·세밀한 정렬에는 `4dp`(웹 `4px`) 보조 단위를 사용해 시각적 리듬과 일관성을 유지하는 간격 규칙(Material Design 기준)."
+    },
+    {
+      "id": "ch06-03-responsive-vs-adaptive-design",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/responsive-web-design-definition/",
+        "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design"
+      ],
+      "notes": "뷰포트에 따라 유동적으로 변하는 반응형(Responsive)과 기기/브레이크포인트별 고정 레이아웃을 전환하는 적응형(Adaptive)의 대비가 NN/g 및 MDN 정의와 일치한다."
+    },
+    {
+      "id": "ch06-04-breakpoint",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries/Using_media_queries",
+        "https://m3.material.io/foundations/layout/applying-layout/window-size-classes"
+      ],
+      "notes": "레이아웃 전환 기준점 정의와 대표 웹 예시(640px/768px/1024px)가 MDN 미디어 쿼리 및 실무 브레이크포인트 체계와 일치한다."
+    },
+    {
+      "id": "ch06-05-mobile-first",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design"
+      ],
+      "notes": "좁은 모바일 화면을 기본으로 설계한 뒤 min-width 미디어 쿼리 등으로 큰 화면으로 확장하는 접근법이 MDN 모바일 우선 반응형 가이드와 일치한다."
+    },
+    {
+      "id": "ch06-06-safe-area",
+      "status": "Corrected",
+      "sources": [
+        "https://developer.apple.com/design/human-interface-guidelines/layout",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/env"
+      ],
+      "notes": "Apple HIG 기준 Safe Area는 하드웨어 노치·Dynamic Island·둥근 모서리·홈 인디케이터뿐 아니라 상태 바·내비게이션 바 등 시스템 UI 침범 방지 영역을 포괄하며, 웹에서는 CSS env(safe-area-inset-*)로 구현한다.",
+      "proposed_description": "모바일의 노치(Notch)·Dynamic Island·둥근 모서리·하단 홈 인디케이터 및 상태 바 등 시스템 UI에 핵심 콘텐츠가 가리지 않도록 확보하는 영역(iOS Safe Area 가이드, 웹에서는 CSS `env(safe-area-inset-*)`로 대응)."
+    },
+    {
+      "id": "ch06-07-full-bleed",
+      "status": "Verified",
+      "sources": [
+        "https://developer.apple.com/design/human-interface-guidelines/layout"
+      ],
+      "notes": "좌우 여백 없이 화면 가장자리 끝까지 배경·이미지를 확장하는 Edge-to-Edge/Full-bleed 배치 정의가 Apple HIG 레이아웃 원칙과 일치한다."
+    },
+    {
+      "id": "ch06-08-sticky-fixed-positioning",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/position"
+      ],
+      "notes": "스크롤 임계점에서 고정되는 position: sticky와 뷰포트 기준 고정 position: fixed의 핵심 대비가 MDN CSS position 명세와 일치한다."
+    },
+    {
+      "id": "ch06-09-bento-grid",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout"
+      ],
+      "notes": "일본 도시락 칸에서 유래해 크기가 다른 모듈형 카드를 CSS Grid 기반으로 균형 있게 배치하는 레이아웃 패턴 정의가 정확하다."
+    },
+    {
+      "id": "ch06-10-masonry-grid",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Masonry_layout"
+      ],
+      "notes": "높이가 다른 카드를 빈틈없이 쌓아 올리는 벽돌형 격자 레이아웃 정의가 MDN CSS Masonry Layout 문서와 일치한다."
+    },
+    {
+      "id": "ch06-11-aspect-ratio",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/aspect-ratio"
+      ],
+      "notes": "컨테이너의 가로세로 비율(16:9, 4:3, 1:1 등)을 고정해 미디어 로딩 시 레이아웃 밀림(CLS)을 방지하는 목적이 MDN aspect-ratio 문서와 일치한다."
+    },
+    {
+      "id": "ch06-12-z-index-stacking-context",
+      "status": "Corrected",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_positioned_layout/Stacking_context"
+      ],
+      "notes": "원문은 z-index 층위 순서만 설명하고 Stacking Context(쌓임 맥락)의 핵심인 '자식 z-index 격리 범위'와 생성 조건(transform, opacity < 1, filter 등)이 빠져 있어 MDN 명세에 맞춰 보완했다.",
+      "proposed_description": "겹치는 요소의 앞뒤 쌓임 순서(`z-index`)와, 자식 요소의 `z-index`가 독립적으로 격리되는 3차원 범위(`Stacking Context`: `transform`·`opacity < 1`·`filter` 등으로 생성)를 관리하는 레이어 체계(예: 배경 < 콘텐츠 < Sticky < Drawer < Modal < Toast)."
+    },
+    {
+      "id": "ch07-01-visual-hierarchy",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/"
+      ],
+      "notes": "크기·굵기·대비·여백 등으로 시선 흐름과 정보 중요도를 안내하는 정의가 NN/g Visual Hierarchy 가이드와 일치한다."
+    },
+    {
+      "id": "ch07-02-type-scale",
+      "status": "Verified",
+      "sources": [
+        "https://m3.material.io/styles/typography/type-scale-tokens"
+      ],
+      "notes": "Display·Heading·Body·Caption 등 역할과 비율로 단계화된 폰트 크기 체계 정의가 Material Design 3 Type Scale과 일치한다."
+    },
+    {
+      "id": "ch07-03-line-height-leading",
+      "status": "Corrected",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/line-height",
+        "https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html",
+        "https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html"
+      ],
+      "notes": "본문 1.4~1.6배는 일반적인 시각 디자인 관행이나, WCAG 1.4.12 Text Spacing(AA)은 사용자가 행간을 1.5배 이상으로 조정해도 깨지지 않을 것을 요구하며 WCAG 1.4.8(AAA)도 1.5배 이상을 기준으로 삼는다. 또한 MDN은 단위 없는 배수(unitless) 사용을 권장한다.",
+      "proposed_description": "텍스트 줄 상자의 수직 높이·행간(CSS `line-height`는 단위 없는 배수 권장). 본문은 통상 `1.4~1.6`배가 쓰이며, 접근성 기준(WCAG 1.4.12 AA 텍스트 간격 대응 및 1.4.8 AAA)에서는 `1.5`배 이상을 기준으로 삼는다."
+    },
+    {
+      "id": "ch07-04-letter-spacing-tracking",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/letter-spacing",
+        "https://m3.material.io/styles/typography/applying-type"
+      ],
+      "notes": "글자 간 수평 간격 정의와 큰 제목의 좁은 자간·작은 대문자 라벨의 넓은 자간 원칙이 MDN 및 Material Design 3 타이포그래피 가이드와 일치한다."
+    },
+    {
+      "id": "ch07-05-measure",
+      "status": "Corrected",
+      "sources": [
+        "https://baymard.com/blog/line-length-readability",
+        "https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html"
+      ],
+      "notes": "원문의 '영문 50~75자, 한글 30~45자'는 Baymard(50~75자)와 근접하지만 Robert Bringhurst 고전 기준(45~75자, 이상치 66자)과 WCAG 1.4.8(AAA)의 명시적 상한(영문 80자 이하, CJK 한·중·일 40자 이하)을 누락했으며 한글 45자는 WCAG 1.4.8 CJK 40자 상한을 초과한다.",
+      "proposed_description": "한 줄에 들어가는 글자 수. 가독성을 위해 영문은 `45~75자`(Bringhurst·Baymard 기준, 이상치 66자)를 권장하며, WCAG 1.4.8(AAA)은 영문 `80자 이하`·CJK(한·중·일) `40자 이하`를 상한으로 규정한다."
+    },
+    {
+      "id": "ch07-06-truncation-ellipsis",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/text-overflow",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/-webkit-line-clamp"
+      ],
+      "notes": "한 줄(text-overflow: ellipsis) 및 다중 줄(line-clamp) 말줄임 처리 정의가 MDN 문서와 일치한다."
+    },
+    {
+      "id": "ch07-07-tabular-figures-tabular-nums",
+      "status": "Corrected",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric"
+      ],
+      "notes": "개념 설명은 정확하나 실무 적용 시 정확한 CSS 속성명 `font-variant-numeric: tabular-nums`(OpenType `tnum`)을 명시해야 혼동 없이 구현할 수 있다.",
+      "proposed_description": "CSS `font-variant-numeric: tabular-nums`(OpenType `tnum`)로 모든 숫자(0~9)의 가로 폭을 동일하게 맞춰, 표·타이머·가격이 갱신될 때 숫자가 좌우로 흔들리지 않게 하는 타이포 속성."
+    },
+    {
+      "id": "ch07-08-semantic-color",
+      "status": "Verified",
+      "sources": [
+        "https://m3.material.io/styles/color/roles",
+        "https://developer.apple.com/design/human-interface-guidelines/color"
+      ],
+      "notes": "색상명이 아닌 역할(Primary, Neutral, Success, Warning, Danger/Error 등)로 컬러를 정의하는 개념이 Material Design 3 및 Apple HIG 시맨틱 컬러 체계와 일치한다."
+    },
+    {
+      "id": "ch07-09-surface-on-surface",
+      "status": "Corrected",
+      "sources": [
+        "https://m3.material.io/styles/color/roles"
+      ],
+      "notes": "Surface / On-Surface 명명 체계는 Material Design 3의 공식 Color Roles에서 유래했으며, M3에서는 Surface Container 계층과 On-Surface 쌍으로 라이트·다크 모드 대비를 보장한다. 출처와 Surface Container 맥락을 명확히 보강했다.",
+      "proposed_description": "Material Design 3 컬러 역할 체계에서 배경 면(`Surface` / `Surface Container` 계층)과 그 위의 텍스트·아이콘(`On-Surface`)을 쌍으로 정의해 라이트·다크 모드 모두에서 접근성 명도 대비를 일관되게 보장하는 방식."
+    },
+    {
+      "id": "ch07-10-elevation",
+      "status": "Corrected",
+      "sources": [
+        "https://m3.material.io/styles/elevation/overview"
+      ],
+      "notes": "Material Design 3에서 Elevation은 Z축 상대 거리(dp)로 정의되며, 그림자(Shadow)보다 표면 색상 톤 차이(Tonal Elevation·Surface Container 단계)와 스크림의 조합을 핵심 수단으로 삼는다.",
+      "proposed_description": "두 표면 사이의 Z축 상대 거리(`dp`)로 UI 층위를 표현하는 개념(Material Design 3 기준). 그림자(Shadow)뿐 아니라 표면 색상 톤 차이(Tonal Elevation·Surface Container 단계)와 스크림을 조합해 깊이를 전달한다."
+    },
+    {
+      "id": "ch07-11-glassmorphism",
+      "status": "Corrected",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter",
+        "https://www.nngroup.com/articles/glassmorphism/"
+      ],
+      "notes": "원문의 `backdrop-blur`는 표준 CSS 속성이 아니라 Tailwind CSS 유틸리티 클래스명이며, 표준 CSS 속성은 `backdrop-filter: blur()`이다. 또한 NN/g가 지적하는 배경 복잡도에 따른 명도 대비 저하 주의점을 보강했다.",
+      "proposed_description": "반투명 배경에 CSS `backdrop-filter: blur()`(유틸리티 클래스 예: `backdrop-blur`)와 얇은 밝은 테두리를 결합해 반투명 유리 질감을 내는 스타일(HUD·오버레이에 빈번하나 배경 복잡도에 따른 명도 대비 저하 주의)."
+    },
+    {
+      "id": "ch07-12-skeuomorphism-flat-neumorphism",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/flat-design/",
+        "https://www.nngroup.com/articles/neumorphism/"
+      ],
+      "notes": "현실 질감 모방(Skeuomorphism), 장식 배제 평면(Flat), 단색 배경 위 양각·음각 그림자(Neumorphism) 3종의 구분이 NN/g 정의와 일치한다."
+    },
+    {
+      "id": "ch07-13-whitespace-negative-space",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/"
+      ],
+      "notes": "빈 공간을 활용해 정보 그룹을 분리하고 가독성·시선 휴식을 만드는 개념이 NN/g 시각 디자인 원칙과 일치한다."
+    },
+    {
+      "id": "ch08-01-micro-interaction",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/microinteractions/"
+      ],
+      "notes": "작은 사용자 트리거에 즉각 반응하는 단일 과업 중심 피드백 정의가 NN/g Microinteractions 가이드와 일치한다."
+    },
+    {
+      "id": "ch08-02-easing-timing-function",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function",
+        "https://m3.material.io/styles/motion/easing-and-duration/tokens-specs"
+      ],
+      "notes": "등장 감속(ease-out), 퇴장 가속(ease-in), 화면 내 이동(ease-in-out)의 가속·감속 곡선 용도가 MDN <easing-function> 및 Material Design 3 이징 가이드와 일치한다."
+    },
+    {
+      "id": "ch08-03-spring-physics",
+      "status": "Verified",
+      "sources": [
+        "https://m3.material.io/styles/motion/overview",
+        "https://developer.apple.com/design/human-interface-guidelines/motion"
+      ],
+      "notes": "고정 시간 대신 탄성(stiffness)과 감쇠(damping) 기반 물리 모델로 자연스럽고 인터럽트 가능한 모션을 구현하는 정의가 Material Design 3 모션 물리 및 Apple HIG 스프링 가이드와 일치한다."
+    },
+    {
+      "id": "ch08-04-choreography-stagger",
+      "status": "Verified",
+      "sources": [
+        "https://m3.material.io/styles/motion/transitions/transition-patterns"
+      ],
+      "notes": "다수 요소 전환 시 시차(Stagger)를 두어 시선과 리듬을 조율하는 연출 개념이 Material Design 3 모션 안무(Choreography) 가이드와 일치한다."
+    },
+    {
+      "id": "ch08-05-affordance-signifier",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/flat-design/"
+      ],
+      "notes": "Don Norman의 개념에 기반한 행동 가능성(Affordance)과 이를 인지시키는 단서(Signifier) 구분 및 드래그 핸들 예시가 NN/g 문서와 일치한다."
+    },
+    {
+      "id": "ch08-06-gesture",
+      "status": "Verified",
+      "sources": [
+        "https://developer.apple.com/design/human-interface-guidelines/gestures",
+        "https://m3.material.io/foundations/interaction/gestures"
+      ],
+      "notes": "Swipe, Pull-to-Refresh, Pinch-to-Zoom, Long Press 등 모바일 표준 터치 제스처 정의가 Apple HIG 및 Material Design 3 제스처 가이드와 일치한다."
+    },
+    {
+      "id": "ch08-07-haptic-feedback",
+      "status": "Verified",
+      "sources": [
+        "https://developer.apple.com/design/human-interface-guidelines/playing-haptics"
+      ],
+      "notes": "터치·성공·오류 등 상호작용 결과에 기기 진동으로 촉각 피드백을 제공하는 정의가 Apple HIG Playing Haptics 가이드와 일치한다."
+    },
+    {
+      "id": "ch08-08-debounce-throttle",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Glossary/Debounce",
+        "https://developer.mozilla.org/en-US/docs/Glossary/Throttle"
+      ],
+      "notes": "연속 입력 종료 후 1회 실행하는 Debounce와 일정 주기당 최대 1회 실행하는 Throttle의 정의 및 대표 용례가 MDN 용어집과 일치한다."
+    },
+    {
+      "id": "ch08-09-reduced-motion-prefers-reduced-motion",
+      "status": "Corrected",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion",
+        "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
+        "https://developer.apple.com/design/human-interface-guidelines/motion"
+      ],
+      "notes": "MDN과 Apple HIG 기준 prefers-reduced-motion은 단순히 페이드 대체에 국한되지 않고, CSS @media (prefers-reduced-motion: reduce)로 OS 설정을 감지해 패럴랙스·확대·큰 이동 등 비필수 모션을 최소화·제거하거나 단순 전환으로 대체하는 접근성 기능이다.",
+      "proposed_description": "전정기관 민감성·어지럼증을 겪는 사용자를 위해 OS 모션 축소 설정을 CSS `@media (prefers-reduced-motion: reduce)`로 감지해 비필수 애니메이션(패럴랙스·확대·큰 이동 등)을 제거하거나 단순 페이드로 대체하는 접근성 대응."
+    },
+    {
+      "id": "ch09-01-design-system",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/design-systems-101/"
+      ],
+      "notes": "재사용 UI 컴포넌트·토큰·가이드라인·코드가 통합된 단일 기준 체계(SSOT) 정의가 NN/g Design Systems 101과 일치한다."
+    },
+    {
+      "id": "ch09-02-design-token",
+      "status": "Corrected",
+      "sources": [
+        "https://tr.designtokens.org/format/",
+        "https://m3.material.io/foundations/design-tokens/overview"
+      ],
+      "notes": "W3C Design Tokens Community Group(DTCG)은 플랫폼 중립적 JSON 포맷 표준을 정의하며, `Primitive(Reference) → Semantic(System/Alias) → Component` 3계층은 Material Design 3 등 실무에서 널리 쓰는 아키텍처 관례이다. 표준 포맷과 3계층 실무 관례를 구분해 정확도를 높였다.",
+      "proposed_description": "색상·여백·폰트·모서리 반경 등 디자인 결정을 플랫폼 중립적 변수(W3C DTCG JSON 표준 등)로 정의한 최소 단위. 실무에서는 보통 `Primitive(Reference)` → `Semantic(System/Alias)` → `Component` 3계층으로 구조화한다."
+    },
+    {
+      "id": "ch09-03-variant-prop",
+      "status": "Verified",
+      "sources": [
+        "https://help.figma.com/hc/en-us/articles/360056440594-Create-and-use-variants"
+      ],
+      "notes": "단일 컴포넌트의 상태·크기·스타일 조합을 Variant와 Prop으로 표현하는 정의가 Figma Variants 및 컴포넌트 API 관례와 일치한다."
+    },
+    {
+      "id": "ch09-04-slot",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/slot"
+      ],
+      "notes": "컴포넌트 내부의 지정 위치에 임의의 자식 콘텐츠를 삽입하는 확장 지점 정의가 MDN HTML <slot> 요소 및 컴포넌트 설계 패턴과 일치한다."
+    },
+    {
+      "id": "ch09-05-atomic-design",
+      "status": "Verified",
+      "sources": [
+        "https://atomicdesign.bradfrost.com/chapter-2/"
+      ],
+      "notes": "Brad Frost 원저의 정확히 5단계(Atoms → Molecules → Organisms → Templates → Pages)와 각 단계 예시가 원 출처와 완전히 일치한다."
+    },
+    {
+      "id": "ch09-06-design-handoff",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/developer-handoff/",
+        "https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode"
+      ],
+      "notes": "시안·토큰·인터랙션 스펙·예외 상태를 개발자에게 전달·협업하는 단계 정의가 NN/g 및 Figma Dev Mode 가이드와 일치한다."
+    },
+    {
+      "id": "ch09-07-redline-spec",
+      "status": "Verified",
+      "sources": [
+        "https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode",
+        "https://www.nngroup.com/articles/developer-handoff/"
+      ],
+      "notes": "간격·폰트 크기·색상 코드·정렬 기준을 수치로 표기한 구현 명세 정의가 디자인 핸드오프/Dev Mode 공식 문서와 일치한다."
+    },
+    {
+      "id": "ch09-08-design-code-parity-drift",
+      "status": "Verified",
+      "sources": [
+        "https://help.figma.com/hc/en-us/articles/23920389749655-Code-Connect",
+        "https://www.nngroup.com/articles/design-systems-101/"
+      ],
+      "notes": "디자인 시스템 시안과 프로덕션 코드의 일치(Parity) 및 괴리(Drift) 개념이 Figma Code Connect 및 디자인 시스템 운영 가이드와 일치한다."
+    },
+    {
+      "id": "ch09-09-storybook",
+      "status": "Verified",
+      "sources": [
+        "https://storybook.js.org/docs"
+      ],
+      "notes": "UI 컴포넌트를 앱과 분리해 상태별로 독립 개발·문서화·테스트하는 도구 정의가 Storybook 공식 문서와 일치한다."
+    }
+  ]
+}

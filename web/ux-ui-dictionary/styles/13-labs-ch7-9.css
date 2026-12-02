@@ -1,0 +1,1187 @@
+/* 13-labs-ch7-9.css — Ch7 Typography & Visual (13 labs) + Ch9 Design System (4 labs) + Hover Motion Previews */
+
+/* ==========================================================================
+   1. Hover / Focus Motion Previews (Calm UI, Reduced-Motion Gated)
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes lab79-tick-pulse {
+    0%, 100% { transform: translateY(0); opacity: 1; }
+    45% { transform: translateY(-2px); opacity: 0.72; }
+    55% { transform: translateY(1px); opacity: 1; }
+  }
+
+  @keyframes lab79-elev-lift {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  @keyframes lab79-glass-drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(6px, -3px) scale(1.06); }
+  }
+
+  @keyframes lab79-token-flow {
+    0%, 100% { opacity: 0.6; transform: translateX(0); }
+    50% { opacity: 1; transform: translateX(2px); }
+  }
+
+  @keyframes lab79-variant-pop {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  @keyframes lab79-atomic-orbit {
+    0%, 100% { transform: translateX(0) scale(1); }
+    50% { transform: translateX(3px) scale(1.05); }
+  }
+
+  .term-card:hover .term-card-visual[data-motion-preview="lab79-mp-tabular"] svg text,
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab79-mp-tabular"] svg text {
+    animation: lab79-tick-pulse 1.1s steps(2, end) infinite;
+  }
+
+  .term-card:hover .term-card-visual[data-motion-preview="lab79-mp-elevation"] svg rect:nth-of-type(3),
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab79-mp-elevation"] svg rect:nth-of-type(3),
+  .term-card:hover .term-card-visual[data-motion-preview="lab79-mp-elevation"] svg rect:nth-of-type(4),
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab79-mp-elevation"] svg rect:nth-of-type(4) {
+    animation: lab79-elev-lift 1.4s ease-in-out infinite;
+  }
+
+  .term-card:hover .term-card-visual[data-motion-preview="lab79-mp-glass"] svg circle,
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab79-mp-glass"] svg circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lab79-glass-drift 1.8s ease-in-out infinite;
+  }
+
+  .term-card:hover .term-card-visual[data-motion-preview="lab79-mp-token"] svg rect,
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab79-mp-token"] svg rect {
+    animation: lab79-token-flow 1.4s ease-in-out infinite;
+  }
+
+  .term-card:hover .term-card-visual[data-motion-preview="lab79-mp-variant"] svg rect,
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab79-mp-variant"] svg rect {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lab79-variant-pop 1.3s ease-in-out infinite;
+  }
+
+  .term-card:hover .term-card-visual[data-motion-preview="lab79-mp-atomic"] svg circle,
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab79-mp-atomic"] svg circle,
+  .term-card:hover .term-card-visual[data-motion-preview="lab79-mp-atomic"] svg rect,
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab79-mp-atomic"] svg rect {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lab79-atomic-orbit 1.5s ease-in-out infinite;
+  }
+}
+
+/* ==========================================================================
+   2. Shared Controls, Pills, Badges & Layout Helpers
+   ========================================================================== */
+.lab79-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lab79-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lab79-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 3px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  color: var(--on-surface-muted);
+  font-size: 11px;
+  font-weight: 600;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.lab79-chip:hover {
+  background: var(--surface-hover);
+  color: var(--on-surface);
+  border-color: var(--cat-accent-border, var(--border));
+}
+
+.lab79-chip.is-active,
+.lab79-chip[aria-pressed="true"] {
+  background: var(--cat-accent, var(--primary));
+  border-color: var(--cat-accent, var(--primary));
+  color: var(--cat-on-accent, var(--on-primary));
+}
+
+.lab79-chip:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.lab79-zone-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  color: var(--on-surface);
+}
+
+.lab79-zone-badge--good {
+  background: var(--success-soft);
+  border-color: var(--success-border);
+  color: var(--success);
+}
+
+.lab79-zone-badge--warn {
+  background: var(--warning-soft);
+  border-color: var(--warning-border);
+  color: var(--warning);
+}
+
+.lab79-zone-badge--bad {
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.lab79-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--on-surface-muted);
+}
+
+.lab79-control-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--on-surface-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ==========================================================================
+   3. Ch7-01 Visual Hierarchy
+   ========================================================================== */
+.lab79-hier-card {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  color: var(--on-surface);
+}
+
+.lab79-hier-card--flat {
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--on-surface-muted);
+}
+
+.lab79-hier-card--flat > * {
+  margin: 0 0 2px;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+}
+
+.lab79-hier-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  margin-bottom: 2px;
+}
+
+.lab79-hier-title {
+  font-size: 13px;
+  margin: 0 0 4px;
+}
+
+.lab79-hier-desc {
+  font-size: 12px;
+  margin: 0 0 6px;
+}
+
+.lab79-hier-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.lab79-hier-card.has-size .lab79-hier-eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; }
+.lab79-hier-card.has-size .lab79-hier-title { font-size: 17px; line-height: 1.25; }
+.lab79-hier-card.has-size .lab79-hier-desc { font-size: 12px; }
+.lab79-hier-card.has-weight .lab79-hier-eyebrow { font-weight: 700; }
+.lab79-hier-card.has-weight .lab79-hier-title { font-weight: 800; }
+.lab79-hier-card.has-weight .lab79-hier-cta { font-weight: 700; }
+.lab79-hier-card.has-contrast .lab79-hier-eyebrow { color: var(--cat-accent, var(--primary)); }
+.lab79-hier-card.has-contrast .lab79-hier-title { color: var(--on-surface); }
+.lab79-hier-card.has-contrast .lab79-hier-desc { color: var(--on-surface-muted); }
+.lab79-hier-card.has-contrast .lab79-hier-cta {
+  background: var(--cat-accent, var(--primary));
+  border-color: var(--cat-accent, var(--primary));
+  color: var(--cat-on-accent, var(--on-primary));
+}
+.lab79-hier-card.has-spacing { padding: 14px; }
+.lab79-hier-card.has-spacing .lab79-hier-eyebrow { margin-bottom: 4px; }
+.lab79-hier-card.has-spacing .lab79-hier-title { margin-bottom: 8px; }
+.lab79-hier-card.has-spacing .lab79-hier-desc { margin-bottom: 12px; line-height: 1.55; }
+
+/* ==========================================================================
+   4. Ch7-02 Type Scale
+   ========================================================================== */
+.lab79-scale-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lab79-scale-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--border-subtle);
+}
+
+.lab79-scale-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.lab79-scale-sample {
+  color: var(--on-surface);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.lab79-scale-meta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--on-surface-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   5. Ch7-03 Line Height & Ch7-04 Letter Spacing & Ch7-05 Measure
+   ========================================================================== */
+.lab79-typo-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  color: var(--on-surface);
+  font-size: 13px;
+}
+
+.lab79-typo-en {
+  margin: 8px 0 0;
+  color: var(--on-surface-muted);
+  font-size: 12.5px;
+}
+
+.lab79-track-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lab79-track-card {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lab79-track-heading {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--on-surface);
+  overflow-wrap: anywhere;
+}
+
+.lab79-track-caps {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--cat-accent, var(--primary));
+  overflow-wrap: anywhere;
+}
+
+.lab79-measure-frame {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.lab79-measure-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--on-surface);
+  border-right: 2px dashed var(--cat-accent, var(--primary));
+  padding-right: 8px;
+}
+
+.lab79-zone-bar {
+  display: grid;
+  grid-template-columns: 28fr 43fr 29fr;
+  height: 6px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: var(--border-subtle);
+  margin-top: 6px;
+}
+
+.lab79-zone-bar span:nth-child(1) { background: var(--warning); opacity: 0.7; }
+.lab79-zone-bar span:nth-child(2) { background: var(--success); }
+.lab79-zone-bar span:nth-child(3) { background: var(--danger); opacity: 0.75; }
+
+/* ==========================================================================
+   6. Ch7-06 Truncation & Ellipsis
+   ========================================================================== */
+.lab79-trunc-shell {
+  margin: 0 auto;
+  max-width: 100%;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+}
+
+.lab79-trunc-title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--on-surface);
+}
+
+.lab79-trunc-bad {
+  white-space: nowrap;
+  overflow: visible;
+  color: var(--danger);
+}
+
+.lab79-trunc-line1 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lab79-trunc-line2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lab79-trunc-meta {
+  font-size: 11px;
+  color: var(--on-surface-muted);
+}
+
+/* ==========================================================================
+   7. Ch7-07 Tabular Figures
+   ========================================================================== */
+.lab79-tab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lab79-tab-box {
+  position: relative;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lab79-tab-box--good {
+  border-color: var(--cat-accent-border, var(--border));
+  background: var(--cat-accent-soft, var(--surface));
+}
+
+.lab79-tab-num {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--on-surface);
+  display: inline-block;
+  border-right: 2px solid var(--danger);
+  padding-right: 4px;
+  align-self: flex-start;
+}
+
+.lab79-tab-num--tabular {
+  font-variant-numeric: tabular-nums;
+  border-right-color: var(--success);
+}
+
+.lab79-tab-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--on-surface-muted);
+}
+
+/* ==========================================================================
+   8. Ch7-08 Semantic Color & Ch7-09 Surface / On-Surface
+   ========================================================================== */
+.lab79-sem-preview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lab79-sem-pane {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lab79-sem-pane--light {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.lab79-sem-pane--dark {
+  background: #0b0f19;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+
+.lab79-sem-alert {
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.lab79-sem-btn {
+  align-self: flex-start;
+  padding: 5px 10px;
+  border-radius: var(--radius-xs);
+  border: none;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.lab79-sem-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.9;
+}
+
+.lab79-swatch-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  flex-shrink: 0;
+}
+
+.lab79-surf-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+.lab79-surf-layer {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.lab79-surf-layer.is-selected {
+  outline: 2px solid var(--cat-accent, var(--primary));
+  outline-offset: 1px;
+}
+
+/* ==========================================================================
+   9. Ch7-10 Elevation & Ch7-11 Glassmorphism
+   ========================================================================== */
+.lab79-elev-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 156px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-container);
+}
+
+.lab79-elev-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 280px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  color: var(--on-surface);
+  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.lab79-elev-tint-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease, background-color 180ms ease;
+}
+
+:root[data-theme="dark"] .lab79-elev-tint-layer {
+  opacity: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lab79-elev-tint-layer {
+    opacity: 1;
+  }
+}
+
+.lab79-elev-card-body {
+  position: relative;
+  z-index: 1;
+}
+
+.lab79-elev-m3-strip {
+  width: 100%;
+  max-width: 280px;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: #0b0f19;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lab79-elev-m3-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+}
+
+.lab79-elev-m3-title {
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.lab79-elev-m3-code {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #93c5fd;
+}
+
+.lab79-elev-m3-swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lab79-elev-m3-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background-color: #0b0f19;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #f8fafc;
+}
+
+.lab79-glass-stage {
+  position: relative;
+  min-height: 146px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 52%, #7c3aed 100%);
+  transition: background 180ms ease;
+}
+
+.lab79-glass-stage[data-glass-bg="bright"] {
+  background: linear-gradient(135deg, #fef08a 0%, #bae6fd 50%, #fbcfe8 100%);
+}
+
+.lab79-glass-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.lab79-glass-orb--1 {
+  width: 90px;
+  height: 90px;
+  top: -16px;
+  left: 16px;
+  background: #fde047;
+  opacity: 0.85;
+}
+
+.lab79-glass-orb--2 {
+  width: 104px;
+  height: 104px;
+  bottom: -24px;
+  right: 18px;
+  background: #38bdf8;
+  opacity: 0.85;
+}
+
+.lab79-glass-stage[data-glass-bg="bright"] .lab79-glass-orb--1 {
+  background: #ffffff;
+  opacity: 0.92;
+}
+
+.lab79-glass-stage[data-glass-bg="bright"] .lab79-glass-orb--2 {
+  background: #fb923c;
+  opacity: 0.78;
+}
+
+.lab79-glass-panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 270px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.35);
+}
+
+/* ==========================================================================
+   10. Ch7-12 Skeuomorphism / Flat / Neumorphism & Ch7-13 Whitespace
+   ========================================================================== */
+.lab79-style-canvas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 14px;
+  border-radius: var(--radius-sm);
+  transition: background 180ms ease;
+}
+
+.lab79-style-canvas[data-visual-style="skeuo"] {
+  background: linear-gradient(180deg, #dbe4f0 0%, #c5d1e0 100%);
+  color: #0f172a;
+}
+
+.lab79-style-canvas[data-visual-style="flat"] {
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+
+.lab79-style-canvas[data-visual-style="neuro"] {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.lab79-style-card {
+  width: 100%;
+  max-width: 280px;
+  padding: 14px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.lab79-style-canvas[data-visual-style="skeuo"] .lab79-style-card {
+  background: linear-gradient(180deg, #ffffff 0%, #e8eef5 100%);
+  border: 1px solid #94a3b8;
+  box-shadow: inset 0 1px 0 #ffffff, 0 6px 14px rgba(15, 23, 42, 0.22);
+}
+
+.lab79-style-canvas[data-visual-style="flat"] .lab79-style-card {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: none;
+}
+
+.lab79-style-canvas[data-visual-style="neuro"] .lab79-style-card {
+  background: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 7px 7px 14px #bec8d6, -7px -7px 14px #ffffff;
+}
+
+.lab79-style-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.lab79-style-canvas[data-visual-style="skeuo"] .lab79-style-btn {
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  border: 1px solid #1e3a8a;
+  color: #ffffff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 6px rgba(15, 23, 42, 0.28);
+}
+
+.lab79-style-canvas[data-visual-style="skeuo"] .lab79-style-btn:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.lab79-style-canvas[data-visual-style="flat"] .lab79-style-btn {
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  color: var(--on-primary);
+}
+
+.lab79-style-canvas[data-visual-style="neuro"] .lab79-style-btn {
+  background: #e2e8f0;
+  border: none;
+  color: #1d4ed8;
+  box-shadow: 4px 4px 8px #bec8d6, -4px -4px 8px #ffffff;
+}
+
+.lab79-style-canvas[data-visual-style="neuro"] .lab79-style-btn:active {
+  box-shadow: inset 3px 3px 6px #bec8d6, inset -3px -3px 6px #ffffff;
+}
+
+/* Dark Theme: dedicated dark neumorphism & dark brushed skeuomorphism */
+:root[data-theme="dark"] .lab79-style-canvas[data-visual-style="neuro"] {
+  background: #1a2234;
+  color: #f1f5f9;
+}
+
+:root[data-theme="dark"] .lab79-style-canvas[data-visual-style="neuro"] .lab79-style-card {
+  background: #1a2234;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: 7px 7px 14px #0f1522, -7px -7px 14px #253047;
+}
+
+:root[data-theme="dark"] .lab79-style-canvas[data-visual-style="neuro"] .lab79-style-btn {
+  background: #1a2234;
+  color: #93c5fd;
+  box-shadow: 4px 4px 8px #0f1522, -4px -4px 8px #253047;
+}
+
+:root[data-theme="dark"] .lab79-style-canvas[data-visual-style="neuro"] .lab79-style-btn:active {
+  box-shadow: inset 3px 3px 6px #0f1522, inset -3px -3px 6px #253047;
+}
+
+:root[data-theme="dark"] .lab79-style-canvas[data-visual-style="skeuo"] {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  color: #f1f5f9;
+}
+
+:root[data-theme="dark"] .lab79-style-canvas[data-visual-style="skeuo"] .lab79-style-card {
+  background: linear-gradient(180deg, #273549 0%, #1a2436 100%);
+  border: 1px solid #475569;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 18px rgba(2, 6, 23, 0.55);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lab79-style-canvas[data-visual-style="neuro"] {
+    background: #1a2234;
+    color: #f1f5f9;
+  }
+  :root:not([data-theme="light"]) .lab79-style-canvas[data-visual-style="neuro"] .lab79-style-card {
+    background: #1a2234;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    box-shadow: 7px 7px 14px #0f1522, -7px -7px 14px #253047;
+  }
+  :root:not([data-theme="light"]) .lab79-style-canvas[data-visual-style="neuro"] .lab79-style-btn {
+    background: #1a2234;
+    color: #93c5fd;
+    box-shadow: 4px 4px 8px #0f1522, -4px -4px 8px #253047;
+  }
+  :root:not([data-theme="light"]) .lab79-style-canvas[data-visual-style="neuro"] .lab79-style-btn:active {
+    box-shadow: inset 3px 3px 6px #0f1522, inset -3px -3px 6px #253047;
+  }
+  :root:not([data-theme="light"]) .lab79-style-canvas[data-visual-style="skeuo"] {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    color: #f1f5f9;
+  }
+  :root:not([data-theme="light"]) .lab79-style-canvas[data-visual-style="skeuo"] .lab79-style-card {
+    background: linear-gradient(180deg, #273549 0%, #1a2436 100%);
+    border: 1px solid #475569;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 18px rgba(2, 6, 23, 0.55);
+  }
+}
+
+.lab79-ws-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--cat-accent-border, var(--border));
+  background: var(--surface-container);
+}
+
+.lab79-ws-item {
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   11. Ch9 Design System (Token, Variant, Slot, Atomic)
+   ========================================================================== */
+.lab79-token-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lab79-token-col {
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lab79-token-tier {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--on-surface-muted);
+}
+
+.lab79-token-code {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--on-surface);
+  word-break: break-all;
+}
+
+.lab79-var-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 112px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.lab79-var-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  border: 1.5px solid transparent;
+  transition: transform 140ms ease, opacity 140ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.lab79-var-btn[data-size="sm"] { font-size: 11.5px; padding: 5px 10px; }
+.lab79-var-btn[data-size="md"] { font-size: 13px; padding: 8px 16px; }
+.lab79-var-btn[data-size="lg"] { font-size: 15px; padding: 11px 22px; }
+
+.lab79-var-btn[data-variant="solid"] {
+  background: var(--cat-accent, var(--primary));
+  border-color: var(--cat-accent, var(--primary));
+  color: var(--cat-on-accent, var(--on-primary));
+}
+
+.lab79-var-btn[data-variant="outline"] {
+  background: transparent;
+  border-color: var(--cat-accent, var(--primary));
+  color: var(--cat-accent, var(--primary));
+}
+
+.lab79-var-btn[data-variant="ghost"] {
+  background: var(--cat-accent-soft, var(--primary-soft));
+  border-color: transparent;
+  color: var(--cat-accent, var(--primary));
+}
+
+.lab79-var-btn[data-state="disabled"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.lab79-var-spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab79-var-spinner {
+    animation: lab79-spin 0.8s linear infinite;
+  }
+}
+
+@keyframes lab79-spin {
+  to { transform: rotate(360deg); }
+}
+
+.lab79-slot-card {
+  max-width: 310px;
+  margin: 0 auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.lab79-slot-zone {
+  padding: 9px 12px;
+  border-bottom: 1px dashed var(--border-subtle);
+  position: relative;
+}
+
+.lab79-slot-zone:last-child {
+  border-bottom: none;
+}
+
+.lab79-slot-tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--cat-accent, var(--primary));
+  background: var(--cat-accent-soft, var(--primary-soft));
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  display: inline-block;
+  margin-bottom: 6px;
+}
+
+.lab79-slot-avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lab79-slot-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--cat-accent);
+  color: var(--cat-on-accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lab79-slot-author {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.lab79-slot-author strong {
+  font-size: 12px;
+  color: var(--on-surface);
+  line-height: 1.25;
+}
+
+.lab79-slot-author span {
+  font-size: 10.5px;
+  color: var(--on-surface-muted);
+}
+
+.lab79-slot-banner {
+  height: 46px;
+  border-radius: var(--radius-xs);
+  background: linear-gradient(135deg, var(--cat-accent) 0%, var(--cat-accent-border) 100%);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  color: var(--cat-on-accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lab79-slot-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-container);
+  border: 1px solid var(--border-subtle);
+}
+
+.lab79-slot-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--on-surface-muted);
+}
+
+.lab79-slot-chart-head strong {
+  color: var(--cat-accent);
+  font-size: 12px;
+}
+
+.lab79-slot-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 36px;
+}
+
+.lab79-slot-bars > span {
+  flex: 1;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--cat-accent);
+}
+
+.lab79-slot-actionbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lab79-slot-icon-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lab79-slot-icon-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-container);
+  color: var(--on-surface-muted);
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lab79-atomic-stage {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lab79-atomic-box {
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  border: 1.5px dashed var(--cat-accent-border, var(--border));
+  background: var(--surface-container);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lab79-atomic-atom {
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.lab79-atomic-atom--accent {
+  background: var(--cat-accent, var(--primary));
+  border-color: var(--cat-accent, var(--primary));
+  color: var(--cat-on-accent, var(--on-primary));
+}
+
+@media (max-width: 639px) {
+  .lab79-track-grid,
+  .lab79-tab-grid,
+  .lab79-sem-preview,
+  .lab79-token-flow,
+  .lab79-ws-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,737 @@
+/* 02-shell-and-theme.js — App Shell, 12-Chapter SNB, Theme Toggle, Card/Table Views */
+(function () {
+  "use strict";
+
+  if (!window.UXDictApp) return;
+
+  var SUN_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<circle cx="12" cy="12" r="5"></circle>' +
+    '<line x1="12" y1="1" x2="12" y2="3"></line>' +
+    '<line x1="12" y1="21" x2="12" y2="23"></line>' +
+    '<line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>' +
+    '<line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>' +
+    '<line x1="1" y1="12" x2="3" y2="12"></line>' +
+    '<line x1="21" y1="12" x2="23" y2="12"></line>' +
+    '<line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>' +
+    '<line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>' +
+    "</svg>";
+
+  var MOON_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>' +
+    "</svg>";
+
+  window.UXDictApp.registerModule("shell", function (app) {
+    var escapeHtml = function (value) {
+      return app.escapeHtml(value);
+    };
+    var renderInlineMarkdown = function (value) {
+      return app.renderInlineMarkdown(value);
+    };
+    var shellEl = document.getElementById("app");
+    var headerStatsEl = document.getElementById("header-stats");
+    var desktopSnbToggle = document.getElementById("desktop-snb-toggle");
+    var mobileSnbBtn = document.getElementById("mobile-snb-btn");
+    var mobileSnbClose = document.getElementById("mobile-snb-close");
+    var snbEl = document.getElementById("snb");
+    var snbScrim = document.getElementById("snb-scrim");
+    var snbNav = document.getElementById("snb-nav");
+    var themeToggleBtn = document.getElementById("theme-toggle");
+    var themeToggleIcon = document.getElementById("theme-toggle-icon");
+    var themeToggleLabel = document.getElementById("theme-toggle-label");
+    var stagePillsEl = document.getElementById("stage-pills");
+    var stageBriefEl = document.getElementById("stage-brief");
+    var searchInput = document.getElementById("inline-search");
+    var searchClearBtn = document.getElementById("inline-search-clear");
+    var statusFiltersEl = document.getElementById("status-filters");
+    var labFilterBtn = document.getElementById("lab-filter-btn");
+    var labFilterCountEl = document.getElementById("lab-filter-count");
+    var viewToggleEl = document.querySelector("[data-view-toggle]");
+    var resultsCountEl = document.getElementById("results-count");
+    var metaResetBtn = document.getElementById("meta-reset-btn");
+    var termListEl = document.getElementById("term-list");
+    var emptyStateEl = document.getElementById("empty-state");
+    var emptyResetBtn = document.getElementById("empty-reset-btn");
+
+    if (!shellEl || !termListEl) return;
+
+    var chapterTitleMap = {};
+    var chapters = (app.data && app.data.chapters) || [];
+    for (var i = 0; i < chapters.length; i += 1) {
+      chapterTitleMap[chapters[i].id] = chapters[i].title;
+    }
+
+    var stageMap = {};
+    var stages = (app.data && app.data.stages) || [];
+    for (var s = 0; s < stages.length; s += 1) {
+      stageMap[stages[s].id] = stages[s];
+    }
+
+    /* 1. Header Audit Stats */
+    function renderHeaderStats() {
+      if (!headerStatsEl || !app.data || !app.data.meta) return;
+      var meta = app.data.meta;
+      var stats = meta.audit_stats || {};
+      headerStatsEl.innerHTML =
+        "<span><strong>" + escapeHtml(meta.term_count) + "</strong> 용어</span>" +
+        '<span class="header-stats-sep" aria-hidden="true">·</span>' +
+        "<span><strong>" + escapeHtml(stats.Corrected) + "</strong> 교정</span>" +
+        '<span class="header-stats-sep" aria-hidden="true">·</span>' +
+        "<span><strong>" + escapeHtml(stats.unique_sources) + "</strong> 출처</span>";
+    }
+
+    /* 2. Theme Toggle & OS Preference Sync */
+    function syncThemeUI() {
+      if (!themeToggleBtn) return;
+      var effective = app.getEffectiveTheme(app.state.theme);
+      var isDark = effective === "dark";
+      if (themeToggleIcon) {
+        themeToggleIcon.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+      }
+      if (themeToggleLabel) {
+        themeToggleLabel.textContent = isDark ? "라이트" : "다크";
+      }
+      themeToggleBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+      themeToggleBtn.setAttribute(
+        "aria-label",
+        isDark ? "라이트 모드로 전환" : "다크 모드로 전환"
+      );
+      themeToggleBtn.setAttribute(
+        "title",
+        isDark ? "라이트 모드로 전환" : "다크 모드로 전환"
+      );
+    }
+
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener("click", function () {
+        var effective = app.getEffectiveTheme(app.state.theme);
+        app.setState({ theme: effective === "dark" ? "light" : "dark" });
+      });
+    }
+
+    if (typeof window.matchMedia === "function") {
+      var darkMq = window.matchMedia("(prefers-color-scheme: dark)");
+      var onSystemThemeChange = function () {
+        if (app.state.theme === "system") {
+          syncThemeUI();
+        }
+      };
+      if (typeof darkMq.addEventListener === "function") {
+        darkMq.addEventListener("change", onSystemThemeChange);
+      } else if (typeof darkMq.addListener === "function") {
+        darkMq.addListener(onSystemThemeChange);
+      }
+    }
+
+    /* 3. Desktop SNB Collapse & Mobile/Tablet Slide-Over Drawer (<= 1024px) */
+    var DRAWER_BREAKPOINT = 1024;
+    var isMobileDrawerOpen = false;
+
+    function isDrawerViewport() {
+      return window.innerWidth <= DRAWER_BREAKPOINT;
+    }
+
+    function syncMobileDrawerAria(open) {
+      if (!snbEl) return;
+      if (open && isDrawerViewport()) {
+        snbEl.setAttribute("role", "dialog");
+        snbEl.setAttribute("aria-modal", "true");
+      } else {
+        snbEl.removeAttribute("role");
+        snbEl.removeAttribute("aria-modal");
+      }
+    }
+
+    function setMobileDrawer(open) {
+      var isMobile = isDrawerViewport();
+      var nextOpen = Boolean(open) && isMobile;
+      var wasOpen = isMobileDrawerOpen;
+      isMobileDrawerOpen = nextOpen;
+      shellEl.setAttribute("data-snb-mobile-open", isMobileDrawerOpen ? "true" : "false");
+      if (snbScrim) {
+        snbScrim.hidden = !isMobileDrawerOpen;
+      }
+      if (mobileSnbBtn) {
+        mobileSnbBtn.setAttribute("aria-expanded", isMobileDrawerOpen ? "true" : "false");
+      }
+      syncMobileDrawerAria(isMobileDrawerOpen);
+
+      if (isMobileDrawerOpen && snbEl) {
+        if (mobileSnbClose) {
+          mobileSnbClose.focus();
+        } else if (snbNav) {
+          var firstNavItem = snbNav.querySelector(".snb-item");
+          if (firstNavItem) firstNavItem.focus();
+        }
+      } else if (wasOpen && !isMobileDrawerOpen && mobileSnbBtn && isMobile) {
+        mobileSnbBtn.focus();
+      }
+    }
+
+    if (desktopSnbToggle) {
+      desktopSnbToggle.addEventListener("click", function () {
+        var collapsed = shellEl.getAttribute("data-snb-collapsed") === "true";
+        var nextCollapsed = !collapsed;
+        shellEl.setAttribute("data-snb-collapsed", nextCollapsed ? "true" : "false");
+        desktopSnbToggle.setAttribute("aria-expanded", nextCollapsed ? "false" : "true");
+      });
+    }
+
+    if (mobileSnbBtn) {
+      mobileSnbBtn.addEventListener("click", function () {
+        setMobileDrawer(!isMobileDrawerOpen);
+      });
+    }
+
+    if (mobileSnbClose) {
+      mobileSnbClose.addEventListener("click", function () {
+        setMobileDrawer(false);
+      });
+    }
+
+    if (snbScrim) {
+      snbScrim.addEventListener("click", function () {
+        setMobileDrawer(false);
+      });
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (!isMobileDrawerOpen || !isDrawerViewport()) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMobileDrawer(false);
+        return;
+      }
+      if (event.key === "Tab" && snbEl) {
+        app.trapFocus(snbEl, event);
+      }
+    });
+
+    window.addEventListener("resize", function () {
+      if (!isDrawerViewport()) {
+        if (isMobileDrawerOpen) {
+          setMobileDrawer(false);
+        } else {
+          syncMobileDrawerAria(false);
+        }
+      }
+    });
+
+    /* 4. Render 12-Chapter SNB */
+    function renderSnb() {
+      if (!snbNav) return;
+      var totalCount = (app.data && app.data.meta && app.data.meta.term_count) || 0;
+      var selected = app.state.selectedChapter;
+
+      var itemsHtml =
+        '<button type="button" class="snb-item' +
+        (selected === null ? " is-active" : "") +
+        '" data-chapter="all"' +
+        (selected === null ? ' aria-current="page"' : "") +
+        ">" +
+        '<span class="snb-item-label">' +
+        '<span class="snb-item-num">ALL</span>' +
+        '<span class="snb-item-title">전체 12개 장</span>' +
+        "</span>" +
+        '<span class="snb-item-count">' + escapeHtml(totalCount) + "</span>" +
+        "</button>" +
+        '<div class="snb-divider" role="separator"></div>';
+
+      for (var c = 0; c < chapters.length; c += 1) {
+        var ch = chapters[c];
+        var active = selected === ch.id;
+        var numStr = ch.id < 10 ? "0" + ch.id : String(ch.id);
+        var chMeta =
+          window.UXDictVisuals && typeof window.UXDictVisuals.getChapterMeta === "function"
+            ? window.UXDictVisuals.getChapterMeta(ch.id)
+            : null;
+        var catAttr = chMeta && chMeta.category ? ' data-category="' + escapeHtml(chMeta.category) + '"' : "";
+        var iconHtml =
+          chMeta && chMeta.iconSvg
+            ? '<span class="snb-ch-icon" aria-hidden="true">' + chMeta.iconSvg + "</span>"
+            : "";
+        itemsHtml +=
+          '<button type="button" class="snb-item' +
+          (active ? " is-active" : "") +
+          '" data-chapter="' + escapeHtml(ch.id) + '"' +
+          catAttr +
+          (active ? ' aria-current="page"' : "") +
+          ' title="' + escapeHtml(ch.id + "장. " + ch.title) + '">' +
+          '<span class="snb-item-label">' +
+          iconHtml +
+          '<span class="snb-item-num">' + numStr + "</span>" +
+          '<span class="snb-item-title">' + escapeHtml(ch.title) + "</span>" +
+          "</span>" +
+          '<span class="snb-item-count">' + escapeHtml(ch.count) + "</span>" +
+          "</button>";
+      }
+
+      snbNav.innerHTML = itemsHtml;
+    }
+
+    if (snbNav) {
+      snbNav.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-chapter]");
+        if (!btn) return;
+        var raw = btn.getAttribute("data-chapter");
+        var nextChapter = raw === "all" ? null : parseInt(raw, 10);
+        if (isNaN(nextChapter)) nextChapter = null;
+        app.setState({ selectedChapter: nextChapter });
+        if (isMobileDrawerOpen) {
+          setMobileDrawer(false);
+        }
+      });
+    }
+
+    /* 5. Render 6-Stage HUD Pills & Active Stage Brief */
+    var STAGE_SHORT_KEYWORDS = {
+      1: "문제",
+      2: "흐름",
+      3: "뼈대",
+      4: "토큰",
+      5: "스펙",
+      6: "구현"
+    };
+
+    function stripInlineMarkdownForAttr(text) {
+      return String(text || "")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/\*\*([^*]+?)\*\*/g, "$1")
+        .replace(/\*([^*]+?)\*/g, "$1")
+        .trim();
+    }
+
+    function renderStages() {
+      if (!stagePillsEl) return;
+      var selectedStage = app.state.selectedStage;
+
+      var html =
+        '<button type="button" class="stage-pill' +
+        (selectedStage === null ? " is-active" : "") +
+        '" data-stage="all" aria-pressed="' +
+        (selectedStage === null ? "true" : "false") +
+        '" title="전체 개발 단계 보기">전체 단계</button>';
+
+      for (var idx = 0; idx < stages.length; idx += 1) {
+        var st = stages[idx];
+        var isActive = selectedStage === st.id;
+        var keyword = STAGE_SHORT_KEYWORDS[st.id] || st.title.replace(/^\d+단계\.\s*/, "");
+        var fullTitleText = stripInlineMarkdownForAttr(st.title);
+        var fullSummaryText = stripInlineMarkdownForAttr(st.summary);
+        var tooltipText = fullSummaryText ? fullTitleText + " — " + fullSummaryText : fullTitleText;
+        html +=
+          '<button type="button" class="stage-pill' +
+          (isActive ? " is-active" : "") +
+          '" data-stage="' + escapeHtml(st.id) + '"' +
+          ' aria-pressed="' + (isActive ? "true" : "false") + '"' +
+          ' title="' + escapeHtml(tooltipText) + '">' +
+          '<span class="stage-pill-num">' + escapeHtml(st.id) + "</span>" +
+          '<span class="stage-pill-sep" aria-hidden="true">·</span>' +
+          "<span>" + escapeHtml(keyword) + "</span>" +
+          "</button>";
+      }
+      stagePillsEl.innerHTML = html;
+
+      if (stageBriefEl) {
+        if (selectedStage !== null && stageMap[selectedStage]) {
+          var activeSt = stageMap[selectedStage];
+          var chLabels = (activeSt.chapters || [])
+            .map(function (chId) {
+              return chId + "장";
+            })
+            .join(" · ");
+          stageBriefEl.hidden = false;
+          stageBriefEl.innerHTML =
+            '<div class="stage-brief-top">' +
+            '<h2 class="stage-brief-title">' + renderInlineMarkdown(activeSt.title) + "</h2>" +
+            '<span class="stage-brief-chapters">참조 장: ' + escapeHtml(chLabels) + "</span>" +
+            "</div>" +
+            '<p class="stage-brief-summary">' + renderInlineMarkdown(activeSt.summary) + "</p>";
+        } else {
+          stageBriefEl.hidden = true;
+          stageBriefEl.innerHTML = "";
+        }
+      }
+    }
+
+    if (stagePillsEl) {
+      stagePillsEl.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-stage]");
+        if (!btn) return;
+        var raw = btn.getAttribute("data-stage");
+        if (raw === "all") {
+          app.setState({ selectedStage: null });
+          return;
+        }
+        var stageId = parseInt(raw, 10);
+        if (isNaN(stageId)) return;
+        app.setState({
+          selectedStage: app.state.selectedStage === stageId ? null : stageId
+        });
+      });
+    }
+
+    /* 6. Inline Search, Status Filter, Segmented View Toggle */
+    var searchTimer = null;
+    if (searchInput) {
+      searchInput.addEventListener("input", function () {
+        var val = searchInput.value;
+        if (searchClearBtn) searchClearBtn.hidden = !val;
+        if (searchTimer) window.clearTimeout(searchTimer);
+        searchTimer = window.setTimeout(function () {
+          app.setState({ searchQuery: val });
+        }, 120);
+      });
+    }
+
+    if (searchClearBtn && searchInput) {
+      searchClearBtn.addEventListener("click", function () {
+        searchInput.value = "";
+        searchClearBtn.hidden = true;
+        app.setState({ searchQuery: "" });
+        searchInput.focus();
+      });
+    }
+
+    if (statusFiltersEl) {
+      statusFiltersEl.addEventListener("click", function (event) {
+        var labBtn = event.target.closest("[data-lab-filter]");
+        if (labBtn) {
+          app.setState({ onlyLabs: !app.state.onlyLabs });
+          return;
+        }
+        var btn = event.target.closest("[data-status-filter]");
+        if (!btn) return;
+        var nextStatus = btn.getAttribute("data-status-filter") || "all";
+        app.setState({ selectedStatus: nextStatus });
+      });
+    }
+
+    if (viewToggleEl) {
+      viewToggleEl.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-view-mode]");
+        if (!btn) return;
+        var mode = btn.getAttribute("data-view-mode");
+        if (mode === "card" || mode === "focus" || mode === "table") {
+          app.setState({ viewMode: mode });
+        }
+      });
+    }
+
+    function syncHudControls() {
+      if (searchInput && searchInput.value !== app.state.searchQuery) {
+        searchInput.value = app.state.searchQuery || "";
+      }
+      if (searchClearBtn) {
+        searchClearBtn.hidden = !(app.state.searchQuery && app.state.searchQuery.length > 0);
+      }
+
+      if (statusFiltersEl) {
+        var statusBtns = statusFiltersEl.querySelectorAll("[data-status-filter]");
+        for (var j = 0; j < statusBtns.length; j += 1) {
+          var sVal = statusBtns[j].getAttribute("data-status-filter");
+          var sActive = sVal === app.state.selectedStatus;
+          statusBtns[j].classList.toggle("is-active", sActive);
+          statusBtns[j].setAttribute("aria-pressed", sActive ? "true" : "false");
+        }
+      }
+
+      if (labFilterBtn) {
+        var labActive = Boolean(app.state.onlyLabs);
+        labFilterBtn.classList.toggle("is-active", labActive);
+        labFilterBtn.setAttribute("aria-pressed", labActive ? "true" : "false");
+      }
+      if (labFilterCountEl) {
+        var labCount =
+          window.UXDictVisuals && typeof window.UXDictVisuals.getLiveDemoIds === "function"
+            ? window.UXDictVisuals.getLiveDemoIds().length
+            : 0;
+        labFilterCountEl.textContent = labCount > 0 ? String(labCount) : "";
+      }
+
+      if (viewToggleEl) {
+        var viewBtns = viewToggleEl.querySelectorAll("[data-view-mode]");
+        for (var v = 0; v < viewBtns.length; v += 1) {
+          var vVal = viewBtns[v].getAttribute("data-view-mode");
+          var vActive = vVal === app.state.viewMode;
+          viewBtns[v].classList.toggle("is-active", vActive);
+          viewBtns[v].setAttribute("aria-pressed", vActive ? "true" : "false");
+        }
+      }
+    }
+
+    /* 7. Render Card Grid / Data Table + Empty State */
+    function isFiltered() {
+      var st = app.state;
+      return (
+        st.selectedChapter !== null ||
+        st.selectedStage !== null ||
+        st.selectedStatus !== "all" ||
+        Boolean(st.onlyLabs) ||
+        Boolean((st.searchQuery || "").trim())
+      );
+    }
+
+    function renderBadge(status) {
+      if (status === "Corrected") {
+        return '<span class="status-badge status-badge--corrected">Corrected</span>';
+      }
+      return '<span class="status-badge status-badge--verified">Verified</span>';
+    }
+
+    function getChapterMeta(chapterId) {
+      if (window.UXDictVisuals && typeof window.UXDictVisuals.getChapterMeta === "function") {
+        return window.UXDictVisuals.getChapterMeta(chapterId);
+      }
+      return null;
+    }
+
+    function stripCardAuditNotes(desc) {
+      return String(desc || "")
+        .replace(/(?:\s*\*\([^)]*\)\*\s*)+$/g, "")
+        .trim();
+    }
+
+    function renderChapterPill(chapterId, extraClass) {
+      var meta = getChapterMeta(chapterId);
+      var catAttr = meta && meta.category ? ' data-category="' + escapeHtml(meta.category) + '"' : "";
+      var iconHtml =
+        meta && meta.iconSvg
+          ? '<span class="chapter-pill-icon" aria-hidden="true">' + meta.iconSvg + "</span>"
+          : "";
+      var shortLabel = meta && meta.label ? chapterId + "장 · " + meta.label : chapterId + "장";
+      var fullTitle = chapterTitleMap[chapterId] ? chapterId + "장. " + chapterTitleMap[chapterId] : shortLabel;
+      var cls = extraClass ? "chapter-pill " + extraClass : "chapter-pill";
+      return (
+        '<span class="' + cls + '"' + catAttr + ' title="' + escapeHtml(fullTitle) + '">' +
+        iconHtml +
+        '<span class="chapter-pill-text">' + escapeHtml(shortLabel) + "</span>" +
+        "</span>"
+      );
+    }
+
+    function renderStatusDot(status) {
+      if (status === "Corrected") {
+        return (
+          '<span class="status-dot status-dot--corrected" role="img" ' +
+          'title="검수 보정 완료 (Corrected)" aria-label="검수 보정 완료 (Corrected)"></span>'
+        );
+      }
+      return (
+        '<span class="status-dot status-dot--verified" role="img" ' +
+        'title="1차 출처 검증 완료 (Verified)" aria-label="1차 출처 검증 완료 (Verified)"></span>'
+      );
+    }
+
+    function renderStageTags(entryStages) {
+      if (!entryStages || !entryStages.length) return "";
+      return entryStages
+        .map(function (stId) {
+          return '<span class="meta-tag meta-tag--stage">' + escapeHtml(stId) + "단계</span>";
+        })
+        .join("");
+    }
+
+    function renderResults() {
+      var entries = app.getFilteredEntries();
+      var total = (app.data && app.data.meta && app.data.meta.term_count) || 0;
+      var basketSet = {};
+      var basket = app.state.promptBasket || [];
+      for (var b = 0; b < basket.length; b += 1) {
+        basketSet[basket[b]] = true;
+      }
+
+      if (resultsCountEl) {
+        var parts = ["총 <strong>" + escapeHtml(entries.length) + "</strong> / " + escapeHtml(total) + "개 용어"];
+        if (app.state.selectedChapter !== null) {
+          parts.push(escapeHtml(app.state.selectedChapter + "장 " + (chapterTitleMap[app.state.selectedChapter] || "")));
+        }
+        if (app.state.selectedStage !== null) {
+          parts.push(escapeHtml(app.state.selectedStage + "단계"));
+        }
+        if (app.state.selectedStatus !== "all") {
+          parts.push(escapeHtml(app.state.selectedStatus));
+        }
+        if (app.state.onlyLabs) {
+          parts.push("랩만 보기");
+        }
+        resultsCountEl.innerHTML = parts.join(" · ");
+      }
+
+      if (metaResetBtn) {
+        metaResetBtn.hidden = !isFiltered();
+      }
+
+      var viewMode =
+        app.state.viewMode === "table"
+          ? "table"
+          : app.state.viewMode === "focus"
+          ? "focus"
+          : "card";
+      termListEl.setAttribute("data-view", viewMode);
+
+      if (entries.length === 0) {
+        termListEl.innerHTML = "";
+        termListEl.hidden = true;
+        if (emptyStateEl) emptyStateEl.hidden = false;
+        return;
+      }
+
+      termListEl.hidden = false;
+      if (emptyStateEl) emptyStateEl.hidden = true;
+
+      var activeId = app.state.activeTermId;
+
+      if (viewMode === "table") {
+        var rowsHtml = entries
+          .map(function (entry) {
+            var inBasket = Boolean(basketSet[entry.id]);
+            var isActive = activeId === entry.id;
+            var chMeta = getChapterMeta(entry.chapter);
+            var catAttr = chMeta && chMeta.category ? ' data-category="' + escapeHtml(chMeta.category) + '"' : "";
+            return (
+              '<tr data-term-id="' + escapeHtml(entry.id) + '"' + catAttr + ' data-active="' + (isActive ? "true" : "false") + '">' +
+              '<td><button type="button" class="term-title-btn" data-action="open-inspector" data-term-id="' +
+              escapeHtml(entry.id) + '">' + escapeHtml(entry.term) + "</button></td>" +
+              "<td>" + renderChapterPill(entry.chapter, "chapter-pill--table") + "</td>" +
+              "<td>" + renderBadge(entry.status) + "</td>" +
+              '<td><div class="term-table-desc">' + renderInlineMarkdown(entry.description) + "</div></td>" +
+              '<td><div class="term-tags">' + renderStageTags(entry.stages) + "</div></td>" +
+              '<td><button type="button" class="basket-btn" data-action="toggle-basket" data-term-id="' +
+              escapeHtml(entry.id) + '" aria-pressed="' + (inBasket ? "true" : "false") + '">' +
+              (inBasket ? "✓ 담김" : "+ 담기") +
+              "</button></td>" +
+              "</tr>"
+            );
+          })
+          .join("");
+
+        termListEl.innerHTML =
+          '<div class="term-table-wrap">' +
+          '<table class="term-table">' +
+          "<thead><tr>" +
+          '<th scope="col">용어</th>' +
+          '<th scope="col">장</th>' +
+          '<th scope="col">검수</th>' +
+          '<th scope="col">설명</th>' +
+          '<th scope="col">개발 단계</th>' +
+          '<th scope="col">프롬프트</th>' +
+          "</tr></thead>" +
+          "<tbody>" + rowsHtml + "</tbody>" +
+          "</table></div>";
+        return;
+      }
+
+      var hasVisualRenderer =
+        window.UXDictVisuals && typeof window.UXDictVisuals.renderCardVisual === "function";
+      var hasLiveDemoCheck =
+        window.UXDictVisuals && typeof window.UXDictVisuals.hasLiveDemo === "function";
+      var hasMotionPreviewCheck =
+        window.UXDictVisuals && typeof window.UXDictVisuals.getMotionPreviewClass === "function";
+
+      var cardsHtml = entries
+        .map(function (entry) {
+          var inBasket = Boolean(basketSet[entry.id]);
+          var isActive = activeId === entry.id;
+          var chMeta = getChapterMeta(entry.chapter);
+          var catAttr = chMeta && chMeta.category ? ' data-category="' + escapeHtml(chMeta.category) + '"' : "";
+          var visualSvg = hasVisualRenderer ? window.UXDictVisuals.renderCardVisual(entry) : "";
+          var isMiniUi = visualSvg.indexOf("data-mini-ui") !== -1;
+          var isLive = hasLiveDemoCheck && window.UXDictVisuals.hasLiveDemo(entry.id);
+          var motionClass = hasMotionPreviewCheck ? window.UXDictVisuals.getMotionPreviewClass(entry.id) : "";
+          var motionAttr = motionClass ? ' data-motion-preview="' + escapeHtml(motionClass) + '"' : "";
+          var badgeInlineCls = isMiniUi ? " card-live-badge--inline" : "";
+          var liveBadgeHtml = "";
+          if (isLive && motionClass) {
+            liveBadgeHtml =
+              '<span class="card-live-badge card-live-badge--motion' + badgeInlineCls + '" title="호버 모션 프리뷰 및 인터랙티브 랩 포함" aria-label="모션 프리뷰 및 인터랙티브 랩 지원">▶ LIVE</span>';
+          } else if (isLive) {
+            liveBadgeHtml =
+              '<span class="card-live-badge' + badgeInlineCls + '" title="인터랙티브 랩 포함" aria-label="인터랙티브 랩 지원">LIVE</span>';
+          } else if (motionClass) {
+            liveBadgeHtml =
+              '<span class="card-live-badge card-live-badge--motion' + badgeInlineCls + '" title="호버 모션 프리뷰 지원" aria-label="호버 모션 프리뷰 지원">▶ MOTION</span>';
+          }
+          var stageLiveBadgeHtml = isMiniUi ? "" : liveBadgeHtml;
+          var footerLiveBadgeHtml = isMiniUi ? liveBadgeHtml : "";
+          var cardSummary = stripCardAuditNotes(entry.description);
+          return (
+            '<article class="term-card" data-term-id="' + escapeHtml(entry.id) + '"' + catAttr + ' data-active="' + (isActive ? "true" : "false") + '">' +
+            '<div class="term-card-visual" data-visual-stage="' + escapeHtml(entry.id) + '"' + catAttr + motionAttr + ">" +
+            visualSvg +
+            stageLiveBadgeHtml +
+            "</div>" +
+            '<div class="term-card-body">' +
+            '<button type="button" class="term-title-btn" data-action="open-inspector" data-term-id="' +
+            escapeHtml(entry.id) + '">' + escapeHtml(entry.term) + "</button>" +
+            '<p class="term-card-desc">' + renderInlineMarkdown(cardSummary) + "</p>" +
+            "</div>" +
+            '<div class="term-card-footer">' +
+            '<div class="term-card-footer-meta">' +
+            renderChapterPill(entry.chapter) +
+            renderStatusDot(entry.status) +
+            footerLiveBadgeHtml +
+            "</div>" +
+            '<button type="button" class="basket-btn" data-action="toggle-basket" data-term-id="' +
+            escapeHtml(entry.id) + '" aria-pressed="' + (inBasket ? "true" : "false") + '">' +
+            (inBasket ? "✓ 담김" : "+ 담기") +
+            "</button>" +
+            "</div>" +
+            "</article>"
+          );
+        })
+        .join("");
+
+      termListEl.innerHTML = cardsHtml;
+    }
+
+    /* Event delegation for cards & table rows */
+    termListEl.addEventListener("click", function (event) {
+      var miniAct = event.target.closest("[data-mini-act]");
+      if (miniAct) {
+        event.stopPropagation();
+        return;
+      }
+
+      var basketBtn = event.target.closest('[data-action="toggle-basket"]');
+      if (basketBtn) {
+        event.stopPropagation();
+        var bId = basketBtn.getAttribute("data-term-id");
+        if (bId) app.toggleBasket(bId);
+        return;
+      }
+
+      var trigger = event.target.closest("[data-term-id]");
+      if (trigger) {
+        var termId = trigger.getAttribute("data-term-id");
+        if (termId) {
+          app.setState({ activeTermId: termId });
+        }
+      }
+    });
+
+    function handleReset() {
+      app.resetFilters();
+    }
+
+    if (metaResetBtn) metaResetBtn.addEventListener("click", handleReset);
+    if (emptyResetBtn) emptyResetBtn.addEventListener("click", handleReset);
+
+    /* Reactive Store Subscription */
+    function renderAll() {
+      syncThemeUI();
+      renderSnb();
+      renderStages();
+      syncHudControls();
+      renderResults();
+    }
+
+    app.subscribe(function () {
+      renderAll();
+    });
+
+    renderHeaderStats();
+    renderAll();
+  });
+})();

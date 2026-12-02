@@ -1,0 +1,133 @@
+/* 15-polish-svg-and-chrome.css — SVG pathLength="1" Stroke Draw-On & Restrained Frontend Chrome Polish */
+
+/* ==========================================================================
+   1. SVG Stroke Draw-On (pathLength="1", gated by prefers-reduced-motion)
+   ========================================================================== */
+
+.uxlab {
+  --ux-curve-dur: 720ms;
+}
+
+.uxlab[data-lab-speed="0.25x"] {
+  --ux-curve-dur: 2880ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ux-svg-draw-on {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* 14 Core Flow/Curve/Cycle Card Diagrams: crisp static by default, draw-on on hover/focus */
+  .term-card:hover .ux-draw-path,
+  .term-card:focus-within .ux-draw-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: ux-svg-draw-on 680ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--ux-draw-idx, 0) * 85ms) both;
+  }
+
+  /* Inspector enlarged static diagram draws on smoothly once when opened */
+  .inspector-visual-slot [data-visual-stage] .ux-draw-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: ux-svg-draw-on 760ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--ux-draw-idx, 0) * 90ms) both;
+  }
+
+  /* Inspector Lab Curve SVGs (.uxlab-curve-path): draw-on on mount, preset change & replay */
+  .uxlab .uxlab-curve-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: ux-svg-draw-on var(--ux-curve-dur, 720ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+
+/* ==========================================================================
+   2. Inspector Chrome Restraint — Eliminate Duplicate Lab Badge Clutter
+   ========================================================================== */
+
+[data-live-playground] .live-pg-body .uxlab-toolbar .uxlab-kind-badge {
+  display: none;
+}
+
+[data-live-playground] .live-pg-body .uxlab-toolbar:not(:has(.uxlab-reduced-badge)):not(:has(.uxlab-time-controls)) {
+  display: none;
+}
+
+/* ==========================================================================
+   3. Restrain ALL-CAPS & Visual Noise for Calmer Typographic Hierarchy
+   ========================================================================== */
+
+.snb-heading,
+.cmdk-group-label,
+.inspector-section-label {
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+
+.term-card {
+  border-color: var(--border-subtle);
+}
+
+.filter-pill,
+.stage-pill {
+  border-color: var(--border-subtle);
+}
+
+/* ==========================================================================
+   4. Inspector Typography & Reading Measure (<= 72ch, comfortable line-height)
+   ========================================================================== */
+
+.inspector-desc,
+.inspector-diff-text,
+.inspector-audit-note-text {
+  max-width: 72ch;
+  line-height: 1.65;
+}
+
+/* ==========================================================================
+   5. Active Stage HUD & Filter Anchor (Composite-Only Elevated Indicator)
+   ========================================================================== */
+
+.stage-pill,
+#lab-filter-btn {
+  position: relative;
+}
+
+.stage-pill::after,
+#lab-filter-btn::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+  opacity: 0;
+  transform: scaleX(0.35);
+  transform-origin: center;
+  pointer-events: none;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease;
+}
+
+.stage-pill.is-active {
+  border-color: var(--primary);
+}
+
+.stage-pill.is-active::after {
+  opacity: 0.9;
+  transform: scaleX(1);
+}
+
+#lab-filter-btn[aria-pressed="true"] {
+  border-color: var(--primary);
+}
+
+#lab-filter-btn[aria-pressed="true"]::after {
+  opacity: 0.85;
+  transform: scaleX(1);
+}

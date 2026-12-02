@@ -1,0 +1,859 @@
+/* 07-demos-ch1-5.css — Active Interactive Lab Styles for Chapters 1–4 (legacy Ch5 demo CSS removed) */
+
+/* Shared helpers for Ch 1-4 labs */
+.demo15-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.demo15-row--between {
+  justify-content: space-between;
+}
+
+.demo15-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-container);
+  border: 1px solid var(--border-subtle);
+  color: var(--on-surface-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   1. HUD & 4-Quadrant Game UI Matrix (ch03-01..05)
+   ========================================================================== */
+
+.demo15-hud-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.demo15-hud-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+  color: var(--on-surface);
+  text-align: left;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.demo15-hud-cell:hover {
+  background: var(--surface-hover);
+  border-color: var(--cat-accent-border);
+}
+
+.demo15-hud-cell[aria-pressed="true"] {
+  background: var(--cat-accent-soft);
+  border-color: var(--cat-accent);
+  box-shadow: inset 0 0 0 1px var(--cat-accent);
+}
+
+.demo15-hud-cell:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.demo15-hud-cell-title {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--on-surface);
+}
+
+.demo15-hud-cell[aria-pressed="true"] .demo15-hud-cell-title {
+  color: var(--cat-accent);
+}
+
+.demo15-hud-cell-axes {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--on-surface-muted);
+}
+
+.demo15-hud-viewport {
+  position: relative;
+  height: 124px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(circle at 50% 62%, var(--cat-accent-soft) 0%, transparent 62%),
+    linear-gradient(180deg, var(--surface-container) 0%, var(--surface) 100%);
+  overflow: hidden;
+}
+
+.demo15-hud-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  border-top: 1px dashed var(--border-subtle);
+  background: var(--surface-hover);
+  opacity: 0.65;
+}
+
+.demo15-hud-actor {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  width: 34px;
+  height: 44px;
+  border-radius: 10px 10px 6px 6px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-elevated);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.demo15-hud-actor-head {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--on-surface-muted);
+  opacity: 0.45;
+}
+
+.demo15-hud-actor-pack {
+  width: 18px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: var(--surface-container);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.demo15-hud-diegetic-bar {
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--cat-accent);
+  box-shadow: 0 0 6px var(--cat-accent);
+}
+
+.demo15-hud-nondiegetic-tl {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 7px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--cat-accent-border);
+  background: var(--surface-elevated);
+}
+
+.demo15-hud-hp-track {
+  width: 66px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.demo15-hud-hp-fill {
+  width: 72%;
+  height: 100%;
+  background: var(--cat-accent);
+}
+
+.demo15-hud-nondiegetic-tr {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 7px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--cat-accent-border);
+  background: var(--surface-elevated);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--cat-accent);
+}
+
+.demo15-hud-spatial-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 76px;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--cat-accent);
+  background: var(--surface-elevated);
+  color: var(--cat-accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: var(--shadow-xs);
+}
+
+.demo15-hud-spatial-tag::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--cat-accent);
+}
+
+.demo15-hud-meta-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 34px 12px rgba(220, 38, 38, 0.42);
+  border: 2px solid var(--danger);
+  border-radius: var(--radius-sm);
+}
+
+.demo15-hud-meta-badge {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   2. Modal / Dialog & Alert Dialog (ch03-06, ch03-07)
+   ========================================================================== */
+
+.demo15-frame {
+  position: relative;
+  min-height: 148px;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.demo15-frame-bg {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.demo15-skeleton-bar {
+  height: 10px;
+  border-radius: var(--radius-xs);
+  background: var(--border-subtle);
+}
+
+.demo15-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3);
+  z-index: 4;
+}
+
+.demo15-modal-card {
+  width: 100%;
+  max-width: 264px;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.demo15-modal-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--on-surface);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.demo15-modal-desc {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--on-surface-muted);
+  line-height: 1.45;
+}
+
+.demo15-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   3. Drawer / Side Sheet & Bottom Sheet (ch03-08, ch03-09)
+   ========================================================================== */
+
+.demo15-sheet-frame {
+  position: relative;
+  height: 156px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  overflow: hidden;
+  padding: var(--space-3);
+}
+
+.demo15-sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-base);
+  z-index: 2;
+}
+
+.demo15-sheet-scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.demo15-drawer-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 168px;
+  background: var(--surface-elevated);
+  border-left: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transform: translateX(104%);
+  transition: transform var(--transition-base);
+  z-index: 3;
+}
+
+.demo15-drawer-panel.is-open {
+  transform: translateX(0);
+}
+
+.demo15-bottom-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 106px;
+  background: var(--surface-elevated);
+  border-top: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  box-shadow: var(--shadow-md);
+  padding: 8px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transform: translateY(104%);
+  transition: transform var(--transition-base);
+  z-index: 3;
+}
+
+.demo15-bottom-sheet.is-open {
+  transform: translateY(0);
+}
+
+.demo15-grab-handle {
+  width: 32px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--border);
+  margin: 0 auto 2px;
+  opacity: 0.7;
+}
+
+/* ==========================================================================
+   4. Popover / Dropdown & Tooltip (ch03-10, ch03-11)
+   ========================================================================== */
+
+.demo15-overlay-stage {
+  position: relative;
+  min-height: 132px;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.demo15-anchor {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.demo15-popover-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 152px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-md);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.demo15-popover-item {
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--on-surface);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background var(--transition-fast);
+}
+
+.demo15-popover-item:hover {
+  background: var(--cat-accent-soft);
+  color: var(--cat-accent);
+}
+
+.demo15-popover-item:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.demo15-tooltip-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.demo15-tooltip-bubble {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  padding: 5px 9px;
+  border-radius: var(--radius-xs);
+  background: var(--on-surface);
+  color: var(--surface);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+  z-index: 5;
+}
+
+.demo15-tooltip-bubble.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   5. Toast / Snackbar (ch03-12)
+   ========================================================================== */
+
+.demo15-toast-stage {
+  position: relative;
+  min-height: 126px;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.demo15-toast-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-container);
+  font-size: var(--text-xs);
+}
+
+.demo15-snackbar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--on-surface);
+  color: var(--surface);
+  font-size: var(--text-xs);
+  box-shadow: var(--shadow-md);
+  z-index: 4;
+}
+
+.demo15-snackbar-undo {
+  border: none;
+  background: transparent;
+  color: var(--cat-dot, var(--primary));
+  font-weight: 700;
+  font-size: var(--text-xs);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+}
+
+.demo15-snackbar-undo:hover {
+  text-decoration: underline;
+}
+
+.demo15-snackbar-undo:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   6. Button Hierarchy (ch04-02)
+   ========================================================================== */
+
+.demo15-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.demo15-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast);
+}
+
+.demo15-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.demo15-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.demo15-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.demo15-btn--primary {
+  background: var(--cat-accent);
+  color: var(--cat-on-accent);
+}
+
+.demo15-btn--secondary {
+  background: var(--surface-elevated);
+  border-color: var(--cat-accent-border);
+  color: var(--cat-accent);
+}
+
+.demo15-btn--secondary:hover:not(:disabled) {
+  background: var(--cat-accent-soft);
+}
+
+.demo15-btn--ghost {
+  background: transparent;
+  color: var(--on-surface);
+}
+
+.demo15-btn--ghost:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.demo15-btn--destructive {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+/* ==========================================================================
+   7. Checkbox / Radio / Switch (ch04-04)
+   ========================================================================== */
+
+.demo15-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.demo15-control-box {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.demo15-control-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--on-surface-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.demo15-check-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--on-surface);
+  cursor: pointer;
+}
+
+.demo15-check-row input {
+  accent-color: var(--cat-accent);
+  margin: 0;
+}
+
+.demo15-switch-btn {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--border-subtle);
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.demo15-switch-btn[aria-checked="true"] {
+  background: var(--cat-accent);
+  border-color: var(--cat-accent);
+}
+
+.demo15-switch-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.demo15-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--transition-fast);
+}
+
+.demo15-switch-btn[aria-checked="true"] .demo15-switch-thumb {
+  transform: translateX(16px);
+}
+
+/* ==========================================================================
+   8. Segmented Control (ch02-13)
+   ========================================================================== */
+
+.demo15-segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-container);
+}
+
+.demo15-seg-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: var(--surface-elevated);
+  border: 1px solid var(--cat-accent-border);
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--transition-base);
+  pointer-events: none;
+}
+
+.demo15-seg-btn {
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: transparent;
+  padding: 6px 8px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--on-surface-muted);
+  border-radius: calc(var(--radius-sm) - 2px);
+  transition: color var(--transition-fast);
+}
+
+.demo15-seg-btn[aria-selected="true"] {
+  color: var(--cat-accent);
+}
+
+.demo15-seg-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.demo15-seg-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 54px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+}
+
+.demo15-seg-bar {
+  flex: 1;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--cat-accent-soft);
+  border: 1px solid var(--cat-accent-border);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.demo15-seg-bar.is-peak {
+  background: var(--cat-accent);
+  border-color: var(--cat-accent);
+}
+
+/* ==========================================================================
+   9. Accordion / Collapsible (ch04-10)
+   ========================================================================== */
+
+.demo15-accordion {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.demo15-acc-item + .demo15-acc-item {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.demo15-acc-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  color: var(--on-surface);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-align: left;
+}
+
+.demo15-acc-trigger:hover {
+  background: var(--surface-hover);
+}
+
+.demo15-acc-trigger:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.demo15-acc-chevron {
+  font-size: 11px;
+  color: var(--on-surface-muted);
+  transition: transform var(--transition-fast);
+}
+
+.demo15-acc-trigger[aria-expanded="true"] .demo15-acc-chevron {
+  transform: rotate(180deg);
+  color: var(--cat-accent);
+}
+
+.demo15-acc-panel {
+  padding: 0 10px 9px;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--on-surface-muted);
+}
+
+/* ==========================================================================
+   Reduced Motion Accessibility
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .demo15-drawer-panel,
+  .demo15-bottom-sheet,
+  .demo15-sheet-scrim,
+  .demo15-seg-thumb,
+  .demo15-seg-bar,
+  .demo15-switch-thumb,
+  .demo15-tooltip-bubble,
+  .demo15-acc-chevron {
+    transition: none;
+  }
+}

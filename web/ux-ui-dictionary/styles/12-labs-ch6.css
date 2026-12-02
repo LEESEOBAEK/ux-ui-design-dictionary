@@ -1,0 +1,1179 @@
+/* 12-labs-ch6.css — Chapter 6 Layout & Grid Interactive Labs & Calm Hover Motion Previews */
+
+/* ==========================================================================
+   1. Chapter 6 Calm UI Hover/Focus Motion Previews (Strict no-preference)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes lab6-grid-wave {
+    0%, 100% { opacity: 0.22; }
+    50% { opacity: 0.56; }
+  }
+
+  @keyframes lab6-fluid-stretch {
+    0%, 100% { transform: scaleX(1); }
+    50% { transform: scaleX(0.84); }
+  }
+
+  @keyframes lab6-bp-shift {
+    0%, 100% { transform: translateX(0); opacity: 0.85; }
+    50% { transform: translateX(8px); opacity: 1; }
+  }
+
+  @keyframes lab6-mf-step {
+    0%, 100% { opacity: 0.55; transform: translateY(0); }
+    45% { opacity: 1; transform: translateY(-2px); }
+  }
+
+  @keyframes lab6-sticky-scroll {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes lab6-bento-pop {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(0.95); }
+  }
+
+  @keyframes lab6-masonry-drop {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  @keyframes lab6-z-layer-top {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  @keyframes lab6-z-layer-mid {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+
+  /* 6.1 Grid System: staggered column shimmer */
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-grid"] svg rect:nth-of-type(n+4),
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-grid"] svg rect:nth-of-type(n+4) {
+    animation: lab6-grid-wave 1.5s ease-in-out infinite;
+  }
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-grid"] svg rect:nth-of-type(even),
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-grid"] svg rect:nth-of-type(even) {
+    animation-delay: 240ms;
+  }
+
+  /* 6.3 Responsive vs Adaptive: fluid left panel breathes */
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-responsive"] svg rect:nth-of-type(2),
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-responsive"] svg rect:nth-of-type(3),
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-responsive"] svg rect:nth-of-type(4),
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-responsive"] svg rect:nth-of-type(2),
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-responsive"] svg rect:nth-of-type(3),
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-responsive"] svg rect:nth-of-type(4) {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: lab6-fluid-stretch 1.7s ease-in-out infinite;
+  }
+
+  /* 6.4 Breakpoint: threshold lines shift subtly */
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-breakpoint"] svg line,
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-breakpoint"] svg line {
+    animation: lab6-bp-shift 1.6s ease-in-out infinite;
+  }
+
+  /* 6.5 Mobile-First: progressive expansion arrows & screens */
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-mobile-first"] svg path,
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-mobile-first"] svg path {
+    animation: lab6-bp-shift 1.4s ease-in-out infinite;
+  }
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-mobile-first"] svg path:nth-of-type(2),
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-mobile-first"] svg path:nth-of-type(2) {
+    animation-delay: 260ms;
+  }
+
+  /* 6.8 Sticky / Fixed: rows scroll beneath sticky header */
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-sticky"] svg rect:nth-of-type(3),
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-sticky"] svg rect:nth-of-type(4),
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-sticky"] svg rect:nth-of-type(5),
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-sticky"] svg rect:nth-of-type(3),
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-sticky"] svg rect:nth-of-type(4),
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-sticky"] svg rect:nth-of-type(5) {
+    animation: lab6-sticky-scroll 1.6s ease-in-out infinite;
+  }
+
+  /* 6.9 Bento Grid: cells pulse gently in stagger */
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-bento"] svg rect,
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-bento"] svg rect {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lab6-bento-pop 1.6s ease-in-out infinite;
+  }
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-bento"] svg rect:nth-of-type(2n),
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-bento"] svg rect:nth-of-type(2n) {
+    animation-delay: 220ms;
+  }
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-bento"] svg rect:nth-of-type(3n),
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-bento"] svg rect:nth-of-type(3n) {
+    animation-delay: 440ms;
+  }
+
+  /* 6.10 Masonry Grid: variable tiles settle softly */
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-masonry"] svg rect,
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-masonry"] svg rect {
+    animation: lab6-masonry-drop 1.5s ease-in-out infinite;
+  }
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-masonry"] svg rect:nth-of-type(odd),
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-masonry"] svg rect:nth-of-type(odd) {
+    animation-delay: 260ms;
+  }
+
+  /* 6.12 Z-index / Stacking Context: isometric layers separate along Z */
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-zindex"] svg polygon:nth-of-type(4),
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-zindex"] svg polygon:nth-of-type(4) {
+    animation: lab6-z-layer-top 1.5s ease-in-out infinite;
+  }
+  .term-card:hover .term-card-visual[data-motion-preview="lab6-mp-zindex"] svg polygon:nth-of-type(3),
+  .term-card:focus-within .term-card-visual[data-motion-preview="lab6-mp-zindex"] svg polygon:nth-of-type(3) {
+    animation: lab6-z-layer-mid 1.5s ease-in-out infinite;
+  }
+}
+
+/* ==========================================================================
+   2. Shared Chapter 6 Lab Layout Utilities
+   ========================================================================== */
+
+.lab6-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lab6-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--cat-accent-border, var(--border-subtle));
+  background: var(--cat-accent-soft, var(--surface-container));
+  color: var(--cat-accent, var(--primary));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lab6-chip--muted {
+  border-color: var(--border-subtle);
+  background: var(--surface-container);
+  color: var(--on-surface-muted);
+}
+
+.lab6-chip--danger {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.lab6-chip--success {
+  border-color: var(--success-border);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.lab6-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--on-surface-muted);
+}
+
+.lab6-sliders-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 639px) {
+  .lab6-sliders-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   3. Lab 6.1 — 12-Column Grid System (Column / Gutter / Margin)
+   ========================================================================== */
+
+.lab6-grid-canvas {
+  position: relative;
+  min-height: 146px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.lab6-grid-margin-left,
+.lab6-grid-margin-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--cat-accent-soft, rgba(180, 83, 9, 0.08)),
+    var(--cat-accent-soft, rgba(180, 83, 9, 0.08)) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+  border-color: var(--cat-accent-border, var(--border-subtle));
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lab6-grid-margin-left {
+  left: 0;
+  border-right: 1px dashed var(--cat-accent-border, var(--border));
+}
+
+.lab6-grid-margin-right {
+  right: 0;
+  border-left: 1px dashed var(--cat-accent-border, var(--border));
+}
+
+.lab6-grid-cols {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lab6-grid-col {
+  background: var(--cat-accent-soft, rgba(180, 83, 9, 0.14));
+  border-inline: 1px solid var(--cat-accent-border, rgba(180, 83, 9, 0.25));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--cat-accent, var(--primary));
+  opacity: 0.85;
+}
+
+.lab6-grid-content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  padding-block: 14px 22px;
+  min-height: 146px;
+  align-content: start;
+}
+
+.lab6-grid-card {
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--cat-accent, var(--primary));
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-xs);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--on-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.lab6-grid-card--hero {
+  min-height: 44px;
+  background: var(--surface);
+}
+
+.lab6-grid-card--sub {
+  min-height: 48px;
+}
+
+/* ==========================================================================
+   4. Lab 6.2 — 4px / 8px Spacing Scale
+   ========================================================================== */
+
+.lab6-scale-ruler {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  overflow-x: auto;
+  margin-bottom: 8px;
+}
+
+.lab6-scale-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 0;
+  min-width: 34px;
+}
+
+.lab6-scale-bar {
+  width: 100%;
+  border-radius: 3px;
+  background: var(--cat-accent, var(--primary));
+  opacity: 0.78;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.lab6-scale-lbl {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--on-surface-muted);
+}
+
+.lab6-spacing-card {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+  display: flex;
+  flex-direction: column;
+}
+
+.lab6-spacing-card--bad {
+  padding: 11px 19px 15px 9px;
+  gap: 7px;
+}
+
+.lab6-spacing-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--on-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.lab6-spacing-lines {
+  display: flex;
+  flex-direction: column;
+}
+
+.lab6-spacing-bar {
+  height: 8px;
+  border-radius: 3px;
+  background: var(--border-subtle);
+}
+
+.lab6-spacing-actions {
+  display: flex;
+  align-items: center;
+}
+
+.lab6-spacing-btn {
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--cat-accent-border, var(--border-subtle));
+  background: var(--cat-accent-soft, var(--surface-container));
+  color: var(--cat-accent, var(--primary));
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   5. Labs 6.3, 6.4, 6.5 — Viewport Width Resizer (Responsive / Breakpoint / MF)
+   ========================================================================== */
+
+.lab6-vp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.lab6-vp-ruler {
+  position: relative;
+  display: grid;
+  grid-template-columns: 33.3% 13.3% 26.7% 26.7%;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  overflow: hidden;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.lab6-vp-zone {
+  padding: 3px 4px;
+  text-align: center;
+  color: var(--on-surface-muted);
+  border-right: 1px dashed var(--border-subtle);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lab6-vp-zone:last-child {
+  border-right: none;
+}
+
+.lab6-vp-zone.is-active {
+  background: var(--cat-accent-soft, var(--primary-soft));
+  color: var(--cat-accent, var(--primary));
+}
+
+.lab6-vp-track {
+  position: relative;
+  width: 100%;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border);
+  background: var(--surface-container);
+  overflow: hidden;
+}
+
+.lab6-vp-frame {
+  position: relative;
+  min-width: 120px;
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--cat-accent, var(--primary));
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  padding: 8px 20px 8px 8px;
+  transition: width 120ms ease-out;
+}
+
+.lab6-vp-frame.is-dragging {
+  transition: none;
+}
+
+.lab6-vp-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--on-surface-muted);
+}
+
+.lab6-vp-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.lab6-vp-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.lab6-vp-grid {
+  display: grid;
+  gap: 6px;
+}
+
+.lab6-vp-card {
+  padding: 6px 7px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-container);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lab6-vp-card--lead {
+  border-color: var(--cat-accent-border, var(--border-subtle));
+  background: var(--cat-accent-soft, var(--surface-container));
+}
+
+.lab6-vp-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lab6-vp-avatar {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: var(--cat-accent, var(--primary));
+  color: var(--cat-on-accent, var(--on-primary));
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lab6-vp-card-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lab6-vp-card-title {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lab6-vp-card-meta {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--on-surface-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lab6-vp-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cat-accent-soft, var(--surface-hover));
+  border-left: 1px solid var(--cat-accent-border, var(--border-subtle));
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  cursor: ew-resize;
+}
+
+.lab6-vp-handle::after {
+  content: "";
+  width: 4px;
+  height: 24px;
+  border-radius: 2px;
+  background: var(--cat-accent, var(--primary));
+  opacity: 0.78;
+}
+
+.lab6-vp-handle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.lab6-mf-cascade {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.lab6-mf-rule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--on-surface-muted);
+}
+
+.lab6-mf-rule.is-matched {
+  border-color: var(--cat-accent-border, var(--border));
+  background: var(--cat-accent-soft, var(--primary-soft));
+  color: var(--on-surface);
+}
+
+.lab6-mf-rule.is-current {
+  border-color: var(--cat-accent, var(--primary));
+  box-shadow: inset 3px 0 0 var(--cat-accent, var(--primary));
+  color: var(--cat-accent, var(--primary));
+  font-weight: 700;
+}
+
+.lab6-mf-state {
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-container);
+  color: var(--on-surface-muted);
+}
+
+.lab6-mf-rule.is-current .lab6-mf-state {
+  border-color: var(--cat-accent, var(--primary));
+  background: var(--cat-accent, var(--primary));
+  color: var(--cat-on-accent, var(--on-primary));
+}
+
+/* ==========================================================================
+   6. Lab 6.6 — Safe Area (Notch & Home Indicator Do/Don't)
+   ========================================================================== */
+
+.lab6-phone {
+  position: relative;
+  margin-inline: auto;
+  width: 156px;
+  height: 196px;
+  border-radius: 22px;
+  border: 2.5px solid var(--on-surface);
+  background: var(--surface-elevated);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform var(--transition-fast);
+}
+
+.lab6-phone.is-landscape {
+  width: 210px;
+  height: 128px;
+  border-radius: 18px;
+}
+
+.lab6-phone-notch {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 46px;
+  height: 11px;
+  border-radius: 9999px;
+  background: var(--on-surface);
+  z-index: 4;
+}
+
+.lab6-phone.is-landscape .lab6-phone-notch {
+  top: 50%;
+  left: 6px;
+  transform: translateY(-50%);
+  width: 11px;
+  height: 44px;
+}
+
+.lab6-phone-home {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--on-surface);
+  opacity: 0.78;
+  z-index: 4;
+}
+
+.lab6-phone-unsafe-top,
+.lab6-phone-unsafe-bot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: rgba(185, 28, 28, 0.16);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.lab6-phone-unsafe-top {
+  top: 0;
+  height: 22px;
+  border-bottom: 1px dashed var(--danger);
+}
+
+.lab6-phone-unsafe-bot {
+  bottom: 0;
+  height: 16px;
+  border-top: 1px dashed var(--danger);
+}
+
+.lab6-phone.is-landscape .lab6-phone-unsafe-top {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: auto;
+  width: 22px;
+  height: auto;
+  border-bottom: none;
+  border-right: 1px dashed var(--danger);
+}
+
+.lab6-phone-inner {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2px 6px;
+}
+
+.lab6-phone--safe .lab6-phone-inner {
+  padding: 24px 8px 18px 8px;
+}
+
+.lab6-phone--safe.is-landscape .lab6-phone-inner {
+  padding: 8px 10px 16px 26px;
+}
+
+.lab6-phone-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: var(--cat-accent-soft, var(--surface-container));
+  border: 1px solid var(--cat-accent-border, var(--border-subtle));
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--on-surface);
+}
+
+.lab6-phone--bad .lab6-phone-bar {
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.lab6-phone-cta {
+  text-align: center;
+  padding: 5px 6px;
+  border-radius: 6px;
+  background: var(--cat-accent, var(--primary));
+  color: var(--cat-on-accent, #ffffff);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   7. Lab 6.7 — Full-bleed vs Container-bound
+   ========================================================================== */
+
+.lab6-bleed-frame {
+  position: relative;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  overflow: hidden;
+  padding-block: 10px;
+}
+
+.lab6-bleed-guide-l,
+.lab6-bleed-guide-r {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed var(--cat-accent-border, var(--border));
+  pointer-events: none;
+  z-index: 2;
+}
+
+.lab6-bleed-article {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lab6-bleed-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lab6-bleed-line {
+  height: 7px;
+  border-radius: 3px;
+  background: var(--border-subtle);
+}
+
+.lab6-bleed-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 12px;
+  background: linear-gradient(135deg, var(--cat-accent, #b45309), var(--cat-dot, #d97706));
+  color: var(--cat-on-accent, #ffffff);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
+}
+
+/* ==========================================================================
+   8. Lab 6.8 — Sticky vs Fixed Positioning (Real Mini Scroll Container)
+   ========================================================================== */
+
+.lab6-scroll-shell {
+  position: relative;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.lab6-scroll-pane {
+  height: 204px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  position: relative;
+}
+
+.lab6-scroll-intro {
+  padding: 10px 12px;
+  background: var(--surface-container);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 11px;
+  color: var(--on-surface-muted);
+}
+
+.lab6-sticky-section {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.lab6-sticky-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--cat-accent, var(--primary));
+  color: var(--cat-on-accent, #ffffff);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  box-shadow: var(--shadow-xs);
+}
+
+.lab6-sticky-items {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+}
+
+.lab6-sticky-row {
+  padding: 6px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+  font-size: 11px;
+  color: var(--on-surface-muted);
+}
+
+.lab6-fixed-fab {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--surface);
+  background: var(--on-surface);
+  color: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   9. Lab 6.9 — Bento Grid
+   ========================================================================== */
+
+.lab6-bento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 46px;
+}
+
+.lab6-bento--cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.lab6-bento-c1 { grid-column: span 1; }
+.lab6-bento-c2 { grid-column: span 2; }
+.lab6-bento-c3 { grid-column: span 3; }
+.lab6-bento-r1 { grid-row: span 1; }
+.lab6-bento-r2 { grid-row: span 2; }
+
+.lab6-bento-cell {
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.lab6-bento-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lab6-bento-ico {
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.lab6-bento-cell--accent {
+  border-color: var(--cat-accent, var(--primary));
+  background: var(--cat-accent-soft, var(--primary-soft));
+}
+
+.lab6-bento-cell--solid {
+  border-color: var(--cat-accent, var(--primary));
+  background: var(--cat-accent, var(--primary));
+  color: var(--cat-on-accent, var(--on-primary));
+}
+
+.lab6-bento-k {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lab6-bento-v {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@container (max-width: 380px) {
+  .lab6-bento,
+  .lab6-bento--cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab6-bento-c3 {
+    grid-column: span 2;
+  }
+}
+
+/* ==========================================================================
+   10. Lab 6.10 — Masonry Grid vs Equal-Row Grid Do/Don't
+   ========================================================================== */
+
+.lab6-eq-grid {
+  display: grid;
+  align-items: start;
+}
+
+.lab6-eq-slot {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: var(--radius-xs);
+  border: 1px dashed var(--danger-border);
+  background: rgba(185, 28, 28, 0.06);
+}
+
+.lab6-masonry-cols {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.lab6-masonry-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lab6-tile {
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--cat-accent-border, var(--border-subtle));
+  background: var(--surface-elevated);
+  padding: 5px 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--cat-accent, var(--on-surface));
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.lab6-tile--accent {
+  background: var(--cat-accent-soft, var(--primary-soft));
+}
+
+/* ==========================================================================
+   11. Lab 6.11 — Aspect Ratio & Object-Fit
+   ========================================================================== */
+
+.lab6-ratio-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 168px;
+  padding: 6px;
+}
+
+.lab6-ratio-box {
+  position: relative;
+  width: 100%;
+  max-width: 240px;
+  max-height: 164px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--cat-accent, var(--primary));
+  background: var(--surface-container);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lab6-ratio-box--tall {
+  width: 96px;
+}
+
+.lab6-ratio-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.lab6-ratio-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  border: 1px solid var(--cat-accent-border, var(--border-subtle));
+  color: var(--cat-accent, var(--primary));
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   12. Lab 6.12 — Z-index & Stacking Context Do/Don't
+   ========================================================================== */
+
+.lab6-z-scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 146px;
+  padding: 4px;
+}
+
+.lab6-z-card {
+  position: relative;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  font-size: 11px;
+}
+
+.lab6-z-card--a-trap {
+  z-index: 1;
+}
+
+.lab6-z-card--a-safe {
+  z-index: 20;
+}
+
+.lab6-z-card--b {
+  position: relative;
+  z-index: 2;
+  min-height: 62px;
+  background: var(--surface-container);
+  border-style: solid;
+}
+
+.lab6-z-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.lab6-z-dropdown {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 32px;
+  z-index: 9999;
+  padding: 6px 8px;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--cat-accent, var(--primary));
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.lab6-z-dropdown[hidden] {
+  display: none;
+}
+
+.lab6-z-dropdown--portal {
+  isolation: isolate;
+  top: 36px;
+  left: 12px;
+  right: 12px;
+  z-index: 50;
+}
+
+.lab6-z-item {
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: var(--cat-accent-soft, var(--primary-soft));
+  color: var(--cat-accent, var(--primary));
+  font-weight: 700;
+}

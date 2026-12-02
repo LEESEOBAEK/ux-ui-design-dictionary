@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>UX/UI 및 디자인 실무 용어 사전 — Interactive Reference</title>
+  <meta name="description" content="150개 UX/UI·디자인 실무 용어, 12개 챕터, 6단계 개발 프로세스 HUD, 55개 인터랙티브 미니 UI 카드와 96개 라이브 랩을 단일 오프라인 HTML로 제공하는 Zero-Dependency 인터랙티브 레퍼런스.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="UX/UI 및 디자인 실무 용어 사전 — Interactive Reference">
+  <meta property="og:description" content="150개 UX/UI·디자인 실무 용어, 55개 인터랙티브 미니 UI 카드, 96개 라이브 시뮬레이터 랩, 프롬프트 빌더를 포함한 Zero-Dependency 단일 HTML 인터랙티브 사전.">
+  <meta property="og:url" content="https://leeseobaek.github.io/ux-ui-design-dictionary/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' transform='translate(4 4)'%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20'/%3E%3Cpath d='M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z'/%3E%3C/g%3E%3C/svg%3E">
+  <style>
+{{STYLES}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
+
+  <div id="app" class="app-shell" data-snb-collapsed="false" data-snb-mobile-open="false">
+    <header class="app-header" role="banner">
+      <div class="header-left">
+        <button
+          id="mobile-snb-btn"
+          class="icon-btn mobile-only-btn"
+          type="button"
+          aria-label="목차 열기"
+          aria-controls="snb"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <button
+          id="desktop-snb-toggle"
+          class="icon-btn desktop-only-btn"
+          type="button"
+          aria-label="사이드바 접기 또는 펼치기"
+          aria-controls="snb"
+          aria-expanded="true"
+          title="사이드바 접기/펼치기"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+          </svg>
+        </button>
+
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </span>
+          <h1 class="brand-title">UX/UI 실무 용어 사전</h1>
+          <span class="brand-badge">Reference</span>
+        </div>
+      </div>
+
+      <div id="header-stats" class="header-stats" aria-label="검수 통계 요약">
+        <span><strong>150</strong> 용어</span>
+        <span class="header-stats-sep" aria-hidden="true">·</span>
+        <span><strong>40</strong> 교정</span>
+        <span class="header-stats-sep" aria-hidden="true">·</span>
+        <span><strong>205</strong> 출처</span>
+      </div>
+
+      <div class="header-right">
+        <button
+          id="cmdk-trigger"
+          class="icon-btn cmdk-trigger"
+          type="button"
+          data-action="open-command-palette"
+          aria-label="빠른 검색 열기 (Cmd+K 또는 Ctrl+K)"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span class="cmdk-trigger-label">검색</span>
+          <kbd aria-hidden="true">⌘K</kbd>
+        </button>
+
+        <button
+          id="theme-toggle"
+          class="icon-btn theme-toggle"
+          type="button"
+          aria-label="다크/라이트 테마 전환"
+          aria-pressed="false"
+        >
+          <span id="theme-toggle-icon" aria-hidden="true"></span>
+          <span id="theme-toggle-label" class="theme-toggle-label">테마</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <div id="snb-scrim" class="snb-scrim" hidden aria-hidden="true"></div>
+
+      <aside id="snb" class="app-snb" aria-label="12개 장 목차">
+        <div class="snb-header">
+          <h2 class="snb-heading">Chapters (12)</h2>
+          <button
+            id="mobile-snb-close"
+            class="icon-btn mobile-only-btn"
+            type="button"
+            aria-label="목차 닫기"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <nav id="snb-nav" class="snb-nav" aria-label="장별 필터"></nav>
+      </aside>
+
+      <main id="main-content" class="app-canvas" tabindex="-1">
+        <section class="stage-hud" data-stage-hud aria-label="개발 6단계 워크플로우 및 검색 필터">
+          <div id="stage-pills" class="stage-pills-row" role="group" aria-label="개발 6단계 필터"></div>
+
+          <div id="stage-brief" class="stage-brief" hidden aria-live="polite"></div>
+
+          <div class="hud-controls">
+            <div class="search-field">
+              <svg class="search-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <label class="sr-only" for="inline-search">영문 용어, 한글 설명, 출처 기관 검색</label>
+              <input
+                id="inline-search"
+                class="search-input"
+                type="search"
+                placeholder="영문 용어, 한글 설명, 출처(WCAG, HIG, MDN 등) 검색…"
+                autocomplete="off"
+                spellcheck="false"
+              >
+              <button
+                id="inline-search-clear"
+                class="search-clear-btn"
+                type="button"
+                aria-label="검색어 지우기"
+                hidden
+              >
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+
+            <div id="status-filters" class="status-filters" role="group" aria-label="검수 상태 및 랩 필터">
+              <button type="button" class="filter-pill is-active" data-status-filter="all" aria-pressed="true">전체</button>
+              <button type="button" class="filter-pill" data-status-filter="Verified" aria-pressed="false">Verified</button>
+              <button type="button" class="filter-pill" data-status-filter="Corrected" aria-pressed="false">Corrected</button>
+              <button type="button" id="lab-filter-btn" class="filter-pill filter-pill--lab" data-lab-filter aria-pressed="false">
+                <span>랩만 보기</span>
+                <span id="lab-filter-count" class="filter-pill-count tabular-nums"></span>
+              </button>
+            </div>
+
+            <div class="segmented-control" data-view-toggle role="group" aria-label="보기 방식 전환">
+              <button type="button" class="segmented-btn is-active" data-view-mode="card" aria-pressed="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>2열</span>
+              </button>
+              <button type="button" class="segmented-btn" data-view-mode="focus" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <line x1="3" y1="12" x2="21" y2="12"></line>
+                </svg>
+                <span>집중 1열</span>
+              </button>
+              <button type="button" class="segmented-btn" data-view-mode="table" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+                <span>표</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div id="results-meta" class="results-meta" aria-live="polite">
+          <span id="results-count"></span>
+          <button id="meta-reset-btn" class="meta-reset-btn" type="button" hidden>필터 초기화</button>
+        </div>
+
+        <section id="term-list" class="term-list" data-view="card" aria-label="용어 목록"></section>
+
+        <section id="empty-state" class="empty-state" data-empty-state hidden aria-live="polite">
+          <div class="empty-state-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+          </div>
+          <h2 class="empty-state-title">조건에 맞는 용어가 없습니다</h2>
+          <p class="empty-state-desc">검색어 또는 선택된 장·단계·검수 상태 필터를 완화해 다시 탐색해 보세요.</p>
+          <button id="empty-reset-btn" class="primary-btn" type="button">필터 초기화</button>
+        </section>
+      </main>
+
+      <div id="inspector-root" class="inspector-root" data-inspector-drawer></div>
+    </div>
+
+    <div id="command-palette-root" data-command-palette></div>
+    <div id="prompt-tray-root" data-prompt-tray></div>
+    <div id="toast-root" class="toast-root" data-toast-region role="status" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <noscript>
+    <main style="max-width:720px;margin:2rem auto;padding:1rem;font-family:system-ui,sans-serif;">
+      <h1>UX/UI 및 디자인 실무 용어 사전</h1>
+      <p>인터랙티브 기능을 사용하려면 브라우저에서 JavaScript를 활성화해 주세요.</p>
+    </main>
+  </noscript>
+
+  <script id="ux-dictionary-data" type="application/json">{{DATA_JSON}}</script>
+  <script>
+{{SCRIPTS}}
+  </script>
+</body>
+</html>

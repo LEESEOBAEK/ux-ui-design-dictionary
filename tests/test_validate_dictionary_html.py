@@ -1,0 +1,723 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS_DIR = REPO_ROOT / "scripts"
+EXTRACT_SCRIPT = SCRIPTS_DIR / "extract_dictionary_manifest.py"
+BUILD_SCRIPT = SCRIPTS_DIR / "build_dictionary_html.py"
+VALIDATOR_SCRIPT = SCRIPTS_DIR / "validate_dictionary_html.py"
+
+DICT_REL = Path("docs/references/ux-ui-design-dictionary.md")
+MANIFEST_REL = Path("data/audit/manifest.json")
+OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
+WEB_ROOT_REL = Path("web/ux-ui-dictionary")
+
+
+def run_cli(script: Path, repo_root: Path, *extra_args: str) -> subprocess.CompletedProcess[str]:
+    cmd = [sys.executable, str(script), "--repo-root", str(repo_root), *extra_args]
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+
+def write_sample_dictionary_6stages(root: Path) -> Path:
+    lines = [
+        "# UX/UI 및 디자인 실무 용어 사전 (Archive)",
+        "",
+        "## 개발 단계별 사전 활용 가이드",
+        "",
+        "실제 프로젝트 6단계 매핑입니다.",
+        "",
+        "### 1단계. 문제·사용자·범위 고정 *(1장, 11장)*",
+        "- **`Term 1A`**: 1단계 핵심 용어.",
+        "",
+        "### 2단계. 용어 통일 & 사용자 흐름 설계 *(1장, 11장)*",
+        "- **`Term 1B`**: 2단계 핵심 용어.",
+        "",
+        "### 3단계. 뼈대·4대 상태 스케치 *(2장, 3장, 4장, 5장, 6장, 11장)*",
+        "- **`Term 2A`**: 3단계 핵심 용어.",
+        "",
+        "### 4단계. 최소 디자인 토큰 & 규칙 고정 *(6장, 7장, 9장)*",
+        "- **`Term 6A`**: 4단계 핵심 용어.",
+        "",
+        "### 5단계. 스펙 확정 & 검증 기준 합의 *(5장, 10장, 11장, 12장)*",
+        "- **`Term 10A`**: 5단계 핵심 용어.",
+        "",
+        "### 6단계. 수직 슬라이스 구현 & 리뷰 *(4장, 5장, 8장, 10장, 12장)*",
+        "- **`Term 12A`**: 6단계 핵심 용어.",
+        "",
+        "---",
+        "",
+    ]
+    for ch in range(1, 13):
+        lines.append(f"## {ch}. 챕터 {ch} 테스트")
+        lines.append("")
+        lines.append("| 용어 | 설명 |")
+        lines.append("| :--- | :--- |")
+        lines.append(f"| **Term {ch}A (용어 {ch}A)** | 챕터 {ch} 첫 번째 설명입니다. |")
+        lines.append(f"| **Term {ch}B (용어 {ch}B)** | 챕터 {ch} 두 번째 설명입니다. |")
+        lines.append("")
+        lines.append("**주요 1차 출처**")
+        lines.append(f"- [W3C Reference {ch}](https://www.w3.org/TR/WCAG22/#ch{ch})")
+        lines.append("")
+        lines.append("---")
+        lines.append("")
+
+    dict_path = root / DICT_REL
+    dict_path.parent.mkdir(parents=True, exist_ok=True)
+    dict_path.write_text("\n".join(lines), encoding="utf-8")
+    return dict_path
+
+
+def _build_visual_registry_stub_js(
+    *,
+    chapter_count: int = 12,
+    live_demo_count: int = 16,
+    card_visual_ids: list[str] | None = None,
+    include_lab_toolkit: bool = True,
+) -> str:
+    cat_by_ch = {
+        1: "ux", 2: "ux", 11: "ux",
+        3: "ui", 4: "ui", 5: "ui",
+        6: "style", 7: "style", 8: "style",
+        9: "sys", 10: "sys", 12: "sys",
+    }
+    chapter_entries = []
+    for ch in range(1, chapter_count + 1):
+        cat = cat_by_ch.get(ch, "ux")
+        chapter_entries.append(
+            f'    {ch}: {{ id: {ch}, category: "{cat}", iconSvg: \'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>\' }}'
+        )
+    demo_calls = []
+    for i in range(1, live_demo_count + 1):
+        demo_calls.append(
+            f'  window.UXDictVisuals.registerLiveDemo("demo-term-{i}", {{ title: "Demo {i}", badge: "LIVE", mount: function () {{}} }});'
+        )
+    card_visual_calls = []
+    for tid in card_visual_ids or []:
+        card_visual_calls.append(
+            f'  window.UXDictVisuals.registerCardVisual({json.dumps(tid)}, function () {{ return \'<svg viewBox="0 0 240 112"><rect width="240" height="112"/></svg>\'; }});'
+        )
+    lab_toolkit_js = (
+        "  window.UXDictLab = {\n"
+        "    createLab: function () { return { root: null, stage: null, controls: null, setSpec: function () {}, getSpeed: function () { return 1; }, isReducedMotion: function () { return false; }, onReplay: function () {}, onSpeedChange: function () {}, trackRaf: function () {}, trackTimer: function () {}, addCleanup: function () {}, cleanup: function () {} }; },\n"
+        "    createDoDont: function () { return { root: null, badEl: null, goodEl: null }; },\n"
+        "    createSlider: function () { return { wrap: null, input: null, valueEl: null, setValue: function () {} }; },\n"
+        "    attachDrag: function () { return function () {}; },\n"
+        "    simulateSpring: function () { return { samples: [], settleMs: 300, peak: 1, overshoot: 0 }; },\n"
+        "    cubicBezier: function () { return 0.5; },\n"
+        "    buildCurveSvg: function () { return '<svg></svg>'; },\n"
+        "    onReducedMotionChange: function () { return function () {}; }\n"
+        "  };\n"
+        if include_lab_toolkit
+        else ""
+    )
+    return (
+        "(function () {\n"
+        "  var liveDemos = {};\n"
+        "  var cardVisuals = {};\n"
+        "  var motionPreviews = {};\n"
+        "  var CHAPTER_META = {\n"
+        + ",\n".join(chapter_entries)
+        + "\n  };\n"
+        "  window.UXDictVisuals = {\n"
+        "    CHAPTER_META: CHAPTER_META,\n"
+        "    registerCardVisual: function (ids, fn) {\n"
+        "      var list = Array.isArray(ids) ? ids : [ids];\n"
+        "      for (var i = 0; i < list.length; i += 1) cardVisuals[list[i]] = fn;\n"
+        "    },\n"
+        "    registerLiveDemo: function (ids, spec) {\n"
+        "      var list = Array.isArray(ids) ? ids : [ids];\n"
+        "      for (var i = 0; i < list.length; i += 1) liveDemos[list[i]] = spec;\n"
+        "    },\n"
+        "    registerMotionPreview: function (ids, cls) {\n"
+        "      var list = Array.isArray(ids) ? ids : [ids];\n"
+        "      for (var i = 0; i < list.length; i += 1) motionPreviews[list[i]] = cls;\n"
+        "    },\n"
+        "    getChapterMeta: function (id) { return CHAPTER_META[id] || null; },\n"
+        "    hasLiveDemo: function (id) { return Object.prototype.hasOwnProperty.call(liveDemos, id); },\n"
+        "    getLiveDemoIds: function () { return Object.keys(liveDemos); },\n"
+        "    getCardVisualIds: function () { return Object.keys(cardVisuals); },\n"
+        "    hasMotionPreview: function (id) { return Object.prototype.hasOwnProperty.call(motionPreviews, id); },\n"
+        "    getMotionPreviewClass: function (id) { return motionPreviews[id] || ''; },\n"
+        "    getMotionPreviewIds: function () { return Object.keys(motionPreviews); },\n"
+        "    renderCardVisual: function (entry) {\n"
+        "      return '<svg viewBox=\"0 0 240 112\"><rect width=\"240\" height=\"112\"/></svg>';\n"
+        "    },\n"
+        "    mountInspectorVisual: function (container) {\n"
+        "      if (container) container.innerHTML = '<div data-visual-stage></div><div data-live-playground></div>';\n"
+        "    }\n"
+        "  };\n"
+        + lab_toolkit_js
+        + "\n".join(demo_calls)
+        + ("\n" + "\n".join(card_visual_calls) if card_visual_calls else "")
+        + "\n})();\n"
+    )
+
+
+def write_web_scaffold(
+    root: Path,
+    *,
+    include_full_contracts: bool = False,
+    chapter_count: int = 12,
+    live_demo_count: int = 75,
+    include_visual_hooks: bool = True,
+    include_category_css: bool = True,
+    include_vh_unit: bool = False,
+    include_lab_hooks: bool = True,
+    include_motion_preview_css: bool = True,
+    card_visual_ids: list[str] | None = None,
+) -> None:
+    web_dir = root / WEB_ROOT_REL
+    (web_dir / "styles").mkdir(parents=True, exist_ok=True)
+    (web_dir / "js").mkdir(parents=True, exist_ok=True)
+
+    extra_markup = ""
+    extra_css = ""
+    if include_full_contracts:
+        visual_hooks = (
+            '\n  <div data-visual-stage></div>'
+            '\n  <div data-live-playground></div>'
+            if include_visual_hooks
+            else ""
+        )
+        lab_hooks = (
+            '\n  <button type="button" data-lab-filter>랩만 보기</button>'
+            '\n  <div data-motion-preview="mp-pulse"><svg><path pathLength="1" d="M0 0 L10 10"/></svg></div>'
+            '\n  <div data-live-spec-strip><button data-lab-speed="0.25x">0.25x</button></div>'
+            if include_lab_hooks
+            else ""
+        )
+        extra_markup = (
+            '\n  <header data-stage-hud></header>'
+            '\n  <div data-view-toggle></div>'
+            '\n  <div data-empty-state hidden></div>'
+            '\n  <aside data-inspector-drawer role="dialog" aria-modal="true" hidden></aside>'
+            '\n  <div data-command-palette role="dialog" aria-modal="true" hidden></div>'
+            '\n  <div data-prompt-tray></div>'
+            '\n  <div data-toast-region aria-live="polite"></div>'
+            + visual_hooks
+            + lab_hooks
+        )
+        cat_css = (
+            '\n[data-category="ux"] { --cat-accent: #2563eb; }'
+            '\n[data-category="ui"] { --cat-accent: #059669; }'
+            '\n[data-category="style"] { --cat-accent: #d97706; }'
+            '\n[data-category="sys"] { --cat-accent: #7c3aed; }'
+            if include_category_css
+            else '\n[data-category="ux"] { --cat-accent: #2563eb; }'
+        )
+        motion_css = (
+            '\n@media (prefers-reduced-motion: no-preference) {'
+            '\n  .term-card:hover .term-card-visual[data-motion-preview="mp-pulse"] .mp-target,'
+            '\n  .term-card:focus-within .term-card-visual[data-motion-preview="mp-pulse"] .mp-target { opacity: 0.9; }'
+            '\n}'
+            if include_motion_preview_css
+            else ""
+        )
+        vh_css = "\n.bad-height { min-height: 100dvh; }" if include_vh_unit else ""
+        extra_css = (
+            "\n:focus-visible { outline: 2px solid #2563eb; }"
+            "\n@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }"
+            "\n@starting-style { .toast-item { opacity: 0; } }"
+            "\nbody { padding-bottom: env(safe-area-inset-bottom, 0px); }"
+            + cat_css
+            + motion_css
+            + vh_css
+        )
+
+    template = (
+        "<!DOCTYPE html>\n"
+        '<html lang="ko">\n'
+        "<head>\n"
+        '  <meta charset="UTF-8">\n'
+        "  <title>UX/UI Dictionary</title>\n"
+        "  <style>\n{{STYLES}}\n  </style>\n"
+        "</head>\n"
+        "<body>\n"
+        f'  <div id="app">{extra_markup}</div>\n'
+        '  <script id="ux-dictionary-data" type="application/json">{{DATA_JSON}}</script>\n'
+        "  <script>\n{{SCRIPTS}}\n  </script>\n"
+        "</body>\n"
+        "</html>\n"
+    )
+    (web_dir / "template.html").write_text(template, encoding="utf-8")
+    (web_dir / "styles" / "01-tokens.css").write_text(
+        ":root { --bg: #ffffff; --fg: #111827; --on-danger: #ffffff; --on-success: #ffffff; --on-warning: #ffffff; }" + extra_css + "\n",
+        encoding="utf-8",
+    )
+    (web_dir / "js" / "01-state.js").write_text(
+        "window.UXDictApp = { init: function() { return true; } };\n",
+        encoding="utf-8",
+    )
+    visuals_path = web_dir / "js" / "06-visual-registry.js"
+    if include_full_contracts:
+        visuals_path.write_text(
+            _build_visual_registry_stub_js(
+                chapter_count=chapter_count,
+                live_demo_count=live_demo_count,
+                card_visual_ids=card_visual_ids,
+                include_lab_toolkit=include_lab_hooks,
+            ),
+            encoding="utf-8",
+        )
+    elif visuals_path.exists():
+        visuals_path.unlink()
+
+
+def build_valid_fixture(root: Path, *, include_full_contracts: bool = False, inject_script_close: bool = False) -> dict:
+    write_sample_dictionary_6stages(root)
+    extract_res = run_cli(EXTRACT_SCRIPT, root)
+    assert extract_res.returncode == 0, extract_res.stdout + extract_res.stderr
+    manifest = json.loads((root / MANIFEST_REL).read_text(encoding="utf-8"))
+
+    corrected_rows: dict[str, str] = {}
+
+    for d_idx, domain in enumerate(manifest["domains"], start=1):
+        domain_entries = [e for e in manifest["entries"] if e["domain_id"] == domain["id"]]
+        audit_entries = []
+        for idx, entry in enumerate(domain_entries):
+            url = f"https://www.w3.org/TR/WCAG22/#d{d_idx}-{idx}"
+            if idx == 0:
+                proposed = f"Corrected description for {entry['term']}."
+                if inject_script_close and d_idx == 1:
+                    proposed += " Avoid raw </script> tags."
+                audit_entries.append(
+                    {
+                        "id": entry["id"],
+                        "status": "Corrected",
+                        "sources": [url],
+                        "notes": f"Updated {entry['id']} to match primary spec.",
+                        "proposed_description": proposed,
+                    }
+                )
+                if entry["chapter"] != 0:
+                    corrected_rows[entry["term"]] = proposed
+            else:
+                audit_entries.append(
+                    {
+                        "id": entry["id"],
+                        "status": "Verified",
+                        "sources": [url],
+                        "notes": "Verified against primary source.",
+                    }
+                )
+        audit_path = root / domain["audit_file"]
+        audit_path.parent.mkdir(parents=True, exist_ok=True)
+        audit_path.write_text(
+            json.dumps({"domain_id": domain["id"], "entries": audit_entries}, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
+    # Apply corrected descriptions to dictionary markdown
+    dict_path = root / DICT_REL
+    updated_lines = []
+    for line in dict_path.read_text(encoding="utf-8").splitlines():
+        replaced = False
+        for term, new_desc in corrected_rows.items():
+            if f"| **{term}** |" in line:
+                updated_lines.append(f"| **{term}** | {new_desc} |")
+                replaced = True
+                break
+        if not replaced:
+            updated_lines.append(line)
+    dict_path.write_text("\n".join(updated_lines) + "\n", encoding="utf-8")
+
+    term_ids = [e["id"] for e in manifest["entries"] if e["chapter"] != 0] if include_full_contracts else None
+    write_web_scaffold(root, include_full_contracts=include_full_contracts, card_visual_ids=term_ids)
+    return manifest
+
+
+class TestDictionaryHtmlValidator(unittest.TestCase):
+    def test_build_and_data_mode_passes_on_valid_fixture(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root, include_full_contracts=False, inject_script_close=True)
+
+            build_res = run_cli(BUILD_SCRIPT, root)
+            self.assertEqual(build_res.returncode, 0, msg=build_res.stdout + build_res.stderr)
+
+            html_path = root / OUTPUT_HTML_REL
+            self.assertTrue(html_path.exists())
+            html_text = html_path.read_text(encoding="utf-8")
+            self.assertIn(r"<\/script>", html_text)
+
+            val_res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "data")
+            self.assertEqual(val_res.returncode, 0, msg=val_res.stdout + val_res.stderr)
+
+    def test_data_mode_fails_when_html_missing_or_empty(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root)
+
+            res_missing = run_cli(VALIDATOR_SCRIPT, root, "--mode", "data")
+            self.assertEqual(res_missing.returncode, 1)
+
+            html_path = root / OUTPUT_HTML_REL
+            html_path.write_text("   ", encoding="utf-8")
+            res_empty = run_cli(VALIDATOR_SCRIPT, root, "--mode", "data")
+            self.assertEqual(res_empty.returncode, 1)
+
+    def test_data_mode_fails_when_inline_json_missing_entries_or_sources(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root)
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+
+            html_path = root / OUTPUT_HTML_REL
+            html_text = html_path.read_text(encoding="utf-8")
+            marker_start = '<script id="ux-dictionary-data" type="application/json">'
+            start_idx = html_text.index(marker_start) + len(marker_start)
+            end_idx = html_text.index("</script>", start_idx)
+            payload = json.loads(html_text[start_idx:end_idx])
+
+            # Mutate payload: drop a term, drop a stage, clear Corrected notes, drop a source URL
+            dropped_id = payload["entries"].pop()["id"]
+            payload["stages"].pop()
+            for item in payload["entries"]:
+                if item["status"] == "Corrected":
+                    item["notes"] = ""
+                    break
+            payload["entries"][0]["sources"] = []
+
+            mutated_html = (
+                html_text[:start_idx]
+                + json.dumps(payload, ensure_ascii=False).replace("</script>", r"<\/script>")
+                + html_text[end_idx:]
+            )
+            html_path.write_text(mutated_html, encoding="utf-8")
+
+            val_res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "data")
+            self.assertEqual(val_res.returncode, 1)
+            combined = val_res.stdout + val_res.stderr
+            self.assertIn(dropped_id, combined)
+            self.assertIn("stage", combined.lower())
+            self.assertIn("notes", combined.lower())
+
+    def test_data_mode_fails_on_external_network_dependencies(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root)
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+
+            html_path = root / OUTPUT_HTML_REL
+            html_text = html_path.read_text(encoding="utf-8")
+            html_text = html_text.replace(
+                "</head>",
+                '  <link rel="stylesheet" href="https://cdn.example.net/app.css">\n'
+                '  <script src="https://cdn.example.net/app.js"></script>\n'
+                '  <style>@import url("https://fonts.googleapis.com/css2?family=Inter");</style>\n'
+                "</head>",
+            )
+            html_path.write_text(html_text, encoding="utf-8")
+
+            val_res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "data")
+            self.assertEqual(val_res.returncode, 1)
+            combined = val_res.stdout + val_res.stderr
+            self.assertIn("external", combined.lower())
+
+    def test_data_mode_fails_on_inline_js_syntax_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root)
+            (root / WEB_ROOT_REL / "js" / "02-broken.js").write_text(
+                "function broken( { return 1; }\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+
+            val_res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "data")
+            self.assertEqual(val_res.returncode, 1)
+            combined = val_res.stdout + val_res.stderr
+            self.assertIn("syntax", combined.lower())
+
+    def test_all_mode_enforces_accessibility_and_feature_hooks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root, include_full_contracts=False)
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+
+            # Scaffold without UI features should fail --mode all
+            fail_res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")
+            self.assertEqual(fail_res.returncode, 1)
+            combined = fail_res.stdout + fail_res.stderr
+            self.assertIn("data-stage-hud", combined)
+            self.assertIn("prefers-reduced-motion", combined)
+
+            # Adding full accessibility contracts, 5 feature hooks & visual contracts should pass --mode all
+            manifest = json.loads((root / MANIFEST_REL).read_text(encoding="utf-8"))
+            term_ids = [e["id"] for e in manifest["entries"] if e["chapter"] != 0]
+            write_web_scaffold(root, include_full_contracts=True, card_visual_ids=term_ids)
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+            pass_res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")
+            self.assertEqual(pass_res.returncode, 0, msg=pass_res.stdout + pass_res.stderr)
+
+    def test_all_mode_fails_when_chapter_icons_or_category_tokens_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = build_valid_fixture(root, include_full_contracts=True)
+            term_ids = [e["id"] for e in manifest["entries"] if e["chapter"] != 0]
+            write_web_scaffold(
+                root,
+                include_full_contracts=True,
+                chapter_count=11,
+                include_category_css=False,
+                card_visual_ids=term_ids,
+            )
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+
+            res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")
+            self.assertEqual(res.returncode, 1)
+            combined = res.stdout + res.stderr
+            self.assertIn("chapter", combined.lower())
+            self.assertIn('data-category="sys"', combined)
+
+    def test_all_mode_fails_when_fewer_than_75_live_demos_registered(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = build_valid_fixture(root, include_full_contracts=True)
+            term_ids = [e["id"] for e in manifest["entries"] if e["chapter"] != 0]
+            write_web_scaffold(
+                root,
+                include_full_contracts=True,
+                live_demo_count=74,
+                card_visual_ids=term_ids,
+            )
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+
+            res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")
+            self.assertEqual(res.returncode, 1)
+            combined = res.stdout + res.stderr
+            self.assertIn("75", combined)
+            self.assertIn("demo", combined.lower())
+
+    def test_all_mode_fails_when_visual_hooks_missing_or_vh_units_used(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = build_valid_fixture(root, include_full_contracts=True)
+            term_ids = [e["id"] for e in manifest["entries"] if e["chapter"] != 0]
+            write_web_scaffold(
+                root,
+                include_full_contracts=True,
+                include_visual_hooks=False,
+                include_vh_unit=True,
+                card_visual_ids=term_ids,
+            )
+            # Also remove visual hook strings from JS stub so neither markup nor JS provides them
+            stub_path = root / WEB_ROOT_REL / "js" / "06-visual-registry.js"
+            stub_text = stub_path.read_text(encoding="utf-8")
+            stub_text = stub_text.replace("data-visual-stage", "removed-stage").replace(
+                "data-live-playground", "removed-pg"
+            )
+            stub_path.write_text(stub_text, encoding="utf-8")
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+
+            res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")
+            self.assertEqual(res.returncode, 1)
+            combined = res.stdout + res.stderr
+            self.assertIn("data-visual-stage", combined)
+            self.assertIn("data-live-playground", combined)
+            self.assertIn("vh", combined.lower())
+
+    def test_all_mode_fails_when_lab_toolkit_or_motion_preview_hooks_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = build_valid_fixture(root, include_full_contracts=True)
+            term_ids = [e["id"] for e in manifest["entries"] if e["chapter"] != 0]
+            write_web_scaffold(
+                root,
+                include_full_contracts=True,
+                include_lab_hooks=False,
+                include_motion_preview_css=False,
+                card_visual_ids=term_ids,
+            )
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+
+            res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")
+            self.assertEqual(res.returncode, 1)
+            combined = res.stdout + res.stderr
+            self.assertIn("UXDictLab", combined)
+            self.assertIn("data-live-spec-strip", combined)
+            self.assertIn("0.25x", combined)
+            self.assertIn("data-lab-filter", combined)
+            self.assertIn("data-motion-preview", combined)
+            self.assertIn("prefers-reduced-motion: no-preference", combined)
+
+    def test_all_mode_strict_min_demos_and_zero_fallback_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = build_valid_fixture(root, include_full_contracts=True)
+            term_ids = [e["id"] for e in manifest["entries"] if e["chapter"] != 0]
+
+            # Missing bespoke card visuals & fewer than 75 demos must fail default --mode all
+            write_web_scaffold(
+                root,
+                include_full_contracts=True,
+                live_demo_count=16,
+                card_visual_ids=[],
+            )
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+            fail_res = run_cli(
+                VALIDATOR_SCRIPT,
+                root,
+                "--mode",
+                "all",
+            )
+            self.assertEqual(fail_res.returncode, 1)
+            combined = fail_res.stdout + fail_res.stderr
+            self.assertIn("75", combined)
+            self.assertIn("fallback", combined.lower())
+
+            # Registering 75 demos and all bespoke card visuals passes default --mode all
+            write_web_scaffold(
+                root,
+                include_full_contracts=True,
+                live_demo_count=75,
+                card_visual_ids=term_ids,
+            )
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+            pass_res = run_cli(
+                VALIDATOR_SCRIPT,
+                root,
+                "--mode",
+                "all",
+            )
+            self.assertEqual(pass_res.returncode, 0, msg=pass_res.stdout + pass_res.stderr)
+
+    def test_all_mode_fails_when_bundle_exceeds_size_budget(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root, include_full_contracts=True)
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+            html_path = root / OUTPUT_HTML_REL
+            oversized = html_path.read_text(encoding="utf-8") + ("<!--" + ("x" * 1_600_000) + "-->")
+            html_path.write_text(oversized, encoding="utf-8")
+
+            res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")
+            self.assertEqual(res.returncode, 1)
+            self.assertIn("bundle size", (res.stdout + res.stderr).lower())
+
+    def test_polish_gate_fails_on_transition_all_and_missing_polish_contracts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root, include_full_contracts=True)
+            tokens_path = root / WEB_ROOT_REL / "styles" / "01-tokens.css"
+            tokens_text = (
+                tokens_path.read_text(encoding="utf-8")
+                .replace("0.01ms", "0s")
+                .replace("@starting-style", "/* removed-starting */")
+            )
+            tokens_path.write_text(
+                tokens_text + "\n.legacy-btn { transition: all 0.2s ease; }\n",
+                encoding="utf-8",
+            )
+            tpl_path = root / WEB_ROOT_REL / "template.html"
+            tpl_path.write_text(
+                tpl_path.read_text(encoding="utf-8").replace('pathLength="1"', ""),
+                encoding="utf-8",
+            )
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+
+            res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")
+            self.assertEqual(res.returncode, 1)
+            combined = res.stdout + res.stderr
+            self.assertIn("transition: all", combined.lower())
+            self.assertIn("0.01ms", combined)
+            self.assertIn("@starting-style", combined)
+            self.assertIn('pathLength="1"', combined)
+
+    def test_polish_gate_passes_when_all_four_contracts_satisfied_and_ignores_comments(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root, include_full_contracts=True)
+            tokens_path = root / WEB_ROOT_REL / "styles" / "01-tokens.css"
+            tokens_text = tokens_path.read_text(encoding="utf-8")
+            tokens_path.write_text(
+                tokens_text
+                + "\n/* transition: all 0.2s ease; (comment must be ignored) */\n"
+                + "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }\n"
+                + "@starting-style { .toast { opacity: 0; } }\n",
+                encoding="utf-8",
+            )
+            stub_path = root / WEB_ROOT_REL / "js" / "06-visual-registry.js"
+            stub_text = stub_path.read_text(encoding="utf-8")
+            stub_path.write_text(
+                stub_text.replace(
+                    "return '<svg></svg>';",
+                    'return \'<svg><path pathLength="1" d="M0 0 L10 10"/></svg>\';',
+                ),
+                encoding="utf-8",
+            )
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+
+            res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all", "--polish-gate")
+            self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+
+    def test_audit_gates_fail_on_missing_on_tokens_and_hardcoded_white_css(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root, include_full_contracts=True)
+            tokens_path = root / WEB_ROOT_REL / "styles" / "01-tokens.css"
+            tokens_text = (
+                tokens_path.read_text(encoding="utf-8")
+                .replace("--on-danger: #ffffff;", "")
+                .replace("--on-success: #ffffff;", "")
+            )
+            tokens_path.write_text(
+                tokens_text + "\n.bad-btn { background: var(--danger); color: #ffffff; }\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+
+            res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")
+            self.assertEqual(res.returncode, 1)
+            combined = res.stdout + res.stderr
+            self.assertIn("--on-danger", combined)
+            self.assertIn("--on-success", combined)
+            self.assertIn("hardcoded '#fff/#ffffff'", combined.lower())
+
+    def test_audit_gates_fail_on_tiny_svg_font_hardcoded_white_svg_and_duplicate_live_demo(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root, include_full_contracts=True)
+            stub_path = root / WEB_ROOT_REL / "js" / "06-visual-registry.js"
+            stub_text = stub_path.read_text(encoding="utf-8")
+            stub_text = stub_text.replace(
+                "return '<svg viewBox=\"0 0 240 112\"><rect width=\"240\" height=\"112\"/></svg>';",
+                "return '<svg viewBox=\"0 0 240 112\"><text font-size=\"7\" fill=\"#ffffff\">tiny</text></svg>';",
+            )
+            stub_text = stub_text.replace(
+                "})();\n",
+                '  window.UXDictVisuals.registerLiveDemo("demo-term-1", { title: "Dup", badge: "LIVE", mount: function () {} });\n})();\n',
+            )
+            stub_path.write_text(stub_text, encoding="utf-8")
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+
+            res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")
+            self.assertEqual(res.returncode, 1)
+            combined = res.stdout + res.stderr
+            self.assertIn("font-size <= 7px", combined)
+            self.assertIn("hardcoded fill='#fff/#ffffff'", combined)
+            self.assertIn("duplicate registerlivedemo", combined.lower())
+
+    def test_hybrid_mini_ui_card_visual_is_accepted_by_validator(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root, include_full_contracts=True)
+            stub_path = root / WEB_ROOT_REL / "js" / "06-visual-registry.js"
+            stub_text = stub_path.read_text(encoding="utf-8")
+            stub_text = stub_text.replace(
+                "return '<svg viewBox=\"0 0 240 112\"><rect width=\"240\" height=\"112\"/></svg>';",
+                "return '<div data-mini-ui=\"hybrid-demo\"><button type=\"button\" data-mini-act=\"ping\">Click</button></div>';",
+            )
+            stub_path.write_text(stub_text, encoding="utf-8")
+            self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
+
+            res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")
+            self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

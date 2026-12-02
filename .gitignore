@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Build & deploy output
+_site/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary & editor files
+*.tmp
+*.bak
+*.swp
+*.log
+.vscode/
+.idea/

@@ -1,0 +1,1522 @@
+/* 16b-mini-ui-ch6-7.css — Real HTML/CSS Interactive Mini UI Cards (Ch06–07, 21 terms) */
+
+/* ==========================================================================
+   Shared Mini-UI Layout & Segmented Controls
+   ========================================================================== */
+
+.mui67 {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--font-sans);
+  color: var(--on-surface);
+  user-select: none;
+}
+
+.mui67 *,
+.mui67 *::before,
+.mui67 *::after {
+  box-sizing: border-box;
+}
+
+.mui67-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.mui67-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+  position: relative;
+  z-index: 4;
+  flex-shrink: 0;
+}
+
+.mui67-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--on-surface-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 7px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+.mui67-btn:hover {
+  color: var(--on-surface);
+  background: var(--surface-hover);
+}
+
+.mui67-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.mui67-btn[aria-pressed="true"],
+.mui67-btn.is-active {
+  background: var(--cat-accent, var(--primary));
+  color: var(--cat-on-accent, var(--on-primary));
+}
+
+/* ==========================================================================
+   1. ch06-01: Grid System (4col / 6col / 12col)
+   ========================================================================== */
+
+.mui67-grid-frame {
+  width: 100%;
+  height: 76px;
+  position: relative;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-shadow: var(--shadow-xs);
+}
+
+.mui67-grid-overlay {
+  position: absolute;
+  inset: 0 10px;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  pointer-events: none;
+  transition: gap 180ms ease;
+}
+
+.mui67-grid-col {
+  display: block;
+  height: 100%;
+  background: rgba(244, 63, 94, 0.14);
+  border-left: 1px solid rgba(244, 63, 94, 0.24);
+  border-right: 1px solid rgba(244, 63, 94, 0.24);
+}
+
+.mui67-grid[data-cols="4"] .mui67-grid-overlay {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.mui67-grid[data-cols="4"] .mui67-grid-col:nth-child(n + 5) {
+  display: none;
+}
+
+.mui67-grid[data-cols="6"] .mui67-grid-overlay {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.mui67-grid[data-cols="6"] .mui67-grid-col:nth-child(n + 7) {
+  display: none;
+}
+
+.mui67-grid-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  height: 100%;
+}
+
+.mui67-grid-hero {
+  grid-column: 1 / -1;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--surface-container);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--on-surface-muted);
+}
+
+.mui67-grid-card {
+  grid-column: span 4;
+  border-radius: 4px;
+  background: var(--surface-container);
+  border: 1px solid var(--border-subtle);
+}
+
+.mui67-grid[data-cols="4"] .mui67-grid-content {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.mui67-grid[data-cols="4"] .mui67-grid-card {
+  grid-column: span 2;
+}
+
+.mui67-grid[data-cols="4"] .mui67-grid-card:nth-child(4) {
+  display: none;
+}
+
+.mui67-grid[data-cols="6"] .mui67-grid-content {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.mui67-grid[data-cols="6"] .mui67-grid-card {
+  grid-column: span 2;
+}
+
+/* ==========================================================================
+   2. ch06-02: 4px / 8px Spacing Scale
+   ========================================================================== */
+
+.mui67-space-shell {
+  border-radius: 8px;
+  background: var(--cat-accent-soft, var(--primary-soft));
+  border: 1px dashed var(--cat-accent-border, var(--border));
+  padding: 8px;
+  transition: padding 180ms ease;
+  max-width: 100%;
+}
+
+.mui67-space-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+  transition: gap 180ms ease, padding 180ms ease;
+}
+
+.mui67-space[data-space="4"] .mui67-space-shell {
+  padding: 4px;
+}
+
+.mui67-space[data-space="4"] .mui67-space-card {
+  gap: 4px;
+  padding: 4px 6px;
+}
+
+.mui67-space[data-space="8"] .mui67-space-shell {
+  padding: 8px;
+}
+
+.mui67-space[data-space="8"] .mui67-space-card {
+  gap: 8px;
+  padding: 6px 10px;
+}
+
+.mui67-space[data-space="16"] .mui67-space-shell {
+  padding: 12px 16px;
+}
+
+.mui67-space[data-space="16"] .mui67-space-card {
+  gap: 14px;
+  padding: 8px 14px;
+}
+
+.mui67-space[data-space="24"] .mui67-space-shell {
+  padding: 14px 24px;
+}
+
+.mui67-space[data-space="24"] .mui67-space-card {
+  gap: 20px;
+  padding: 9px 16px;
+}
+
+.mui67-space-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--cat-accent, var(--primary));
+  color: var(--cat-on-accent, var(--on-primary));
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mui67-space-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mui67-space-title {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--on-surface);
+  white-space: nowrap;
+}
+
+.mui67-space-sub {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--on-surface-muted);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   3. ch06-07: Full-bleed vs Boxed
+   ========================================================================== */
+
+.term-card-visual[data-visual-stage] > .mui67-bleed {
+  padding: 0 0 8px 0;
+}
+
+.mui67-bleed-viewport {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.mui67-bleed-banner {
+  height: 52px;
+  margin: 0;
+  border-radius: 0;
+  background: linear-gradient(125deg, #2563eb 0%, #7c3aed 55%, #db2777 100%);
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  transition: margin 220ms var(--ease-out-expo), border-radius 220ms var(--ease-out-expo), padding 220ms var(--ease-out-expo);
+}
+
+.mui67-bleed[data-bleed="boxed"] .mui67-bleed-banner {
+  margin: 0 22px;
+  border-radius: 8px;
+  padding: 0 11px;
+}
+
+.mui67-bleed-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.mui67-bleed-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+}
+
+.mui67-bleed-guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.mui67-bleed[data-bleed="boxed"] .mui67-bleed-guides {
+  opacity: 1;
+}
+
+.mui67-bleed-guides::before,
+.mui67-bleed-guides::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 22px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(148, 163, 184, 0.16) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+.mui67-bleed-guides::before {
+  left: 0;
+  border-right: 1px dashed var(--border);
+}
+
+.mui67-bleed-guides::after {
+  right: 0;
+  border-left: 1px dashed var(--border);
+}
+
+/* ==========================================================================
+   4. ch06-08: Sticky / Fixed Positioning (Real Scrollable Container)
+   ========================================================================== */
+
+.mui67-sticky-box {
+  width: 100%;
+  height: 78px;
+  overflow-y: auto;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+  position: relative;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.mui67-sticky-hdr {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 9px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--cat-accent-border, var(--border-subtle));
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--cat-accent, var(--primary));
+}
+
+.mui67-sticky-pin {
+  font-size: 8.5px;
+  padding: 1px 5px;
+  border-radius: var(--radius-full);
+  background: var(--cat-accent-soft, var(--primary-soft));
+  color: var(--cat-accent, var(--primary));
+}
+
+.mui67-sticky-list {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 9px 8px;
+  gap: 5px;
+}
+
+.mui67-sticky-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 7px;
+  border-radius: 5px;
+  background: var(--surface-container);
+  border: 1px solid var(--border-subtle);
+  font-size: 10px;
+  color: var(--on-surface-muted);
+}
+
+.mui67-sticky-row strong {
+  color: var(--on-surface);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   5. ch06-09: Bento Grid (4-Cell Apple/Linear Style)
+   ========================================================================== */
+
+.mui67-bento-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 0.72fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 6px;
+}
+
+.mui67-bento-cell {
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  text-align: left;
+  color: var(--on-surface);
+  font-family: var(--font-sans);
+}
+
+.mui67-bento-cell:hover {
+  border-color: var(--cat-accent-border, var(--border));
+  transform: translateY(-1px);
+}
+
+.mui67-bento-cell.is-picked {
+  border-color: var(--cat-accent, var(--primary));
+  box-shadow: 0 0 0 1px var(--cat-accent, var(--primary));
+}
+
+.mui67-bento-kpi {
+  grid-row: 1 / 3;
+  background: linear-gradient(160deg, var(--surface) 0%, var(--cat-accent-soft, var(--surface-container)) 100%);
+}
+
+.mui67-bento-kicker {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--on-surface-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mui67-bento-num {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  color: var(--on-surface);
+}
+
+.mui67-bento-delta {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--success);
+}
+
+.mui67-bento-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 24px;
+}
+
+.mui67-bento-bars span {
+  flex: 1;
+  border-radius: 2px;
+  background: var(--cat-accent, var(--primary));
+  opacity: 0.35;
+}
+
+.mui67-bento-bars span:nth-child(4),
+.mui67-bento-bars span:nth-child(5) {
+  opacity: 0.9;
+}
+
+.mui67-bento-icon {
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--cat-accent, var(--primary));
+}
+
+.mui67-bento-wide {
+  grid-column: 2 / 4;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.mui67-bento-meter {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container);
+  overflow: hidden;
+}
+
+.mui67-bento-meter > i {
+  display: block;
+  width: 72%;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--cat-accent, var(--primary));
+}
+
+/* ==========================================================================
+   6. ch06-10: Masonry Grid (3-Col Varied Height Cards)
+   ========================================================================== */
+
+.mui67-masonry-cols {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  align-items: start;
+}
+
+.mui67-masonry-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mui67-masonry-pin {
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.mui67-masonry-img {
+  width: 100%;
+  border-radius: 4px;
+  flex: 1 1 auto;
+}
+
+.mui67-masonry-img--a { background: linear-gradient(135deg, #fbbf24, #f97316); }
+.mui67-masonry-img--b { background: linear-gradient(135deg, #38bdf8, #6366f1); }
+.mui67-masonry-img--c { background: linear-gradient(135deg, #34d399, #059669); }
+.mui67-masonry-img--d { background: linear-gradient(135deg, #f472b6, #a855f7); }
+.mui67-masonry-img--e { background: linear-gradient(135deg, #60a5fa, #2563eb); }
+.mui67-masonry-img--f { background: linear-gradient(135deg, #fb7185, #e11d48); }
+
+.mui67-masonry-cap {
+  height: 5px;
+  width: 70%;
+  border-radius: 3px;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.mui67-pin-h1 { height: 58px; }
+.mui67-pin-h2 { height: 42px; }
+.mui67-pin-h3 { height: 34px; }
+.mui67-pin-h4 { height: 66px; }
+.mui67-pin-h5 { height: 48px; }
+.mui67-pin-h6 { height: 52px; }
+
+/* ==========================================================================
+   7. ch06-11: Aspect Ratio (Real CSS aspect-ratio)
+   ========================================================================== */
+
+.mui67-aspect-box {
+  height: 74px;
+  width: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--cat-accent, #d97706) 0%, #6366f1 100%);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  transition: aspect-ratio 220ms ease, transform 200ms ease;
+}
+
+.mui67-aspect[data-ratio="16-9"] .mui67-aspect-box {
+  aspect-ratio: 16 / 9;
+}
+
+.mui67-aspect[data-ratio="4-3"] .mui67-aspect-box {
+  aspect-ratio: 4 / 3;
+}
+
+.mui67-aspect[data-ratio="1-1"] .mui67-aspect-box {
+  aspect-ratio: 1 / 1;
+}
+
+.mui67-aspect-val {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.mui67-aspect-sub {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  opacity: 0.86;
+}
+
+/* ==========================================================================
+   8. ch06-12: Z-Index & Stacking Context
+   ========================================================================== */
+
+.mui67-z-deck {
+  position: relative;
+  width: 214px;
+  height: 92px;
+}
+
+.mui67-z-card {
+  position: absolute;
+  width: 112px;
+  height: 54px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  text-align: left;
+  color: var(--on-surface);
+  font-family: var(--font-sans);
+  transition: transform 180ms var(--ease-out-expo), box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.mui67-z-card[data-layer="1"] {
+  left: 0;
+  top: 2px;
+  z-index: 1;
+}
+
+.mui67-z-card[data-layer="2"] {
+  left: 50px;
+  top: 18px;
+  z-index: 10;
+}
+
+.mui67-z-card[data-layer="3"] {
+  left: 100px;
+  top: 34px;
+  z-index: 30;
+}
+
+.mui67-z-card.is-top {
+  z-index: 40;
+  border-color: var(--cat-accent, var(--primary));
+  box-shadow: var(--shadow-md);
+  transform: translateY(-3px) scale(1.03);
+}
+
+.mui67-z-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+}
+
+.mui67-z-pill {
+  font-size: 8px;
+  padding: 1px 5px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container);
+  color: var(--on-surface-muted);
+}
+
+.mui67-z-card.is-top .mui67-z-pill {
+  background: var(--cat-accent, var(--primary));
+  color: var(--cat-on-accent, var(--on-primary));
+}
+
+.mui67-z-sub {
+  font-size: 9.5px;
+  color: var(--on-surface-muted);
+}
+
+/* ==========================================================================
+   9. ch07-01: Visual Hierarchy
+   ========================================================================== */
+
+.mui67-hier-card {
+  width: 100%;
+  max-width: 244px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  padding: 10px 12px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mui67-hier-kicker {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cat-accent, var(--primary));
+}
+
+.mui67-hier-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--on-surface);
+}
+
+.mui67-hier-meta {
+  font-size: 10.5px;
+  color: var(--on-surface-muted);
+  line-height: 1.25;
+}
+
+.mui67-hier-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.mui67-hier-cta {
+  border: none;
+  border-radius: 6px;
+  padding: 5px 10px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mui67-hier-ghost {
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--on-surface-muted);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   10. ch07-02: Type Scale (20px / 14px / 11px)
+   ========================================================================== */
+
+.mui67-scale-list {
+  width: 100%;
+  max-width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+}
+
+.mui67-scale-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.mui67-scale-tag {
+  width: 34px;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--cat-accent, var(--primary));
+  text-align: right;
+}
+
+.mui67-scale-h1 {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--on-surface);
+}
+
+.mui67-scale-body {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--on-surface);
+}
+
+.mui67-scale-cap {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--on-surface-muted);
+}
+
+/* ==========================================================================
+   11. ch07-03: Line Height / Leading (1.1 vs 1.6)
+   ========================================================================== */
+
+.mui67-lh-card {
+  width: 100%;
+  max-width: 248px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  padding: 7px 10px;
+  box-shadow: var(--shadow-xs);
+}
+
+.mui67-lh-text {
+  margin: 0;
+  font-size: 11px;
+  color: var(--on-surface);
+  line-height: 1.6;
+  transition: line-height 180ms ease;
+}
+
+.mui67-lh[data-lh="tight"] .mui67-lh-text {
+  line-height: 1.1;
+}
+
+.mui67-lh[data-lh="relaxed"] .mui67-lh-text {
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   12. ch07-04: Letter Spacing / Tracking (-0.03em / 0 / +0.12em)
+   ========================================================================== */
+
+.mui67-ls-card {
+  width: 100%;
+  max-width: 248px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  padding: 12px 10px;
+  text-align: center;
+  box-shadow: var(--shadow-xs);
+}
+
+.mui67-ls-sample {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--on-surface);
+  letter-spacing: 0em;
+  white-space: nowrap;
+  transition: letter-spacing 180ms ease;
+}
+
+.mui67-ls[data-ls="tight"] .mui67-ls-sample {
+  letter-spacing: -0.03em;
+}
+
+.mui67-ls[data-ls="normal"] .mui67-ls-sample {
+  letter-spacing: 0em;
+}
+
+.mui67-ls[data-ls="wide"] .mui67-ls-sample {
+  letter-spacing: 0.12em;
+}
+
+.mui67-ls-meta {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--on-surface-muted);
+}
+
+/* ==========================================================================
+   13. ch07-05: Measure (45ch vs 95ch)
+   ========================================================================== */
+
+.mui67-measure-sheet {
+  width: 100%;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  padding: 7px 10px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.mui67-measure-col {
+  width: 100%;
+  max-width: 148px;
+  border-left: 2px solid var(--cat-accent, var(--primary));
+  border-right: 2px solid var(--cat-accent, var(--primary));
+  padding: 0 7px;
+  transition: max-width 220ms var(--ease-out-expo), border-color 180ms ease;
+}
+
+.mui67-measure[data-measure="wide"] .mui67-measure-col {
+  max-width: 100%;
+  border-color: var(--danger);
+}
+
+.mui67-measure-p {
+  margin: 0;
+  font-size: 9.5px;
+  line-height: 1.45;
+  color: var(--on-surface);
+}
+
+.mui67-measure[data-measure="wide"] .mui67-measure-p {
+  font-size: 8.5px;
+  line-height: 1.35;
+}
+
+/* ==========================================================================
+   14. ch07-06: Truncation / Ellipsis (Real text-overflow: ellipsis)
+   ========================================================================== */
+
+.mui67-trunc-card {
+  width: 100%;
+  max-width: 248px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  padding: 8px 10px;
+  box-shadow: var(--shadow-xs);
+}
+
+.mui67-trunc-kicker {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--on-surface-muted);
+  margin-bottom: 3px;
+}
+
+.mui67-trunc-text {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mui67-trunc[data-expanded="true"] .mui67-trunc-text {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* ==========================================================================
+   15. ch07-07: Tabular Figures (tabular-nums ON / OFF)
+   ========================================================================== */
+
+.mui67-tab-card {
+  width: 100%;
+  max-width: 224px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  padding: 6px 12px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mui67-tab-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--on-surface-muted);
+}
+
+.mui67-tab-num {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--on-surface);
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  border-right: 1.5px solid var(--cat-accent, var(--primary));
+  padding-right: 4px;
+}
+
+.mui67-tab[data-tabular="off"] .mui67-tab-num {
+  font-variant-numeric: proportional-nums;
+  border-right-color: var(--danger);
+}
+
+/* ==========================================================================
+   16. ch07-08: Semantic Color (WCAG AA --on-* tokens)
+   ========================================================================== */
+
+.mui67-sem-grid {
+  width: 100%;
+  max-width: 248px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+.mui67-sem-badge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: var(--shadow-xs);
+}
+
+.mui67-sem-badge--success {
+  background: var(--success);
+  color: var(--on-success);
+}
+
+.mui67-sem-badge--warning {
+  background: var(--warning);
+  color: var(--on-warning);
+}
+
+.mui67-sem-badge--danger {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.mui67-sem-badge--info {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.mui67-sem-code {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  opacity: 0.88;
+}
+
+/* ==========================================================================
+   17. ch07-09: Surface / On-Surface Polarity Pair
+   ========================================================================== */
+
+.mui67-surf-pair {
+  width: 100%;
+  max-width: 256px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mui67-surf-card {
+  border-radius: 8px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow-xs);
+}
+
+.mui67-surf-card--light {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+
+.mui67-surf-card--dark {
+  background: #0f172a;
+  color: #f1f5f9;
+  border: 1px solid #334155;
+}
+
+.mui67-surf-tag {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  opacity: 0.72;
+}
+
+.mui67-surf-heading {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.mui67-surf-ratio {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.mui67-surf-card--light .mui67-surf-ratio {
+  color: #15803d;
+}
+
+.mui67-surf-card--dark .mui67-surf-ratio {
+  color: #4ade80;
+}
+
+/* ==========================================================================
+   18. ch07-10: Elevation (Lv.0 / Lv.2 / Lv.4 + Dark Surface Tint)
+   ========================================================================== */
+
+.mui67-elev-card {
+  width: 176px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: box-shadow 220ms ease, transform 220ms var(--ease-out-expo), background-color 220ms ease, border-color 220ms ease;
+}
+
+.mui67-elev[data-elev="0"] .mui67-elev-card {
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+.mui67-elev[data-elev="2"] .mui67-elev-card {
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12), 0 2px 4px rgba(15, 23, 42, 0.06);
+  transform: translateY(-2px);
+}
+
+.mui67-elev[data-elev="4"] .mui67-elev-card {
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.22), 0 4px 10px rgba(15, 23, 42, 0.1);
+  transform: translateY(-5px);
+}
+
+:root[data-theme="dark"] .mui67-elev[data-elev="0"] .mui67-elev-card {
+  background: #111827;
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .mui67-elev[data-elev="2"] .mui67-elev-card {
+  background: #1a2438;
+  border-color: #2d3c56;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="dark"] .mui67-elev[data-elev="4"] .mui67-elev-card {
+  background: #24324c;
+  border-color: #3b4f70;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.72);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mui67-elev[data-elev="0"] .mui67-elev-card {
+    background: #111827;
+    box-shadow: none;
+  }
+
+  :root:not([data-theme="light"]) .mui67-elev[data-elev="2"] .mui67-elev-card {
+    background: #1a2438;
+    border-color: #2d3c56;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  }
+
+  :root:not([data-theme="light"]) .mui67-elev[data-elev="4"] .mui67-elev-card {
+    background: #24324c;
+    border-color: #3b4f70;
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.72);
+  }
+}
+
+.mui67-elev-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--on-surface);
+}
+
+.mui67-elev-spec {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--cat-accent, var(--primary));
+}
+
+/* ==========================================================================
+   19. ch07-11: Glassmorphism (Full-bleed Orbs + Real backdrop-filter blur)
+   ========================================================================== */
+
+.term-card-visual[data-visual-stage] > .mui67-glass {
+  padding: 8px 10px;
+  background: linear-gradient(135deg, #0f172a 0%, #312e81 48%, #0e7490 100%);
+  transition: background 240ms ease;
+}
+
+.term-card-visual[data-visual-stage] > .mui67-glass[data-glass-bg="light"] {
+  background: linear-gradient(135deg, #fde68a 0%, #f9a8d4 48%, #93c5fd 100%);
+}
+
+.mui67-glass-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transition: transform 360ms var(--ease-out-expo);
+}
+
+.mui67-glass-orb--1 {
+  width: 72px;
+  height: 72px;
+  top: -12px;
+  left: 16%;
+  background: radial-gradient(circle, #f472b6 0%, #a855f7 65%, transparent 100%);
+  opacity: 0.92;
+}
+
+.mui67-glass-orb--2 {
+  width: 68px;
+  height: 68px;
+  bottom: -14px;
+  right: 16%;
+  background: radial-gradient(circle, #38bdf8 0%, #2563eb 65%, transparent 100%);
+  opacity: 0.9;
+}
+
+.mui67-glass:hover .mui67-glass-orb--1 {
+  transform: translate(18px, 10px) scale(1.08);
+}
+
+.mui67-glass:hover .mui67-glass-orb--2 {
+  transform: translate(-18px, -10px) scale(1.08);
+}
+
+.mui67-glass-pane {
+  position: relative;
+  z-index: 2;
+  width: 196px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mui67-glass[data-glass-bg="light"] .mui67-glass-pane {
+  background: rgba(255, 255, 255, 0.34);
+  border-color: rgba(255, 255, 255, 0.68);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  color: #0f172a;
+}
+
+.mui67-glass-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.mui67-glass-spec {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  opacity: 0.88;
+}
+
+/* ==========================================================================
+   20. ch07-12: Skeuomorphism / Flat / Neumorphism
+   ========================================================================== */
+
+.term-card-visual[data-visual-stage] > .mui67-style {
+  padding: 8px 10px;
+  transition: background-color 220ms ease;
+}
+
+.term-card-visual[data-visual-stage] > .mui67-style[data-style="neuro"] {
+  background-color: #e8edf5;
+}
+
+:root[data-theme="dark"] .term-card-visual[data-visual-stage] > .mui67-style[data-style="neuro"] {
+  background-color: #1a2234;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .term-card-visual[data-visual-stage] > .mui67-style[data-style="neuro"] {
+    background-color: #1a2234;
+  }
+}
+
+.mui67-style-widget {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  transition: background 200ms ease, box-shadow 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+.mui67-style-knob {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  transition: background 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.mui67-style-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.mui67-style-name {
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.mui67-style-desc {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  opacity: 0.78;
+}
+
+/* Skeuomorphism: glossy bevel + metallic highlight + drop shadow */
+.mui67-style[data-style="skeuo"] .mui67-style-widget {
+  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+  color: #0f172a;
+  border: 1px solid #94a3b8;
+  box-shadow: 0 5px 12px rgba(15, 23, 42, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -2px 3px rgba(15, 23, 42, 0.16);
+}
+
+.mui67-style[data-style="skeuo"] .mui67-style-knob {
+  background: linear-gradient(180deg, #60a5fa 0%, #1d4ed8 100%);
+  color: #f8fafc;
+  border: 1px solid #1e40af;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+}
+
+/* Flat: clean solid fill, zero shadow */
+.mui67-style[data-style="flat"] .mui67-style-widget {
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 1px solid transparent;
+  box-shadow: none;
+  border-radius: 6px;
+}
+
+.mui67-style[data-style="flat"] .mui67-style-knob {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--on-primary);
+  border: none;
+  box-shadow: none;
+  border-radius: 5px;
+}
+
+/* Neumorphism Light: soft dual opposing shadows on #e8edf5 */
+.mui67-style[data-style="neuro"] .mui67-style-widget {
+  background: #e8edf5;
+  color: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 6px 6px 12px #c5cdd9, -6px -6px 12px #ffffff;
+}
+
+.mui67-style[data-style="neuro"] .mui67-style-knob {
+  background: #e8edf5;
+  color: #1d4ed8;
+  border: none;
+  box-shadow: inset 3px 3px 6px #c5cdd9, inset -3px -3px 6px #ffffff;
+}
+
+/* Neumorphism Dark: dedicated #1a2234 + #0f1522 / #253047 dual shadows */
+:root[data-theme="dark"] .mui67-style[data-style="neuro"] .mui67-style-widget {
+  background: #1a2234;
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  box-shadow: 6px 6px 12px #0f1522, -6px -6px 12px #253047;
+}
+
+:root[data-theme="dark"] .mui67-style[data-style="neuro"] .mui67-style-knob {
+  background: #1a2234;
+  color: #60a5fa;
+  box-shadow: inset 3px 3px 6px #0f1522, inset -3px -3px 6px #253047;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mui67-style[data-style="neuro"] .mui67-style-widget {
+    background: #1a2234;
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    box-shadow: 6px 6px 12px #0f1522, -6px -6px 12px #253047;
+  }
+
+  :root:not([data-theme="light"]) .mui67-style[data-style="neuro"] .mui67-style-knob {
+    background: #1a2234;
+    color: #60a5fa;
+    box-shadow: inset 3px 3px 6px #0f1522, inset -3px -3px 6px #253047;
+  }
+}
+
+/* ==========================================================================
+   21. ch07-13: Whitespace / Negative Space (4px Tight vs 16px Airy)
+   ========================================================================== */
+
+.mui67-ws-card {
+  width: 100%;
+  max-width: 244px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 7px;
+  transition: padding 200ms var(--ease-out-expo), gap 200ms var(--ease-out-expo);
+}
+
+.mui67-ws[data-ws="tight"] .mui67-ws-card {
+  padding: 4px 6px;
+  gap: 2px;
+}
+
+.mui67-ws[data-ws="airy"] .mui67-ws-card {
+  padding: 14px 16px;
+  gap: 7px;
+}
+
+.mui67-ws-title {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--on-surface);
+}
+
+.mui67-ws-sub {
+  font-size: 10px;
+  line-height: 1.25;
+  color: var(--on-surface-muted);
+}
