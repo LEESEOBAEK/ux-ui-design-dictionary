@@ -534,15 +534,20 @@ a {
 .app-snb {
   width: var(--snb-width);
   flex-shrink: 0;
-  align-self: flex-start;
-  position: sticky;
-  top: var(--header-height);
-  overflow-y: auto;
+  align-self: stretch;
   background: var(--surface-container);
   border-right: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
   transition: width var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
+}
+
+.snb-sticky {
+  position: sticky;
+  top: var(--header-height);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .app-shell[data-snb-collapsed="true"] .app-snb {
@@ -1326,6 +1331,7 @@ a {
     left: 0;
     width: min(310px, 86vw);
     height: auto;
+    overflow-y: auto;
     z-index: var(--z-drawer);
     padding-top: var(--safe-top);
     padding-bottom: var(--safe-bottom);
@@ -1333,6 +1339,10 @@ a {
     opacity: 1;
     pointer-events: none;
     box-shadow: none;
+  }
+
+  .snb-sticky {
+    position: static;
   }
 
   .app-shell[data-snb-collapsed="true"] .app-snb {
@@ -1386,6 +1396,7 @@ a {
   }
 
   .stage-hud {
+    position: static;
     margin: 0 calc(var(--space-4) * -1) var(--space-4);
     padding: var(--space-3) var(--space-4);
   }
@@ -15395,21 +15406,23 @@ body.inspector-open {
       <div id="snb-scrim" class="snb-scrim" hidden aria-hidden="true"></div>
 
       <aside id="snb" class="app-snb" aria-label="12개 장 목차">
-        <div class="snb-header">
-          <h2 class="snb-heading">Chapters (12)</h2>
-          <button
-            id="mobile-snb-close"
-            class="icon-btn mobile-only-btn"
-            type="button"
-            aria-label="목차 닫기"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
+        <div class="snb-sticky">
+          <div class="snb-header">
+            <h2 class="snb-heading">Chapters (12)</h2>
+            <button
+              id="mobile-snb-close"
+              class="icon-btn mobile-only-btn"
+              type="button"
+              aria-label="목차 닫기"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <nav id="snb-nav" class="snb-nav" aria-label="장별 필터"></nav>
         </div>
-        <nav id="snb-nav" class="snb-nav" aria-label="장별 필터"></nav>
       </aside>
 
       <main id="main-content" class="app-canvas" tabindex="-1">
@@ -16902,6 +16915,18 @@ body.inspector-open {
         },
         {
           kind: "action",
+          id: "action-filter-labs",
+          title: app.state.onlyLabs ? "전체 용어 보기 (랩 필터 해제)" : "인터랙티브 랩(Live Lab)만 보기",
+          desc: "직접 슬라이더·토글로 조작할 수 있는 인터랙티브 랩 지원 용어만 필터링합니다.",
+          keywords: "lab live interactive 랩 시뮬레이터 체험 필터",
+          icon: ACTION_ICONS.stage,
+          kbd: "Lab",
+          run: function () {
+            app.setState({ onlyLabs: !app.state.onlyLabs });
+          }
+        },
+        {
+          kind: "action",
           id: "action-toggle-view",
           title: app.state.viewMode === "card" ? "표(Table) 뷰로 전환" : "카드(Card) 뷰로 전환",
           desc: "목록 보기 방식을 카드 뷰와 표 뷰 사이에서 전환합니다.",
@@ -17909,7 +17934,7 @@ body.inspector-open {
         '" aria-pressed="' +
         (inBasket ? "true" : "false") +
         '">' +
-        (inBasket ? CHECK_SVG + "<span>담김 ✓</span>" : PLUS_SVG + "<span>+ 담기</span>") +
+        (inBasket ? CHECK_SVG + "<span>프롬프트에 담김</span>" : PLUS_SVG + "<span>프롬프트에 담기</span>") +
         "</button>"
       );
     }
@@ -17921,8 +17946,8 @@ body.inspector-open {
       var inBasket = isInBasket(termId);
       btn.setAttribute("aria-pressed", inBasket ? "true" : "false");
       btn.innerHTML = inBasket
-        ? CHECK_SVG + "<span>담김 ✓</span>"
-        : PLUS_SVG + "<span>+ 담기</span>";
+        ? CHECK_SVG + "<span>프롬프트에 담김</span>"
+        : PLUS_SVG + "<span>프롬프트에 담기</span>";
     }
 
     function unmountVisualDemo() {
@@ -18317,7 +18342,7 @@ body.inspector-open {
       }
     });
 
-    /* Keyboard handling: Escape to close + Focus Trap (Tab / Shift+Tab) */
+    /* Keyboard handling: Escape to close + ArrowLeft/Right term step + Focus Trap (Tab / Shift+Tab) */
     document.addEventListener("keydown", function (event) {
       if (!isOpen) return;
 
@@ -18326,6 +18351,35 @@ body.inspector-open {
         event.stopPropagation();
         requestClose();
         return;
+      }
+
+      if (
+        (event.key === "ArrowLeft" || event.key === "ArrowRight") &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !event.shiftKey
+      ) {
+        var target = event.target;
+        var tag = target && target.tagName ? target.tagName.toLowerCase() : "";
+        var role = target && target.getAttribute ? target.getAttribute("role") : "";
+        if (
+          tag !== "input" &&
+          tag !== "textarea" &&
+          tag !== "select" &&
+          role !== "slider" &&
+          !(target && target.isContentEditable) &&
+          renderedTermId
+        ) {
+          var navCtx = getNavContext(renderedTermId);
+          var dest = event.key === "ArrowLeft" ? navCtx.prev : navCtx.next;
+          if (dest) {
+            event.preventDefault();
+            pendingNavFocus = event.key === "ArrowLeft" ? "prev" : "next";
+            app.setState({ activeTermId: dest.id });
+            return;
+          }
+        }
       }
 
       if (event.key === "Tab") {

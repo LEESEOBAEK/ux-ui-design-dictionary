@@ -193,15 +193,20 @@
 .app-snb {
   width: var(--snb-width);
   flex-shrink: 0;
-  align-self: flex-start;
-  position: sticky;
-  top: var(--header-height);
-  overflow-y: auto;
+  align-self: stretch;
   background: var(--surface-container);
   border-right: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
   transition: width var(--transition-base), opacity var(--transition-base), transform var(--transition-base);
+}
+
+.snb-sticky {
+  position: sticky;
+  top: var(--header-height);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .app-shell[data-snb-collapsed="true"] .app-snb {
@@ -985,6 +990,7 @@
     left: 0;
     width: min(310px, 86vw);
     height: auto;
+    overflow-y: auto;
     z-index: var(--z-drawer);
     padding-top: var(--safe-top);
     padding-bottom: var(--safe-bottom);
@@ -992,6 +998,10 @@
     opacity: 1;
     pointer-events: none;
     box-shadow: none;
+  }
+
+  .snb-sticky {
+    position: static;
   }
 
   .app-shell[data-snb-collapsed="true"] .app-snb {
@@ -1045,6 +1055,7 @@
   }
 
   .stage-hud {
+    position: static;
     margin: 0 calc(var(--space-4) * -1) var(--space-4);
     padding: var(--space-3) var(--space-4);
   }

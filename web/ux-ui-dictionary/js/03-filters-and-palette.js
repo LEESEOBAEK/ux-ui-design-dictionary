@@ -239,6 +239,18 @@
         },
         {
           kind: "action",
+          id: "action-filter-labs",
+          title: app.state.onlyLabs ? "전체 용어 보기 (랩 필터 해제)" : "인터랙티브 랩(Live Lab)만 보기",
+          desc: "직접 슬라이더·토글로 조작할 수 있는 인터랙티브 랩 지원 용어만 필터링합니다.",
+          keywords: "lab live interactive 랩 시뮬레이터 체험 필터",
+          icon: ACTION_ICONS.stage,
+          kbd: "Lab",
+          run: function () {
+            app.setState({ onlyLabs: !app.state.onlyLabs });
+          }
+        },
+        {
+          kind: "action",
           id: "action-toggle-view",
           title: app.state.viewMode === "card" ? "표(Table) 뷰로 전환" : "카드(Card) 뷰로 전환",
           desc: "목록 보기 방식을 카드 뷰와 표 뷰 사이에서 전환합니다.",

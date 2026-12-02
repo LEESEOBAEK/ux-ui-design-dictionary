@@ -225,7 +225,7 @@
         '" aria-pressed="' +
         (inBasket ? "true" : "false") +
         '">' +
-        (inBasket ? CHECK_SVG + "<span>담김 ✓</span>" : PLUS_SVG + "<span>+ 담기</span>") +
+        (inBasket ? CHECK_SVG + "<span>프롬프트에 담김</span>" : PLUS_SVG + "<span>프롬프트에 담기</span>") +
         "</button>"
       );
     }
@@ -237,8 +237,8 @@
       var inBasket = isInBasket(termId);
       btn.setAttribute("aria-pressed", inBasket ? "true" : "false");
       btn.innerHTML = inBasket
-        ? CHECK_SVG + "<span>담김 ✓</span>"
-        : PLUS_SVG + "<span>+ 담기</span>";
+        ? CHECK_SVG + "<span>프롬프트에 담김</span>"
+        : PLUS_SVG + "<span>프롬프트에 담기</span>";
     }
 
     function unmountVisualDemo() {
@@ -633,7 +633,7 @@
       }
     });
 
-    /* Keyboard handling: Escape to close + Focus Trap (Tab / Shift+Tab) */
+    /* Keyboard handling: Escape to close + ArrowLeft/Right term step + Focus Trap (Tab / Shift+Tab) */
     document.addEventListener("keydown", function (event) {
       if (!isOpen) return;
 
@@ -642,6 +642,35 @@
         event.stopPropagation();
         requestClose();
         return;
+      }
+
+      if (
+        (event.key === "ArrowLeft" || event.key === "ArrowRight") &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !event.shiftKey
+      ) {
+        var target = event.target;
+        var tag = target && target.tagName ? target.tagName.toLowerCase() : "";
+        var role = target && target.getAttribute ? target.getAttribute("role") : "";
+        if (
+          tag !== "input" &&
+          tag !== "textarea" &&
+          tag !== "select" &&
+          role !== "slider" &&
+          !(target && target.isContentEditable) &&
+          renderedTermId
+        ) {
+          var navCtx = getNavContext(renderedTermId);
+          var dest = event.key === "ArrowLeft" ? navCtx.prev : navCtx.next;
+          if (dest) {
+            event.preventDefault();
+            pendingNavFocus = event.key === "ArrowLeft" ? "prev" : "next";
+            app.setState({ activeTermId: dest.id });
+            return;
+          }
+        }
       }
 
       if (event.key === "Tab") {
