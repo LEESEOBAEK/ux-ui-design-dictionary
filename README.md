@@ -1,47 +1,92 @@
-# UX/UI 및 디자인 실무 용어 사전 (Interactive Reference)
+<div align="center">
 
-> **Zero-dependency, single-file offline HTML interactive reference for 150 UX/UI & product design terms.**  
-> Includes 12 chapters, a 6-stage development workflow HUD, 55 live HTML/CSS mini UI cards, 96 interactive parameter labs, and a prompt builder—built with pure HTML, CSS, and Vanilla JS.
+# UX/UI 및 디자인 실무 용어 사전
 
-실무 UX/UI·프로덕트 디자인 용어 150개를 단순 텍스트 정의에 그치지 않고, **직접 만져보는 미니 UI 카드와 실시간 시뮬레이터 랩**으로 익힐 수 있는 단일 오프라인 HTML 레퍼런스 앱입니다.
+**Zero-dependency, single-file offline HTML interactive reference for 150 UX/UI & product design terms.**  
+12개 챕터 · 6단계 개발 프로세스 HUD · 55개 미니 UI 카드 · 96개 인터랙티브 랩
 
-- **라이브 데모**: [https://leeseobaek.github.io/ux-ui-design-dictionary/](https://leeseobaek.github.io/ux-ui-design-dictionary/)
-- **오프라인 단일 HTML 다운로드**: [ux-ui-design-dictionary.html](https://leeseobaek.github.io/ux-ui-design-dictionary/ux-ui-design-dictionary.html) (우클릭 → 다른 이름으로 저장 후 브라우저에서 `file://`로 즉시 실행)
+<p>
+  <a href="https://leeseobaek.github.io/ux-ui-design-dictionary/">
+    <img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-2563eb?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Demo" />
+  </a>
+  <a href="https://github.com/LEESEOBAEK/ux-ui-design-dictionary/actions/workflows/pages.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/LEESEOBAEK/ux-ui-design-dictionary/pages.yml?style=for-the-badge&label=Deploy" alt="Deploy Status" />
+  </a>
+  <img src="https://img.shields.io/badge/Dependencies-0_(Single_HTML)-10b981?style=for-the-badge" alt="Zero Dependencies" />
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-64748b?style=for-the-badge" alt="MIT License" />
+  </a>
+</p>
+
+**[라이브 데모 바로 열기](https://leeseobaek.github.io/ux-ui-design-dictionary/)** &nbsp;·&nbsp; **[오프라인 단일 HTML 다운로드](https://leeseobaek.github.io/ux-ui-design-dictionary/ux-ui-design-dictionary.html)** &nbsp;·&nbsp; **[용어 원문 (Markdown)](docs/references/ux-ui-design-dictionary.md)**
+
+</div>
 
 ---
 
-## 주요 특징
+실무 UX/UI·프로덕트 디자인 용어 150개를 텍스트 정의로만 읽지 않고, **직접 만져보는 HTML/CSS 미니 UI 카드와 실시간 시뮬레이터 랩**으로 익힐 수 있는 단일 파일 인터랙티브 레퍼런스입니다.
 
-- **150개 실무 용어 · 12개 챕터 · 205개 1차 출처**: Apple HIG, Material Design 3, W3C WCAG/WAI-ARIA, NN/g, MDN, web.dev 등 1차 표준 문서를 기준으로 검수·교정된 용어 체계
-- **6단계 개발 프로세스 HUD**: 문제 정의 → 흐름 설계 → 뼈대·4대 상태 → 디자인 토큰 → 스펙 확정 → 수직 슬라이스 구현 단계별 핵심 용어 필터링
-- **55개 인터랙티브 HTML/CSS 미니 UI 카드 + 95개 SVG 도해 (150/150 고유 카드 도식)**: 갤러리 카드 상단에서 토글·탭·토스트·스켈레톤·상태 전이를 바로 체험
-- **96개 인터랙티브 랩 (`UXDictLab`)**: Inspector 내부에서 슬라이더·드래그·토글·`1x`/`0.25x` 슬로모션으로 스프링 물리, 이징, 타이포 스케일, 대비비, 레이아웃 규칙을 조작하고 실시간 CSS/스펙 수치를 복사
-- **다중 탐색 뷰 & 넓게 보기 데모 스테이지**: 2열 갤러리 / 집중 1열 / 표(Table) 뷰 전환, `⌘K`/`Ctrl+K` 커맨드 팔레트, Inspector 넓게 보기 데모 스테이지 지원
-- **프롬프트 빌더**: 선택한 용어와 랩 스펙 수치를 조합해 디자인 리뷰·구현 요청용 프롬프트를 원클릭 복사
-- **Zero-Dependency & 3단계 `prefers-reduced-motion`**: 외부 CDN·폰트·라이브러리 요청 0건, 단일 HTML 번들 `<= 1.50 MiB`, 전정 유발 모션 제거(Tier 1)·페이드 완화(Tier 2)·포커스/상태 피드백 유지(Tier 3)의 접근성 모션 정책 준수
+| 용어 수 | 챕터 구성 | 미니 UI 카드 | 인터랙티브 랩 | 1차 출처 | 번들 크기 / 외부 요청 |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **150개** | **12개 챕터**<br>6단계 프로세스 HUD | **55개**<br>(+95개 SVG 도해) | **96개**<br>실시간 스펙 바 포함 | **205개**<br>표준 문서 검수 | **1.31 MiB**<br>외부 요청 **0건** |
+
+> [!TIP]
+> **오프라인 사용 방법**: [ux-ui-design-dictionary.html](https://leeseobaek.github.io/ux-ui-design-dictionary/ux-ui-design-dictionary.html)을 저장한 뒤 브라우저로 열면 인터넷·서버 없이 `file://`로 즉시 실행됩니다.  
+> 앱 안에서 `⌘K` / `Ctrl+K`로 빠른 검색을 열고, 랩 상단의 `1x` / `0.25x` 버튼으로 모션과 상태 전이를 느리게 관찰할 수 있습니다.
+
+---
+
+## 주요 기능
+
+| 영역 | 설명 |
+| :--- | :--- |
+| **6단계 개발 프로세스 HUD** | 문제 정의 → 흐름 설계 → 뼈대·4대 상태 → 디자인 토큰 → 스펙 확정 → 수직 슬라이스 구현 단계별 핵심 용어를 원클릭으로 필터링합니다. |
+| **150/150 고유 카드 도식** | 55개 HTML/CSS 미니 UI 카드(토글·탭·토스트·스켈레톤·상태 전이)와 95개 인라인 SVG 도해로 갤러리에서 개념을 바로 체험합니다. |
+| **96개 인터랙티브 랩 (`UXDictLab`)** | Inspector에서 슬라이더·드래그·토글로 스프링 물리, 이징, 타이포 스케일, 대비비, 그리드를 조작하고 실시간 CSS/스펙 수치를 복사합니다. |
+| **다중 탐색 뷰 & 넓게 보기** | 2열 갤러리 / 집중 1열 / 표(Table) 뷰 전환, `⌘K` 커맨드 팔레트, Inspector 넓게 보기 데모 스테이지를 지원합니다. |
+| **프롬프트 빌더** | 선택한 용어와 랩에서 조정한 스펙 수치를 조합해 디자인 리뷰·구현 요청용 프롬프트를 원클릭으로 생성·복사합니다. |
+| **Zero-Dependency & 접근성** | 외부 CDN·폰트·라이브러리 없이 단일 HTML(`<= 1.50 MiB`)로 동작하며, 3단계 `prefers-reduced-motion` 정책을 준수합니다. |
+
+---
+
+## 챕터 구성 (12 Chapters)
+
+<details open>
+<summary><strong>4개 도메인 · 12개 챕터 전체 목차 보기</strong></summary>
+
+| 도메인 | 포함 챕터 |
+| :--- | :--- |
+| **UX 방법론 · 구조 · 심리학** | `01` UX 리서치 & 설계 방법론 · `02` 화면 구획 & 내비게이션 구조 · `11` UX 심리학 & 설계 법칙 |
+| **HUD/게임 UI · 컴포넌트 · 상태** | `03` HUD · 오버레이 · 공간/게임 UI · `04` UI 컴포넌트 & 입력 컨트롤 · `05` 화면 상태 & 비동기 피드백 |
+| **레이아웃 · 비주얼 · 모션 · 시스템** | `06` 레이아웃 · 그리드 · 반응형 · `07` 타이포그래피 · 컬러 · 시각 스타일 · `08` 모션 · 인터랙션 · 제스처 · `09` 디자인 시스템 & 핸드오프(협업) |
+| **접근성 · 국제화 · 체감 성능** | `10` 접근성(A11y) & 국제화(i18n) · `12` 체감 성능 & 프런트엔드 UX 지표 |
+
+</details>
 
 ---
 
 ## 로컬 빌드 · 검증 · 테스트
 
-Python 3 표준 라이브러리만 사용하므로 `pip install`이나 Node.js 번들러가 필요하지 않습니다.
+> [!NOTE]
+> Python 3 표준 라이브러리만 사용합니다. `pip install`이나 Node.js 번들러 설치가 필요하지 않습니다.
 
 ```bash
 # 1. 단일 오프라인 HTML 빌드 (docs/references/ux-ui-design-dictionary.html 생성)
 python scripts/build_dictionary_html.py
 
-# 2. 전체 계약 검증 (인라인 데이터, 외부 의존 0건, 번들 크기 <= 1.50 MiB, 접근성/모션/랩 게이트)
+# 2. 전체 계약 검증 (인라인 데이터, 외부 의존 0건, 번들 <= 1.50 MiB, 접근성/모션/랩 게이트)
 python scripts/validate_dictionary_html.py --mode all
 
 # 3. 단위 테스트 실행
 python -m unittest discover -s tests -q
 ```
 
-빌드가 완료되면 `docs/references/ux-ui-design-dictionary.html` 파일을 브라우저로 직접 열어 오프라인으로 사용할 수 있습니다.
-
 ---
 
-## 저장소 구조
+## 저장소 구조 및 기여 가이드
+
+<details>
+<summary><strong>저장소 디렉터리 구조 보기</strong></summary>
 
 ```text
 .
@@ -64,32 +109,29 @@ python -m unittest discover -s tests -q
 │   └── validate_dictionary_html.py           # Zero-Dependency·접근성·모션·랩 계약 검증기
 ├── tests/
 │   └── test_validate_dictionary_html.py      # 빌드·검증 파이프라인 단위 테스트
-├── .github/
-│   └── workflows/
-│       └── pages.yml                         # CI 검증 및 GitHub Pages 자동 배포
+├── .github/workflows/pages.yml               # CI 검증 및 GitHub Pages 자동 배포
 ├── GLOSSARY.md                               # 앱 도메인 용어 정의
 └── LICENSE                                   # MIT License
 ```
 
----
+</details>
 
-## 용어 추가 및 기여 가이드
+<details>
+<summary><strong>용어 추가 및 기여 절차 보기</strong></summary>
 
 1. **용어 원문 수정**: `docs/references/ux-ui-design-dictionary.md`의 해당 챕터 표에 용어·설명과 1차 출처 URL을 추가합니다.
-2. **검수 메타데이터 갱신**: `data/audit/manifest.json` 및 해당 도메인 JSON(`data/audit/domain-*.json`)에 항목 메타데이터와 출처를 반영합니다.
-3. **시각 도식 / 인터랙티브 랩 추가** (선택): `web/ux-ui-dictionary/js/`의 시각 레지스트리·랩 모듈과 `styles/`에 카드 도식 또는 라이브 랩을 등록합니다.
-   - 외부 네트워크 요청(`https://` 스크립트/스타일/폰트/이미지) 금지
-   - `transition: all` 금지, `prefers-reduced-motion` 3단계 정책 및 시맨틱 컬러 토큰 준수
-4. **로컬 빌드 및 검증**:
-   ```bash
-   python scripts/build_dictionary_html.py
-   python scripts/validate_dictionary_html.py --mode all
-   python -m unittest discover -s tests -q
-   ```
-5. 모든 검증과 테스트가 통과하면 Pull Request를 열어 주세요. `main` 브랜치에 병합되면 GitHub Actions가 자동으로 빌드·검증 후 GitHub Pages에 배포합니다.
+2. **메타데이터 갱신**: `data/audit/manifest.json` 및 해당 도메인 JSON(`data/audit/domain-*.json`)에 항목 메타데이터와 출처를 반영합니다.
+3. **시각 도식 / 인터랙티브 랩 추가 (선택)**: `web/ux-ui-dictionary/js/`와 `styles/`에 카드 도식 또는 라이브 랩을 등록합니다.
+   - 외부 네트워크 요청(`https://` 스크립트·스타일·폰트·이미지) 금지
+   - `transition: all` 금지, 3단계 `prefers-reduced-motion` 및 시맨틱 컬러 토큰 준수
+4. **로컬 검증 후 PR 제출**: 위의 빌드·검증·테스트 명령 3종을 모두 통과한 뒤 Pull Request를 열어 주세요. `main` 병합 시 GitHub Actions가 자동으로 GitHub Pages에 배포합니다.
+
+</details>
 
 ---
 
-## 라이선스
+<div align="center">
 
-[MIT License](LICENSE) © 2026 LEESEOBAEK
+[MIT License](LICENSE) © 2026 [LEESEOBAEK](https://github.com/LEESEOBAEK)
+
+</div>
