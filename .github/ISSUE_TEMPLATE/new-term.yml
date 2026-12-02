@@ -1,0 +1,67 @@
+name: 새 용어 제안 / 정의 보정
+description: 새로운 UX/UI 실무 용어를 제안하거나 기존 용어의 설명·출처를 보정합니다.
+title: "[Term] "
+labels: ["documentation", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        UX/UI 실무 용어 사전에 새로운 용어를 제안하거나 기존 정의를 보정해 주셔서 감사합니다.
+        모든 용어는 **1차 권위 출처(WCAG, Apple HIG, Material Design 3, MDN, NN/g 등)**를 기준으로 검수됩니다.
+
+  - type: dropdown
+    id: request_type
+    attributes:
+      label: 요청 유형
+      options:
+        - 새 용어 추가 제안
+        - 기존 용어 설명/예시 보정
+        - 1차 출처 URL 추가/수정
+        - 인터랙티브 랩 / 미니 UI 도식 제안
+    validations:
+      required: true
+
+  - type: input
+    id: term_name
+    attributes:
+      label: 용어명 (영문 / 한글)
+      placeholder: "예: Focus Trap (포커스 트랩)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: chapter
+    attributes:
+      label: 해당 챕터
+      options:
+        - "01장 · UX 리서치 & 설계 방법론"
+        - "02장 · 화면 구획 & 내비게이션 구조"
+        - "03장 · HUD · 오버레이 · 공간/게임 UI"
+        - "04장 · UI 컴포넌트 & 입력 컨트롤"
+        - "05장 · 화면 상태 & 비동기 피드백"
+        - "06장 · 레이아웃 · 그리드 · 반응형"
+        - "07장 · 타이포그래피 · 컬러 · 시각 스타일"
+        - "08장 · 모션 · 인터랙션 · 제스처"
+        - "09장 · 디자인 시스템 & 핸드오프(협업)"
+        - "10장 · 접근성(A11y) & 국제화(i18n)"
+        - "11장 · UX 심리학 & 설계 법칙"
+        - "12장 · 체감 성능 & 프런트엔드 UX 지표"
+    validations:
+      required: true
+
+  - type: textarea
+    id: definition
+    attributes:
+      label: 실무 정의 및 보정 내용
+      description: 1~3문장의 간결한 실무 중심 설명을 작성해 주세요.
+    validations:
+      required: true
+
+  - type: textarea
+    id: primary_sources
+    attributes:
+      label: 1차 권위 출처 URL
+      description: W3C/WCAG, Apple HIG, Material 3, MDN, NN/g, web.dev 등 공식 문서 링크를 입력해 주세요.
+      placeholder: "https://developer.mozilla.org/..."
+    validations:
+      required: true

@@ -20,6 +20,16 @@
 
 **[라이브 데모 바로 열기](https://leeseobaek.github.io/ux-ui-design-dictionary/)** &nbsp;·&nbsp; **[오프라인 단일 HTML 다운로드](https://leeseobaek.github.io/ux-ui-design-dictionary/ux-ui-design-dictionary.html)** &nbsp;·&nbsp; **[용어 원문 (Markdown)](docs/references/ux-ui-design-dictionary.md)**
 
+<br />
+
+<a href="https://leeseobaek.github.io/ux-ui-design-dictionary/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/preview-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/preview-light.png" />
+    <img src="docs/assets/preview-light.png" alt="UX/UI 및 디자인 실무 용어 사전 라이브 데모 프리뷰" width="100%" />
+  </picture>
+</a>
+
 </div>
 
 ---
@@ -32,7 +42,15 @@
 
 > [!TIP]
 > **오프라인 사용 방법**: [ux-ui-design-dictionary.html](https://leeseobaek.github.io/ux-ui-design-dictionary/ux-ui-design-dictionary.html)을 저장한 뒤 브라우저로 열면 인터넷·서버 없이 `file://`로 즉시 실행됩니다.  
-> 앱 안에서 `⌘K` / `Ctrl+K`로 빠른 검색을 열고, 랩 상단의 `1x` / `0.25x` 버튼으로 모션과 상태 전이를 느리게 관찰할 수 있습니다.
+> 앱 안에서 `⌘K` / `Ctrl+K`로 빠른 검색을 열고, Inspector에서는 `←` / `→` 키로 이전·다음 용어를 넘기며 랩 상단의 `1x` / `0.25x` 버튼으로 모션과 상태 전이를 느리게 관찰할 수 있습니다.
+
+---
+
+## 화면 미리보기 (Preview)
+
+| 라이트 모드 · 2열 갤러리 & 6단계 HUD | 다크 모드 · Inspector 인터랙티브 랩 (`UXDictLab`) |
+| :---: | :---: |
+| ![라이트 모드 2열 갤러리](docs/assets/preview-light.png) | ![다크 모드 Inspector 인터랙티브 랩](docs/assets/preview-inspector-lab.png) |
 
 ---
 
@@ -119,11 +137,13 @@ python -m unittest discover -s tests -q
 <details>
 <summary><strong>용어 추가 및 기여 절차 보기</strong></summary>
 
+자세한 설계 계약과 체크리스트는 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고해 주세요. 새 용어 제안이나 버그 제보는 [GitHub Issues](https://github.com/LEESEOBAEK/ux-ui-design-dictionary/issues/new/choose) 템플릿으로 바로 등록할 수 있습니다.
+
 1. **용어 원문 수정**: `docs/references/ux-ui-design-dictionary.md`의 해당 챕터 표에 용어·설명과 1차 출처 URL을 추가합니다.
 2. **메타데이터 갱신**: `data/audit/manifest.json` 및 해당 도메인 JSON(`data/audit/domain-*.json`)에 항목 메타데이터와 출처를 반영합니다.
 3. **시각 도식 / 인터랙티브 랩 추가 (선택)**: `web/ux-ui-dictionary/js/`와 `styles/`에 카드 도식 또는 라이브 랩을 등록합니다.
    - 외부 네트워크 요청(`https://` 스크립트·스타일·폰트·이미지) 금지
-   - `transition: all` 금지, 3단계 `prefers-reduced-motion` 및 시맨틱 컬러 토큰 준수
+   - `transition: all` 및 `vh`/`dvh` 금지, 3단계 `prefers-reduced-motion` 및 시맨틱 컬러 토큰 준수
 4. **로컬 검증 후 PR 제출**: 위의 빌드·검증·테스트 명령 3종을 모두 통과한 뒤 Pull Request를 열어 주세요. `main` 병합 시 GitHub Actions가 자동으로 GitHub Pages에 배포합니다.
 
 </details>
