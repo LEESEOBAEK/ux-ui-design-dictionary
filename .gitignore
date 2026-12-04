@@ -21,3 +21,9 @@ desktop.ini
 *.log
 .vscode/
 .idea/
+
+# Project session scratch files
+.scratch/
+showcase/node_modules/
+showcase/dist/
+showcase/.scratch/

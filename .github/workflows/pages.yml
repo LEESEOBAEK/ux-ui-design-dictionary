@@ -37,11 +37,23 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s tests -q
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check and build showcase
+        working-directory: showcase
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
       - name: Prepare Pages artifact directory
         run: |
-          mkdir -p _site
+          mkdir -p _site/showcase
           cp docs/references/ux-ui-design-dictionary.html _site/index.html
           cp docs/references/ux-ui-design-dictionary.html _site/ux-ui-design-dictionary.html
+          cp -r showcase/dist/. _site/showcase/
           touch _site/.nojekyll
 
       - name: Upload Pages artifact
