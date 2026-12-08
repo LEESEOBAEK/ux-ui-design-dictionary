@@ -52,46 +52,41 @@
 
     var modal = document.createElement("div");
     modal.id = "guide-modal";
+    modal.className = "dm-backdrop";
     modal.hidden = true;
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
     modal.setAttribute("aria-labelledby", "guide-modal-title");
-    modal.style.cssText =
-      "position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;" +
-      "padding:16px;background:rgba(15,23,42,.58);backdrop-filter:blur(4px)";
 
     var panel = document.createElement("div");
-    panel.style.cssText =
-      "width:100%;max-width:620px;max-height:90vh;overflow-y:auto;border-radius:16px;padding:20px;" +
-      "background:var(--surface,#fff);color:var(--on-surface,#0f172a);" +
-      "border:1px solid var(--border,#cbd5e1);box-shadow:0 20px 50px rgba(0,0,0,.28)";
+    panel.className = "dm-panel";
     modal.appendChild(panel);
     document.body.appendChild(modal);
 
     var esc = appInstance.escapeHtml;
 
     var stepsHtml = STEPS.map(function (s) {
-      return '<div style="display:flex;gap:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2,#f1f5f9)">' +
-        '<span style="flex:0 0 24px;height:24px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:var(--primary,#2563eb);color:#fff">' + s.num + "</span>" +
+      return '<div class="dm-step">' +
+        '<span class="dm-step-n">' + s.num + "</span>" +
         '<div><div style="font-size:14px;font-weight:700;margin-bottom:3px">' + esc(s.title) + "</div>" +
         '<p style="margin:0;font-size:13px;line-height:1.5;opacity:.88">' + esc(s.body) + "</p></div></div>";
     }).join("");
 
     var exHtml = EXAMPLES.map(function (ex, idx) {
-      return '<button type="button" data-g-example="' + idx + '" style="width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);color:inherit;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px">' +
+      return '<button type="button" data-g-example="' + idx + '" class="dm-ex">' +
         '<span style="font-size:13px">“' + esc(ex.situation) + '”</span>' +
         '<strong style="font-size:12px;white-space:nowrap;color:var(--primary,#2563eb)">' + esc(ex.term) + " →</strong></button>";
     }).join("");
 
     panel.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:14px">' +
-      '<div><h2 id="guide-modal-title" style="margin:0;font-size:18px">개발 사전 3분 사용법</h2>' +
-      '<p style="margin:3px 0 0;font-size:13px;opacity:.75">비개발자가 AI 코딩 에이전트에게 정확히 지시하는 실전 흐름</p></div>' +
+      '<div class="dm-head">' +
+      '<div><h2 id="guide-modal-title" class="dm-title">개발 사전 3분 사용법</h2>' +
+      '<p class="dm-sub">비개발자가 AI 코딩 에이전트에게 정확히 지시하는 실전 흐름</p></div>' +
       '<button type="button" data-g-close class="icon-btn" aria-label="사용법 닫기">✕</button></div>' +
-      '<div style="display:grid;gap:8px;margin-bottom:16px">' + stepsHtml + "</div>" +
+      '<div class="dm-grid" style="margin-bottom:16px">' + stepsHtml + "</div>" +
       '<div style="margin-bottom:16px"><h3 style="margin:0 0 8px;font-size:14px">자주 쓰는 상황별 빠른 시작 (클릭하면 카드가 열립니다)</h3>' +
-      '<div style="display:grid;gap:6px">' + exHtml + "</div></div>" +
-      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--border,#cbd5e1)">' +
+      '<div class="dm-grid">' + exHtml + "</div></div>" +
+      '<div class="dm-foot">' +
       '<button type="button" data-g-practice class="uxlab-btn">언어화 연습 바로 시작</button>' +
       '<button type="button" data-g-close class="uxlab-btn is-active">닫기</button></div>';
 

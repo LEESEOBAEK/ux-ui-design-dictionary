@@ -22,19 +22,14 @@
 
     var modal = document.createElement("div");
     modal.id = "practice-modal";
+    modal.className = "dm-backdrop";
     modal.hidden = true;
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
     modal.setAttribute("aria-labelledby", "practice-modal-title");
-    modal.style.cssText =
-      "position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;" +
-      "padding:16px;background:rgba(15,23,42,.58);backdrop-filter:blur(4px)";
 
     var panel = document.createElement("div");
-    panel.style.cssText =
-      "width:100%;max-width:600px;max-height:90vh;overflow-y:auto;border-radius:16px;padding:20px;" +
-      "background:var(--surface,#fff);color:var(--on-surface,#0f172a);" +
-      "border:1px solid var(--border,#cbd5e1);box-shadow:0 20px 50px rgba(0,0,0,.28)";
+    panel.className = "dm-panel";
     modal.appendChild(panel);
     document.body.appendChild(modal);
 
@@ -149,12 +144,12 @@
       var esc = appInstance.escapeHtml;
       var q = currentQ;
       var headerHtml =
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">' +
-        '<div><h2 id="practice-modal-title" style="margin:0;font-size:17px">언어화 연습 (상황 → 실무 용어)</h2>' +
-        '<div style="font-size:12px;opacity:.75;margin-top:2px">점수 ' + score + "/" + total +
+        '<div class="dm-head">' +
+        '<div><h2 id="practice-modal-title" class="dm-title">언어화 연습 (상황 → 실무 용어)</h2>' +
+        '<div class="dm-sub">점수 ' + score + "/" + total +
         (streak >= 2 ? " · " + streak + "연속 정답" : "") + "</div></div>" +
         '<button type="button" data-p-close class="icon-btn" aria-label="연습 모드 닫기">✕</button></div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">' +
+        '<div class="dm-row" style="margin-bottom:14px">' +
         '<button type="button" data-p-dict="dev" class="uxlab-btn' + (dictMode === "dev" ? " is-active" : "") + '">개발 사전</button>' +
         '<button type="button" data-p-dict="ux" class="uxlab-btn' + (dictMode === "ux" ? " is-active" : "") + '">UX/UI 사전</button>' +
         '<button type="button" data-p-core class="uxlab-btn' + (coreOnly ? " is-active" : "") + '">핵심 용어만</button>' +
@@ -179,17 +174,13 @@
       }
 
       var choicesHtml = q.choices.map(function (ch, idx) {
-        var style = "width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);color:inherit;cursor:pointer;font-size:14px";
+        var cls = "dm-choice";
         if (answered) {
-          if (ch.id === q.correct.id) {
-            style += ";border-color:#16a34a;background:rgba(22,163,74,.12);font-weight:600";
-          } else if (ch.id === q.pickedId) {
-            style += ";border-color:#dc2626;background:rgba(220,38,38,.12)";
-          } else {
-            style += ";opacity:.6";
-          }
+          if (ch.id === q.correct.id) cls += " is-ok";
+          else if (ch.id === q.pickedId) cls += " is-bad";
+          else cls += " is-dim";
         }
-        return '<button type="button" data-p-choice="' + idx + '" style="' + style + '"' + (answered ? " disabled" : "") + ">" +
+        return '<button type="button" data-p-choice="' + idx + '" class="' + cls + '"' + (answered ? " disabled" : "") + ">" +
           '<span style="opacity:.6;margin-right:8px">' + (idx + 1) + ".</span>" + esc(ch.term) + "</button>";
       }).join("");
 
@@ -216,11 +207,11 @@
 
       panel.innerHTML =
         headerHtml +
-        '<div style="padding:12px 14px;border-radius:12px;background:var(--surface-2,#f1f5f9);margin-bottom:12px">' +
+        '<div class="dm-box">' +
         '<div style="font-size:12px;font-weight:600;opacity:.75;margin-bottom:6px">이런 상황이라면 어떤 용어로 말할까요?</div>' +
         '<ul style="margin:0;padding-left:18px;font-size:14px">' + sitHtml + "</ul>" +
         hintHtml + "</div>" +
-        '<div style="display:grid;gap:8px">' + choicesHtml + "</div>" +
+        '<div class="dm-grid">' + choicesHtml + "</div>" +
         feedbackHtml;
 
       bindEvents();

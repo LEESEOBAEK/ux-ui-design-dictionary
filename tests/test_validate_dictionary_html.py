@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -1029,6 +1030,42 @@ assert.equal(inline.hidden, true);
             capture_output=True, text=True, encoding="utf-8",
         )
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
+    def test_developer_dictionary_has_1_to_1_svg_visuals(self) -> None:
+        dev_md = (REPO_ROOT / "docs/references/developer-dictionary.md").read_text(encoding="utf-8")
+        terms = re.findall(r"^### (.+)$", dev_md, re.M)
+        visuals_js = (REPO_ROOT / WEB_ROOT_REL / "js/06c-developer-visuals.js").read_text(encoding="utf-8")
+        registered = set(re.findall(r'register\("([^"]+)"', visuals_js))
+        missing = [t for t in terms if t not in registered]
+        extra = [r for r in registered if r not in set(terms)]
+        self.assertEqual(missing, [], msg=f"Missing developer SVG visuals: {missing}")
+        self.assertEqual(extra, [], msg=f"Extra unregistered developer SVG visuals: {extra}")
+
+    def test_developer_labs_and_guide_reference_existing_cards(self) -> None:
+        dev_md = (REPO_ROOT / "docs/references/developer-dictionary.md").read_text(encoding="utf-8")
+        valid_ids = {f"dev:{t}" for t in re.findall(r"^### (.+)$", dev_md, re.M)}
+        for rel in ("js/14b-dev-labs.js", "js/05c-guide-modal.js"):
+            src = (REPO_ROOT / WEB_ROOT_REL / rel).read_text(encoding="utf-8")
+            referenced = re.findall(r'"(dev:[^"]+)"', src)
+            self.assertTrue(referenced, msg=f"No dev card IDs found in {rel}")
+            unknown = [cid for cid in referenced if cid not in valid_ids]
+            self.assertEqual(unknown, [], msg=f"Unknown dev card IDs in {rel}: {unknown}")
+
+    def test_built_html_includes_guide_practice_and_dev_labs(self) -> None:
+        html_text = (REPO_ROOT / OUTPUT_HTML_REL).read_text(encoding="utf-8")
+        for marker in (
+            'id="guide-trigger"',
+            'id="practice-trigger"',
+            'registerModule("guide"',
+            'registerModule("practice"',
+            'badge:"DEV LAB"',
+        ):
+            # Support both compacted and uncompacted JS spacing
+            alt = marker.replace(':"', ': "')
+            self.assertTrue(
+                marker in html_text or alt in html_text,
+                msg=f"Expected feature marker missing from built HTML: {marker}",
+            )
 
 
 if __name__ == "__main__":
