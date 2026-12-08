@@ -982,5 +982,54 @@ assert.deepEqual(rank("바나나", entries, "ux").results, []);
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
 
 
+class TestSearchResults(unittest.TestCase):
+    def test_exact_heading_beats_partial_situation_and_inline_respects_chapter(self) -> None:
+        result = subprocess.run(
+            ["node", "-e", r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const nodes = new Map();
+for (const id of ["ux-dictionary-data", "situation-results", "command-palette-root", "cmdk-input", "cmdk-listbox"]) {
+  nodes.set(id, {
+    innerHTML: "", listeners: {},
+    addEventListener(name, listener) { this.listeners[name] = listener; },
+    setAttribute() {}, removeAttribute() {}, querySelectorAll() { return []; }
+  });
+}
+nodes.get("ux-dictionary-data").textContent = JSON.stringify({ dictionaries: [{
+  id: "ux", name: "UX/UI 사전", chapters: [], stages: [], entries: [
+    { id: "stacking", dictionary: "ux", chapter: 6, term: "Stacking Context",
+      fields: { "상황 문장": ["툴팁을 패널 뒤에 가리지 않게 하고 싶어"] } },
+    { id: "tooltip", dictionary: "ux", chapter: 3, term: "Tooltip (툴팁)", fields: {} }
+  ]
+}] });
+const context = vm.createContext({
+  window: {}, URL,
+  document: { getElementById: id => nodes.get(id), addEventListener() {} }
+});
+for (const name of ["01-state.js", "02b-situation-search.js", "03-filters-and-palette.js"]) {
+  vm.runInContext(fs.readFileSync(path.join(process.argv[1], name), "utf8"), context);
+}
+const app = context.window.UXDictApp;
+app.loadData();
+app.getModules().filtersAndPalette(app);
+app.setState({ searchQuery: "툴팁" });
+const inline = nodes.get("situation-results");
+assert.equal(inline.innerHTML.match(/data-situation-card="([^"]+)"/)[1], "tooltip");
+const input = nodes.get("cmdk-input");
+input.value = "툴팁";
+input.listeners.input();
+const palette = nodes.get("cmdk-listbox");
+assert.equal(palette.innerHTML.match(/class="cmdk-option-title">(.*?)<\/span>/)[1], "Tooltip (툴팁)");
+app.setState({ selectedChapter: 1 });
+assert.equal(inline.hidden, true);
+""", str(REPO_ROOT / WEB_ROOT_REL / "js")],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
