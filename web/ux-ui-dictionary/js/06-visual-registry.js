@@ -419,7 +419,8 @@
     unmountActiveDemo();
 
     var safeEntry = entry || { id: "", chapter: 1, term: "" };
-    if (safeEntry.dictionary === "dev") {
+    var demo = getLiveDemo(safeEntry.id);
+    if (safeEntry.dictionary === "dev" && !demo) {
       var visual = renderCardVisual(safeEntry);
       container.innerHTML = visual ? '<div data-visual-stage data-dev-visual>' + visual + "</div>" : "";
       return;
@@ -428,7 +429,6 @@
     container.setAttribute("data-category", meta.category);
     container.innerHTML = "";
 
-    var demo = getLiveDemo(safeEntry.id);
     if (demo) {
       var pg = document.createElement("div");
       pg.setAttribute("data-live-playground", safeEntry.id);
