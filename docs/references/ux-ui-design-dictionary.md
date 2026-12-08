@@ -30,32 +30,38 @@
 - **`JTBD` / `Persona`**: "기능 목록"이 아니라 "누가 어떤 과업을 끝내려 하는지"로 요구사항을 고정한다.
 - **`User Journey Map` / `TTV`**: 사용자가 첫 가치를 느끼기까지 불필요한 단계를 줄여 범위를 좁힌다.
 - **`Cognitive Load` / `Progressive Disclosure`**: 첫 화면에 모든 옵션을 다 넣지 않고 핵심만 노출하기로 범위 선을 긋는다.
+> **Tip** 공수를 추정하기 전에 최대 기간(`Appetite`, 예: 1주·6주)부터 고정하고, 시간 안에 못 넣을 기능은 `Progressive Disclosure`로 뒤로 미룬다 (Basecamp Shape Up).
 
 ### 2단계. 용어 통일 & 사용자 흐름 설계 — `$grill-with-docs` *(1장, 11장)*
 - **`IA` / `User Flow` / `Mental Model`**: 메뉴 계층과 화면 이동 순서를 사용자의 직관에 맞게 확정하고 용어를 통일한다.
 - **`Happy Path / Edge Case`**: 정상 완료뿐 아니라 빈 값·실패·중단 경로를 미리 질문해 빠뜨리지 않는다.
 - **`Hick's Law` / `Jakob's Law` / `Positive Friction`**: 선택지를 줄이고 익숙한 패턴을 따르되, 삭제·결제 같은 위험 동작에는 의도적 확인 단계를 설계한다.
+> **Tip** 전 화면 시안 대신 할 것과 안 할 것(예외 사항)만 담은 거친 메모(`Pitch`)로 범위를 고정하고, 세부 배치 결정은 구현 시점으로 여백을 남긴다 (Shape Up).
 
 ### 3단계. 뼈대·4대 상태 스케치 → 레퍼런스 패턴 수집 *(2장, 3장, 4장, 5장, 6장, 11장)*
 - **`App Shell` / `GNB·SNB` / `Canvas·Inspector`**: 화면의 고정 외곽 뼈대와 작업 공간 구획을 먼저 나눈다.
 - **`HUD` / `Modal` vs `Drawer` vs `Toast`**: 작업 흐름을 끊지 않는 정보(`HUD`·`Toast`), 보조 편집(`Drawer`), 강제 확인(`Modal`)의 역할을 구분한다.
 - **`Primary CTA` / `Empty·Loading·Skeleton·Error State`**: 화면당 가장 중요한 버튼 1개를 정하고, 데이터 0건·로딩·실패 화면을 함께 스케치한다.
 - **`Breakpoint` / `Safe Area` / `Thumb Zone`**: 모바일·데스크톱 반응형 분기와 노치/엄지 도달 영역을 고려한 뒤, 이 구조에 맞는 외부 레퍼런스 패턴만 수집한다.
+> **Tip** 색상을 빼고 그레이스케일 여백·크기·굵기로 계층을 잡거나 기존 앱 스크린샷 위에 덧그린다 (Refactoring UI · Linear). 사내 툴·대시보드는 `App Shell`부터, 새 1인 프로덕트는 핵심 기능 1개와 `Primary CTA`부터 시작한다.
 
 ### 4단계. 최소 디자인 토큰 & 규칙 고정 *(6장, 7장, 9장)*
 - **`4px/8px Spacing Scale` / `Z-index`**: 여백 배수와 오버레이 겹침 순서를 미리 숫자로 못 박는다.
 - **`Type Scale` / `Semantic Color` / `Surface·On-Surface` / `Elevation`**: 글자 위계, 역할별 색상(`Primary/Danger`), 다크모드 대비, 그림자 층위를 고정한다.
 - **`Design Token` / `Variant·Prop·Slot`**: 반복되는 스타일을 변수화하고 컴포넌트 확장 인터페이스를 정해 UI 파편화를 막는다.
+> **Tip** 제한된 여백·글자·색상 선택지를 `tokens.css` 같은 코드 변수로 바로 고정한다 (Refactoring UI). 전담 디자이너와 협업할 때만 이 단계에서 Figma 컴포넌트와 Inspect 사양 분기를 연다.
 
 ### 5단계. 스펙 확정 & 검증 기준 합의 — `$to-spec` *(5장, 10장, 11장, 12장)*
 - **`Inline Validation` / `Dirty State`**: 입력 오류 처리와 저장 전 이탈 방지 동작을 완료 조건으로 명세한다.
 - **`WCAG 2.2 AA (일반 텍스트 4.5:1, 큰 텍스트·UI 3:1)` / `Focus Trap` / `Touch Target (WCAG 2.2 AA 최소 24×24 CSS px, 모바일 권장 Apple 44×44pt·Material 48×48dp)`**: 명도 대비, 키보드 포커스 가둠, 포인터·터치 최소 타깃 크기를 통과 기준으로 못 박는다.
 - **`LCP (≤2.5s) / INP (≤200ms) / CLS (≤0.1)` / `Doherty Threshold (400ms 미만)`**: 초기 로딩·반응 지연·레이아웃 밀림 허용 한계를 정한다.
+> **Tip** 요구사항이 명확한 CRUD·관리 화면은 스펙과 통과 기준을 먼저 못 박는다. 반대로 인터랙션 손맛이나 생소한 UI가 핵심이면 버릴 수 있는 코드 프로토타입을 브라우저에서 먼저 눌러본 뒤 스펙을 확정한다 (Rauno Freiberg).
 
 ### 6단계. 수직 슬라이스 구현 & 리뷰 — `$to-tickets` → `$implement-spec` *(4장, 5장, 8장, 10장, 12장)*
 - **`Optimistic UI` / `Interactive States`**: 즉각 반응하는 상태 전환과 `Hover/Focus/Disabled` 6종 상태를 구현한다.
 - **`Micro-interaction` / `Easing·Spring` / `Debounce·Throttle` / `Reduced Motion`**: 전환 손맛을 더하고 입력 과부하와 모션 접근성을 제어한다.
 - **`Prefetching` / `CLS` / `A11y` 최종 점검**: 실제 브라우저·기기에서 레이아웃 밀림, 키보드 탐색, 예외 상태를 검증하고 리뷰를 마친다.
+> **Tip** AI 코딩 에이전트와 수직 조각(Vertical slice) 단위로 브라우저 실물을 만들고, 모션은 100~300ms `ease-out` 기준으로 다듬은 뒤 실제 환경에서 불필요한 애니메이션과 복잡성을 제거한다 (Emil Kowalski · Linear · NN/g).
 
 ---
 

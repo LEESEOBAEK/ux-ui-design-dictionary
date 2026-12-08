@@ -342,12 +342,16 @@
             })
             .join(" · ");
           stageBriefEl.hidden = false;
+          var tipHtml = activeSt.playbook_tip
+            ? '<p class="stage-brief-tip">' + renderInlineMarkdown(activeSt.playbook_tip) + "</p>"
+            : "";
           stageBriefEl.innerHTML =
             '<div class="stage-brief-top">' +
             '<h2 class="stage-brief-title">' + renderInlineMarkdown(activeSt.title) + "</h2>" +
             '<span class="stage-brief-chapters">참조 장: ' + escapeHtml(chLabels) + "</span>" +
             "</div>" +
-            '<p class="stage-brief-summary">' + renderInlineMarkdown(activeSt.summary) + "</p>";
+            '<p class="stage-brief-summary">' + renderInlineMarkdown(activeSt.summary) + "</p>" +
+            tipHtml;
         } else {
           stageBriefEl.hidden = true;
           stageBriefEl.innerHTML = "";

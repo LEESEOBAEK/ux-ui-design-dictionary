@@ -197,12 +197,21 @@ def parse_workflow_stages(markdown_text: str) -> list[dict[str, Any]]:
                 "chapters": chapters,
                 "bullets": [],
                 "summary": "",
+                "playbook_tip": "",
             }
             stages.append(current)
             continue
 
         if current is not None and stripped.startswith("- "):
             current["bullets"].append(stripped[2:].strip())
+        elif current is not None and stripped.startswith("> "):
+            tip_part = stripped[2:].strip()
+            if tip_part:
+                current["playbook_tip"] = (
+                    f"{current['playbook_tip']} {tip_part}".strip()
+                    if current["playbook_tip"]
+                    else tip_part
+                )
 
     for stage in stages:
         stage["summary"] = " ".join(stage["bullets"]) if stage["bullets"] else stage["title"]
