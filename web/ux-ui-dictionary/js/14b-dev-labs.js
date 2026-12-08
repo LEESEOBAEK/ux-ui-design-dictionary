@@ -25,12 +25,10 @@
   }
 
   function pillRow(items) {
-    return '<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px">' +
+    return '<div class="dm-pills">' +
       items.map(function (it) {
-        var tone = it.tone === "alert" ? "border-color:#dc2626;color:#dc2626" :
-          it.tone === "accent" ? "border-color:var(--primary,#2563eb);color:var(--primary,#2563eb)" : "";
-        return '<span style="font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--border,#cbd5e1);' +
-          tone + '">' + it.text + "</span>";
+        var cls = "dm-pill" + (it.tone === "alert" ? " is-alert" : it.tone === "accent" ? " is-accent" : "");
+        return '<span class="' + cls + '">' + it.text + "</span>";
       }).join("") + "</div>";
   }
 
@@ -211,10 +209,10 @@
         function render() {
           var broken = (10 - stock) !== orders;
           stageBox.innerHTML =
-            '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px">' +
-            '<div style="padding:8px;border-radius:8px;border:1px solid var(--border,#cbd5e1)"><div style="font-size:11px;opacity:.75">남은 재고</div><strong style="font-size:18px">' + stock + "개</strong></div>" +
-            '<div style="padding:8px;border-radius:8px;border:1px solid var(--border,#cbd5e1)"><div style="font-size:11px;opacity:.75">누적 결제</div><strong style="font-size:18px">' + paid.toLocaleString() + "원</strong></div>" +
-            '<div style="padding:8px;border-radius:8px;border:1px solid var(--border,#cbd5e1)"><div style="font-size:11px;opacity:.75">생성 주문</div><strong style="font-size:18px">' + orders + "건</strong></div>" +
+            '<div class="dm-stat-grid">' +
+            '<div class="dm-stat"><div style="font-size:11px;opacity:.75">남은 재고</div><strong style="font-size:18px">' + stock + "개</strong></div>" +
+            '<div class="dm-stat"><div style="font-size:11px;opacity:.75">누적 결제</div><strong style="font-size:18px">' + paid.toLocaleString() + "원</strong></div>" +
+            '<div class="dm-stat"><div style="font-size:11px;opacity:.75">생성 주문</div><strong style="font-size:18px">' + orders + "건</strong></div>" +
             "</div>" +
             pillRow([
               { text: statusMsg, tone: statusTone },
