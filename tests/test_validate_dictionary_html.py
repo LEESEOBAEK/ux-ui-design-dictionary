@@ -12,17 +12,18 @@ BUILD_SCRIPT = SCRIPTS_DIR / "build_dictionary_html.py"
 VALIDATOR_SCRIPT = SCRIPTS_DIR / "validate_dictionary_html.py"
 
 DICT_REL = Path("docs/references/ux-ui-design-dictionary.md")
+DEV_REL = Path("docs/references/developer-dictionary.md")
 MANIFEST_REL = Path("data/audit/manifest.json")
 OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
 WEB_ROOT_REL = Path("web/ux-ui-dictionary")
 
 
 def run_cli(script: Path, repo_root: Path, *extra_args: str) -> subprocess.CompletedProcess[str]:
-    cmd = [sys.executable, str(script), "--repo-root", str(repo_root), *extra_args]
+    cmd = [sys.executable, "-X", "utf8", str(script), "--repo-root", str(repo_root), *extra_args]
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
-def write_sample_dictionary_6stages(root: Path) -> Path:
+def write_sample_dictionary_6stages(root: Path, card_extra_lines: dict[str, list[str]] | None = None) -> Path:
     lines = [
         "# UX/UI 및 디자인 실무 용어 사전 (Archive)",
         "",
@@ -51,23 +52,36 @@ def write_sample_dictionary_6stages(root: Path) -> Path:
         "---",
         "",
     ]
+    extra = card_extra_lines or {}
     for ch in range(1, 13):
         lines.append(f"## {ch}. 챕터 {ch} 테스트")
-        lines.append("")
-        lines.append("| 용어 | 설명 |")
-        lines.append("| :--- | :--- |")
-        lines.append(f"| **Term {ch}A (용어 {ch}A)** | 챕터 {ch} 첫 번째 설명입니다. |")
-        lines.append(f"| **Term {ch}B (용어 {ch}B)** | 챕터 {ch} 두 번째 설명입니다. |")
         lines.append("")
         lines.append("**주요 1차 출처**")
         lines.append(f"- [W3C Reference {ch}](https://www.w3.org/TR/WCAG22/#ch{ch})")
         lines.append("")
+        for suffix, ordinal in (("A", "첫"), ("B", "두")):
+            term = f"Term {ch}{suffix} (용어 {ch}{suffix})"
+            lines.append(f"### {term}")
+            lines.append("<!-- 기존 UX/UI 카드 -->")
+            lines.append("")
+            lines.append("#### 정의")
+            lines.append(f"챕터 {ch} {ordinal} 번째 설명입니다.")
+            lines.append("")
+            lines.extend(extra.get(term, []))
         lines.append("---")
         lines.append("")
 
     dict_path = root / DICT_REL
     dict_path.parent.mkdir(parents=True, exist_ok=True)
     dict_path.write_text("\n".join(lines), encoding="utf-8")
+    (root / DEV_REL).write_text(
+        "# 개발 사전\n\n## 1. 고치기\n\n### 롤백 (Rollback)\n\n"
+        "#### 정의\n배포 버전을 되돌린다.\n\n#### 중요도\n핵심\n\n"
+        "#### 상황 문장\n- 배포했더니 오류가 늘었어\n\n#### 지시 비교\n"
+        "- 나쁜 지시 (구성 예문): 어떻게든 고쳐줘.\n  - 결과: 추가 수정이 생긴다.\n"
+        "- 좋은 지시 (구성 예문): 직전 배포 버전으로 돌아가줘.\n",
+        encoding="utf-8",
+    )
     return dict_path
 
 
@@ -267,8 +281,14 @@ def write_web_scaffold(
         visuals_path.unlink()
 
 
-def build_valid_fixture(root: Path, *, include_full_contracts: bool = False, inject_script_close: bool = False) -> dict:
-    write_sample_dictionary_6stages(root)
+def build_valid_fixture(
+    root: Path,
+    *,
+    include_full_contracts: bool = False,
+    inject_script_close: bool = False,
+    card_extra_lines: dict[str, list[str]] | None = None,
+) -> dict:
+    write_sample_dictionary_6stages(root, card_extra_lines)
     extract_res = run_cli(EXTRACT_SCRIPT, root)
     assert extract_res.returncode == 0, extract_res.stdout + extract_res.stderr
     manifest = json.loads((root / MANIFEST_REL).read_text(encoding="utf-8"))
@@ -314,15 +334,18 @@ def build_valid_fixture(root: Path, *, include_full_contracts: bool = False, inj
     # Apply corrected descriptions to dictionary markdown
     dict_path = root / DICT_REL
     updated_lines = []
+    current_term: str | None = None
+    replace_next_line = False
     for line in dict_path.read_text(encoding="utf-8").splitlines():
-        replaced = False
-        for term, new_desc in corrected_rows.items():
-            if f"| **{term}** |" in line:
-                updated_lines.append(f"| **{term}** | {new_desc} |")
-                replaced = True
-                break
-        if not replaced:
-            updated_lines.append(line)
+        if replace_next_line:
+            updated_lines.append(corrected_rows[current_term])
+            replace_next_line = False
+            continue
+        if line.startswith("### "):
+            current_term = line[4:].strip()
+        if line == "#### 정의" and current_term in corrected_rows:
+            replace_next_line = True
+        updated_lines.append(line)
     dict_path.write_text("\n".join(updated_lines) + "\n", encoding="utf-8")
 
     term_ids = [e["id"] for e in manifest["entries"] if e["chapter"] != 0] if include_full_contracts else None
@@ -374,13 +397,14 @@ class TestDictionaryHtmlValidator(unittest.TestCase):
             payload = json.loads(html_text[start_idx:end_idx])
 
             # Mutate payload: drop a term, drop a stage, clear Corrected notes, drop a source URL
-            dropped_id = payload["entries"].pop()["id"]
-            payload["stages"].pop()
-            for item in payload["entries"]:
+            dictionary = payload["dictionaries"][0]
+            dropped_id = dictionary["entries"].pop()["id"]
+            dictionary["stages"].pop()
+            for item in dictionary["entries"]:
                 if item["status"] == "Corrected":
                     item["notes"] = ""
                     break
-            payload["entries"][0]["sources"] = []
+            dictionary["entries"][0]["sources"] = []
 
             mutated_html = (
                 html_text[:start_idx]
@@ -717,6 +741,245 @@ class TestDictionaryHtmlValidator(unittest.TestCase):
 
             res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")
             self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+
+
+FULL_CARD_LINES = [
+    "#### 주의",
+    "고쳐서 다시 올리는 일과 다르다.",
+    "",
+    "#### 이정표",
+    "배포",
+    "",
+    "#### 중요도",
+    "핵심",
+    "",
+    "#### 상황 문장",
+    "- 배포했더니 오류가 늘었어",
+    "- 아까 버전으로 돌려놔",
+    "",
+    "#### 별칭",
+    "- 되돌리기",
+    "",
+    "#### 지시 비교",
+    "- 나쁜 지시 (구성 예문): 고쳐줘",
+    "  - 결과: AI가 주변 코드까지 손댄다",
+    "- 부족한 지시 (구성 예문): 이전 버전으로 돌려줘",
+    "  - 결과: 어느 버전인지 되묻는다",
+    "- 좋은 지시 (사례): 방금 배포를 직전 태그로 롤백하고 코드는 고치지 마",
+    "",
+    "#### 헷갈리는 말",
+    "- 핫픽스 | 고쳐서 다시 올리기 | 되돌릴 땐 롤백, 고쳐서 다시 낼 땐 핫픽스 | 위",
+    "- git revert | 되돌리는 커밋을 새로 쌓기 | 기록을 남기며 되돌릴 땐 git revert",
+    "",
+    "#### 맥락 예외",
+    "DB에서 롤백은 트랜잭션 취소를 뜻한다.",
+    "",
+    "#### AI 프롬프트 미리보기",
+    "```",
+    "## 이 줄은 코드 블록 안이라 챕터 제목이 아니다",
+    "방금 배포를 롤백해줘.",
+    "```",
+    "",
+    "#### 실무 기준",
+    "되돌린 뒤 원인을 따로 고친다.",
+    "",
+    "#### 연관 개발 단계",
+    "- 6",
+    "",
+    "#### 분야",
+    "- 배포",
+    "",
+    "#### 대상",
+    "- 비개발자",
+    "",
+]
+
+
+class TestCardSourceChecks(unittest.TestCase):
+    """Common card source checks the build runs on every dictionary (ADR-0003)."""
+
+    def _build_with(self, card_extra_lines: dict[str, list[str]]) -> subprocess.CompletedProcess[str]:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        build_valid_fixture(root)
+        write_sample_dictionary_6stages(root, card_extra_lines)
+        return run_cli(BUILD_SCRIPT, root)
+
+    def test_ux_cards_with_empty_situations_or_instructions_pass_with_count_warning(self) -> None:
+        res = self._build_with({"Term 3A (용어 3A)": FULL_CARD_LINES})
+        self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+        # 24 sample cards, one fully filled in.
+        self.assertIn("비어 있는 UX/UI 카드 23개", res.stderr)
+
+    def test_unknown_subheading_fails_build_and_names_card(self) -> None:
+        res = self._build_with({"Term 5B (용어 5B)": ["#### 정의2", "오타 소제목", ""]})
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("Term 5B (용어 5B)", res.stderr)
+        self.assertIn("알 수 없는 소제목 '#### 정의2'", res.stderr)
+
+    def test_invalid_importance_fails_build_and_names_card(self) -> None:
+        res = self._build_with({"Term 7A (용어 7A)": ["#### 중요도", "중요함", ""]})
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("Term 7A (용어 7A)", res.stderr)
+        self.assertIn("중요도", res.stderr)
+        self.assertIn("중요함", res.stderr)
+
+    def test_malformed_instruction_or_confusable_line_fails_build_and_names_card(self) -> None:
+        res = self._build_with(
+            {
+                "Term 8A (용어 8A)": ["#### 지시 비교", "- 그냥 고쳐줘", ""],
+                "Term 9A (용어 9A)": ["#### 헷갈리는 말", "- 핫픽스", ""],
+            }
+        )
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("Term 8A (용어 8A)", res.stderr)
+        self.assertIn("Term 9A (용어 9A)", res.stderr)
+
+    def test_empty_definition_fails_build_and_names_card(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        build_valid_fixture(root)
+        dict_path = root / DICT_REL
+        text = dict_path.read_text(encoding="utf-8")
+        dict_path.write_text(
+            text.replace("#### 정의\n챕터 4 첫 번째 설명입니다.\n", "#### 정의\n\n"),
+            encoding="utf-8",
+        )
+        res = run_cli(BUILD_SCRIPT, root)
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("Term 4A (용어 4A)", res.stderr)
+        self.assertIn("정의", res.stderr)
+
+    def test_new_ux_card_requires_the_shared_fields(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root)
+            path = root / DICT_REL
+            source = path.read_text(encoding="utf-8")
+            path.write_text(source.replace("<!-- 기존 UX/UI 카드 -->\n", "", 1), encoding="utf-8")
+            result = run_cli(BUILD_SCRIPT, root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("Term 1A (용어 1A)", result.stderr)
+            self.assertIn("상황 문장", result.stderr)
+            self.assertIn("지시 비교", result.stderr)
+
+    def test_developer_card_requires_situation_and_example_sources(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root)
+            path = root / DEV_REL
+            original = path.read_text(encoding="utf-8")
+            for missing, replacement, expected in (
+                ("- 배포했더니 오류가 늘었어", "", "상황 문장"),
+                ("나쁜 지시 (구성 예문)", "나쁜 지시", "출처 표시"),
+                ("- 좋은 지시 (구성 예문): 직전 배포 버전으로 돌아가줘.", "", "좋은 지시"),
+                ("#### 중요도\n핵심", "", "중요도"),
+            ):
+                with self.subTest(expected=expected):
+                    path.write_text(original.replace(missing, replacement), encoding="utf-8")
+                    result = run_cli(BUILD_SCRIPT, root)
+                    self.assertEqual(result.returncode, 1, msg=result.stdout + result.stderr)
+                    self.assertIn("롤백 (Rollback)", result.stderr)
+                    self.assertIn(expected, result.stderr)
+
+    def test_confusable_requires_backlink_only_when_card_exists(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root)
+            path = root / DEV_REL
+            with path.open("a", encoding="utf-8") as file:
+                file.write("\n#### 헷갈리는 말\n- git revert | 상쇄 커밋 | 기록을 남길 때\n")
+            result = run_cli(BUILD_SCRIPT, root)
+            self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+            with path.open("a", encoding="utf-8") as file:
+                file.write("- Term 3A (용어 3A) | 짧은 뜻 | 이럴 때\n")
+            result = run_cli(BUILD_SCRIPT, root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("롤백 (Rollback)", result.stderr)
+            self.assertIn("Term 3A (용어 3A)", result.stderr)
+            self.assertIn("양쪽 카드", result.stderr)
+            write_sample_dictionary_6stages(root, {
+                "Term 3A (용어 3A)": ["#### 헷갈리는 말", "- 롤백 (Rollback) | 되돌리기 | 배포할 때"]
+            })
+            with path.open("a", encoding="utf-8") as file:
+                file.write("\n#### 헷갈리는 말\n- Term 3A (용어 3A) | 짧은 뜻 | 이럴 때\n")
+            result = run_cli(BUILD_SCRIPT, root)
+            self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
+    def test_generated_html_contains_both_dictionaries_and_card_detail_hooks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root)
+            (root / WEB_ROOT_REL / "template.html").write_text(
+                (REPO_ROOT / WEB_ROOT_REL / "template.html").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            (root / WEB_ROOT_REL / "js/04-inspector.js").write_text(
+                (REPO_ROOT / WEB_ROOT_REL / "js/04-inspector.js").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            result = run_cli(BUILD_SCRIPT, root)
+            self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+            html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
+            payload_text = html.split('<script id="ux-dictionary-data" type="application/json">', 1)[1].split("</script>", 1)[0]
+            ux, dev = json.loads(payload_text)["dictionaries"]
+            self.assertEqual([ux["name"], dev["name"]], ["UX/UI 사전", "개발 사전"])
+            self.assertEqual(len(ux["stages"]), 6)
+            self.assertEqual(dev["stages"], [])
+            self.assertEqual(dev["entries"][0]["fields"]["상황 문장"], ["배포했더니 오류가 늘었어"])
+            for hook in ("data-dictionary-tabs", "data-card-detail", "data-copy-card-prompt", 'id="situation-results"'):
+                self.assertIn(hook, html)
+
+    def test_confusable_qualifier_links_identical_headings_across_dictionaries(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root)
+            shared = "Term 3A (용어 3A)"
+            write_sample_dictionary_6stages(root, {
+                shared: ["#### 헷갈리는 말", f"- {shared} [개발 사전] | 짧은 뜻 | 이럴 때"]
+            })
+            path = root / DEV_REL
+            path.write_text(
+                path.read_text(encoding="utf-8").replace("### 롤백 (Rollback)", f"### {shared}") +
+                f"\n#### 헷갈리는 말\n- {shared} [UX/UI 사전] | 짧은 뜻 | 이럴 때\n",
+                encoding="utf-8",
+            )
+            result = run_cli(BUILD_SCRIPT, root)
+            self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+            html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
+            self.assertIn(f'"targetId":"dev:{shared}"', html)
+
+    def test_situation_search_ranker(self) -> None:
+        ranker = REPO_ROOT / WEB_ROOT_REL / "js/02b-situation-search.js"
+        result = subprocess.run(
+            ["node", "-e", """
+const assert = require("node:assert/strict");
+const rank = require(process.argv[1]);
+const rollback = {
+  id: "rollback", term: "롤백", dictionary: "dev",
+  fields: { "상황 문장": ["배포했더니 오류가 늘었어"],
+            "헷갈리는 말": [{ term: "Undo Toast" }] }
+};
+const modal = { id: "modal", term: "모달", dictionary: "ux", fields: { "별칭": ["팝업"] } };
+const comparison = { id: "other", term: "오류", dictionary: "ux", fields: { "상황 문장": ["오류가 늘었어"] } };
+const planning = { id: "plan", term: "계획 모드", dictionary: "dev",
+  fields: { "상황 문장": ["어디를 어떻게 바꿀지 먼저 확인하고 싶어"] } };
+const entries = [rollback, modal, comparison];
+const query = "배포했더니 오류가 늘었어";
+const matches = rank(query, entries, "dev");
+assert.deepEqual(matches.results.map(match => match.entry.id), ["rollback", "other"]);
+assert.deepEqual(matches.neighbors.map(item => item.term), ["Undo Toast"]);
+assert.equal(rank(query, entries, "ux").results[0].entry.id, "other");
+assert.equal(rank("팝업 띄우고 싶어", entries, "ux").results[0].entry.id, "modal");
+assert.equal(rank("팝업 띄우고 싶어", [...entries, planning], "dev").results[0].entry.id, "modal");
+assert.deepEqual(rank("오류는 완전히 다른 이야기예요", entries, "ux").results, []);
+assert.deepEqual(rank("바나나", entries, "ux").results, []);
+""", str(ranker)],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
 
 
 if __name__ == "__main__":

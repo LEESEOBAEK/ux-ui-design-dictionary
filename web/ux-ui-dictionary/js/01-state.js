@@ -5,7 +5,8 @@
   var STORAGE_KEYS = {
     BASKET: "uxdict.promptBasket.v1",
     PROMPT_SPECS: "uxdict.promptSpecs.v1",
-    THEME: "uxdict.theme.v1"
+    THEME: "uxdict.theme.v1",
+    DICTIONARY: "uxdict.dictionary.v1"
   };
 
   function safeReadStorage(key, fallback) {
@@ -39,6 +40,13 @@
     table: true
   };
 
+  function matchesEntryText(entry, tokens) {
+    if (!tokens.length) return true;
+    var haystack = [entry.term, entry.description, entry.notes,
+      (entry.sources || []).join(" "), (entry.source_orgs || []).join(" ")].join(" ").toLowerCase();
+    return tokens.every(function (token) { return haystack.includes(token); });
+  }
+
   var app = {
     data: null,
     state: {
@@ -49,6 +57,7 @@
       searchQuery: "",
       viewMode: "card",
       activeTermId: null,
+      dictionaryId: "ux",
       promptBasket: [],
       promptSpecs: {},
       theme: "system"
@@ -131,13 +140,63 @@
         throw new Error("Missing #ux-dictionary-data payload element");
       }
       var parsed = JSON.parse(el.textContent || "{}");
-      this.data = parsed;
+      var ux = parsed.dictionaries[0];
+      this.data = Object.assign({}, parsed, ux);
       return parsed;
+    },
+
+    getDictionary: function (id) {
+      return this.data.dictionaries.find(function (dictionary) {
+        return dictionary.id === id;
+      });
+    },
+
+    getActiveDictionary: function () {
+      return this.getDictionary(this.state.dictionaryId);
+    },
+
+    readRoute: function () {
+      var params = new URLSearchParams(window.location.hash.slice(1));
+      var id = params.get("dictionary") || safeReadStorage(STORAGE_KEYS.DICTIONARY, "ux");
+      var dictionary = this.getDictionary(id) || this.getDictionary("ux");
+      var term = params.get("card");
+      return {
+        dictionaryId: dictionary.id,
+        activeTermId: dictionary.entries.some(function (entry) { return entry.id === term; }) ? term : null
+      };
+    },
+
+    selectDictionary: function (id, termId) {
+      if (!this.getDictionary(id)) return;
+      this.setState({
+        dictionaryId: id,
+        activeTermId: termId || null,
+        selectedChapter: null,
+        selectedStage: null,
+        selectedStatus: "all",
+        onlyLabs: false,
+        searchQuery: ""
+      });
+    },
+
+    openCard: function (entry) {
+      if (!entry) return;
+      if (entry.dictionary === this.state.dictionaryId) {
+        this.setState({ activeTermId: entry.id });
+      } else {
+        this.selectDictionary(entry.dictionary, entry.id);
+      }
+    },
+
+    routeHash: function () {
+      var params = new URLSearchParams({ dictionary: this.state.dictionaryId });
+      if (this.state.activeTermId) params.set("card", this.state.activeTermId);
+      return "#" + params.toString();
     },
 
     hydratePreferences: function () {
       var validIds = {};
-      var entries = (this.data && this.data.entries) || [];
+      var entries = this.data.dictionaries.flatMap(function (dictionary) { return dictionary.entries; });
       for (var i = 0; i < entries.length; i += 1) {
         validIds[entries[i].id] = true;
       }
@@ -227,6 +286,18 @@
       }
       if (!changed) return;
 
+      if ("dictionaryId" in nextPatch || "activeTermId" in nextPatch) {
+        safeWriteStorage(STORAGE_KEYS.DICTIONARY, this.state.dictionaryId);
+        var hash = this.routeHash();
+        if (hash !== window.location.hash) {
+          try {
+            window.history.pushState(null, "", hash);
+          } catch (_err) {
+            window.location.hash = hash;
+          }
+        }
+      }
+
       if (Object.prototype.hasOwnProperty.call(nextPatch, "promptBasket")) {
         safeWriteStorage(STORAGE_KEYS.BASKET, this.state.promptBasket);
       }
@@ -310,15 +381,25 @@
     },
 
     getEntryById: function (termId) {
-      var entries = (this.data && this.data.entries) || [];
-      for (var i = 0; i < entries.length; i += 1) {
-        if (entries[i].id === termId) return entries[i];
+      for (var dictionary of this.data.dictionaries) {
+        var entry = dictionary.entries.find(function (candidate) { return candidate.id === termId; });
+        if (entry) return entry;
       }
       return null;
     },
 
+    getOtherDictionaryMatches: function (query) {
+      var tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return [];
+      var active = this.state.dictionaryId;
+      return this.data.dictionaries.flatMap(function (dictionary) {
+        if (dictionary.id === active) return [];
+        return dictionary.entries.filter(function (entry) { return matchesEntryText(entry, tokens); });
+      });
+    },
+
     getFilteredEntries: function () {
-      var entries = (this.data && this.data.entries) || [];
+      var entries = this.getActiveDictionary().entries;
       var st = this.state;
       var query = (st.searchQuery || "").trim().toLowerCase();
       var tokens = query ? query.split(/\s+/).filter(Boolean) : [];
@@ -345,21 +426,7 @@
             return false;
           }
         }
-        if (tokens.length > 0) {
-          var haystack = (
-            (entry.term || "") + " " +
-            (entry.description || "") + " " +
-            (entry.notes || "") + " " +
-            ((entry.sources || []).join(" ")) + " " +
-            ((entry.source_orgs || []).join(" "))
-          ).toLowerCase();
-          for (var t = 0; t < tokens.length; t += 1) {
-            if (haystack.indexOf(tokens[t]) === -1) {
-              return false;
-            }
-          }
-        }
-        return true;
+        return matchesEntryText(entry, tokens);
       });
     },
 
@@ -380,6 +447,24 @@
     init: function () {
       this.loadData();
       this.hydratePreferences();
+      Object.assign(this.state, this.readRoute());
+      safeWriteStorage(STORAGE_KEYS.DICTIONARY, this.state.dictionaryId);
+      if (!window.location.hash) {
+        try {
+          window.history.replaceState(null, "", this.routeHash());
+        } catch (_err) {
+          window.location.hash = this.routeHash();
+        }
+      }
+      var self = this;
+      window.addEventListener("hashchange", function () {
+        var route = self.readRoute();
+        if (route.dictionaryId === self.state.dictionaryId) {
+          self.setState({ activeTermId: route.activeTermId });
+        } else {
+          self.selectDictionary(route.dictionaryId, route.activeTermId);
+        }
+      });
       var names = Object.keys(modules);
       for (var i = 0; i < names.length; i += 1) {
         modules[names[i]](this);

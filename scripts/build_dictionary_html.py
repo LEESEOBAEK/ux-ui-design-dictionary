@@ -12,38 +12,35 @@ from typing import Any
 from urllib.parse import urlparse
 
 try:
+    from card_source import ALIASES, CONFUSABLES, DEFINITION, DEV_DICTIONARY, UX_UI_DICTIONARY, CardSourceError, parse_dictionary
     from extract_dictionary_manifest import (
-        CHAPTER_HEADING_RE,
         DEFAULT_DICTIONARY_REL,
         DEFAULT_MANIFEST_REL,
         H3_HEADING_RE,
         WORKFLOW_GUIDE_ID,
-        extract_chapter_sections,
         extract_workflow_guide_section,
-        parse_dictionary_chapters,
     )
 except ImportError:  # pragma: no cover
+    from scripts.card_source import ALIASES, CONFUSABLES, DEFINITION, DEV_DICTIONARY, UX_UI_DICTIONARY, CardSourceError, parse_dictionary
     from scripts.extract_dictionary_manifest import (
-        CHAPTER_HEADING_RE,
         DEFAULT_DICTIONARY_REL,
         DEFAULT_MANIFEST_REL,
         H3_HEADING_RE,
         WORKFLOW_GUIDE_ID,
-        extract_chapter_sections,
         extract_workflow_guide_section,
-        parse_dictionary_chapters,
     )
 
 DEFAULT_WEB_DIR_REL = Path("web/ux-ui-dictionary")
 DEFAULT_OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
+DEV_SOURCE_REL = Path("docs/references/developer-dictionary.md")
 
 STAGE_NUM_RE = re.compile(r"^(\d+)단계\.")
 CHAPTER_REF_RE = re.compile(r"(\d+)장")
 TRAILING_CHAPTER_PARENS_RE = re.compile(r"\s*\*\([^)]*장[^)]*\)\*\s*$")
-MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\((https://[^)\s]+)\)")
 SCRIPT_CLOSE_RE = re.compile(r"</script", re.IGNORECASE)
 BACKTICK_RE = re.compile(r"`([^`]+)`")
 PAREN_NOTE_RE = re.compile(r"\s*\([^)]*\)")
+CONFUSABLE_DICTIONARY_RE = re.compile(r"^(.+)\s+\[(UX/UI 사전|개발 사전)\]$")
 
 SOURCE_ORG_MAP: dict[str, str] = {
     "developer.apple.com": "Apple HIG",
@@ -144,37 +141,6 @@ def attach_stage_core_terms(stages: list[dict[str, Any]], entries: list[dict[str
         stage["core_term_ids"] = matched_ids
 
 
-def parse_chapter_titles(markdown_text: str) -> dict[int, str]:
-    """Return {chapter_num: title} for numbered chapters 1..12."""
-    titles: dict[int, str] = {}
-    in_code_fence = False
-    for raw_line in markdown_text.splitlines():
-        stripped = raw_line.strip()
-        if stripped.startswith("```"):
-            in_code_fence = not in_code_fence
-            continue
-        if in_code_fence:
-            continue
-        match = CHAPTER_HEADING_RE.match(stripped)
-        if match:
-            ch_num = int(match.group(1))
-            if 1 <= ch_num <= 12:
-                titles[ch_num] = match.group(2).strip()
-    return titles
-
-
-def parse_chapter_sources(section_text: str) -> list[dict[str, str]]:
-    """Extract [{title, url}] primary-source markdown links from a chapter section."""
-    sources: list[dict[str, str]] = []
-    seen_urls: set[str] = set()
-    for title, url in MD_LINK_RE.findall(section_text):
-        cleaned_url = url.rstrip(".,;:")
-        if cleaned_url not in seen_urls:
-            seen_urls.add(cleaned_url)
-            sources.append({"title": title.strip(), "url": cleaned_url})
-    return sources
-
-
 def parse_workflow_stages(markdown_text: str) -> list[dict[str, Any]]:
     """Parse the 6 workflow stages from '## 개발 단계별 사전 활용 가이드'."""
     guide_text = extract_workflow_guide_section(markdown_text)
@@ -197,12 +163,21 @@ def parse_workflow_stages(markdown_text: str) -> list[dict[str, Any]]:
                 "chapters": chapters,
                 "bullets": [],
                 "summary": "",
+                "playbook_tip": "",
             }
             stages.append(current)
             continue
 
         if current is not None and stripped.startswith("- "):
             current["bullets"].append(stripped[2:].strip())
+        elif current is not None and stripped.startswith("> "):
+            tip_part = stripped[2:].strip()
+            if tip_part:
+                current["playbook_tip"] = (
+                    f"{current['playbook_tip']} {tip_part}".strip()
+                    if current["playbook_tip"]
+                    else tip_part
+                )
 
     for stage in stages:
         stage["summary"] = " ".join(stage["bullets"]) if stage["bullets"] else stage["title"]
@@ -224,8 +199,11 @@ def load_domain_audits(repo_root: Path, manifest: dict[str, Any]) -> dict[str, d
     return all_audits
 
 
-def build_payload(repo_root: Path) -> dict[str, Any]:
-    """Assemble the unified JSON payload from markdown dictionary, manifest, and 4 domain audits."""
+def build_payload(repo_root: Path) -> tuple[dict[str, Any], list[str]]:
+    """Assemble the unified JSON payload from the card source, manifest, and 4 domain audits.
+
+    Returns the payload and the card source's warnings (e.g. how many cards still have empty fields).
+    """
     manifest_path = repo_root / DEFAULT_MANIFEST_REL
     if not manifest_path.exists():
         raise FileNotFoundError(f"Manifest file not found: {manifest_path}")
@@ -238,9 +216,8 @@ def build_payload(repo_root: Path) -> dict[str, Any]:
     markdown_text = dict_path.read_text(encoding="utf-8")
 
     all_audits = load_domain_audits(repo_root, manifest)
-    chapter_titles = parse_chapter_titles(markdown_text)
-    chapter_sections = extract_chapter_sections(markdown_text)
-    parsed_chapters = parse_dictionary_chapters(markdown_text)
+    parsed = parse_dictionary(markdown_text, UX_UI_DICTIONARY)
+    chapters_by_id = {chapter.id: chapter for chapter in parsed.chapters}
     stages = parse_workflow_stages(markdown_text)
 
     chapter_to_stages: dict[int, list[int]] = {ch: [] for ch in range(1, 13)}
@@ -254,8 +231,8 @@ def build_payload(repo_root: Path) -> dict[str, Any]:
         for ch in domain["chapters"]:
             chapter_to_domain[ch] = domain["id"]
 
-    current_desc_by_chapter: dict[int, dict[str, str]] = {
-        ch: {row["term"]: row["original_description"] for row in parsed_chapters.get(ch, [])}
+    cards_by_chapter = {
+        ch: {card.term: card for card in parsed.cards_in_chapter(ch)}
         for ch in range(1, 13)
     }
 
@@ -304,8 +281,9 @@ def build_payload(repo_root: Path) -> dict[str, Any]:
         if status == "Removed":
             continue
 
+        card = cards_by_chapter.get(chapter, {}).get(term)
         current_desc = (
-            current_desc_by_chapter.get(chapter, {}).get(term)
+            (card.get(DEFINITION) if card else None)
             or audit_item.get("proposed_description")
             or original_desc
         )
@@ -313,6 +291,8 @@ def build_payload(repo_root: Path) -> dict[str, Any]:
         entries.append(
             {
                 "id": entry_id,
+                "dictionary": "ux",
+                "fields": {key: value for key, value in card.fields.items() if key != DEFINITION} if card else {},
                 "chapter": chapter,
                 "domain_id": domain_id,
                 "term": term,
@@ -330,17 +310,18 @@ def build_payload(repo_root: Path) -> dict[str, Any]:
 
     chapters: list[dict[str, Any]] = []
     for ch in range(1, 13):
+        parsed_chapter = chapters_by_id.get(ch)
         chapters.append(
             {
                 "id": ch,
-                "title": chapter_titles.get(ch, f"Chapter {ch}"),
+                "title": parsed_chapter.title if parsed_chapter else f"Chapter {ch}",
                 "domain_id": chapter_to_domain.get(ch, ""),
                 "count": chapter_counts.get(ch, 0),
-                "sources": parse_chapter_sources(chapter_sections.get(ch, "")),
+                "sources": list(parsed_chapter.sources) if parsed_chapter else [],
             }
         )
 
-    return {
+    payload = {
         "meta": {
             "title": "UX/UI 및 디자인 실무 용어 사전",
             "term_count": len(entries),
@@ -356,10 +337,84 @@ def build_payload(repo_root: Path) -> dict[str, Any]:
             },
             "workflow_guide": workflow_guide_record,
         },
-        "stages": stages,
-        "chapters": chapters,
+        "dictionaries": [
+            {"id": "ux", "name": "UX/UI 사전", "stages": stages, "chapters": chapters, "entries": entries},
+            build_developer_dictionary(repo_root),
+        ],
+    }
+    resolve_confusables(payload["dictionaries"])
+    return payload, parsed.warnings
+
+
+def build_developer_dictionary(repo_root: Path) -> dict[str, Any]:
+    parsed = parse_dictionary((repo_root / DEV_SOURCE_REL).read_text(encoding="utf-8"), DEV_DICTIONARY)
+    if not parsed.cards:
+        raise ValueError("개발 사전에 챕터 아래 작성된 카드가 없습니다")
+    entries = [
+        {
+            "id": f"dev:{card.term}",
+            "dictionary": "dev",
+            "term": card.term,
+            "chapter": card.chapter,
+            "description": card.get(DEFINITION),
+            "fields": {key: value for key, value in card.fields.items() if key != DEFINITION},
+        }
+        for card in parsed.cards
+    ]
+    if len({entry["id"] for entry in entries}) != len(entries):
+        raise ValueError("개발 사전에 중복 표제어가 있습니다")
+    return {
+        "id": "dev",
+        "name": "개발 사전",
+        "stages": [],
+        "chapters": [
+            {"id": ch.id, "title": ch.title, "count": len(parsed.cards_in_chapter(ch.id)), "sources": ch.sources}
+            for ch in parsed.chapters
+        ],
         "entries": entries,
     }
+
+
+def resolve_confusables(dictionaries: list[dict[str, Any]]) -> None:
+    entries = [entry for dictionary in dictionaries for entry in dictionary["entries"]]
+    dictionary_ids = {dictionary["name"]: dictionary["id"] for dictionary in dictionaries}
+    by_term: dict[str, list[dict[str, Any]]] = {}
+    by_short_name: dict[str, list[dict[str, Any]]] = {}
+    for entry in entries:
+        term = entry["term"]
+        by_term.setdefault(term.casefold(), []).append(entry)
+        names = {PAREN_NOTE_RE.sub("", term).strip(), *entry["fields"].get(ALIASES, [])}
+        for name in {name.casefold() for name in names}:
+            by_short_name.setdefault(name, []).append(entry)
+
+    links: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]] = []
+    errors: list[str] = []
+    for entry in entries:
+        for item in entry["fields"].get(CONFUSABLES, []):
+            term = item["term"]
+            qualifier = CONFUSABLE_DICTIONARY_RE.fullmatch(term)
+            if qualifier:
+                term, dictionary_name = qualifier.groups()
+                destination = dictionary_ids[dictionary_name]
+                item["term"] = term
+            else:
+                destination = None
+            key = term.casefold()
+            matches = by_term.get(key) or by_short_name.get(key, [])
+            if destination:
+                matches = [match for match in matches if match["dictionary"] == destination]
+            if len(matches) > 1:
+                errors.append(f"'{entry['term']}' 카드의 헷갈리는 말 '{item['term']}'에 해당하는 카드가 여러 개입니다")
+            elif matches:
+                links.append((entry, matches[0], item))
+
+    pairs = {(source["id"], target["id"]) for source, target, _ in links}
+    for source, target, item in links:
+        if (target["id"], source["id"]) not in pairs:
+            errors.append(f"헷갈리는 말 '{source['term']}' ↔ '{target['term']}': 양쪽 카드에 서로를 적어야 합니다")
+        item["targetId"] = target["id"]
+    if errors:
+        raise CardSourceError(errors)
 
 
 def escape_json_for_script_tag(json_text: str) -> str:
@@ -399,13 +454,13 @@ def assemble_html(repo_root: Path, payload: dict[str, Any]) -> str:
     return output
 
 
-def build_dictionary_html(repo_root: Path) -> tuple[Path, dict[str, Any]]:
-    payload = build_payload(repo_root)
+def build_dictionary_html(repo_root: Path) -> tuple[Path, dict[str, Any], list[str]]:
+    payload, warnings = build_payload(repo_root)
     html_text = assemble_html(repo_root, payload)
     out_path = repo_root / DEFAULT_OUTPUT_HTML_REL
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(html_text, encoding="utf-8")
-    return out_path, payload
+    return out_path, payload, warnings
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -422,10 +477,17 @@ def main(argv: list[str] | None = None) -> int:
     repo_root = args.repo_root.resolve()
 
     try:
-        out_path, payload = build_dictionary_html(repo_root)
+        out_path, payload, warnings = build_dictionary_html(repo_root)
+    except CardSourceError as exc:
+        for message in exc.errors:
+            print(f"ERROR: {message}", file=sys.stderr)
+        return 1
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
+
+    for warning in warnings:
+        print(f"WARNING: {warning}", file=sys.stderr)
 
     meta = payload["meta"]
     stats = meta["audit_stats"]

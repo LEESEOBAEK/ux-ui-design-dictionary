@@ -249,6 +249,19 @@ def validate_data_mode(repo_root: Path) -> tuple[list[str], dict[str, Any] | Non
         errors.append(f"[{html_label}] #ux-dictionary-data payload must be a JSON object")
         return errors, None, html_text
 
+    dictionaries = payload.get("dictionaries")
+    if (
+        not isinstance(dictionaries, list)
+        or any(not isinstance(item, dict) for item in dictionaries)
+        or [item.get("id") for item in dictionaries] != ["ux", "dev"]
+    ):
+        errors.append(f"[{html_label}] Expected UX/UI and developer dictionaries")
+        return errors, None, html_text
+    ux, dev = dictionaries
+    if dev.get("stages") != [] or not dev.get("chapters") or not dev.get("entries"):
+        errors.append(f"[{html_label}] Invalid developer dictionary data")
+    payload.update({key: ux.get(key) for key in ("entries", "chapters", "stages")})
+
     # 1. Validate chapters (1..12)
     chapters = payload.get("chapters")
     if not isinstance(chapters, list) or len(chapters) != 12:

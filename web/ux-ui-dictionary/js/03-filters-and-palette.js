@@ -131,7 +131,7 @@
 
     var chapters = (app.data && app.data.chapters) || [];
     var stages = (app.data && app.data.stages) || [];
-    var entries = (app.data && app.data.entries) || [];
+    var entries = app.data.dictionaries.flatMap(function (dictionary) { return dictionary.entries; });
 
     var chapterTitleMap = {};
     for (var c = 0; c < chapters.length; c += 1) {
@@ -148,7 +148,8 @@
       var hosts = (entry.sources || [])
         .map(extractHostname)
         .filter(Boolean);
-      var chTitle = chapterTitleMap[entry.chapter] || "";
+      var chapter = app.getDictionary(entry.dictionary).chapters.find(function (item) { return item.id === entry.chapter; });
+      var chTitle = chapter ? chapter.title : "";
       var stageLabels = (entry.stages || []).map(function (id) {
         return id + "단계";
       });
@@ -171,6 +172,80 @@
         notesLower: (entry.notes || "").toLowerCase(),
         stagesLower: stageLabels.join(" ").toLowerCase()
       };
+    });
+    var indexedById = new Map(entryIndex.map(function (record) { return [record.entry.id, record]; }));
+    var situationsEl = document.getElementById("situation-results");
+    var resultsCountEl = document.getElementById("results-count");
+
+    function matchSituations(query) {
+      return window.rankDictionarySituations(query, entries, app.state.dictionaryId);
+    }
+
+    function renderMatch(match) {
+      if (match.kind === "별칭" && !match.overlap.length) return "<mark>" + escapeHtml(match.text) + "</mark>";
+
+      var characters = Array.from(match.text.normalize("NFC"));
+      var letters = [];
+      characters.forEach(function (character, index) {
+        if (/[\p{L}\p{N}]/u.test(character)) letters.push(index);
+      });
+      var matched = new Set();
+      for (var i = 1; i < letters.length; i += 1) {
+        var start = letters[i - 1];
+        var end = letters[i];
+        var pair = (characters[start] + characters[end]).toLowerCase();
+        if (match.overlap.includes(pair)) {
+          for (var j = start; j <= end; j += 1) matched.add(j);
+        }
+      }
+      var html = "";
+      characters.forEach(function (character, index) {
+        if (matched.has(index) && !matched.has(index - 1)) html += "<mark>";
+        html += escapeHtml(character);
+        if (matched.has(index) && !matched.has(index + 1)) html += "</mark>";
+      });
+      return html;
+    }
+
+    function renderNeighbors(neighbors) {
+      if (!neighbors.length) return "";
+      return '<p class="situation-neighbors">이웃 말 · ' +
+        neighbors.map(function (item) { return escapeHtml(item.term); }).join(" · ") + "</p>";
+    }
+
+    function renderSituationResults() {
+      var matches = matchSituations(app.state.searchQuery);
+      var otherMatches = app.getOtherDictionaryMatches(app.state.searchQuery);
+      var useCombinedList = matches.results.length > 0 || otherMatches.length > 0;
+      situationsEl.hidden = !useCombinedList;
+      if (!useCombinedList) {
+        situationsEl.innerHTML = "";
+        return 0;
+      }
+
+      var activeId = app.state.dictionaryId;
+      var matchedIds = new Set(matches.results.map(function (match) { return match.entry.id; }));
+      var current = app.getFilteredEntries().filter(function (entry) { return !matchedIds.has(entry.id); });
+      var other = otherMatches.filter(function (entry) { return !matchedIds.has(entry.id); });
+      var results = matches.results.filter(function (match) { return match.entry.dictionary === activeId; })
+        .concat(current.map(function (entry) { return { entry: entry }; }),
+          matches.results.filter(function (match) { return match.entry.dictionary !== activeId; }),
+          other.map(function (entry) { return { entry: entry }; }));
+      if (termListEl) termListEl.hidden = true;
+      if (resultsCountEl) resultsCountEl.textContent = "검색 결과 " + results.length + "개";
+      situationsEl.innerHTML = results.map(function (match) {
+        var dictionary = app.getDictionary(match.entry.dictionary);
+        var description = match.kind ? renderMatch(match) : renderInlineMarkdown(match.entry.description);
+        return '<button type="button" class="situation-result" data-situation-card="' + escapeHtml(match.entry.id) + '">' +
+          "<strong>" + escapeHtml(match.entry.term) + '</strong><span class="card-detail-tag">' +
+          escapeHtml(dictionary.name) + '</span><span class="situation-match">' + description + "</span></button>";
+      }).join("") + renderNeighbors(matches.neighbors);
+      return results.length;
+    }
+
+    situationsEl.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-situation-card]");
+      if (button) app.openCard(app.getEntryById(button.dataset.situationCard));
     });
 
     /* ======================================================================
@@ -234,6 +309,7 @@
           icon: ACTION_ICONS.filter,
           kbd: "Filter",
           run: function () {
+            if (app.state.dictionaryId !== "ux") app.selectDictionary("ux");
             app.setState({ selectedStatus: "Corrected" });
           }
         },
@@ -246,6 +322,7 @@
           icon: ACTION_ICONS.stage,
           kbd: "Lab",
           run: function () {
+            if (app.state.dictionaryId !== "ux") app.selectDictionary("ux");
             app.setState({ onlyLabs: !app.state.onlyLabs });
           }
         },
@@ -279,6 +356,7 @@
             icon: ACTION_ICONS.stage,
             kbd: st.id + "단계",
             run: function () {
+              if (app.state.dictionaryId !== "ux") app.selectDictionary("ux");
               app.setState({ selectedStage: st.id });
             }
           });
@@ -344,31 +422,38 @@
 
       var matchedTerms = [];
       var matchedActions = [];
+      var situations = matchSituations(trimmed);
 
       if (!tokens.length) {
         /* Default view: contextual or top 12 entries + core quick actions */
         var contextual = app.getFilteredEntries();
-        var baseList = contextual.length > 0 ? contextual : entries;
+        var baseList = contextual.length > 0 ? contextual : app.getActiveDictionary().entries;
         var limit = Math.min(baseList.length, 12);
-        var byId = {};
-        for (var idx = 0; idx < entryIndex.length; idx += 1) {
-          byId[entryIndex[idx].entry.id] = entryIndex[idx];
-        }
         for (var b = 0; b < limit; b += 1) {
-          var rec = byId[baseList[b].id];
+          var rec = indexedById.get(baseList[b].id);
           if (rec) {
             matchedTerms.push({ kind: "term", record: rec, score: 1 });
           }
         }
         matchedActions = quickActions;
       } else {
+        var situationalIds = new Set();
+        situations.results.forEach(function (match) {
+          situationalIds.add(match.entry.id);
+          matchedTerms.push({ kind: "term", record: indexedById.get(match.entry.id), score: match.score, match: match });
+        });
         for (var i = 0; i < entryIndex.length; i += 1) {
+          if (situationalIds.has(entryIndex[i].entry.id)) continue;
           var s = scoreEntry(entryIndex[i], trimmed, tokens);
           if (s > 0) {
             matchedTerms.push({ kind: "term", record: entryIndex[i], score: s });
           }
         }
         matchedTerms.sort(function (a, b) {
+          var priority = Number(b.record.entry.dictionary === app.state.dictionaryId) -
+            Number(a.record.entry.dictionary === app.state.dictionaryId);
+          if (priority) return priority;
+          if (Boolean(a.match) !== Boolean(b.match)) return a.match ? -1 : 1;
           if (b.score !== a.score) return b.score - a.score;
           return a.record.entry.term.localeCompare(b.record.entry.term);
         });
@@ -394,6 +479,7 @@
         tokens: tokens,
         terms: matchedTerms,
         actions: matchedActions,
+        neighbors: situations.neighbors,
         flat: matchedTerms.concat(matchedActions)
       };
     }
@@ -414,7 +500,7 @@
         cmdkListboxEl.innerHTML =
           '<div class="cmdk-empty">' +
           '<p class="cmdk-empty-title">일치하는 용어나 빠른 작업이 없습니다</p>' +
-          '<p class="cmdk-empty-hint">영문명(예: Focus Trap), 한글 키워드, 출처(WCAG, HIG, MDN), 또는 단계(1단계~6단계)로 검색해 보세요.</p>' +
+          '<p class="cmdk-empty-hint">상황을 다르게 적거나 표제어로 검색해 보세요.</p>' +
           "</div>";
         if (cmdkInputEl) cmdkInputEl.removeAttribute("aria-activedescendant");
         if (cmdkFooterCountEl) cmdkFooterCountEl.textContent = "0건";
@@ -435,6 +521,7 @@
         for (var i = 0; i < result.terms.length; i += 1) {
           var rec = result.terms[i].record;
           var entry = rec.entry;
+          var match = result.terms[i].match;
           var isSelected = optionIdx === activeIndex;
           var badgeClass =
             entry.status === "Corrected" ? "status-badge status-badge--corrected" : "status-badge status-badge--verified";
@@ -447,10 +534,10 @@
             '<div class="cmdk-option-main">' +
             '<div class="cmdk-option-title-row">' +
             '<span class="cmdk-option-title">' + escapeHtml(entry.term) + "</span>" +
-            '<span class="meta-tag">' + escapeHtml(entry.chapter) + "장</span>" +
-            '<span class="' + badgeClass + '">' + escapeHtml(entry.status) + "</span>" +
+            '<span class="meta-tag">' + escapeHtml(app.getDictionary(entry.dictionary).name) + "</span>" +
+            (entry.status ? '<span class="' + badgeClass + '">' + escapeHtml(entry.status) + "</span>" : "") +
             "</div>" +
-            '<p class="cmdk-option-desc">' + renderInlineMarkdown(entry.description) + "</p>" +
+            '<p class="cmdk-option-desc">' + (match ? renderMatch(match) : renderInlineMarkdown(entry.description)) + "</p>" +
             "</div>" +
             '<div class="cmdk-option-meta">' +
             (rec.primaryHost
@@ -462,6 +549,7 @@
             "</button>";
           optionIdx += 1;
         }
+        html += renderNeighbors(result.neighbors);
       }
 
       if (result.actions.length > 0) {
@@ -540,11 +628,11 @@
       if (item.kind === "term") {
         var entryId = item.record.entry.id;
         closePalette(false);
-        app.setState({ activeTermId: entryId });
+        app.openCard(item.record.entry);
         /* Scroll matching card/row into view if present */
         window.requestAnimationFrame(function () {
           if (!termListEl) return;
-          var target = termListEl.querySelector('[data-term-id="' + entryId + '"]');
+          var target = termListEl.querySelector('[data-term-id="' + CSS.escape(entryId) + '"]');
           if (target && typeof target.scrollIntoView === "function") {
             target.scrollIntoView({ block: "nearest" });
           }
@@ -1021,6 +1109,7 @@
       decorateSnbForStage();
       decorateStageBrief();
       decorateResults();
+      if (renderSituationResults() && emptyStateEl) emptyStateEl.hidden = true;
       decorateEmptyState();
     }
 

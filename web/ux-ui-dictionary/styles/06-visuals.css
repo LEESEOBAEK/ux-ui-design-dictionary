@@ -297,6 +297,53 @@
   display: block;
 }
 
+.term-card-visual[data-dev-visual],
+.inspector-visual-slot [data-dev-visual] {
+  background-color: var(--primary-soft);
+  background-image: radial-gradient(var(--border) 0.65px, transparent 0.65px);
+}
+
+.inspector-visual-slot [data-dev-visual] > svg {
+  margin-inline: auto;
+}
+
+.dev-diagram text {
+  fill: var(--on-surface);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 650;
+  text-anchor: middle;
+}
+
+.dev-diagram-line,
+.dev-diagram-box {
+  stroke: var(--on-surface-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.dev-diagram-box {
+  fill: var(--surface-elevated);
+}
+
+.dev-diagram .dev-accent {
+  stroke: var(--primary);
+}
+
+.dev-diagram-box.dev-accent {
+  fill: var(--primary-soft);
+}
+
+.dev-diagram .dev-alert {
+  stroke: var(--danger);
+}
+
+.dev-diagram-box.dev-alert {
+  fill: var(--danger-soft);
+}
+
 .term-list[data-view="focus"] .term-card-visual[data-visual-stage] {
   height: 240px;
 }

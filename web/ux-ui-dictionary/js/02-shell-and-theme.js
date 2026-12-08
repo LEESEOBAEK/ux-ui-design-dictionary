@@ -37,6 +37,8 @@
     var snbEl = document.getElementById("snb");
     var snbScrim = document.getElementById("snb-scrim");
     var snbNav = document.getElementById("snb-nav");
+    var snbHeading = document.querySelector(".snb-heading");
+    var brandTitle = document.querySelector(".brand-title");
     var themeToggleBtn = document.getElementById("theme-toggle");
     var themeToggleIcon = document.getElementById("theme-toggle-icon");
     var themeToggleLabel = document.getElementById("theme-toggle-label");
@@ -55,12 +57,6 @@
     var emptyResetBtn = document.getElementById("empty-reset-btn");
 
     if (!shellEl || !termListEl) return;
-
-    var chapterTitleMap = {};
-    var chapters = (app.data && app.data.chapters) || [];
-    for (var i = 0; i < chapters.length; i += 1) {
-      chapterTitleMap[chapters[i].id] = chapters[i].title;
-    }
 
     var stageMap = {};
     var stages = (app.data && app.data.stages) || [];
@@ -221,7 +217,10 @@
     /* 4. Render 12-Chapter SNB */
     function renderSnb() {
       if (!snbNav) return;
-      var totalCount = (app.data && app.data.meta && app.data.meta.term_count) || 0;
+      var dictionary = app.getActiveDictionary();
+      var chapters = dictionary.chapters;
+      if (snbHeading) snbHeading.textContent = "챕터 (" + chapters.length + ")";
+      var totalCount = dictionary.entries.length;
       var selected = app.state.selectedChapter;
 
       var itemsHtml =
@@ -232,7 +231,7 @@
         ">" +
         '<span class="snb-item-label">' +
         '<span class="snb-item-num">ALL</span>' +
-        '<span class="snb-item-title">전체 12개 장</span>' +
+        '<span class="snb-item-title">전체 ' + escapeHtml(chapters.length) + '개 챕터</span>' +
         "</span>" +
         '<span class="snb-item-count">' + escapeHtml(totalCount) + "</span>" +
         "</button>" +
@@ -243,7 +242,7 @@
         var active = selected === ch.id;
         var numStr = ch.id < 10 ? "0" + ch.id : String(ch.id);
         var chMeta =
-          window.UXDictVisuals && typeof window.UXDictVisuals.getChapterMeta === "function"
+          app.state.dictionaryId === "ux" && window.UXDictVisuals && typeof window.UXDictVisuals.getChapterMeta === "function"
             ? window.UXDictVisuals.getChapterMeta(ch.id)
             : null;
         var catAttr = chMeta && chMeta.category ? ' data-category="' + escapeHtml(chMeta.category) + '"' : "";
@@ -342,12 +341,16 @@
             })
             .join(" · ");
           stageBriefEl.hidden = false;
+          var tipHtml = activeSt.playbook_tip
+            ? '<p class="stage-brief-tip">' + renderInlineMarkdown(activeSt.playbook_tip) + "</p>"
+            : "";
           stageBriefEl.innerHTML =
             '<div class="stage-brief-top">' +
             '<h2 class="stage-brief-title">' + renderInlineMarkdown(activeSt.title) + "</h2>" +
             '<span class="stage-brief-chapters">참조 장: ' + escapeHtml(chLabels) + "</span>" +
             "</div>" +
-            '<p class="stage-brief-summary">' + renderInlineMarkdown(activeSt.summary) + "</p>";
+            '<p class="stage-brief-summary">' + renderInlineMarkdown(activeSt.summary) + "</p>" +
+            tipHtml;
         } else {
           stageBriefEl.hidden = true;
           stageBriefEl.innerHTML = "";
@@ -474,6 +477,7 @@
     }
 
     function renderBadge(status) {
+      if (!status) return "";
       if (status === "Corrected") {
         return '<span class="status-badge status-badge--corrected">Corrected</span>';
       }
@@ -481,7 +485,7 @@
     }
 
     function getChapterMeta(chapterId) {
-      if (window.UXDictVisuals && typeof window.UXDictVisuals.getChapterMeta === "function") {
+      if (app.state.dictionaryId === "ux" && window.UXDictVisuals && typeof window.UXDictVisuals.getChapterMeta === "function") {
         return window.UXDictVisuals.getChapterMeta(chapterId);
       }
       return null;
@@ -501,7 +505,9 @@
           ? '<span class="chapter-pill-icon" aria-hidden="true">' + meta.iconSvg + "</span>"
           : "";
       var shortLabel = meta && meta.label ? chapterId + "장 · " + meta.label : chapterId + "장";
-      var fullTitle = chapterTitleMap[chapterId] ? chapterId + "장. " + chapterTitleMap[chapterId] : shortLabel;
+      var chapter = app.getActiveDictionary().chapters.find(function (item) { return item.id === chapterId; });
+      var fullTitle = chapter ? chapter.title : shortLabel;
+      if (app.state.dictionaryId === "dev") shortLabel = fullTitle;
       var cls = extraClass ? "chapter-pill " + extraClass : "chapter-pill";
       return (
         '<span class="' + cls + '"' + catAttr + ' title="' + escapeHtml(fullTitle) + '">' +
@@ -512,6 +518,7 @@
     }
 
     function renderStatusDot(status) {
+      if (!status) return "";
       if (status === "Corrected") {
         return (
           '<span class="status-dot status-dot--corrected" role="img" ' +
@@ -535,7 +542,7 @@
 
     function renderResults() {
       var entries = app.getFilteredEntries();
-      var total = (app.data && app.data.meta && app.data.meta.term_count) || 0;
+      var total = app.getActiveDictionary().entries.length;
       var basketSet = {};
       var basket = app.state.promptBasket || [];
       for (var b = 0; b < basket.length; b += 1) {
@@ -545,7 +552,8 @@
       if (resultsCountEl) {
         var parts = ["총 <strong>" + escapeHtml(entries.length) + "</strong> / " + escapeHtml(total) + "개 용어"];
         if (app.state.selectedChapter !== null) {
-          parts.push(escapeHtml(app.state.selectedChapter + "장 " + (chapterTitleMap[app.state.selectedChapter] || "")));
+          var selected = app.getActiveDictionary().chapters.find(function (ch) { return ch.id === app.state.selectedChapter; });
+          if (selected) parts.push(escapeHtml(selected.title));
         }
         if (app.state.selectedStage !== null) {
           parts.push(escapeHtml(app.state.selectedStage + "단계"));
@@ -637,6 +645,7 @@
           var chMeta = getChapterMeta(entry.chapter);
           var catAttr = chMeta && chMeta.category ? ' data-category="' + escapeHtml(chMeta.category) + '"' : "";
           var visualSvg = hasVisualRenderer ? window.UXDictVisuals.renderCardVisual(entry) : "";
+          var devVisualAttr = entry.dictionary === "dev" ? " data-dev-visual" : "";
           var isMiniUi = visualSvg.indexOf("data-mini-ui") !== -1;
           var isLive = hasLiveDemoCheck && window.UXDictVisuals.hasLiveDemo(entry.id);
           var motionClass = hasMotionPreviewCheck ? window.UXDictVisuals.getMotionPreviewClass(entry.id) : "";
@@ -658,10 +667,9 @@
           var cardSummary = stripCardAuditNotes(entry.description);
           return (
             '<article class="term-card" data-term-id="' + escapeHtml(entry.id) + '"' + catAttr + ' data-active="' + (isActive ? "true" : "false") + '">' +
-            '<div class="term-card-visual" data-visual-stage="' + escapeHtml(entry.id) + '"' + catAttr + motionAttr + ">" +
+            (visualSvg ? '<div class="term-card-visual" data-visual-stage="' + escapeHtml(entry.id) + '"' + catAttr + motionAttr + devVisualAttr + ">" +
             visualSvg +
-            stageLiveBadgeHtml +
-            "</div>" +
+            stageLiveBadgeHtml + "</div>" : "") +
             '<div class="term-card-body">' +
             '<button type="button" class="term-title-btn" data-action="open-inspector" data-term-id="' +
             escapeHtml(entry.id) + '">' + escapeHtml(entry.term) + "</button>" +
@@ -718,8 +726,26 @@
     if (metaResetBtn) metaResetBtn.addEventListener("click", handleReset);
     if (emptyResetBtn) emptyResetBtn.addEventListener("click", handleReset);
 
+    var tabs = document.querySelector("[data-dictionary-tabs]");
+    tabs.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-dictionary]");
+      if (button && button.dataset.dictionary !== app.state.dictionaryId) {
+        window.clearTimeout(searchTimer);
+        app.selectDictionary(button.dataset.dictionary);
+      }
+    });
+
     /* Reactive Store Subscription */
     function renderAll() {
+      var dictionary = app.getActiveDictionary();
+      var hasStages = dictionary.stages.length > 0;
+      if (brandTitle) brandTitle.textContent = hasStages ? "UX/UI 실무 용어 사전" : dictionary.name;
+      if (stagePillsEl) stagePillsEl.hidden = !hasStages;
+      if (statusFiltersEl) statusFiltersEl.hidden = !hasStages;
+      if (headerStatsEl) headerStatsEl.hidden = !hasStages;
+      tabs.querySelectorAll("[data-dictionary]").forEach(function (button) {
+        button.setAttribute("aria-pressed", String(button.dataset.dictionary === app.state.dictionaryId));
+      });
       syncThemeUI();
       renderSnb();
       renderStages();

@@ -2,7 +2,7 @@
 
 # UX/UI 및 디자인 실무 용어 사전
 
-**Zero-dependency, single-file offline HTML interactive reference for 150 UX/UI & product design terms.**  
+**Zero-dependency, single-file offline HTML reference for UX/UI design and developer collaboration.**
 12개 챕터 · 6단계 개발 프로세스 HUD · 55개 미니 UI 카드 · 96개 인터랙티브 랩
 
 <p>
@@ -35,6 +35,8 @@
 ---
 
 실무 UX/UI·프로덕트 디자인 용어 150개를 텍스트 정의로만 읽지 않고, **직접 만져보는 HTML/CSS 미니 UI 카드와 실시간 시뮬레이터 랩**으로 익힐 수 있는 단일 파일 인터랙티브 레퍼런스입니다.
+
+상단 탭의 **개발 사전**에는 AI 코딩 에이전트에게 지시할 때 쓰는 표제어 10개가 들어 있습니다. 두 사전에서 상황이나 표제어로 검색하고, 카드의 헷갈리는 말을 따라 다른 사전으로 이동할 수 있습니다.
 
 | 용어 수 | 챕터 구성 | 미니 UI 카드 | 인터랙티브 랩 | 1차 출처 | 번들 크기 / 외부 요청 |
 | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -112,7 +114,8 @@ python -m unittest discover -s tests -q
 │   ├── adr/
 │   │   └── 0001-zero-dependency-motion-and-lab-engine.md
 │   └── references/
-│       ├── ux-ui-design-dictionary.md        # 용어 원문 마크다운 (Single Source of Truth)
+│       ├── developer-dictionary.md           # 개발 사전 카드 원본
+│       ├── ux-ui-design-dictionary.md        # UX/UI 사전 카드 원본
 │       └── ux-ui-design-dictionary.html      # 빌드된 단일 오프라인 HTML 앱
 ├── data/
 │   └── audit/                                # 매니페스트 및 4개 도메인 검수·출처 메타데이터 JSON
@@ -122,7 +125,8 @@ python -m unittest discover -s tests -q
 │       ├── styles/                           # 번호순 CSS 모듈 (01-tokens.css ~ 16b-mini-ui-ch6-7.css)
 │       └── js/                               # 번호순 Vanilla JS 모듈 (01-state.js ~ 99-bootstrap.js)
 ├── scripts/
-│   ├── extract_dictionary_manifest.py        # 마크다운 파서 및 매니페스트 추출기
+│   ├── card_source.py                        # 카드 원본(마크다운) 읽기·검사 모듈 (모든 사전 공용)
+│   ├── extract_dictionary_manifest.py        # 매니페스트 추출기
 │   ├── build_dictionary_html.py              # 단일 HTML 인라인 번들러
 │   └── validate_dictionary_html.py           # Zero-Dependency·접근성·모션·랩 계약 검증기
 ├── tests/
@@ -139,7 +143,7 @@ python -m unittest discover -s tests -q
 
 자세한 설계 계약과 체크리스트는 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고해 주세요. 새 용어 제안이나 버그 제보는 [GitHub Issues](https://github.com/LEESEOBAEK/ux-ui-design-dictionary/issues/new/choose) 템플릿으로 바로 등록할 수 있습니다.
 
-1. **용어 원문 수정**: `docs/references/ux-ui-design-dictionary.md`의 해당 챕터 표에 용어·설명과 1차 출처 URL을 추가합니다.
+1. **카드 원본 수정**: `docs/references/ux-ui-design-dictionary.md`의 해당 챕터에 `### 표제어`와 `#### 정의` 등 소제목으로 카드를 적고, 챕터의 1차 출처 목록에 URL을 추가합니다([카드 원본 형식](CONTRIBUTING.md#카드-원본-형식)).
 2. **메타데이터 갱신**: `data/audit/manifest.json` 및 해당 도메인 JSON(`data/audit/domain-*.json`)에 항목 메타데이터와 출처를 반영합니다.
 3. **시각 도식 / 인터랙티브 랩 추가 (선택)**: `web/ux-ui-dictionary/js/`와 `styles/`에 카드 도식 또는 라이브 랩을 등록합니다.
    - 외부 네트워크 요청(`https://` 스크립트·스타일·폰트·이미지) 금지
