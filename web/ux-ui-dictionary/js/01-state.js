@@ -52,6 +52,9 @@
     state: {
       selectedChapter: null,
       selectedStage: null,
+      selectedDevWorkflow: null,
+      selectedDomain: "all",
+      onlyCore: false,
       selectedStatus: "all",
       onlyLabs: false,
       searchQuery: "",
@@ -173,6 +176,9 @@
         activeTermId: termId || null,
         selectedChapter: null,
         selectedStage: null,
+        selectedDevWorkflow: null,
+        selectedDomain: "all",
+        onlyCore: false,
         selectedStatus: "all",
         onlyLabs: false,
         searchQuery: ""
@@ -269,6 +275,9 @@
     setState: function (patch) {
       if (!patch || typeof patch !== "object") return;
       var nextPatch = patch;
+      if (Object.prototype.hasOwnProperty.call(patch, "selectedChapter") && patch.selectedChapter !== null && !Object.prototype.hasOwnProperty.call(patch, "selectedDevWorkflow")) {
+        nextPatch = Object.assign({}, nextPatch, { selectedDevWorkflow: null });
+      }
       if (Object.prototype.hasOwnProperty.call(patch, "viewMode")) {
         var mode = patch.viewMode;
         if (!VALID_VIEW_MODES[mode]) {
@@ -374,6 +383,9 @@
       this.setState({
         selectedChapter: null,
         selectedStage: null,
+        selectedDevWorkflow: null,
+        selectedDomain: "all",
+        onlyCore: false,
         selectedStatus: "all",
         onlyLabs: false,
         searchQuery: ""
@@ -411,6 +423,24 @@
         if (st.selectedStage !== null) {
           var stages = entry.stages || [];
           if (stages.indexOf(st.selectedStage) === -1) {
+            return false;
+          }
+        }
+        if (st.selectedDevWorkflow !== null && entry.dictionary === "dev") {
+          var wfMap = { 1: [1, 6], 2: [2, 3], 3: [4], 4: [5], 5: [7, 8] };
+          var wfChaps = wfMap[st.selectedDevWorkflow] || [];
+          if (wfChaps.indexOf(entry.chapter) === -1) {
+            return false;
+          }
+        }
+        if (st.selectedDomain && st.selectedDomain !== "all" && entry.dictionary === "dev") {
+          var domains = (entry.fields && entry.fields["분야"]) || [];
+          if (domains.indexOf(st.selectedDomain) === -1) {
+            return false;
+          }
+        }
+        if (st.onlyCore && entry.dictionary === "dev") {
+          if (!entry.fields || entry.fields["중요도"] !== "핵심") {
             return false;
           }
         }
