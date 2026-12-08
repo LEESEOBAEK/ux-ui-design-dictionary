@@ -422,6 +422,26 @@ def escape_json_for_script_tag(json_text: str) -> str:
     return SCRIPT_CLOSE_RE.sub(r"<\/script", json_text)
 
 
+CSS_COMMENT_RE = re.compile(r"/\*[\s\S]*?\*/")
+
+
+def compact_css(css_text: str) -> str:
+    """Strip CSS block comments and leading/trailing line indentation for bundle headroom."""
+    without_comments = CSS_COMMENT_RE.sub("", css_text)
+    return "\n".join(line.strip() for line in without_comments.splitlines() if line.strip())
+
+
+def compact_js(js_text: str) -> str:
+    """Strip full-line comments and leading/trailing line indentation without altering code tokens."""
+    lines = []
+    for raw_line in js_text.splitlines():
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("//"):
+            continue
+        lines.append(stripped)
+    return "\n".join(lines)
+
+
 def assemble_html(repo_root: Path, payload: dict[str, Any]) -> str:
     """Concatenate template, sorted CSS, sorted JS, and inline JSON into one self-contained HTML string."""
     web_dir = repo_root / DEFAULT_WEB_DIR_REL
@@ -435,15 +455,15 @@ def assemble_html(repo_root: Path, payload: dict[str, Any]) -> str:
     css_parts: list[str] = []
     if styles_dir.exists():
         for css_file in sorted(styles_dir.glob("*.css")):
-            css_parts.append(f"/* === {css_file.name} === */\n" + css_file.read_text(encoding="utf-8").strip())
-    styles_bundle = "\n\n".join(css_parts)
+            css_parts.append(compact_css(css_file.read_text(encoding="utf-8")))
+    styles_bundle = "\n".join(part for part in css_parts if part)
 
     js_dir = web_dir / "js"
     js_parts: list[str] = []
     if js_dir.exists():
         for js_file in sorted(js_dir.glob("*.js")):
-            js_parts.append(f"// === {js_file.name} ===\n" + js_file.read_text(encoding="utf-8").strip())
-    scripts_bundle = "\n\n".join(js_parts)
+            js_parts.append(compact_js(js_file.read_text(encoding="utf-8")))
+    scripts_bundle = "\n".join(part for part in js_parts if part)
 
     data_json = escape_json_for_script_tag(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
 
