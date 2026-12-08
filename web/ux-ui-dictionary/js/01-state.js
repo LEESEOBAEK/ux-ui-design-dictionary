@@ -398,10 +398,10 @@
       });
     },
 
-    getFilteredEntries: function () {
+    getFilteredEntries: function (searchQuery = this.state.searchQuery) {
       var entries = this.getActiveDictionary().entries;
       var st = this.state;
-      var query = (st.searchQuery || "").trim().toLowerCase();
+      var query = (searchQuery || "").trim().toLowerCase();
       var tokens = query ? query.split(/\s+/).filter(Boolean) : [];
 
       return entries.filter(function (entry) {

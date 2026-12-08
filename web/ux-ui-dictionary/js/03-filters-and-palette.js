@@ -177,8 +177,20 @@
     var situationsEl = document.getElementById("situation-results");
     var resultsCountEl = document.getElementById("results-count");
 
-    function matchSituations(query) {
-      return window.rankDictionarySituations(query, entries, app.state.dictionaryId);
+    function matchSituations(query, candidates = entries) {
+      return window.rankDictionarySituations(query, candidates, app.state.dictionaryId);
+    }
+
+    function compareCardMatches(first, second, query) {
+      var active = app.state.dictionaryId;
+      var dictionaryOrder = Number(second.dictionary === active) - Number(first.dictionary === active);
+      if (dictionaryOrder) return dictionaryOrder;
+
+      function exactTitle(entry) {
+        var term = entry.term.toLowerCase().replace(/`/g, "");
+        return term === query || term.split(/[(),/]/).some(function (name) { return name.trim() === query; });
+      }
+      return Number(exactTitle(second)) - Number(exactTitle(first));
     }
 
     function renderMatch(match) {
@@ -214,8 +226,14 @@
     }
 
     function renderSituationResults() {
-      var matches = matchSituations(app.state.searchQuery);
-      var otherMatches = app.getOtherDictionaryMatches(app.state.searchQuery);
+      var query = app.state.searchQuery.trim().toLowerCase();
+      var activeId = app.state.dictionaryId;
+      var eligibleIds = new Set(app.getFilteredEntries("").map(function (entry) { return entry.id; }));
+      var candidates = entries.filter(function (entry) {
+        return entry.dictionary !== activeId || eligibleIds.has(entry.id);
+      });
+      var matches = matchSituations(query, candidates);
+      var otherMatches = app.getOtherDictionaryMatches(query);
       var useCombinedList = matches.results.length > 0 || otherMatches.length > 0;
       situationsEl.hidden = !useCombinedList;
       if (!useCombinedList) {
@@ -223,14 +241,11 @@
         return 0;
       }
 
-      var activeId = app.state.dictionaryId;
       var matchedIds = new Set(matches.results.map(function (match) { return match.entry.id; }));
       var current = app.getFilteredEntries().filter(function (entry) { return !matchedIds.has(entry.id); });
       var other = otherMatches.filter(function (entry) { return !matchedIds.has(entry.id); });
-      var results = matches.results.filter(function (match) { return match.entry.dictionary === activeId; })
-        .concat(current.map(function (entry) { return { entry: entry }; }),
-          matches.results.filter(function (match) { return match.entry.dictionary !== activeId; }),
-          other.map(function (entry) { return { entry: entry }; }));
+      var results = matches.results.concat(current.concat(other).map(function (entry) { return { entry: entry }; }));
+      results.sort(function (a, b) { return compareCardMatches(a.entry, b.entry, query); });
       if (termListEl) termListEl.hidden = true;
       if (resultsCountEl) resultsCountEl.textContent = "검색 결과 " + results.length + "개";
       situationsEl.innerHTML = results.map(function (match) {
@@ -450,8 +465,7 @@
           }
         }
         matchedTerms.sort(function (a, b) {
-          var priority = Number(b.record.entry.dictionary === app.state.dictionaryId) -
-            Number(a.record.entry.dictionary === app.state.dictionaryId);
+          var priority = compareCardMatches(a.record.entry, b.record.entry, trimmed);
           if (priority) return priority;
           if (Boolean(a.match) !== Boolean(b.match)) return a.match ? -1 : 1;
           if (b.score !== a.score) return b.score - a.score;
