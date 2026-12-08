@@ -17894,7 +17894,7 @@ register("CLAUDE.md / AGENTS.md", "세션 시작 시 에이전트가 프로젝�
 register("글롭 (Globs)", "경로 패턴으로 규칙이 적용될 파일만 골라낸다.", group("apps/web/**", "Button.tsx", "Modal.tsx", "제외 경로", "api/server.py", "docs/guide.md"));
 register("MCP (Model Context Protocol)", "에이전트가 허용된 권한으로 외부 도구에 연결한다.", flow("에이전트", "MCP 권한", "외부 도구", "읽기 전용 등 범위 제한"));
 register("작업 지시서 (Work Order)", "목표, 범위, 제약, 검증을 묶어 정확히 실행한다.", check("작업 지시서", ["목표·범위", "유지 제약", "검증 명령"], "실행 완료"));
-register("트랜잭션 (Transaction)", "여러 DB 작업을 하나로 묶어 실패 시 전부 되돌린다.", gate("재고·결제·주문", "전부 성공?", "커밋", "하나라도 실패 시 롤백"));
+register("트랜잭션 (Transaction)", "여러 DB 작업을 하나로 묶어 실패 시 전부 되돌린다.", gate("재고·결제", "전부 성공?", "커밋", "하나라도 실패 시 롤백"));
 register("오프라인 입력·동기화 (Offline Entry & Sync)", "오프라인 저장 후 재연결 시 전송하고 중복을 합친다.", flow("기기 저장", "재연결 전송", "중복 병합", "네트워크 단절 대비"));
 register("기대 동작 / 실제 동작 (Expected / Actual)", "정상 기준과 실제 오류를 나란히 비교한다.", pair("기대 동작", "결제 완료 이동", "실제 동작", "500 팝업 발생", "dev-accent", "dev-alert", "원인 추적의 출발점"));
 register("재현 안 됨 (Cannot Reproduce)", "재현 실패 시 환경과 계정 조건을 추가로 수집한다.", gate("버그 보고", "재현됨?", "원인 수정", "환경·계정·로그 요청", "dev-alert"));
@@ -17915,7 +17915,7 @@ register("결합도 (Coupling)", "내부 직접 참조를 끊고 공개 인터�
 register("모듈 경계 (Module Boundary)", "주문과 정산의 책임을 경계로 분리한다.", group("주문 모듈", "주문 생성", "결제 요청", "정산 모듈", "수수료 계산", "월별 집계"));
 register("공통 모듈 (Common Module)의 저주", "불필요한 DB 의존을 common에서 빼 순수 유틸만 남긴다.", group("순수 common", "날짜 포맷", "문자열 유틸", "분리 대상", "JPA 설정", "DB 커넥션"));
 register("기술 부채 (Technical Debt)", "임시 구현의 정리 범위와 리스크를 후속 이슈로 남긴다.", flow("임시 우회", "부채 이슈화", "후속 청산", "영구 방치 방지"));
-register("브레이킹 체인지 (Breaking Change)", "기존 클라이언트를 깨는 변경을 사전에 표시한다.", flow("필드명 변경", "BREAKING 표기", "MAJOR 배포", "구버전 앱 영향 사전 공지", "dev-alert"));
+register("브레이킹 체인지 (Breaking Change)", "기존 클라이언트를 깨는 변경을 사전에 표시한다.", flow("필드명 변경", "호환 깨짐", "MAJOR 배포", "구버전 앱 영향 사전 공지", "dev-alert"));
 register("하위 호환 (Backward Compatibility)", "기존 필드를 유지해 구버전 클라이언트도 계속 동작한다.", split("새 서버 응답", "구버전 앱: 정상", "신버전 앱: 정상", "dev-accent", "dev-accent"));
 register("디프리케이티드 (Deprecated)", "즉시 삭제 대신 경고와 대체 경로를 안내한다.", flow("경고 표시", "대체 함수 안내", "단계적 제거", "기존 호출 보호"));
 register("오버엔지니어링 / YAGNI", "쓰지 않을 추상화 대신 지금 필요한 단순 구현을 택한다.", pair("오버엔지니어링", "범용 프레임워크", "YAGNI", "필요한 함수 하나", "dev-alert", "dev-accent", "복잡도 최소화"));
@@ -17936,8 +17936,8 @@ register("PR / MR (Pull Request / Merge Request)", "작업 브랜치를 리뷰�
 register("드래프트 PR (Draft PR)", "머지 불가 상태로 열어 방향만 먼저 피드백받는다.", gate("초안 공유", "Draft PR", "방향 피드백", "완성 전 머지 차단"));
 register("컨벤셔널 커밋 (Conventional Commits) / 커밋 타입", "커밋 앞머리 타입으로 변경 성격을 구분한다.", stack("Conventional Commits", [["feat: 새 기능 추가", "dev-accent"], ["fix: 버그 수정", "dev-alert"], ["refactor: 동작 유지 정리", ""]], "릴리스 노트·버전 자동화"));
 register("아토믹 커밋 (Atomic Commit)", "서로 다른 변경을 기능 단위 커밋으로 분리한다.", tri("아토믹 커밋", "fix: 로그인", "refactor: 결제", "chore: 설정"));
-register("스쿼시 머지 (Squash Merge)", "여러 중간 커밋을 단일 커밋으로 합쳐 머지한다.", flow("중간 커밋 5개", "Squash 합치기", "단일 커밋", "깔끔한 기본 브랜치 이력"));
-register("리베이스 (Rebase)", "내 브랜치 커밋을 최신 main 위에 일직선으로 재적용한다.", flow("이전 분기", "main 위로 이동", "일직선 이력", "공유 브랜치는 사전 합의"));
+register("스쿼시 머지 (Squash Merge)", "여러 중간 커밋을 단일 커밋으로 합쳐 머지한다.", flow("중간 커밋 5개", "하나로 합침", "단일 커밋", "깔끔한 기본 브랜치 이력"));
+register("리베이스 (Rebase)", "내 브랜치 커밋을 최신 main 위에 일직선으로 재적용한다.", flow("이전 분기", "main 위 적용", "일직선 이력", "공유 브랜치는 사전 합의"));
 register("셀프 머지 (Self Merge)", "필수 승인과 CI 통과 조건을 확인한 뒤 작성자가 머지한다.", gate("작성자 머지", "승인+CI?", "머지 실행", "조건 미충족 시 대기"));
 register("클로즈 키워드 (Closes #123)", "PR이 기본 브랜치에 머지되면 연결된 이슈가 자동 종료된다.", flow("Closes #123", "main 머지", "이슈 자동 닫힘", "다른 브랜치에선 유지"));
 register("체인지로그 (Changelog)", "버전별 변경을 사용자 언어로 분류해 기록한다.", stack("CHANGELOG [1.4.0]", [["Added: 새 기능", "dev-accent"], ["Changed: 동작 변경", ""], ["Fixed: 오류 수정", ""]], "git log와 구분"));
@@ -17964,7 +17964,7 @@ register("아웃 오브 스코프 (Out of Scope) / 논골 (Non-goals)", "이번 
 register("P0/P1 우선순위 (Priority)", "숫자 등급과 실제 마감 기준을 함께 전달한다.", stack("업무 우선순위", [["P0: 즉시 조치 (장애·보안)", "dev-alert"], ["P1: 긴급 (이번 주 배포 전)", "dev-accent"], ["P2~P4: 일반·여유 일정", ""]], "마감 기준 병기"));
 register("블로킹 / 논블로킹 (blocking / non-blocking)", "머지 필수 수정과 선택 제안을 앞머리에서 구분한다.", split("리뷰 코멘트", "blocking: 필수", "non-blocking: 선택", "dev-alert", "dev-accent"));
 register("닛 (nit)", "사소한 취향 의견임을 밝혀 머지를 막지 않는다.", pair("일반 지적", "필수 수정 오해", "nit: 말머리", "안 바꿔도 머지 OK", "dev-alert", "dev-accent", "리뷰 마찰 감소"));
-register("서제스천 / 이슈 / 퀘스천 라벨", "코멘트 앞머리 라벨로 문제, 제안, 질문을 구분한다.", tri("코멘트 라벨", "issue: 결함", "suggestion: 제안", "question: 질문"));
+register("서제스천 / 이슈 / 퀘스천 라벨", "코멘트 앞머리 라벨로 문제, 제안, 질문을 구분한다.", tri("코멘트 라벨", "issue: 결함", "제안(sugg)", "question"));
 register("피드백 래더 (Feedback Ladder)", "Mountain부터 Dust까지 중요도 말머리를 붙인다.", stack("Feedback Ladder", [["Mountain·Boulder: 블로킹", "dev-alert"], ["Pebble·Sand: 나중 고려", "dev-accent"], ["Dust: 자유 반영", ""]], "수정 우선순위 명확화"));
 register("팔로업 (Follow-up)", "목적 외 개선은 별도 이슈로 빼고 현재 PR에 집중한다.", split("리뷰 중 발견", "현재 PR: 로그인", "팔로업: 버튼 색", "dev-accent", ""));
 register("Pn 규칙 (Pn Rule)", "P1(꼭 반영)부터 P5(사소한 의견)로 리뷰 강도를 표시한다.", stack("리뷰 Pn 규칙", [["P1·P2: 꼭 반영 (Request)", "dev-alert"], ["P3: 웬만하면 반영", "dev-accent"], ["P4·P5: 넘어가도 OK", ""]], "업무 P0~P4와 구분"));
@@ -17978,7 +17978,7 @@ register("블로커 (Blocker)", "일정 차단, 머지 차단 리뷰, 동기 I/O
 register("디펜던시 (Dependency)", "선행 작업, 패키지 의존성, 모듈 결합 세 뜻으로 갈린다.", tri("디펜던시", "선행 작업", "패키지 의존", "모듈 결합"));
 register("스펙 (Spec) / 테크스펙", "기획 명세, 기술 설계 문서, API 명세로 뜻이 갈린다.", tri("스펙 (Spec)", "기획 명세", "테크스펙", "API 명세"));
 register("사이드 이펙트 (Side Effect)", "협업의 의도치 않은 부작용과 코드의 외부 상태 변경.", split("사이드 이펙트", "협업: 타 기능 영향", "코드: 외부 상태 변경", "dev-alert", "dev-accent"));
-register("시맨틱 버저닝 / 패치 (SemVer, Patch)", "버전 세 자리 규칙과 긴급 핫픽스·diff 패치의 구분.", tri("패치 (Patch)", "SemVer 버그수정", "긴급 핫픽스", "diff 패치파일"));
+register("시맨틱 버저닝 / 패치 (SemVer, Patch)", "버전 세 자리 규칙과 긴급 핫픽스·diff 패치의 구분.", tri("패치 (Patch)", "SemVer 패치", "긴급 핫픽스", "diff 패치파일"));
 register("컨텍스트 (Context) / 컨텍스트 윈도우", "리뷰 배경, ADR 사실, AI 입력 한도로 뜻이 갈린다.", tri("컨텍스트", "리뷰 배경", "ADR 사실", "AI 입력 한도"));
 register("맥락 / 결정 / 결과 (ADR 본문)", "ADR에서는 제약 사실, 능동태 합의, 트레이드오프를 뜻한다.", flow("맥락(사실)", "결정(~한다)", "결과(대가)", "회의록이 아닌 결정 기록"));
 register("훅 (Hook)", "Git 훅, AI 에이전트 훅, React 훅으로 대상이 갈린다.", tri("훅 (Hook)", "Git 훅", "AI 스톱 훅", "React 훅"));
