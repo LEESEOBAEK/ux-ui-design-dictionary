@@ -98,6 +98,10 @@
         </button>
       </div>
     </header>
+    <nav class="dictionary-tabs" aria-label="사전 선택" data-dictionary-tabs>
+      <button type="button" data-dictionary="ux" aria-pressed="true">UX/UI 사전</button>
+      <button type="button" data-dictionary="dev" aria-pressed="false">개발 사전</button>
+    </nav>
 
     <div class="app-body">
       <div id="snb-scrim" class="snb-scrim" hidden aria-hidden="true"></div>
@@ -123,7 +127,7 @@
       </aside>
 
       <main id="main-content" class="app-canvas" tabindex="-1">
-        <section class="stage-hud" data-stage-hud aria-label="개발 6단계 워크플로우 및 검색 필터">
+        <section class="stage-hud" data-stage-hud aria-label="검색 및 필터">
           <div id="stage-pills" class="stage-pills-row" role="group" aria-label="개발 6단계 필터"></div>
 
           <div id="stage-brief" class="stage-brief" hidden aria-live="polite"></div>
@@ -134,12 +138,12 @@
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
-              <label class="sr-only" for="inline-search">영문 용어, 한글 설명, 출처 기관 검색</label>
+              <label class="sr-only" for="inline-search">상황, 표제어, 정의, 출처 검색</label>
               <input
                 id="inline-search"
                 class="search-input"
                 type="search"
-                placeholder="영문 용어, 한글 설명, 출처(WCAG, HIG, MDN 등) 검색…"
+                placeholder="상황, 표제어, 정의, 출처 검색…"
                 autocomplete="off"
                 spellcheck="false"
               >
@@ -204,6 +208,7 @@
           <button id="meta-reset-btn" class="meta-reset-btn" type="button" hidden>필터 초기화</button>
         </div>
 
+        <section id="situation-results" aria-label="검색 결과" hidden></section>
         <section id="term-list" class="term-list" data-view="card" aria-label="용어 목록"></section>
 
         <section id="empty-state" class="empty-state" data-empty-state hidden aria-live="polite">
@@ -215,7 +220,7 @@
             </svg>
           </div>
           <h2 class="empty-state-title">조건에 맞는 용어가 없습니다</h2>
-          <p class="empty-state-desc">검색어 또는 선택된 장·단계·검수 상태 필터를 완화해 다시 탐색해 보세요.</p>
+          <p class="empty-state-desc">상황을 다르게 적거나 검색 필터를 줄여 보세요.</p>
           <button id="empty-reset-btn" class="primary-btn" type="button">필터 초기화</button>
         </section>
       </main>

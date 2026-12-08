@@ -104,12 +104,6 @@
     var rootEl = document.getElementById("inspector-root");
     if (!rootEl) return;
 
-    var chapterMap = {};
-    var chapters = (app.data && app.data.chapters) || [];
-    for (var i = 0; i < chapters.length; i += 1) {
-      chapterMap[chapters[i].id] = chapters[i];
-    }
-
     var stageMap = {};
     var stages = (app.data && app.data.stages) || [];
     for (var s = 0; s < stages.length; s += 1) {
@@ -196,7 +190,7 @@
         }
       }
       if (idx === -1) {
-        list = (app.data && app.data.entries) || [];
+        list = app.getActiveDictionary().entries;
         for (var j = 0; j < list.length; j += 1) {
           if (list[j].id === termId) {
             idx = j;
@@ -250,44 +244,75 @@
       }
     }
 
+    function detailSection(label, html) {
+      if (!html) return "";
+      return '<section class="inspector-section"><h3 class="inspector-section-label">' +
+        escapeHtml(label) + "</h3>" + html + "</section>";
+    }
+
+    function renderList(items) {
+      if (!items || !items.length) return "";
+      return '<ul class="card-detail-list">' + items.map(function (item) {
+        return "<li>" + renderInlineMarkdown(item) + "</li>";
+      }).join("") + "</ul>";
+    }
+
+    function renderInstructions(examples) {
+      if (!examples || !examples.length) return "";
+      var labels = { bad: "이렇게 말하면", weak: "괜찮지만 부족함", good: "이렇게 말하세요" };
+      return '<div class="card-instructions">' + Object.keys(labels).map(function (kind) {
+        var example = examples.find(function (item) { return item.kind === kind; });
+        if (!example) return "";
+        return '<div class="card-instruction" data-instruction="' + kind + '">' +
+          "<h4>" + labels[kind] + "</h4>" +
+          (example.source ? '<span class="card-detail-tag">' + escapeHtml(example.source) + "</span>" : "") +
+          "<p>" + renderInlineMarkdown(example.text) + "</p>" +
+          (example.result ? "<p>결과 · " + renderInlineMarkdown(example.result) + "</p>" : "") +
+          "</div>";
+      }).join("") + "</div>";
+    }
+
+    function renderConfusables(items, pinnedOnly) {
+      if (!items) return "";
+      var selected = pinnedOnly ? items.filter(function (item) { return item.pinned; }).slice(0, 2) : items;
+      if (!selected.length) return "";
+      return '<ul class="card-detail-list">' + selected.map(function (item) {
+        var target = app.getEntryById(item.targetId);
+        var name = escapeHtml(item.term);
+        if (target) {
+          var dictionary = app.getDictionary(target.dictionary);
+          var chip = target.dictionary !== app.state.dictionaryId
+            ? '<span class="card-detail-tag">' + escapeHtml(dictionary.name) + "</span>" : "";
+          name = '<a href="#' + escapeHtml(new URLSearchParams({ dictionary: target.dictionary, card: target.id }).toString()) +
+            '" data-confusable-card="' + escapeHtml(target.id) + '">' + name + "</a>" + chip;
+        }
+        return "<li>" + name + "(=" + renderInlineMarkdown(item.meaning) + ")와 다르다. " +
+          renderInlineMarkdown(item.hint) + "</li>";
+      }).join("") + "</ul>";
+    }
+
+    function promptText(value) {
+      return (value || "").replace(/^\s*```[^\n]*\n([\s\S]*?)\n\s*```\s*$/, "$1");
+    }
+
     function renderEntry(entry) {
       if (!entry) return;
       unmountVisualDemo();
 
-      var chapter = chapterMap[entry.chapter];
-      var chapterNum = entry.chapter < 10 ? "0" + entry.chapter : String(entry.chapter);
-      var chapterTitle = chapter ? chapter.title : entry.chapter + "장";
-      var chMeta =
-        window.UXDictVisuals && typeof window.UXDictVisuals.getChapterMeta === "function"
-          ? window.UXDictVisuals.getChapterMeta(entry.chapter)
-          : null;
-      var catAttr = chMeta && chMeta.category ? ' data-category="' + escapeHtml(chMeta.category) + '"' : "";
-      var chIconHtml =
-        chMeta && chMeta.iconSvg
-          ? '<span class="inspector-chapter-icon" aria-hidden="true">' + chMeta.iconSvg + "</span>"
-          : "";
+      var dictionary = app.getDictionary(entry.dictionary);
+      var chapter = dictionary.chapters.find(function (item) { return item.id === entry.chapter; });
+      var fields = entry.fields || {};
       var isCorrected = entry.status === "Corrected";
-      var statusBadgeHtml = isCorrected
-        ? '<span class="status-badge status-badge--corrected">Corrected</span>'
-        : '<span class="status-badge status-badge--verified">Verified</span>';
 
       headerEl.innerHTML =
         '<div class="inspector-header-top">' +
-        '<div class="inspector-badges">' +
+        '<div class="inspector-badges" aria-label="이동 경로">' +
+        escapeHtml(dictionary.name) + " › " +
         '<button type="button" class="inspector-chapter-chip" data-inspector-chapter="' +
         escapeHtml(entry.chapter) +
-        '"' +
-        catAttr +
-        ' title="이 장으로 필터링">' +
-        chIconHtml +
-        '<span class="inspector-chapter-num">' +
-        escapeHtml(chapterNum) +
-        "장</span>" +
-        "<span>" +
-        escapeHtml(chapterTitle) +
-        "</span>" +
+        '">' +
+        escapeHtml(chapter ? chapter.title : entry.chapter) +
         "</button>" +
-        statusBadgeHtml +
         "</div>" +
         '<div class="inspector-header-controls">' +
         renderExpandButtonHtml() +
@@ -300,30 +325,33 @@
         '<h2 id="inspector-term-title" class="inspector-title">' +
         escapeHtml(entry.term) +
         "</h2>" +
+        (fields["이정표"] ? '<span class="card-detail-tag">' + escapeHtml(fields["이정표"]) + "</span>" : "") +
+        (fields["중요도"] ? '<span class="card-detail-tag">' + escapeHtml(fields["중요도"]) + "</span>" : "") +
         "</div>" +
         '<div class="inspector-actions">' +
         renderBasketButtonHtml(entry.id) +
         "</div>";
 
       /* Body sections: Stage Column (Interactive Lab / Visual) + Info Column (Definition / Diff / Stages / Sources) */
-      var stageColHtml =
+      var hasVisual = entry.dictionary === "ux" ||
+        (window.UXDictVisuals && window.UXDictVisuals.hasCardVisual(entry.id));
+      var visualLabel = entry.dictionary === "ux" ? "시각 도해 및 라이브 프리뷰" : "카드 도식";
+      var stageColHtml = hasVisual ?
         '<div class="inspector-stage-col">' +
-        '<section class="inspector-visual-section" data-inspector-visual aria-label="시각 도해 및 라이브 프리뷰">' +
+        '<section class="inspector-visual-section" data-inspector-visual aria-label="' + visualLabel + '">' +
         '<div id="inspector-visual-slot" class="inspector-visual-slot"></div>' +
         "</section>" +
-        "</div>";
+        "</div>" : "";
 
       var infoParts = [];
 
-      /* 1. Verified Korean Description */
-      infoParts.push(
-        '<section class="inspector-section" aria-label="용어 설명">' +
-        '<h3 class="inspector-section-label">정의 및 실무 기준</h3>' +
-        '<p class="inspector-desc">' +
-        renderInlineMarkdown(entry.description) +
-        "</p>" +
-        "</section>"
-      );
+      var mainParts = [
+        detailSection("정의", '<p class="inspector-desc">' + renderInlineMarkdown(entry.description) + "</p>"),
+        detailSection("주의", fields["주의"] ? "<p>" + renderInlineMarkdown(fields["주의"]) + "</p>" : ""),
+        detailSection("이럴 때 쓰는 말", renderList(fields["상황 문장"])),
+        detailSection("지시 비교", renderInstructions(fields["지시 비교"])),
+        detailSection("헷갈리는 말", renderConfusables(fields["헷갈리는 말"], true))
+      ];
 
       /* 2. Corrected Comparison Callout OR Verified Audit Note */
       if (isCorrected) {
@@ -400,16 +428,9 @@
           );
         }
         stagesHtml = '<div class="inspector-stages">' + chips.join("") + "</div>";
-      } else {
-        stagesHtml = '<p class="inspector-empty-hint">연결된 개발 단계가 없습니다.</p>';
       }
 
-      infoParts.push(
-        '<section class="inspector-section" aria-label="연관 개발 단계">' +
-        '<h3 class="inspector-section-label">연관 개발 단계</h3>' +
-        stagesHtml +
-        "</section>"
-      );
+      infoParts.push(detailSection("연관 개발 단계", stagesHtml || renderList(fields["연관 개발 단계"])));
 
       /* 4. Primary Sources */
       var sources = Array.isArray(entry.sources) ? entry.sources.filter(isSafeHttpUrl) : [];
@@ -440,10 +461,9 @@
           );
         }
         sourcesHtml = '<ul class="inspector-sources-list">' + sourceItems.join("") + "</ul>";
-      } else {
-        sourcesHtml = '<p class="inspector-empty-hint">등록된 1차 권위 출처가 없습니다.</p>';
       }
 
+      if (sourcesHtml) {
       infoParts.push(
         '<section class="inspector-section" aria-label="1차 권위 출처">' +
         '<h3 class="inspector-section-label">' +
@@ -455,9 +475,24 @@
         sourcesHtml +
         "</section>"
       );
+      }
+
+      var prompt = promptText(fields["AI 프롬프트 미리보기"]);
+      var extra = [
+        detailSection("헷갈리는 말", renderConfusables(fields["헷갈리는 말"], false)),
+        detailSection("AI 프롬프트 미리보기", prompt
+          ? '<pre class="card-detail-prompt">' + escapeHtml(prompt) + '</pre><button type="button" class="filter-pill" data-copy-card-prompt>복사</button>'
+          : ""),
+        detailSection("맥락 예외", fields["맥락 예외"] ? "<p>" + renderInlineMarkdown(fields["맥락 예외"]) + "</p>" : ""),
+        detailSection("실무 기준", fields["실무 기준"] ? "<p>" + renderInlineMarkdown(fields["실무 기준"]) + "</p>" : ""),
+        detailSection("분야", renderList(fields["분야"])),
+        detailSection("대상", renderList(fields["대상"]))
+      ].join("") + infoParts.join("");
 
       bodyEl.innerHTML =
-        stageColHtml + '<div class="inspector-info-col">' + infoParts.join("") + "</div>";
+        stageColHtml + '<div class="inspector-info-col" data-card-detail>' + mainParts.join("") +
+        (extra ? '<details class="card-detail-more"><summary>더 보기</summary>' + extra + "</details>" : "") +
+        "</div>";
       bodyEl.scrollTop = 0;
 
       var visualSlotEl = document.getElementById("inspector-visual-slot");
@@ -507,6 +542,7 @@
 
     function openInspector(entry, preserveFocusAction) {
       var wasOpen = isOpen;
+      var changedCard = renderedTermId !== entry.id;
       if (!wasOpen) {
         var active = document.activeElement;
         if (active && active !== document.body && !rootEl.contains(active)) {
@@ -524,7 +560,7 @@
       panelEl.setAttribute("aria-hidden", "false");
       document.body.classList.add("inspector-open");
 
-      if (!wasOpen) {
+      if (!wasOpen || (changedCard && !preserveFocusAction)) {
         var closeBtn = headerEl.querySelector("[data-inspector-close]");
         if (closeBtn) {
           closeBtn.focus();
@@ -574,6 +610,22 @@
     var pendingNavFocus = null;
 
     rootEl.addEventListener("click", function (event) {
+      var confusableLink = event.target.closest("[data-confusable-card]");
+      if (confusableLink && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        event.preventDefault();
+        var target = app.getEntryById(confusableLink.dataset.confusableCard);
+        if (target) app.openCard(target);
+        return;
+      }
+
+      if (event.target.closest("[data-copy-card-prompt]")) {
+        var entry = app.getEntryById(app.state.activeTermId);
+        app.copyToClipboard(promptText(entry.fields["AI 프롬프트 미리보기"]), function (ok) {
+          app.showToast(ok ? "프롬프트를 복사했습니다" : "복사가 막혔습니다. 텍스트를 선택해 복사해 주세요.", ok ? "success" : "info");
+        });
+        return;
+      }
+
       var closeTrigger = event.target.closest("[data-inspector-close]");
       if (closeTrigger) {
         event.preventDefault();

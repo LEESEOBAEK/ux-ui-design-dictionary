@@ -60,10 +60,12 @@ IMPORTANCE_VALUES = ("핵심", "알면 좋음")
 
 INSTRUCTION_KINDS = {"나쁜 지시": "bad", "부족한 지시": "weak", "좋은 지시": "good"}
 CONFUSABLE_PINNED_MARK = "위"
+LEGACY_CARD_MARKER = "<!-- 기존 UX/UI 카드 -->"
 
 CHAPTER_HEADING_RE = re.compile(r"^##\s+(\d+)\.\s+(.+)$")
 CARD_HEADING_RE = re.compile(r"^###\s+(.+)$")
 FIELD_HEADING_RE = re.compile(r"^####\s+(.+)$")
+SUBHEADING_RE = re.compile(r"^#{4,6}(?:\s|$)")
 LIST_ITEM_RE = re.compile(r"^-\s+(.+)$")
 INSTRUCTION_RE = re.compile(
     r"^-\s+(나쁜 지시|부족한 지시|좋은 지시)(?:\s+\((사례|구성 예문)\))?\s*:\s*(.+)$"
@@ -80,12 +82,22 @@ class DictionaryConfig:
     required_fields: tuple[str, ...] = (DEFINITION,)
     # Fields that may stay empty for now: an empty one is counted in a warning, not an error.
     deferred_fields: tuple[str, ...] = ()
+    require_instruction_sources: bool = False
+    numbered_chapters_only: bool = False
 
 
 UX_UI_DICTIONARY = DictionaryConfig(
     label="UX/UI",
-    required_fields=(DEFINITION,),
+    required_fields=(DEFINITION, IMPORTANCE, SITUATIONS, INSTRUCTIONS),
     deferred_fields=(SITUATIONS, INSTRUCTIONS),
+    require_instruction_sources=True,
+)
+
+DEV_DICTIONARY = DictionaryConfig(
+    label="개발",
+    required_fields=(DEFINITION, IMPORTANCE, SITUATIONS, INSTRUCTIONS),
+    require_instruction_sources=True,
+    numbered_chapters_only=True,
 )
 
 
@@ -130,6 +142,7 @@ class _RawCard:
     chapter: int
     sections: list[tuple[str, list[str]]] = field(default_factory=list)
     stray_lines: list[str] = field(default_factory=list)
+    legacy: bool = False
 
 
 def _parse_sources(intro_lines: list[str]) -> list[dict[str, str]]:
@@ -143,7 +156,7 @@ def _parse_sources(intro_lines: list[str]) -> list[dict[str, str]]:
     return sources
 
 
-def _split_structure(markdown_text: str) -> tuple[list[Chapter], list[_RawCard]]:
+def _split_structure(markdown_text: str, config: DictionaryConfig, errors: list[str]) -> tuple[list[Chapter], list[_RawCard]]:
     chapters: list[Chapter] = []
     intros: dict[int, list[str]] = {}
     raw_cards: list[_RawCard] = []
@@ -163,12 +176,19 @@ def _split_structure(markdown_text: str) -> tuple[list[Chapter], list[_RawCard]]
                 match = CHAPTER_HEADING_RE.match(stripped)
                 chapter_id = int(match.group(1)) if match else None
                 if match:
+                    if chapter_id in intros:
+                        errors.append(f"[{config.label}] 챕터 번호 {chapter_id}이(가) 두 번 나옵니다")
                     chapters.append(Chapter(id=chapter_id, title=match.group(2).strip()))
                     intros[chapter_id] = []
                 card, section_lines = None, None
                 continue
             if chapter_id is None:
+                orphan = CARD_HEADING_RE.match(stripped)
+                if orphan and config.numbered_chapters_only:
+                    errors.append(f"[{config.label}] '{orphan.group(1)}' 카드의 챕터가 필요합니다")
                 continue
+            if stripped == "###":
+                errors.append(f"[{config.label}] 챕터 {chapter_id}의 카드에 표제어가 필요합니다")
             card_match = CARD_HEADING_RE.match(stripped)
             if card_match:
                 card = _RawCard(term=card_match.group(1).strip(), chapter=chapter_id)
@@ -180,6 +200,9 @@ def _split_structure(markdown_text: str) -> tuple[list[Chapter], list[_RawCard]]
                 section_lines = []
                 card.sections.append((field_match.group(1).strip(), section_lines))
                 continue
+            if card is not None and SUBHEADING_RE.match(stripped):
+                errors.append(f"[{config.label}] '{card.term}' 카드: 알 수 없는 소제목 '{stripped}'")
+                continue
             if stripped == "---":
                 continue
 
@@ -187,6 +210,8 @@ def _split_structure(markdown_text: str) -> tuple[list[Chapter], list[_RawCard]]
             continue
         if card is None:
             intros[chapter_id].append(line)
+        elif not in_fence and section_lines is None and stripped == LEGACY_CARD_MARKER and config.deferred_fields:
+            card.legacy = True
         elif section_lines is not None:
             section_lines.append(line)
         elif stripped:
@@ -298,16 +323,29 @@ def _build_card(raw: _RawCard, config: DictionaryConfig, errors: list[str]) -> C
     if not _is_empty(importance) and importance not in IMPORTANCE_VALUES:
         errors.append(f"{name}: 중요도는 {' / '.join(IMPORTANCE_VALUES)} 중 하나여야 합니다 (지금: {importance!r})")
 
-    for required in config.required_fields:
+    required_fields = (DEFINITION,) if raw.legacy else config.required_fields
+    for required in required_fields:
         if _is_empty(card.fields.get(required)):
             errors.append(f"{name}: 필수 항목 '{required}'이(가) 비어 있습니다")
+    if config.require_instruction_sources and (not raw.legacy or not _is_empty(card.get(INSTRUCTIONS))):
+        examples = card.get(INSTRUCTIONS, [])
+        if examples:
+            kinds = [example["kind"] for example in examples]
+            for label, kind in INSTRUCTION_KINDS.items():
+                if kind != "weak" and kind not in kinds:
+                    errors.append(f"{name}: '{INSTRUCTIONS}'에 '{label}'이(가) 필요합니다")
+                if kinds.count(kind) > 1:
+                    errors.append(f"{name}: '{INSTRUCTIONS}'에 '{label}'이(가) 두 번 나옵니다")
+            for example in examples:
+                if not example["source"]:
+                    errors.append(f"{name}: '{INSTRUCTIONS}' 예문의 출처 표시(사례 / 구성 예문)가 필요합니다")
     return card
 
 
 def parse_dictionary(markdown_text: str, config: DictionaryConfig) -> ParsedDictionary:
     """Read one dictionary's card source. Raises ``CardSourceError`` listing every rule broken."""
-    chapters, raw_cards = _split_structure(markdown_text)
     errors: list[str] = []
+    chapters, raw_cards = _split_structure(markdown_text, config, errors)
     cards = [_build_card(raw, config, errors) for raw in raw_cards]
     if errors:
         raise CardSourceError(errors)
@@ -315,7 +353,8 @@ def parse_dictionary(markdown_text: str, config: DictionaryConfig) -> ParsedDict
     warnings: list[str] = []
     if config.deferred_fields:
         incomplete = [
-            card for card in cards if any(_is_empty(card.fields.get(name)) for name in config.deferred_fields)
+            card for raw, card in zip(raw_cards, cards)
+            if raw.legacy and any(_is_empty(card.fields.get(name)) for name in config.deferred_fields)
         ]
         if incomplete:
             warnings.append(

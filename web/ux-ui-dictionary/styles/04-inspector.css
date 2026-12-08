@@ -766,3 +766,57 @@ body.inspector-open {
     max-width: 100%;
   }
 }
+.inspector-root[data-expanded="true"] .inspector-body:has([data-card-detail]) {
+  display: flex;
+}
+
+.inspector-root[data-expanded="true"] .inspector-body:has([data-card-detail]) .inspector-stage-col {
+  position: static;
+}
+
+.card-detail-tag {
+  display: inline-block;
+  margin-inline-start: 0.4em;
+  padding: 2px 7px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  color: var(--on-surface-muted);
+  font-size: var(--text-xs);
+}
+
+.card-detail-list {
+  margin-block: 0;
+  padding-inline-start: 1.4em;
+}
+
+.card-detail-more > summary {
+  cursor: pointer;
+  padding-block: 10px;
+  font-weight: 700;
+}
+
+.card-detail-more > section {
+  margin-block-start: 12px;
+}
+
+.card-detail-prompt {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.card-instructions {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+.card-instruction {
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface-container);
+}
+
+.card-instruction h4, .card-instruction p {
+  margin: 0 0 6px;
+}

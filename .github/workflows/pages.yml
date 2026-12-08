@@ -28,6 +28,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Build single-file dictionary HTML
         run: python scripts/build_dictionary_html.py
 
@@ -36,11 +41,6 @@ jobs:
 
       - name: Run unit tests
         run: python -m unittest discover -s tests -q
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
 
       - name: Check and build showcase
         working-directory: showcase

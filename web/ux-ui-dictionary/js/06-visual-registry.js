@@ -380,7 +380,8 @@
 
   function renderCardVisual(entry) {
     var safeEntry = entry || { id: "", chapter: 1, term: "" };
-    var meta = getChapterMeta(safeEntry.chapter);
+    var isDeveloperCard = safeEntry.dictionary === "dev";
+    var meta = isDeveloperCard ? null : getChapterMeta(safeEntry.chapter);
     var customFn =
       typeof safeEntry.id === "string" && Object.prototype.hasOwnProperty.call(cardVisuals, safeEntry.id)
         ? cardVisuals[safeEntry.id]
@@ -399,7 +400,7 @@
         /* Fallback to chapter archetype on custom renderer error */
       }
     }
-    return buildChapterFallbackSvg(safeEntry, meta);
+    return isDeveloperCard ? "" : buildChapterFallbackSvg(safeEntry, meta);
   }
 
   function unmountActiveDemo() {
@@ -418,6 +419,11 @@
     unmountActiveDemo();
 
     var safeEntry = entry || { id: "", chapter: 1, term: "" };
+    if (safeEntry.dictionary === "dev") {
+      var visual = renderCardVisual(safeEntry);
+      container.innerHTML = visual ? '<div data-visual-stage data-dev-visual>' + visual + "</div>" : "";
+      return;
+    }
     var meta = getChapterMeta(safeEntry.chapter);
     container.setAttribute("data-category", meta.category);
     container.innerHTML = "";
@@ -491,6 +497,7 @@
     getLiveDemo: getLiveDemo,
     getLiveDemoIds: getLiveDemoIds,
     getCardVisualIds: getCardVisualIds,
+    hasCardVisual: function (id) { return Object.prototype.hasOwnProperty.call(cardVisuals, id); },
     hasMotionPreview: hasMotionPreview,
     getMotionPreviewClass: getMotionPreviewClass,
     getMotionPreviewIds: getMotionPreviewIds,

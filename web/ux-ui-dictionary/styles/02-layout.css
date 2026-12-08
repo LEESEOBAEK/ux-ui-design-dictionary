@@ -1134,3 +1134,56 @@
     animation: none !important;
   }
 }
+.dictionary-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 8px max(16px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.dictionary-tabs button {
+  min-height: 40px;
+  padding: 4px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--on-surface-muted);
+}
+
+.dictionary-tabs button[aria-pressed="true"] {
+  border-color: var(--border-subtle);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  font-weight: 700;
+}
+
+.stage-pills-row[hidden], .status-filters[hidden], .header-stats[hidden], .term-list[hidden] {
+  display: none;
+}
+
+#situation-results:not([hidden]) {
+  display: grid;
+  gap: 6px;
+  margin-block-end: 16px;
+}
+
+.situation-result {
+  padding: 10px 12px;
+  text-align: start;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+
+.situation-match {
+  display: block;
+  margin-block-start: 3px;
+}
+
+.situation-neighbors {
+  padding: 4px 12px;
+  margin: 0;
+  color: var(--on-surface-muted);
+  font-size: var(--text-sm);
+}

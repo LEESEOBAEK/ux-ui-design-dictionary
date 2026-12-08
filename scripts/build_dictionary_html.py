@@ -12,7 +12,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 try:
-    from card_source import DEFINITION, UX_UI_DICTIONARY, CardSourceError, parse_dictionary
+    from card_source import ALIASES, CONFUSABLES, DEFINITION, DEV_DICTIONARY, UX_UI_DICTIONARY, CardSourceError, parse_dictionary
     from extract_dictionary_manifest import (
         DEFAULT_DICTIONARY_REL,
         DEFAULT_MANIFEST_REL,
@@ -21,7 +21,7 @@ try:
         extract_workflow_guide_section,
     )
 except ImportError:  # pragma: no cover
-    from scripts.card_source import DEFINITION, UX_UI_DICTIONARY, CardSourceError, parse_dictionary
+    from scripts.card_source import ALIASES, CONFUSABLES, DEFINITION, DEV_DICTIONARY, UX_UI_DICTIONARY, CardSourceError, parse_dictionary
     from scripts.extract_dictionary_manifest import (
         DEFAULT_DICTIONARY_REL,
         DEFAULT_MANIFEST_REL,
@@ -32,6 +32,7 @@ except ImportError:  # pragma: no cover
 
 DEFAULT_WEB_DIR_REL = Path("web/ux-ui-dictionary")
 DEFAULT_OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
+DEV_SOURCE_REL = Path("docs/references/developer-dictionary.md")
 
 STAGE_NUM_RE = re.compile(r"^(\d+)단계\.")
 CHAPTER_REF_RE = re.compile(r"(\d+)장")
@@ -39,6 +40,7 @@ TRAILING_CHAPTER_PARENS_RE = re.compile(r"\s*\*\([^)]*장[^)]*\)\*\s*$")
 SCRIPT_CLOSE_RE = re.compile(r"</script", re.IGNORECASE)
 BACKTICK_RE = re.compile(r"`([^`]+)`")
 PAREN_NOTE_RE = re.compile(r"\s*\([^)]*\)")
+CONFUSABLE_DICTIONARY_RE = re.compile(r"^(.+)\s+\[(UX/UI 사전|개발 사전)\]$")
 
 SOURCE_ORG_MAP: dict[str, str] = {
     "developer.apple.com": "Apple HIG",
@@ -229,8 +231,8 @@ def build_payload(repo_root: Path) -> tuple[dict[str, Any], list[str]]:
         for ch in domain["chapters"]:
             chapter_to_domain[ch] = domain["id"]
 
-    current_desc_by_chapter: dict[int, dict[str, str]] = {
-        ch: {card.term: card.get(DEFINITION, "") for card in parsed.cards_in_chapter(ch)}
+    cards_by_chapter = {
+        ch: {card.term: card for card in parsed.cards_in_chapter(ch)}
         for ch in range(1, 13)
     }
 
@@ -279,8 +281,9 @@ def build_payload(repo_root: Path) -> tuple[dict[str, Any], list[str]]:
         if status == "Removed":
             continue
 
+        card = cards_by_chapter.get(chapter, {}).get(term)
         current_desc = (
-            current_desc_by_chapter.get(chapter, {}).get(term)
+            (card.get(DEFINITION) if card else None)
             or audit_item.get("proposed_description")
             or original_desc
         )
@@ -288,6 +291,8 @@ def build_payload(repo_root: Path) -> tuple[dict[str, Any], list[str]]:
         entries.append(
             {
                 "id": entry_id,
+                "dictionary": "ux",
+                "fields": {key: value for key, value in card.fields.items() if key != DEFINITION} if card else {},
                 "chapter": chapter,
                 "domain_id": domain_id,
                 "term": term,
@@ -332,11 +337,84 @@ def build_payload(repo_root: Path) -> tuple[dict[str, Any], list[str]]:
             },
             "workflow_guide": workflow_guide_record,
         },
-        "stages": stages,
-        "chapters": chapters,
+        "dictionaries": [
+            {"id": "ux", "name": "UX/UI 사전", "stages": stages, "chapters": chapters, "entries": entries},
+            build_developer_dictionary(repo_root),
+        ],
+    }
+    resolve_confusables(payload["dictionaries"])
+    return payload, parsed.warnings
+
+
+def build_developer_dictionary(repo_root: Path) -> dict[str, Any]:
+    parsed = parse_dictionary((repo_root / DEV_SOURCE_REL).read_text(encoding="utf-8"), DEV_DICTIONARY)
+    if not parsed.cards:
+        raise ValueError("개발 사전에 챕터 아래 작성된 카드가 없습니다")
+    entries = [
+        {
+            "id": f"dev:{card.term}",
+            "dictionary": "dev",
+            "term": card.term,
+            "chapter": card.chapter,
+            "description": card.get(DEFINITION),
+            "fields": {key: value for key, value in card.fields.items() if key != DEFINITION},
+        }
+        for card in parsed.cards
+    ]
+    if len({entry["id"] for entry in entries}) != len(entries):
+        raise ValueError("개발 사전에 중복 표제어가 있습니다")
+    return {
+        "id": "dev",
+        "name": "개발 사전",
+        "stages": [],
+        "chapters": [
+            {"id": ch.id, "title": ch.title, "count": len(parsed.cards_in_chapter(ch.id)), "sources": ch.sources}
+            for ch in parsed.chapters
+        ],
         "entries": entries,
     }
-    return payload, parsed.warnings
+
+
+def resolve_confusables(dictionaries: list[dict[str, Any]]) -> None:
+    entries = [entry for dictionary in dictionaries for entry in dictionary["entries"]]
+    dictionary_ids = {dictionary["name"]: dictionary["id"] for dictionary in dictionaries}
+    by_term: dict[str, list[dict[str, Any]]] = {}
+    by_short_name: dict[str, list[dict[str, Any]]] = {}
+    for entry in entries:
+        term = entry["term"]
+        by_term.setdefault(term.casefold(), []).append(entry)
+        names = {PAREN_NOTE_RE.sub("", term).strip(), *entry["fields"].get(ALIASES, [])}
+        for name in {name.casefold() for name in names}:
+            by_short_name.setdefault(name, []).append(entry)
+
+    links: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]] = []
+    errors: list[str] = []
+    for entry in entries:
+        for item in entry["fields"].get(CONFUSABLES, []):
+            term = item["term"]
+            qualifier = CONFUSABLE_DICTIONARY_RE.fullmatch(term)
+            if qualifier:
+                term, dictionary_name = qualifier.groups()
+                destination = dictionary_ids[dictionary_name]
+                item["term"] = term
+            else:
+                destination = None
+            key = term.casefold()
+            matches = by_term.get(key) or by_short_name.get(key, [])
+            if destination:
+                matches = [match for match in matches if match["dictionary"] == destination]
+            if len(matches) > 1:
+                errors.append(f"'{entry['term']}' 카드의 헷갈리는 말 '{item['term']}'에 해당하는 카드가 여러 개입니다")
+            elif matches:
+                links.append((entry, matches[0], item))
+
+    pairs = {(source["id"], target["id"]) for source, target, _ in links}
+    for source, target, item in links:
+        if (target["id"], source["id"]) not in pairs:
+            errors.append(f"헷갈리는 말 '{source['term']}' ↔ '{target['term']}': 양쪽 카드에 서로를 적어야 합니다")
+        item["targetId"] = target["id"]
+    if errors:
+        raise CardSourceError(errors)
 
 
 def escape_json_for_script_tag(json_text: str) -> str:
