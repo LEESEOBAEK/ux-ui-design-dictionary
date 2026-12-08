@@ -1056,8 +1056,11 @@ assert.equal(inline.hidden, true);
         for marker in (
             'id="guide-trigger"',
             'id="practice-trigger"',
+            'id="dev-workflow-pills"',
+            'id="dev-domain-filters"',
             'registerModule("guide"',
             'registerModule("practice"',
+            'registerModule("devFilters"',
             'badge:"DEV LAB"',
         ):
             # Support both compacted and uncompacted JS spacing

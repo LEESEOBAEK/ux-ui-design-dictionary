@@ -21,3 +21,6 @@
 .dm-step-n{flex:0 0 24px;height:24px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:var(--primary,#2563eb);color:#fff}
 .dm-ex{width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);color:inherit;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .dm-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--border,#cbd5e1)}
+.dev-domain-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px}
+.dev-filter-sep{width:1px;height:18px;background:var(--border,#cbd5e1);margin:0 2px;flex:0 0 auto}
+@media (max-width:768px){.dev-domain-row,.dev-workflow-row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}.dev-domain-row::-webkit-scrollbar,.dev-workflow-row::-webkit-scrollbar{display:none}.dev-domain-row>*,.dev-workflow-row>*{flex:0 0 auto}}
