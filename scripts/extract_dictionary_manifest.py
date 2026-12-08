@@ -10,6 +10,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+try:
+    from card_source import DEFINITION, UX_UI_DICTIONARY, CardSourceError, parse_dictionary
+except ImportError:  # pragma: no cover
+    from scripts.card_source import DEFINITION, UX_UI_DICTIONARY, CardSourceError, parse_dictionary
+
 DEFAULT_DICTIONARY_REL = Path("docs/references/ux-ui-design-dictionary.md")
 DEFAULT_REPORT_REL = Path("docs/references/ux-ui-design-dictionary-audit-report.md")
 DEFAULT_MANIFEST_REL = Path("data/audit/manifest.json")
@@ -44,18 +49,8 @@ DOMAIN_SPECS: list[dict[str, Any]] = [
     },
 ]
 
-CHAPTER_HEADING_RE = re.compile(r"^##\s+(\d+)\.\s+(.+)$")
 H3_HEADING_RE = re.compile(r"^###\s+(.+)$")
-TABLE_SEP_RE = re.compile(r"^\|\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|$")
-UNESCAPED_PIPE_RE = re.compile(r"(?<!\\)\|")
 ASCII_SLUG_RE = re.compile(r"[a-z0-9]+")
-
-
-def clean_term(raw: str) -> str:
-    text = raw.strip()
-    if text.startswith("**") and text.endswith("**") and text.count("**") == 2:
-        text = text[2:-2].strip()
-    return text
 
 
 def make_slug(text: str, max_len: int = 40) -> str:
@@ -66,74 +61,6 @@ def make_slug(text: str, max_len: int = 40) -> str:
     if len(slug) > max_len:
         slug = slug[:max_len].rstrip("-")
     return slug
-
-
-def split_table_row(line: str) -> list[str]:
-    inner = line.strip()[1:-1]
-    return [cell.replace(r"\|", "|").strip() for cell in UNESCAPED_PIPE_RE.split(inner)]
-
-
-def extract_chapter_sections(markdown_text: str) -> dict[int, str]:
-    """Return the non-fenced markdown body text for each numbered chapter 1..12."""
-    sections: dict[int, list[str]] = {}
-    current_chapter: int | None = None
-    in_code_fence = False
-
-    for raw_line in markdown_text.splitlines():
-        stripped = raw_line.strip()
-        if stripped.startswith("```"):
-            in_code_fence = not in_code_fence
-            continue
-        if in_code_fence:
-            continue
-        if stripped.startswith("## "):
-            match = CHAPTER_HEADING_RE.match(stripped)
-            if match:
-                chapter_num = int(match.group(1))
-                if 1 <= chapter_num <= 12:
-                    current_chapter = chapter_num
-                    sections.setdefault(current_chapter, [])
-                    continue
-            current_chapter = None
-            continue
-        if current_chapter is not None:
-            sections[current_chapter].append(raw_line)
-
-    return {ch: "\n".join(lines) for ch, lines in sections.items()}
-
-
-def parse_dictionary_chapters(markdown_text: str) -> dict[int, list[dict[str, str]]]:
-    """Parse numbered chapter tables (## 1. .. ## 12.) into {chapter_num: [{term, original_description}]}."""
-    chapters: dict[int, list[dict[str, str]]] = {}
-
-    for chapter_num, section_text in extract_chapter_sections(markdown_text).items():
-        rows: list[dict[str, str]] = []
-        saw_header_in_table = False
-        for raw_line in section_text.splitlines():
-            stripped = raw_line.strip()
-            if stripped.startswith("|") and stripped.endswith("|"):
-                if TABLE_SEP_RE.match(stripped):
-                    saw_header_in_table = True
-                    continue
-                cells = split_table_row(stripped)
-                if len(cells) < 2:
-                    continue
-                if not saw_header_in_table and cells[0] == "용어" and cells[1] == "설명":
-                    continue
-                term = clean_term(cells[0])
-                description = cells[1].strip()
-                if term:
-                    rows.append(
-                        {
-                            "term": term,
-                            "original_description": description,
-                        }
-                    )
-            else:
-                saw_header_in_table = False
-        chapters[chapter_num] = rows
-
-    return chapters
 
 
 def extract_workflow_guide_section(markdown_text: str) -> str:
@@ -191,20 +118,19 @@ def build_manifest(markdown_text: str) -> dict[str, Any]:
         }
     ]
 
-    parsed_chapters = parse_dictionary_chapters(markdown_text)
+    parsed = parse_dictionary(markdown_text, UX_UI_DICTIONARY)
     for chapter_num in range(1, 13):
-        rows = parsed_chapters.get(chapter_num, [])
         domain_id = chapter_to_domain[chapter_num]
-        for idx, row in enumerate(rows, start=1):
-            slug = make_slug(row["term"])
+        for idx, card in enumerate(parsed.cards_in_chapter(chapter_num), start=1):
+            slug = make_slug(card.term)
             entry_id = f"ch{chapter_num:02d}-{idx:02d}-{slug}" if slug else f"ch{chapter_num:02d}-{idx:02d}"
             entries.append(
                 {
                     "id": entry_id,
                     "chapter": chapter_num,
                     "domain_id": domain_id,
-                    "term": row["term"],
-                    "original_description": row["original_description"],
+                    "term": card.term,
+                    "original_description": card.get(DEFINITION, ""),
                 }
             )
 
@@ -235,7 +161,12 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     markdown_text = dict_path.read_text(encoding="utf-8")
-    manifest = build_manifest(markdown_text)
+    try:
+        manifest = build_manifest(markdown_text)
+    except CardSourceError as exc:
+        for message in exc.errors:
+            print(f"ERROR: {message}", file=sys.stderr)
+        return 1
 
     manifest_path = repo_root / DEFAULT_MANIFEST_REL
     manifest_path.parent.mkdir(parents=True, exist_ok=True)

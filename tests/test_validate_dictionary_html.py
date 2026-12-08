@@ -18,11 +18,11 @@ WEB_ROOT_REL = Path("web/ux-ui-dictionary")
 
 
 def run_cli(script: Path, repo_root: Path, *extra_args: str) -> subprocess.CompletedProcess[str]:
-    cmd = [sys.executable, str(script), "--repo-root", str(repo_root), *extra_args]
+    cmd = [sys.executable, "-X", "utf8", str(script), "--repo-root", str(repo_root), *extra_args]
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
-def write_sample_dictionary_6stages(root: Path) -> Path:
+def write_sample_dictionary_6stages(root: Path, card_extra_lines: dict[str, list[str]] | None = None) -> Path:
     lines = [
         "# UX/UI 및 디자인 실무 용어 사전 (Archive)",
         "",
@@ -51,17 +51,21 @@ def write_sample_dictionary_6stages(root: Path) -> Path:
         "---",
         "",
     ]
+    extra = card_extra_lines or {}
     for ch in range(1, 13):
         lines.append(f"## {ch}. 챕터 {ch} 테스트")
-        lines.append("")
-        lines.append("| 용어 | 설명 |")
-        lines.append("| :--- | :--- |")
-        lines.append(f"| **Term {ch}A (용어 {ch}A)** | 챕터 {ch} 첫 번째 설명입니다. |")
-        lines.append(f"| **Term {ch}B (용어 {ch}B)** | 챕터 {ch} 두 번째 설명입니다. |")
         lines.append("")
         lines.append("**주요 1차 출처**")
         lines.append(f"- [W3C Reference {ch}](https://www.w3.org/TR/WCAG22/#ch{ch})")
         lines.append("")
+        for suffix, ordinal in (("A", "첫"), ("B", "두")):
+            term = f"Term {ch}{suffix} (용어 {ch}{suffix})"
+            lines.append(f"### {term}")
+            lines.append("")
+            lines.append("#### 정의")
+            lines.append(f"챕터 {ch} {ordinal} 번째 설명입니다.")
+            lines.append("")
+            lines.extend(extra.get(term, []))
         lines.append("---")
         lines.append("")
 
@@ -267,8 +271,14 @@ def write_web_scaffold(
         visuals_path.unlink()
 
 
-def build_valid_fixture(root: Path, *, include_full_contracts: bool = False, inject_script_close: bool = False) -> dict:
-    write_sample_dictionary_6stages(root)
+def build_valid_fixture(
+    root: Path,
+    *,
+    include_full_contracts: bool = False,
+    inject_script_close: bool = False,
+    card_extra_lines: dict[str, list[str]] | None = None,
+) -> dict:
+    write_sample_dictionary_6stages(root, card_extra_lines)
     extract_res = run_cli(EXTRACT_SCRIPT, root)
     assert extract_res.returncode == 0, extract_res.stdout + extract_res.stderr
     manifest = json.loads((root / MANIFEST_REL).read_text(encoding="utf-8"))
@@ -314,15 +324,18 @@ def build_valid_fixture(root: Path, *, include_full_contracts: bool = False, inj
     # Apply corrected descriptions to dictionary markdown
     dict_path = root / DICT_REL
     updated_lines = []
+    current_term: str | None = None
+    replace_next_line = False
     for line in dict_path.read_text(encoding="utf-8").splitlines():
-        replaced = False
-        for term, new_desc in corrected_rows.items():
-            if f"| **{term}** |" in line:
-                updated_lines.append(f"| **{term}** | {new_desc} |")
-                replaced = True
-                break
-        if not replaced:
-            updated_lines.append(line)
+        if replace_next_line:
+            updated_lines.append(corrected_rows[current_term])
+            replace_next_line = False
+            continue
+        if line.startswith("### "):
+            current_term = line[4:].strip()
+        if line == "#### 정의" and current_term in corrected_rows:
+            replace_next_line = True
+        updated_lines.append(line)
     dict_path.write_text("\n".join(updated_lines) + "\n", encoding="utf-8")
 
     term_ids = [e["id"] for e in manifest["entries"] if e["chapter"] != 0] if include_full_contracts else None
@@ -717,6 +730,116 @@ class TestDictionaryHtmlValidator(unittest.TestCase):
 
             res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")
             self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+
+
+FULL_CARD_LINES = [
+    "#### 주의",
+    "고쳐서 다시 올리는 일과 다르다.",
+    "",
+    "#### 이정표",
+    "배포",
+    "",
+    "#### 중요도",
+    "핵심",
+    "",
+    "#### 상황 문장",
+    "- 배포했더니 오류가 늘었어",
+    "- 아까 버전으로 돌려놔",
+    "",
+    "#### 별칭",
+    "- 되돌리기",
+    "",
+    "#### 지시 비교",
+    "- 나쁜 지시 (구성 예문): 고쳐줘",
+    "  - 결과: AI가 주변 코드까지 손댄다",
+    "- 부족한 지시 (구성 예문): 이전 버전으로 돌려줘",
+    "  - 결과: 어느 버전인지 되묻는다",
+    "- 좋은 지시 (사례): 방금 배포를 직전 태그로 롤백하고 코드는 고치지 마",
+    "",
+    "#### 헷갈리는 말",
+    "- 핫픽스 | 고쳐서 다시 올리기 | 되돌릴 땐 롤백, 고쳐서 다시 낼 땐 핫픽스 | 위",
+    "- git revert | 되돌리는 커밋을 새로 쌓기 | 기록을 남기며 되돌릴 땐 git revert",
+    "",
+    "#### 맥락 예외",
+    "DB에서 롤백은 트랜잭션 취소를 뜻한다.",
+    "",
+    "#### AI 프롬프트 미리보기",
+    "```",
+    "## 이 줄은 코드 블록 안이라 챕터 제목이 아니다",
+    "방금 배포를 롤백해줘.",
+    "```",
+    "",
+    "#### 실무 기준",
+    "되돌린 뒤 원인을 따로 고친다.",
+    "",
+    "#### 연관 개발 단계",
+    "- 6",
+    "",
+    "#### 분야",
+    "- 배포",
+    "",
+    "#### 대상",
+    "- 비개발자",
+    "",
+]
+
+
+class TestCardSourceChecks(unittest.TestCase):
+    """Common card source checks the build runs on every dictionary (ADR-0003)."""
+
+    def _build_with(self, card_extra_lines: dict[str, list[str]]) -> subprocess.CompletedProcess[str]:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        build_valid_fixture(root)
+        write_sample_dictionary_6stages(root, card_extra_lines)
+        return run_cli(BUILD_SCRIPT, root)
+
+    def test_ux_cards_with_empty_situations_or_instructions_pass_with_count_warning(self) -> None:
+        res = self._build_with({"Term 3A (용어 3A)": FULL_CARD_LINES})
+        self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+        # 24 sample cards, one fully filled in.
+        self.assertIn("비어 있는 UX/UI 카드 23개", res.stderr)
+
+    def test_unknown_subheading_fails_build_and_names_card(self) -> None:
+        res = self._build_with({"Term 5B (용어 5B)": ["#### 정의2", "오타 소제목", ""]})
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("Term 5B (용어 5B)", res.stderr)
+        self.assertIn("알 수 없는 소제목 '#### 정의2'", res.stderr)
+
+    def test_invalid_importance_fails_build_and_names_card(self) -> None:
+        res = self._build_with({"Term 7A (용어 7A)": ["#### 중요도", "중요함", ""]})
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("Term 7A (용어 7A)", res.stderr)
+        self.assertIn("중요도", res.stderr)
+        self.assertIn("중요함", res.stderr)
+
+    def test_malformed_instruction_or_confusable_line_fails_build_and_names_card(self) -> None:
+        res = self._build_with(
+            {
+                "Term 8A (용어 8A)": ["#### 지시 비교", "- 그냥 고쳐줘", ""],
+                "Term 9A (용어 9A)": ["#### 헷갈리는 말", "- 핫픽스", ""],
+            }
+        )
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("Term 8A (용어 8A)", res.stderr)
+        self.assertIn("Term 9A (용어 9A)", res.stderr)
+
+    def test_empty_definition_fails_build_and_names_card(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        build_valid_fixture(root)
+        dict_path = root / DICT_REL
+        text = dict_path.read_text(encoding="utf-8")
+        dict_path.write_text(
+            text.replace("### Term 4A (용어 4A)\n\n#### 정의\n챕터 4 첫 번째 설명입니다.\n", "### Term 4A (용어 4A)\n\n#### 정의\n\n"),
+            encoding="utf-8",
+        )
+        res = run_cli(BUILD_SCRIPT, root)
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("Term 4A (용어 4A)", res.stderr)
+        self.assertIn("정의", res.stderr)
 
 
 if __name__ == "__main__":
