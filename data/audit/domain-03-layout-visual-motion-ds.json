@@ -353,7 +353,8 @@
       "id": "ch08-05-affordance-signifier",
       "status": "Verified",
       "sources": [
-        "https://www.nngroup.com/articles/flat-design/"
+        "https://www.nngroup.com/articles/flat-design/",
+        "https://www.nngroup.com/articles/flat-ui-less-attention-cause-uncertainty/"
       ],
       "notes": "Don Norman의 개념에 기반한 행동 가능성(Affordance)과 이를 인지시키는 단서(Signifier) 구분 및 드래그 핸들 예시가 NN/g 문서와 일치한다."
     },
@@ -362,7 +363,9 @@
       "status": "Verified",
       "sources": [
         "https://developer.apple.com/design/human-interface-guidelines/gestures",
-        "https://m3.material.io/foundations/interaction/gestures"
+        "https://m3.material.io/foundations/interaction/gestures",
+        "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html",
+        "https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html"
       ],
       "notes": "Swipe, Pull-to-Refresh, Pinch-to-Zoom, Long Press 등 모바일 표준 터치 제스처 정의가 Apple HIG 및 Material Design 3 제스처 가이드와 일치한다."
     },
@@ -381,7 +384,8 @@
       "status": "Verified",
       "sources": [
         "https://developer.mozilla.org/en-US/docs/Glossary/Debounce",
-        "https://developer.mozilla.org/en-US/docs/Glossary/Throttle"
+        "https://developer.mozilla.org/en-US/docs/Glossary/Throttle",
+        "https://web.dev/articles/optimize-inp"
       ],
       "notes": "연속 입력 종료 후 1회 실행하는 Debounce와 일정 주기당 최대 1회 실행하는 Throttle의 정의 및 대표 용례가 MDN 용어집과 일치한다."
     },
@@ -391,6 +395,7 @@
       "sources": [
         "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion",
         "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
+        "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html",
         "https://developer.apple.com/design/human-interface-guidelines/motion"
       ],
       "notes": "MDN과 Apple HIG 기준 prefers-reduced-motion은 단순히 페이드 대체에 국한되지 않고, CSS @media (prefers-reduced-motion: reduce)로 OS 설정을 감지해 패럴랙스·확대·큰 이동 등 비필수 모션을 최소화·제거하거나 단순 전환으로 대체하는 접근성 기능이다.",

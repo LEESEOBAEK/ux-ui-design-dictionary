@@ -1651,7 +1651,30 @@ const uxChapterCases = [
     symptom: "행을 밀어서 지우려는데 자꾸 뒤로 가기가 돼",
     href: "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html",
     host: "developer.mozilla.org", diagram: true,
-    linkedFrom: [["ux", "Touch Target Size"]] }
+    linkedFrom: [["ux", "Touch Target Size"]] },
+  { chapter: 8, term: "Affordance & Signifier", from: "dev",
+    query: "어느 부분을 끌면 카드 순서를 바꿀 수 있는지 모르겠어",
+    symptom: "버튼인지 그냥 글자인지 구분이 안 돼서 못 누르겠대",
+    href: "https://www.nngroup.com/articles/flat-ui-less-attention-cause-uncertainty/",
+    host: "nngroup.com", diagram: true },
+  { chapter: 8, term: "Gesture (제스처)", from: "research",
+    query: "휴대폰에서 행을 옆으로 밀어서 보관하고 싶어",
+    symptom: "두 손가락으로 벌려야만 확대돼서 한 손으로는 못 써",
+    href: "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html",
+    host: "w3.org", diagram: true,
+    linkedFrom: [["ux", "Touch Target Size"]] },
+  { chapter: 8, term: "Debounce / Throttle", from: "test",
+    query: "검색창에 한 글자씩 입력할 때마다 요청이 나가",
+    symptom: "두 번 눌렀더니 두 번 저장돼",
+    href: "https://developer.mozilla.org/en-US/docs/Glossary/Debounce",
+    host: "developer.mozilla.org", diagram: true,
+    linkedFrom: [["dev", "멱등성 (Idempotency)"], ...perfLinks] },
+  { chapter: 8, term: "Reduced Motion (`prefers-reduced-motion`)", from: "ux",
+    query: "움직임을 줄인 기기 설정에서도 카드가 크게 날아와",
+    symptom: "움직임 때문에 어지러워",
+    href: "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
+    host: "w3.org", diagram: true,
+    linkedFrom: [["ux", "A11y (Accessibility, 접근성)"], ["ux", "WCAG (A / AA / AAA)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
