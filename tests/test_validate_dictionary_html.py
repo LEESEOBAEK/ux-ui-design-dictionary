@@ -1689,7 +1689,24 @@ const uxChapterCases = [
     symptom: "움직임 때문에 어지러워",
     href: "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
     host: "w3.org", diagram: true,
-    linkedFrom: [["ux", "A11y (Accessibility, 접근성)"], ["ux", "WCAG (A / AA / AAA)"]] }
+    linkedFrom: [["ux", "A11y (Accessibility, 접근성)"], ["ux", "WCAG (A / AA / AAA)"]] },
+  { chapter: 10, term: "Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트)", from: "dev",
+    query: "스크린 리더가 그냥 버튼이라고 읽어",
+    href: "https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/",
+    host: "w3.org", diagram: true,
+    linkedFrom: [["ux", "ARIA (`aria-label`, `role`, `aria-live`)"]] },
+  { chapter: 10, term: "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)", from: "research",
+    query: "탭 키로 버튼에 안 가져",
+    symptom: "Tab을 누르면 포커스가 화면 위아래로 뒤죽박죽 튀어",
+    href: "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/",
+    host: "w3.org", diagram: true,
+    linkedFrom: [["ux", "Gesture (제스처)"], ["ux", "Swipe Action / Pull-to-Refresh (스와이프 동작 · 당겨서 새로고침)"]] },
+  { chapter: 10, term: "Reflow & Zoom (리플로 · 확대)", from: "test",
+    query: "확대하면 가로 스크롤이 생겨",
+    symptom: "브라우저를 200%로 키우니 버튼 글자가 잘려",
+    href: "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+    host: "w3.org", diagram: true,
+    linkedFrom: [["ux", "Fluid Size (유동 크기)"], ["ux", "Viewport Units (뷰포트 단위)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
@@ -1730,6 +1747,23 @@ const uxChapterOrder = {
     "Haptic Feedback (햅틱 피드백)",
     "Debounce / Throttle",
     "Reduced Motion (`prefers-reduced-motion`)"
+  ],
+  10: [
+    "A11y (Accessibility, 접근성)",
+    "WCAG (A / AA / AAA)",
+    "Contrast Ratio (명도 대비)",
+    "Reflow & Zoom (리플로 · 확대)",
+    "Semantic HTML",
+    "ARIA (`aria-label`, `role`, `aria-live`)",
+    "Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트)",
+    "Focus Ring & `:focus-visible`",
+    "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)",
+    "Focus Trap (포커스 트랩)",
+    "Skip Link",
+    "Touch Target Size",
+    "i18n / l10n (국제화 / 현지화)",
+    "RTL (Right-to-Left)",
+    "Text Expansion"
   ]
 };
 for (const [chapter, terms] of Object.entries(uxChapterOrder)) {

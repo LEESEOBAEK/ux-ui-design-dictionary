@@ -172,6 +172,68 @@
     );
   });
 
+  /* ch10-13: Accessible Name & Alt Text — the same icon button read without and with a name */
+  V.registerCardVisual("ch10-13-accessible-name-alt-text", function () {
+    return kit.uxSvg(
+      "Accessible Name: 이름 없는 X 아이콘 버튼은 '버튼'으로만, 이름을 준 버튼은 '닫기, 버튼'으로 읽힘",
+      '<rect x="26" y="16" width="24" height="24" rx="5" fill="var(--surface)" stroke="var(--danger)" stroke-width="1.5"/>' +
+        '<path d="M33 23l10 10M43 23l-10 10" stroke="var(--danger)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<path d="M58 28h24M77 24l5 4-5 4" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="90" y="18" width="124" height="20" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.5"/>' +
+        '<text x="152" y="31" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--danger)">"버튼"</text>' +
+        '<rect x="26" y="52" width="24" height="24" rx="5" fill="var(--cat-accent)"/>' +
+        '<path d="M33 59l10 10M43 59l-10 10" stroke="var(--cat-on-accent)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<path d="M58 64h24M77 60l5 4-5 4" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="90" y="54" width="124" height="20" rx="10" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="152" y="67" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">"닫기, 버튼"</text>' +
+        kit.uxCaption("NAME = WHAT IT DOES · 4.1.2 / 1.1.1")
+    );
+  });
+
+  /* ch10-14: Keyboard Navigation & Tab Order — Tab walks components in DOM order, arrows move inside a tab list */
+  V.registerCardVisual("ch10-14-keyboard-navigation-tab-order", function () {
+    return kit.uxSvg(
+      "Keyboard Navigation: Tab은 화면 순서대로 버튼 1·2·탭 목록으로 이동하고, 탭 목록 안에서는 방향키로 이동",
+      '<rect x="14" y="20" width="34" height="22" rx="5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<text x="31" y="34" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">Tab</text>' +
+        '<rect x="62" y="20" width="34" height="22" rx="5" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="79" y="34" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">1</text>' +
+        '<rect x="110" y="20" width="34" height="22" rx="5" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="127" y="34" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">2</text>' +
+        '<path d="M49 31h11M98 31h10M146 31h12" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<rect x="160" y="16" width="66" height="30" rx="6" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-dasharray="4 2"/>' +
+        '<text x="193" y="34" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">3 tablist</text>' +
+        '<rect x="70" y="58" width="44" height="20" rx="4" fill="var(--cat-accent)"/>' +
+        '<text x="92" y="71" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-on-accent)">tab 0</text>' +
+        '<rect x="118" y="58" width="44" height="20" rx="4" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<text x="140" y="71" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface-muted)">tab -1</text>' +
+        '<rect x="166" y="58" width="44" height="20" rx="4" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<text x="188" y="71" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface-muted)">tab -1</text>' +
+        '<path d="M193 47v9" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-dasharray="2 2"/>' +
+        '<text x="40" y="72" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface-muted)">← →</text>' +
+        kit.uxCaption("TAB = DOM ORDER · ARROWS INSIDE")
+    );
+  });
+
+  /* ch10-15: Reflow & Zoom — long lines overflow sideways vs one column at 320 CSS px */
+  V.registerCardVisual("ch10-15-reflow-zoom", function () {
+    return kit.uxSvg(
+      "Reflow & Zoom: 400% 확대에서 글줄이 화면 밖으로 넘쳐 가로 스크롤이 생기는 화면과 320 CSS px 폭에 한 열로 다시 배치된 화면",
+      '<rect x="14" y="14" width="80" height="72" rx="6" fill="var(--surface)" stroke="var(--danger)" stroke-width="1.5"/>' +
+        kit.placeholderLine(22, 24, 96, 0.5) + kit.placeholderLine(22, 34, 96, 0.5) + kit.placeholderLine(22, 44, 96, 0.5) +
+        kit.placeholderLine(22, 54, 96, 0.5) +
+        '<rect x="20" y="78" width="40" height="4" rx="2" fill="var(--danger)"/>' +
+        '<text x="54" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--danger)">↔ 2D scroll</text>' +
+        '<rect x="146" y="14" width="56" height="72" rx="6" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        kit.placeholderLine(152, 22, 40, 0.5) + kit.placeholderLine(152, 30, 40, 0.5) + kit.placeholderLine(152, 38, 28, 0.5) +
+        '<rect x="152" y="48" width="40" height="12" rx="3" fill="var(--cat-accent)"/>' +
+        kit.placeholderLine(152, 66, 40, 0.5) + kit.placeholderLine(152, 74, 32, 0.5) +
+        '<rect x="196" y="22" width="3" height="40" rx="1.5" fill="var(--cat-accent)"/>' +
+        '<path d="M122 70h18M135 66l5 4-5 4" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<text x="174" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">320px ↕</text>'
+    );
+  });
+
   /* ========================================================================
      CHAPTER 11: UX Psychology & Behavioral Principles
      ======================================================================== */

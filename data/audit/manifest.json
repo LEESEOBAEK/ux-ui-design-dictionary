@@ -970,6 +970,13 @@
       "original_description": "전경 텍스트와 배경색의 밝기 비율(AA 기준 일반 텍스트 `4.5:1`, 큰 텍스트 및 UI 아이콘 `3:1` 이상)."
     },
     {
+      "id": "ch10-15-reflow-zoom",
+      "chapter": 10,
+      "domain_id": "a11y-i18n-performance",
+      "term": "Reflow & Zoom (리플로 · 확대)",
+      "original_description": "사용자가 화면을 확대하거나 창을 좁혀도 내용이 화면 폭 안에서 줄을 바꾸고 배치를 다시 짜서(리플로) 가로·세로 두 방향 스크롤 없이 읽히게 하는 것. WCAG 2.2는 너비 320 CSS px(1280px 너비를 400%로 확대한 폭)에서의 리플로(SC 1.4.10, AA)와 글자 200% 확대(SC 1.4.4, AA)를 따로 요구한다."
+    },
+    {
       "id": "ch10-04-semantic-html",
       "chapter": 10,
       "domain_id": "a11y-i18n-performance",
@@ -984,11 +991,25 @@
       "original_description": "HTML만으로 전달되지 않는 위젯 역할·상태·실시간 알림을 스크린 리더에 알려주는 보조 속성."
     },
     {
+      "id": "ch10-13-accessible-name-alt-text",
+      "chapter": 10,
+      "domain_id": "a11y-i18n-performance",
+      "term": "Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트)",
+      "original_description": "스크린 리더나 음성 입력이 버튼·링크·입력란·이미지를 부를 때 쓰는 이름(접근 가능한 이름)과, 이미지가 전하는 내용이나 기능을 글로 대신 적는 대체 텍스트(`alt`). 브라우저는 대략 `aria-labelledby` → `aria-label` → `<label>`·`alt` 같은 HTML 고유 수단 → 요소 안의 글자 → `title`·`placeholder` 순으로 처음 나온 값을 이름으로 쓴다."
+    },
+    {
       "id": "ch10-06-focus-ring-focus-visible",
       "chapter": 10,
       "domain_id": "a11y-i18n-performance",
       "term": "Focus Ring & `:focus-visible`",
       "original_description": "키보드(`Tab`) 탐색 시 현재 포커스 위치를 명확히 보여주는 외곽선(마우스 클릭 시에는 숨기고 키보드 탐색 시만 노출 권장)."
+    },
+    {
+      "id": "ch10-14-keyboard-navigation-tab-order",
+      "chapter": 10,
+      "domain_id": "a11y-i18n-performance",
+      "term": "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)",
+      "original_description": "마우스 없이 키보드만으로 화면의 모든 기능을 쓰게 하는 설계. Tab·Shift+Tab은 컴포넌트 사이를, 주로 방향키는 라디오 그룹·탭 목록·메뉴 같은 묶음 컴포넌트 안을 움직이고, 포커스가 가는 순서(탭 순서)는 기본적으로 DOM 순서를 따른다."
     },
     {
       "id": "ch10-07-focus-trap",
