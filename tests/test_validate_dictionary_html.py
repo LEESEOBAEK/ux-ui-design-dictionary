@@ -1523,7 +1523,32 @@ const uxLayoutCases = [
     query: "같은 카드 컴포넌트가 본문과 사이드바에서 다르게 보여야 해",
     symptom: "사이드바 안에서만 카드가 좁아져서 글자가 넘쳐",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries",
-    host: "developer.mozilla.org", diagram: true }
+    host: "developer.mozilla.org", diagram: true },
+  // Grid System opens the chapter, so it has no `after`.
+  { term: "Grid System (Column / Gutter / Margin)", from: "dev",
+    query: "섹션마다 왼쪽 시작선이 조금씩 어긋나 보여",
+    href: "https://m3.material.io/foundations/layout/grids-spacing/grids",
+    host: "m3.material.io" },
+  { term: "4px / 8px Spacing Scale", after: "Auto-fit Grid (자동 맞춤 그리드)", from: "research",
+    query: "버튼 안 여백과 카드 사이 간격이 화면마다 달라",
+    href: "https://m3.material.io/styles/spacing/overview",
+    host: "m3.material.io" },
+  { term: "Mobile-First (모바일 우선)", after: "Container Query (컨테이너 쿼리)", from: "test",
+    query: "데스크톱 시안부터 만들었더니 모바일에서 버튼이 잘려",
+    href: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
+    host: "developer.mozilla.org" },
+  { term: "Bento Grid (벤토 그리드)", after: "Sticky / Fixed Positioning", from: "ux",
+    query: "기능 소개 타일이 전부 같은 크기라 뭐가 중요한지 안 보여",
+    href: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Grid_layout_using_line-based_placement",
+    host: "developer.mozilla.org" },
+  { term: "Masonry Grid (메이슨리 그리드)", after: "Bento Grid (벤토 그리드)", from: "dev",
+    query: "사진 카드 아래마다 빈 공간이 뚫려 보여",
+    href: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Grid_lanes",
+    host: "developer.mozilla.org" },
+  { term: "Aspect Ratio (종횡비)", after: "Masonry Grid (메이슨리 그리드)", from: "research",
+    query: "이미지가 늦게 뜨면서 읽던 글이 아래로 밀려",
+    href: "https://web.dev/articles/optimize-cls",
+    host: "web.dev" }
 ];
 const ux = app.getDictionary("ux");
 const uxChapter6 = ux.entries.filter(entry => entry.chapter === 6);

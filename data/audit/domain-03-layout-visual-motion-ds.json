@@ -5,18 +5,23 @@
       "id": "ch06-01-grid-system-column-gutter-margin",
       "status": "Verified",
       "sources": [
-        "https://m3.material.io/foundations/layout/understanding-layout/overview",
-        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout"
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout",
+        "https://m3.material.io/foundations/layout/grids-spacing/grids",
+        "https://m3.material.io/foundations/layout/breakpoints/overview",
+        "https://m3.material.io/foundations/layout/breakpoints/compact",
+        "https://m3.material.io/foundations/layout/breakpoints/medium"
       ],
-      "notes": "Column(열), Gutter(열 간격), Margin(외부 여백) 3요소 정의와 데스크톱 12열 관례가 Material Design 3 반응형 레이아웃 그리드 및 MDN CSS Grid 문서와 일치한다."
+      "notes": "Column(열), Gutter(열 간격), Margin(외부 여백) 3요소 정의와 데스크톱 12열 관례가 Material Design 3 반응형 레이아웃 그리드 및 MDN CSS Grid 문서와 일치한다. 2026-12-09 보강: 예전 M3 understanding-layout/overview 주소가 404여서 Grids 문서로 바꿨다. 화면이 커질수록 열의 수·너비·간격이 바뀐다는 설명과 룰러가 M3 Grids와, 다섯 브레이크포인트 너비와 Compact 16dp·Medium 24dp 바깥 여백이 M3 Breakpoints 문서와 일치한다."
     },
     {
       "id": "ch06-02-4px-8px-spacing-scale",
       "status": "Corrected",
       "sources": [
-        "https://m3.material.io/foundations/layout/understanding-layout/spacing"
+        "https://m3.material.io/foundations/layout/understanding-layout/spacing",
+        "https://m3.material.io/styles/spacing/overview",
+        "https://m3.material.io/styles/spacing/tokens"
       ],
-      "notes": "Material Design 3는 8dp를 기본 레이아웃·컴포넌트 간격 스케일로 두고, 4dp를 아이콘·타이포그래피·세밀한 정렬용 보조 단위로 구분한다. 원문은 4px/8px를 동등한 배수처럼 서술해 기준 단위(8dp/8px)와 보조 단위(4dp/4px)의 위계 및 dp/px 맥락을 보강했다.",
+      "notes": "Material Design 3는 8dp를 기본 레이아웃·컴포넌트 간격 스케일로 두고, 4dp를 아이콘·타이포그래피·세밀한 정렬용 보조 단위로 구분한다. 원문은 4px/8px를 동등한 배수처럼 서술해 기준 단위(8dp/8px)와 보조 단위(4dp/4px)의 위계 및 dp/px 맥락을 보강했다. 2026-12-09 보강: 8dp 척도와 space100, 패딩·갭·마진 구분이 M3 Spacing 문서와, 8dp 배수 주요 단위와 2·4·6·10dp 중간 단위, Jetpack Compose 한정 조건이 M3 Spacing tokens 문서와 일치한다.",
       "proposed_description": "기본 레이아웃·컴포넌트 간격은 `8dp`(웹 `8px`) 배수를 기준 그리드로 삼고, 아이콘·타이포그래피·세밀한 정렬에는 `4dp`(웹 `4px`) 보조 단위를 사용해 시각적 리듬과 일관성을 유지하는 간격 규칙(Material Design 기준)."
     },
     {
@@ -41,9 +46,11 @@
       "id": "ch06-05-mobile-first",
       "status": "Verified",
       "sources": [
-        "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design"
+        "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
+        "https://web.dev/learn/design/media-queries",
+        "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html"
       ],
-      "notes": "좁은 모바일 화면을 기본으로 설계한 뒤 min-width 미디어 쿼리 등으로 큰 화면으로 확장하는 접근법이 MDN 모바일 우선 반응형 가이드와 일치한다."
+      "notes": "좁은 모바일 화면을 기본으로 설계한 뒤 min-width 미디어 쿼리 등으로 큰 화면으로 확장하는 접근법이 MDN 모바일 우선 반응형 가이드와 일치한다. 2026-12-09 보강: min-width로 넓은 화면 스타일을 더하고 브레이크포인트를 내용 기준으로 고른다는 설명이 web.dev Learn Design과, 320 CSS 픽셀 너비에서 두 방향 스크롤 없이 보여야 한다는 기준이 WCAG 2.2 SC 1.4.10 이해 문서와 일치한다."
     },
     {
       "id": "ch06-06-safe-area",
@@ -75,25 +82,31 @@
       "id": "ch06-09-bento-grid",
       "status": "Verified",
       "sources": [
-        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout"
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Grid_layout_using_line-based_placement",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Grid_template_areas",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Accessibility"
       ],
-      "notes": "일본 도시락 칸에서 유래해 크기가 다른 모듈형 카드를 CSS Grid 기반으로 균형 있게 배치하는 레이아웃 패턴 정의가 정확하다."
+      "notes": "일본 도시락 칸에서 유래해 크기가 다른 모듈형 카드를 CSS Grid 기반으로 균형 있게 배치하는 레이아웃 패턴 정의가 정확하다. 2026-12-09 보강: span으로 여러 트랙을 차지하는 방법이 MDN 선 기반 배치와, 영역은 직사각형이어야 한다는 조건이 MDN 그리드 템플릿 영역과, 시각적 재배치가 Tab·음성 순서를 바꾸지 않는다는 경고가 MDN 그리드 접근성 문서와 일치한다."
     },
     {
       "id": "ch06-10-masonry-grid",
       "status": "Verified",
       "sources": [
-        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Masonry_layout"
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Masonry_layout",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Grid_lanes",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Accessibility"
       ],
-      "notes": "높이가 다른 카드를 빈틈없이 쌓아 올리는 벽돌형 격자 레이아웃 정의가 MDN CSS Masonry Layout 문서와 일치한다."
+      "notes": "높이가 다른 카드를 빈틈없이 쌓아 올리는 벽돌형 격자 레이아웃 정의가 MDN CSS Masonry Layout 문서와 일치한다. 2026-12-09 보강: MDN Masonry_layout 문서가 Grid lanes 안내로 바뀌었다. display: grid-lanes, 남은 공간이 가장 많은 레인에 넣는 배치, 실험 단계이고 Baseline이 아니라는 조건이 이 문서와 일치한다."
     },
     {
       "id": "ch06-11-aspect-ratio",
       "status": "Verified",
       "sources": [
-        "https://developer.mozilla.org/en-US/docs/Web/CSS/aspect-ratio"
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/aspect-ratio",
+        "https://web.dev/articles/optimize-cls"
       ],
-      "notes": "컨테이너의 가로세로 비율(16:9, 4:3, 1:1 등)을 고정해 미디어 로딩 시 레이아웃 밀림(CLS)을 방지하는 목적이 MDN aspect-ratio 문서와 일치한다."
+      "notes": "컨테이너의 가로세로 비율(16:9, 4:3, 1:1 등)을 고정해 미디어 로딩 시 레이아웃 밀림(CLS)을 방지하는 목적이 MDN aspect-ratio 문서와 일치한다. 2026-12-09 보강: CLS 0.1·0.25 기준, width·height 속성 권장, aspect-ratio로 자리 확보가 web.dev CLS 최적화 문서와, 적어도 한 축이 자동이어야 한다는 조건과 auto 비율의 로드 전후 동작이 MDN aspect-ratio 문서와 일치한다."
     },
     {
       "id": "ch06-12-z-index-stacking-context",

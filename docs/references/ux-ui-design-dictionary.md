@@ -1383,6 +1383,8 @@ UI 요소의 핵심 상호작용 상태: `Default(Enabled)`, `Hover`, `Focus`, `
 
 #### 상황 문장
 - 화면 폭이 달라도 상품 카드와 본문 시작선을 맞추고 싶어
+- 섹션마다 왼쪽 시작선이 조금씩 어긋나 보여
+- 태블릿 폭으로 넓히면 열을 몇 개로 늘려야 할지 모르겠어
 
 #### 별칭
 - 그리드 시스템
@@ -1395,6 +1397,17 @@ UI 요소의 핵심 상호작용 상태: `Default(Enabled)`, `Hover`, `Focus`, `
 
 #### 헷갈리는 말
 - Flexbox vs Grid (플렉스박스 vs 그리드) | 한 영역 안에서 한 방향 배치와 두 방향 격자 중 고르는 기준 | 페이지 공통 열 구조를 정할 땐 Grid System, 한 영역을 flex와 grid 중 무엇으로 만들지 고를 땐 Flexbox vs Grid를 쓴다.
+- 4px / 8px Spacing Scale | 간격 값을 8dp 배수에서 고르는 약속 | 화면을 열·거터·바깥 여백으로 나눌 땐 Grid System, 요소 안팎의 간격 값을 고를 땐 4px / 8px Spacing Scale을 쓴다.
+
+#### 함께 살필 상황
+- Flexbox vs Grid (플렉스박스 vs 그리드) | 공통 열 안의 한 영역을 flex와 grid 중 무엇으로 만들지 정한다.
+- 4px / 8px Spacing Scale | 거터와 바깥 여백 값도 같은 간격 척도에서 고른다.
+- Breakpoint (브레이크포인트) | 열 수와 바깥 여백이 바뀌는 너비를 정한다.
+- Full-bleed | 공통 바깥 여백을 깨고 화면 끝까지 뻗을 요소를 따로 정한다.
+- Measure (행 길이) | 열을 넓혔을 때 본문 한 줄이 너무 길어지지 않는지 본다.
+
+#### 실무 기준
+Material Design 3 [Grids](https://m3.material.io/foundations/layout/grids-spacing/grids)(2026년 5월 개정 기준)는 레이아웃이 모든 브레이크포인트에 맞춰 바뀌는 그리드 위에 놓이며, 화면이 커질수록 열의 수·너비·간격이 함께 바뀐다고 설명한다. 배치 순서는 열을 먼저 놓고, 화면 가장자리에 가까운 바와 레일을 채운 뒤, 남은 본문 영역에 패널(pane)을 놓는 것이다. 같은 문서는 제목과 주요 콘텐츠가 맞춰 설 공통 정렬선을 룰러(ruler)라고 부른다. 바깥 여백 룰러는 좁히거나 넓혀 여백감을 조절할 수 있고, 사진 그리드처럼 화면 전체 폭을 쓰는 요소와 넓은 여백을 쓰는 검색창이 한 화면에 함께 있을 수 있다. M3 [Breakpoints](https://m3.material.io/foundations/layout/breakpoints/overview)는 창 너비를 Compact(600dp 미만), Medium(600–839dp), Expanded(840–1199dp), Large(1200–1599dp), Extra-large(1600dp 이상)로 나눈다. 바깥 여백은 [Compact](https://m3.material.io/foundations/layout/breakpoints/compact)에서 16dp, [Medium](https://m3.material.io/foundations/layout/breakpoints/medium)에서 24dp이고 Medium의 패널 사이 간격도 24dp다. 12열은 흔한 관례일 뿐 M3가 고정한 열 수가 아니므로, 열 수와 여백은 브레이크포인트마다 정한다.
 
 ### Flexbox vs Grid (플렉스박스 vs 그리드)
 #### 정의
@@ -1473,11 +1486,25 @@ MDN [`repeat()`](https://developer.mozilla.org/en-US/docs/Web/CSS/repeat)은 `au
 
 #### 상황 문장
 - 같은 종류의 카드인데 간격이 13·15·17픽셀로 제각각이야
+- 버튼 안 여백과 카드 사이 간격이 화면마다 달라
+- 아이콘과 글자 사이처럼 8px는 너무 넓은 곳을 어떻게 맞출지 모르겠어
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 모든 간격을 눈대중으로 맞춰줘.
   - 결과: 비슷한 요소에 서로 다른 간격이 계속 늘어난다.
 - 좋은 지시 (구성 예문): 4px를 기본 단위로 두고 8·16·24px 간격을 재사용해 카드 내부와 카드 사이를 구분해줘.
+
+#### 헷갈리는 말
+- Grid System (Column / Gutter / Margin) | 화면을 열·거터·바깥 여백으로 나누는 배치 체계 | 요소 안팎의 간격 값을 고를 땐 4px / 8px Spacing Scale, 화면 전체를 열로 나눌 땐 Grid System을 쓴다.
+
+#### 함께 살필 상황
+- Design Token (디자인 토큰) | 고른 간격 값을 이름 붙은 토큰으로 묶어 화면마다 같은 값을 쓰게 한다.
+- Grid System (Column / Gutter / Margin) | 거터와 바깥 여백도 같은 척도에서 고른다.
+- Whitespace / Negative Space (여백) | 간격 크기로 묶음과 강조를 표현하는지 본다.
+- Visual Hierarchy (시각적 위계) | 넓은 간격과 좁은 간격이 정보의 위계를 드러내는지 확인한다.
+
+#### 실무 기준
+Material Design 3 [Spacing](https://m3.material.io/styles/spacing/overview)은 간격 체계를 8dp 척도로 재고 기본 단위 `space100`을 8dp로 둔다. 간격은 요소 안쪽의 패딩(padding), 요소 사이의 갭(gap), 요소 바깥의 마진(margin) 세 가지다. M3는 마진보다 부모 컨테이너의 패딩과 갭을 먼저 쓰라고 권한다. 자식 요소마다 마진을 주면 값이 고르지 않고 토큰이 더 필요해지기 때문이다. 사례로 M3는 검색 컨테이너가 세로 패딩 8dp, 가로 갭 8dp, 가로 마진 24dp(포커스 시 12dp)를 쓴다고 든다. [Spacing tokens](https://m3.material.io/styles/spacing/tokens)는 주요 간격 단위가 8dp의 배수이고, 레이아웃과 컴포넌트에는 2dp·4dp·6dp·10dp 같은 중간 단위도 쓰지만 실제로 자주 쓰는 값만 정의한다고 밝힌다. 이 시스템 간격 토큰은 현재 Jetpack Compose에서만 쓰인다는 조건이 붙으므로, 웹에서는 같은 척도를 CSS 변수 같은 자체 토큰으로 옮겨 쓴다.
 
 ### Responsive vs Adaptive Design
 #### 정의
@@ -1499,6 +1526,7 @@ MDN [`repeat()`](https://developer.mozilla.org/en-US/docs/Web/CSS/repeat)은 `au
 
 #### 헷갈리는 말
 - 반응형 깨짐 (Responsive Breakage) | 폭 전환 구현이 어긋나 화면이 망가지는 버그 | 이미 만든 반응형 화면의 깨짐을 고칠 때 반응형 깨짐을 쓴다. | 위
+- Mobile-First (모바일 우선) | 좁은 화면부터 설계해 넓혀 가는 순서 | 폭 변화에 어떤 방식으로 대응할지 정할 땐 Responsive vs Adaptive Design, 어느 화면부터 설계해 넓혀 갈지 정할 땐 Mobile-First를 쓴다.
 
 ### Breakpoint (브레이크포인트)
 #### 정의
@@ -1568,11 +1596,25 @@ MDN [컨테이너 쿼리](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_c
 
 #### 상황 문장
 - 큰 화면 시안을 줄였더니 휴대폰에서 좌우로 밀려
+- 데스크톱 시안부터 만들었더니 모바일에서 버튼이 잘려
+- 미디어 쿼리를 min-width로 쓸지 max-width로 쓸지 모르겠어
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 넓은 화면 레이아웃부터 만들고 모바일은 나중에 줄여줘.
   - 결과: 좁은 폭에서 필수 입력과 버튼까지 잘린다.
 - 좋은 지시 (구성 예문): 좁은 화면에서 핵심 입력과 제출이 먼저 되게 만들고 공간이 늘면 보조 영역을 추가해줘.
+
+#### 헷갈리는 말
+- Responsive vs Adaptive Design | 폭 변화에 연속으로 맞출지 구간별 배치로 바꿀지의 구분 | 어느 화면부터 설계해 넓혀 갈지 정할 땐 Mobile-First, 폭 변화에 어떤 방식으로 대응할지 정할 땐 Responsive vs Adaptive Design을 쓴다.
+
+#### 함께 살필 상황
+- Breakpoint (브레이크포인트) | 좁은 기본 배치에서 넓은 배치로 넘어가는 지점을 내용 기준으로 정한다.
+- Responsive vs Adaptive Design | 넓혀 갈 때 연속으로 늘릴지 구간별로 바꿀지 정한다.
+- Container Query (컨테이너 쿼리) | 화면 폭이 아니라 놓인 자리의 폭에 맞춰 넓혀야 하는 컴포넌트를 가린다.
+- 개발 사전 > 반응형 깨짐 (Responsive Breakage) | 좁은 폭에서 실제로 밀리거나 잘린 결함을 버그로 기록하고 고친다.
+
+#### 실무 기준
+MDN [반응형 디자인](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design)은 좁은 화면 기기용 한 열 배치를 먼저 만들고, 미디어 쿼리로 화면이 넓을 때 여러 열 배치를 더하는 방식을 흔한 접근으로 소개하며 이를 모바일 우선 디자인이라 부른다. 같은 문서는 모바일 브라우저가 실제와 다른 뷰포트 너비를 보고할 수 있으므로 `<meta name="viewport" content="width=device-width">`를 항상 넣으라고 하고, 브레이크포인트는 특정 기기 크기가 아닌 상대 단위로 정하라고 권한다. web.dev [Learn Design: 미디어 쿼리](https://web.dev/learn/design/media-queries)는 창이 특정 너비보다 넓을 때 스타일을 더하려면 `min-width`를 쓰고, 브레이크포인트는 기기 크기가 아니라 내용(예: 글줄이 불편하게 길어지는 지점)을 기준으로 고르라고 한다. 좁은 폭의 확인 기준으로 W3C [WCAG 2.2 이해 문서 SC 1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)(AA)는 세로로 스크롤하는 콘텐츠를 너비 320 CSS 픽셀에서 정보·기능 손실 없이, 두 방향 스크롤 없이 보여 주도록 요구한다. 320 CSS 픽셀은 1280 CSS 픽셀 너비를 400%로 확대한 것과 같다. 지도·도표·데이터 표처럼 두 방향 배치가 뜻에 필요한 부분은 예외다.
 
 ### Safe Area (안전 영역)
 #### 정의
@@ -1632,11 +1674,25 @@ MDN [컨테이너 쿼리](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_c
 
 #### 상황 문장
 - 소개 페이지에서 핵심 기능만 더 큰 타일로 강조하고 싶어
+- 기능 소개 타일이 전부 같은 크기라 뭐가 중요한지 안 보여
+- 큰 타일을 앞에 옮겼더니 Tab으로 이동하는 순서가 뒤죽박죽이야
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 모든 기능을 똑같은 크기의 카드로 배열해줘.
   - 결과: 주요 기능과 보조 기능의 위계가 약하다.
 - 좋은 지시 (구성 예문): 칸이 정렬된 그리드에서 핵심 기능에 두 열을 주고 보조 기능은 한 칸씩 배치해줘.
+
+#### 헷갈리는 말
+- Masonry Grid (메이슨리 그리드) | 높이가 다른 카드를 열 단위로 빈틈없이 쌓는 배치 | 타일 크기를 정해 중요도를 드러낼 땐 Bento Grid, 내용 높이대로 쌓아 빈 공간을 줄일 땐 Masonry Grid를 쓴다.
+
+#### 함께 살필 상황
+- Visual Hierarchy (시각적 위계) | 큰 타일이 실제로 가장 중요한 기능에 돌아갔는지 확인한다.
+- Flexbox vs Grid (플렉스박스 vs 그리드) | 칸마다 크기가 다른 배치는 행과 열을 함께 다루는 그리드로 만든다.
+- Masonry Grid (메이슨리 그리드) | 타일 높이를 내용에 맡길 거라면 다른 배치가 맞는지 본다.
+- Hero Section (히어로 영역) | 첫 화면의 큰 메시지와 벤토 타일의 강조가 서로 겹치지 않게 나눈다.
+
+#### 실무 기준
+MDN [선 기반 배치](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Grid_layout_using_line-based_placement)는 시작 선과 `span` 키워드로 항목이 차지할 트랙 수를 정한다고 설명한다(예: `grid-column: 2 / span 2;`, `grid-row: 1 / span 3;`). MDN [그리드 템플릿 영역](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Grid_template_areas)은 영역 이름을 여러 번 반복해 칸을 넓힐 수 있지만, 그렇게 만든 영역은 직사각형이어야 하고 L자 영역은 만들 수 없다고 한다. 그래서 벤토 타일도 직사각형 칸의 조합으로 설계한다. MDN [그리드 레이아웃과 접근성](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Accessibility)은 그리드 배치나 `order`로 위치를 바꿔도 시각적 재배치일 뿐 음성 출력과 Tab 이동 순서는 문서 순서를 따르고, `grid-auto-flow: dense`도 항목을 문서 순서 밖으로 옮길 수 있다고 경고한다. 큰 타일을 앞에 보여 주고 싶다면 HTML 순서도 함께 바꾸고, Tab으로 이동해 순서가 자연스러운지 확인한다.
 
 ### Masonry Grid (메이슨리 그리드)
 #### 정의
@@ -1647,6 +1703,8 @@ Pinterest처럼 높이가 다른 카드들을 벽돌 쌓듯 빈틈없이 채우�
 
 #### 상황 문장
 - 높이가 다른 사진 카드 사이의 빈 공간을 줄이고 싶어
+- 사진 카드 아래마다 빈 공간이 뚫려 보여
+- 사진 카드를 Tab으로 넘기면 보이는 순서와 다르게 이동해
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 행마다 가장 큰 사진의 높이에 맞춰 빈칸을 채워줘.
@@ -1655,6 +1713,16 @@ Pinterest처럼 높이가 다른 카드들을 벽돌 쌓듯 빈틈없이 채우�
 
 #### 헷갈리는 말
 - Auto-fit Grid (자동 맞춤 그리드) | 너비에 맞춰 칸 수가 저절로 바뀌는 격자 | 행 높이를 맞춘 채 칸 수만 바꿀 땐 Auto-fit Grid, 높이가 다른 카드 사이 빈 공간을 없앨 땐 Masonry Grid를 쓴다.
+- Bento Grid (벤토 그리드) | 칸 크기를 정해 핵심 타일을 크게 놓는 격자 | 내용 높이대로 쌓아 빈 공간을 줄일 땐 Masonry Grid, 타일 크기로 중요도를 드러낼 땐 Bento Grid를 쓴다.
+
+#### 함께 살필 상황
+- Auto-fit Grid (자동 맞춤 그리드) | 열 수는 컨테이너 너비에 맞춰 자동으로 정하고, 높이만 쌓기에 맡길지 정한다.
+- Bento Grid (벤토 그리드) | 타일 크기로 위계를 주는 배치가 더 맞는지 본다.
+- Aspect Ratio (종횡비) | 사진이 로드되며 카드 높이가 바뀌어 열 배치가 다시 흔들리지 않게 비율 칸을 확보한다.
+- CLS (Cumulative Layout Shift) | 늦게 뜨는 사진 때문에 쌓인 카드가 밀리는 정도를 잰다.
+
+#### 실무 기준
+MDN [그리드 레인 레이아웃](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Grid_lanes)(2026년 8월 수정본 기준)은 메이슨리 배치를 `display: grid-lanes`로 다룬다. 각 항목은 남은 공간이 가장 많은 레인(lane, 열 배치라면 가장 짧은 열)에 들어가고, 엄격한 행 트랙 없이 빽빽하게 채워진다. MDN의 예는 `display: grid-lanes; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));`이다. `span`으로 여러 트랙을 차지하게 할 수 있고, 위치를 직접 정한 항목은 레인 배치보다 먼저 놓인다. 다만 이 기능은 실험 단계이고 널리 쓰이는 일부 브라우저에서 동작하지 않아 Baseline이 아니라는 조건이 붙는다. 그러니 지원하지 않는 브라우저에서 일반 그리드로 보여도 읽을 수 있게 만든다. MDN [그리드 레이아웃과 접근성](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Accessibility)이 말하듯 배치로 바꾼 시각 순서는 Tab 이동과 음성 출력 순서를 바꾸지 않는다. 열을 오가며 보이는 순서와 문서 순서가 크게 어긋나지 않는지 Tab으로 확인한다.
 
 ### Aspect Ratio (종횡비)
 #### 정의
@@ -1665,11 +1733,25 @@ Pinterest처럼 높이가 다른 카드들을 벽돌 쌓듯 빈틈없이 채우�
 
 #### 상황 문장
 - 썸네일이 도착할 때마다 영상 목록 위치가 바뀌어
+- 이미지가 늦게 뜨면서 읽던 글이 아래로 밀려
+- 사진마다 비율이 달라서 카드 높이가 들쭉날쭉해
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 이미지 높이는 로드된 다음에 알아서 정해줘.
   - 결과: 로드 후 카드 높이가 바뀌어 읽던 위치가 밀린다.
 - 좋은 지시 (구성 예문): 16:9 썸네일 영역을 로드 전에 확보하고 다른 비율의 이미지는 지정한 맞춤 방식으로 표시해줘.
+
+#### 헷갈리는 말
+- CLS (Cumulative Layout Shift) | 화면 요소가 뒤늦게 밀린 정도를 합산한 지표 | 이미지·영상 칸을 미리 확보하는 방법을 말할 땐 Aspect Ratio, 밀림이 얼마나 생겼는지 재고 판정할 땐 CLS를 쓴다.
+
+#### 함께 살필 상황
+- CLS (Cumulative Layout Shift) | 비율 칸을 확보한 뒤 실제로 밀림 점수가 줄었는지 잰다.
+- Skeleton UI (스켈레톤) | 로딩 자리표시자도 실제 콘텐츠와 같은 비율로 자리를 잡는지 본다.
+- Masonry Grid (메이슨리 그리드) | 비율이 다른 사진을 같은 높이로 자를지, 원래 비율대로 쌓을지 정한다.
+- Card (카드) | 카드 썸네일 영역의 비율과 자르는 방식을 카드 전체에서 통일한다.
+
+#### 실무 기준
+web.dev [CLS 최적화](https://web.dev/articles/optimize-cls)(2025년 2월 갱신)는 CLS 0.1 이하를 좋음, 0.25 초과를 나쁨으로 보고 방문의 75% 이상에서 0.1 이하를 목표로 하라고 한다. 같은 문서는 이미지와 영상 요소에 항상 `width`와 `height` 속성을 넣으라고 권한다. 최신 브라우저가 이 두 속성으로 이미지의 기본 종횡비를 정해 로드 전에 자리를 잡기 때문이다. 속성 대신 CSS `aspect-ratio`로 자리를 확보해도 된다. 광고처럼 늦게 들어오는 영역에는 `min-height`나 `aspect-ratio`로 자리를 남기고, 자리표시자를 보여 확보한 공간이 접히지 않게 하라고 한다. MDN [`aspect-ratio`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/aspect-ratio)는 이 속성이 상자의 너비 대 높이 비율을 정하며, 너비나 높이 중 적어도 하나가 자동이어야 효과가 있다고 설명한다. `aspect-ratio: auto 16 / 9`처럼 둘 다 주면 `<img>` 같은 대체 요소는 내용이 로드되기 전까지 지정한 비율을 쓰고, 로드 뒤에는 자기 원래 비율을 쓴다. MDN 기준으로 2021년 9월부터 주요 브라우저에서 쓸 수 있다.
 
 ### Z-index / Stacking Context
 #### 정의
@@ -2679,6 +2761,7 @@ George Miller(1956)가 제시한 단기 기억 용량 `7±2`개 개념과, 정�
 
 #### 헷갈리는 말
 - 레이아웃 깨짐 (Layout Breakage) | 요소가 겹치거나 영역 밖으로 넘쳐 배치가 망가지는 FE 버그 | 긴 텍스트·영역 넘침으로 화면이 깨진 버그를 고칠 때 레이아웃 깨짐을 쓴다. | 위
+- Aspect Ratio (종횡비) | 이미지·영상 칸의 가로세로 비율을 고정하는 방법 | 밀림 정도를 재고 판정할 땐 CLS, 미디어 칸을 미리 확보해 밀림을 막을 땐 Aspect Ratio를 쓴다.
 
 ### Perceived Performance (체감 성능)
 #### 정의
