@@ -47,11 +47,115 @@
     return tokens.every(function (token) { return haystack.includes(token); });
   }
 
+  var WORKFLOW_GROUPS = {
+    dev: {
+      ariaLabel: "개발 상황 순서 5단계",
+      showBrief: false,
+      steps: [
+        { id: 1, num: "01", title: "요청·설계", chapters: [1, 6] },
+        { id: 2, num: "02", title: "구현·수정", chapters: [2, 3] },
+        { id: 3, num: "03", title: "검증·리뷰", chapters: [4] },
+        { id: 4, num: "04", title: "배포·복구", chapters: [5] },
+        { id: 5, num: "05", title: "지시 규칙·뜻이 갈리는 말", chapters: [7, 8] }
+      ]
+    },
+    research: {
+      ariaLabel: "리서치 상황 순서 5단계",
+      showBrief: true,
+      steps: [
+        {
+          id: 1,
+          num: "01",
+          title: "질문·출처",
+          chapters: [1, 2],
+          summary: "막히는 순간: \"뭘 찾아야 할지, 어디를 봐야 할지 모르겠다.\" 답할 질문과 포함 기준을 세우고 어떤 출처부터 볼지 지도를 그리는 단계입니다."
+        },
+        {
+          id: 2,
+          num: "02",
+          title: "찾기·거르기",
+          chapters: [3, 4],
+          summary: "막히는 순간: \"검색해도 엉뚱한 것만 나오거나 너무 많이 쏟아진다.\" 질문을 검색식으로 옮기고 미리 정한 기준으로 선별·기록하는 단계입니다."
+        },
+        {
+          id: 3,
+          num: "03",
+          title: "검증·정제",
+          chapters: [5, 6],
+          summary: "막히는 순간: \"이 출처와 인용을 믿어도 되나? 뽑은 표가 제각각이다.\" 원출처와 가짜 인용을 점검하고 추출한 값을 분석 가능한 표로 다듬는 단계입니다."
+        },
+        {
+          id: 4,
+          num: "04",
+          title: "종합·기록",
+          chapters: [7, 8],
+          summary: "막히는 순간: \"여러 자료를 어떻게 묶어 결론 내고 근거를 남기지?\" 근거 확실성을 따져 종합하고 인용·검색·출처 기록을 남기는 단계입니다."
+        },
+        {
+          id: 5,
+          num: "05",
+          title: "다시 보기",
+          chapters: [9],
+          summary: "막히는 순간: \"시간이 지나 링크가 끊기거나 내용이 바뀌었다.\" 낡은 근거를 확인하고 갱신·정정 기준을 세우는 단계입니다."
+        }
+      ]
+    },
+    test: {
+      ariaLabel: "테스트 상황 순서 6단계",
+      showBrief: true,
+      steps: [
+        {
+          id: 1,
+          num: "01",
+          title: "지킬 기준",
+          chapters: [1],
+          summary: "막히는 순간: \"무엇이 맞아야 통과인지 기준이 흐리다.\" 깨지면 안 되는 불변 조건과 기대 결과를 먼저 못박는 단계입니다."
+        },
+        {
+          id: 2,
+          num: "02",
+          title: "깨질 곳 찾기",
+          chapters: [2],
+          summary: "막히는 순간: \"다 시험할 수 없는데 어디부터 봐야 하지?\" 사고가 나면 타격이 크고 깨지기 쉬운 곳부터 우선순위를 잡는 단계입니다."
+        },
+        {
+          id: 3,
+          num: "03",
+          title: "시험 설계",
+          chapters: [3],
+          summary: "막히는 순간: \"대충 눌러 보는 게 아니라 재현 가능한 시험을 짜고 싶다.\" 입력·조건·기대 결과를 테스트 케이스로 정리하는 단계입니다."
+        },
+        {
+          id: 4,
+          num: "04",
+          title: "시험하기",
+          chapters: [4],
+          summary: "막히는 순간: \"무엇을 어떤 환경에서 돌려 봤는지 남지 않는다.\" 실행 과정과 결과를 실행 기록으로 남기는 단계입니다."
+        },
+        {
+          id: 5,
+          num: "05",
+          title: "판정·보고",
+          chapters: [5],
+          summary: "막히는 순간: \"통과인지 실패인지 애매해서 결론을 내리기 어렵다.\" 근거가 부족할 때 판정 보류로 남기고 원인을 보고하는 단계입니다."
+        },
+        {
+          id: 6,
+          num: "06",
+          title: "고친 뒤 다시 확인",
+          chapters: [6],
+          summary: "막히는 순간: \"버그를 고쳤다는데 정말 해결됐고 다른 곳은 안 깨졌나?\" 수정 사항을 다시 확인하고 회귀를 점검하는 단계입니다."
+        }
+      ]
+    }
+  };
+
   var app = {
     data: null,
     state: {
       selectedChapter: null,
       selectedStage: null,
+      selectedWorkflow: null,
       selectedDevWorkflow: null,
       selectedDomain: "all",
       onlyCore: false,
@@ -176,6 +280,7 @@
         activeTermId: termId || null,
         selectedChapter: null,
         selectedStage: null,
+        selectedWorkflow: null,
         selectedDevWorkflow: null,
         selectedDomain: "all",
         onlyCore: false,
@@ -274,14 +379,25 @@
 
     setState: function (patch) {
       if (!patch || typeof patch !== "object") return;
-      var nextPatch = patch;
-      if (Object.prototype.hasOwnProperty.call(patch, "selectedChapter") && patch.selectedChapter !== null && !Object.prototype.hasOwnProperty.call(patch, "selectedDevWorkflow")) {
-        nextPatch = Object.assign({}, nextPatch, { selectedDevWorkflow: null });
+      var nextPatch = Object.assign({}, patch);
+      var hasWf = Object.prototype.hasOwnProperty.call(nextPatch, "selectedWorkflow");
+      var hasDevWf = Object.prototype.hasOwnProperty.call(nextPatch, "selectedDevWorkflow");
+      if (hasWf && !hasDevWf) {
+        nextPatch.selectedDevWorkflow = nextPatch.selectedWorkflow;
+      } else if (hasDevWf && !hasWf) {
+        nextPatch.selectedWorkflow = nextPatch.selectedDevWorkflow;
       }
-      if (Object.prototype.hasOwnProperty.call(patch, "viewMode")) {
-        var mode = patch.viewMode;
+      var hasChapter = Object.prototype.hasOwnProperty.call(nextPatch, "selectedChapter");
+      if (hasChapter && nextPatch.selectedChapter !== null && !hasWf && !hasDevWf) {
+        nextPatch.selectedWorkflow = null;
+        nextPatch.selectedDevWorkflow = null;
+      } else if ((hasWf || hasDevWf) && nextPatch.selectedWorkflow !== null && !hasChapter) {
+        nextPatch.selectedChapter = null;
+      }
+      if (Object.prototype.hasOwnProperty.call(nextPatch, "viewMode")) {
+        var mode = nextPatch.viewMode;
         if (!VALID_VIEW_MODES[mode]) {
-          nextPatch = Object.assign({}, patch, { viewMode: "card" });
+          nextPatch.viewMode = "card";
         }
       }
       var keys = Object.keys(nextPatch);
@@ -379,10 +495,26 @@
       this.emit("basket:clear", {});
     },
 
+    getWorkflowGroup: function (dictionaryId) {
+      return WORKFLOW_GROUPS[dictionaryId || this.state.dictionaryId] || null;
+    },
+
+    getActiveWorkflowStep: function (dictionaryId) {
+      var wfId = this.state.selectedWorkflow;
+      if (wfId === null) return null;
+      var group = this.getWorkflowGroup(dictionaryId);
+      if (!group) return null;
+      for (var i = 0; i < group.steps.length; i += 1) {
+        if (group.steps[i].id === wfId) return group.steps[i];
+      }
+      return null;
+    },
+
     resetFilters: function () {
       this.setState({
         selectedChapter: null,
         selectedStage: null,
+        selectedWorkflow: null,
         selectedDevWorkflow: null,
         selectedDomain: "all",
         onlyCore: false,
@@ -426,10 +558,9 @@
             return false;
           }
         }
-        if (st.selectedDevWorkflow !== null && entry.dictionary === "dev") {
-          var wfMap = { 1: [1, 6], 2: [2, 3], 3: [4], 4: [5], 5: [7, 8] };
-          var wfChaps = wfMap[st.selectedDevWorkflow] || [];
-          if (wfChaps.indexOf(entry.chapter) === -1) {
+        if (st.selectedWorkflow !== null) {
+          var wfStep = app.getActiveWorkflowStep(entry.dictionary);
+          if (wfStep && wfStep.chapters.indexOf(entry.chapter) === -1) {
             return false;
           }
         }

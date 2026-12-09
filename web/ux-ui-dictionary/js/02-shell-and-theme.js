@@ -333,7 +333,9 @@
       stagePillsEl.innerHTML = html;
 
       if (stageBriefEl) {
-        if (selectedStage !== null && stageMap[selectedStage]) {
+        var dictionary = app.getActiveDictionary();
+        var hasUxStages = dictionary.stages.length > 0;
+        if (hasUxStages && selectedStage !== null && stageMap[selectedStage]) {
           var activeSt = stageMap[selectedStage];
           var chLabels = (activeSt.chapters || [])
             .map(function (chId) {
@@ -352,8 +354,26 @@
             '<p class="stage-brief-summary">' + renderInlineMarkdown(activeSt.summary) + "</p>" +
             tipHtml;
         } else {
-          stageBriefEl.hidden = true;
-          stageBriefEl.innerHTML = "";
+          var wfGroup = !hasUxStages && app.getWorkflowGroup ? app.getWorkflowGroup(dictionary.id) : null;
+          var wfStep = wfGroup && wfGroup.showBrief && app.getActiveWorkflowStep ? app.getActiveWorkflowStep(dictionary.id) : null;
+          if (wfStep) {
+            var wfChLabels = (wfStep.chapters || [])
+              .map(function (chId) {
+                var chObj = dictionary.chapters.find(function (c) { return c.id === chId; });
+                return chObj ? chId + "장 " + chObj.title : chId + "장";
+              })
+              .join(" · ");
+            stageBriefEl.hidden = false;
+            stageBriefEl.innerHTML =
+              '<div class="stage-brief-top">' +
+              '<h2 class="stage-brief-title">' + escapeHtml(wfStep.num + " · " + wfStep.title) + "</h2>" +
+              '<span class="stage-brief-chapters">참조 장: ' + escapeHtml(wfChLabels) + "</span>" +
+              "</div>" +
+              '<p class="stage-brief-summary">' + escapeHtml(wfStep.summary || "") + "</p>";
+          } else {
+            stageBriefEl.hidden = true;
+            stageBriefEl.innerHTML = "";
+          }
         }
       }
     }
@@ -470,6 +490,9 @@
       return (
         st.selectedChapter !== null ||
         st.selectedStage !== null ||
+        st.selectedWorkflow !== null ||
+        st.selectedDomain !== "all" ||
+        Boolean(st.onlyCore) ||
         st.selectedStatus !== "all" ||
         Boolean(st.onlyLabs) ||
         Boolean((st.searchQuery || "").trim())
@@ -557,6 +580,10 @@
         }
         if (app.state.selectedStage !== null) {
           parts.push(escapeHtml(app.state.selectedStage + "단계"));
+        }
+        if (app.state.selectedWorkflow !== null && app.getActiveWorkflowStep) {
+          var activeWf = app.getActiveWorkflowStep();
+          if (activeWf) parts.push(escapeHtml(activeWf.num + " " + activeWf.title));
         }
         if (app.state.selectedStatus !== "all") {
           parts.push(escapeHtml(app.state.selectedStatus));

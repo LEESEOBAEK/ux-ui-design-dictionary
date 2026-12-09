@@ -1,50 +1,200 @@
-/* 05c-guide-modal.js — In-app 3-minute usage guide modal for Developer Dictionary */
+/* 05c-guide-modal.js — Dictionary-aware 3-minute usage guide modal */
 (function () {
   "use strict";
 
   var app = window.UXDictApp;
   if (!app || typeof app.registerModule !== "function") return;
 
-  var STEPS = [
-    {
-      num: "1",
-      title: "상황 검색으로 용어 찾기 (⌘K / 검색창)",
-      body: "정확한 용어를 몰라도 괜찮습니다. \"배포 뒤 오류가 늘었어\", \"아까 걸로 돌려놔\"처럼 평소 말이나 구어체 별칭을 입력하면 가장 가까운 카드와 비슷한 이웃 말을 찾아줍니다."
+  var GUIDES = {
+    ux: {
+      label: "UX/UI 사전",
+      title: "UX/UI 사전 3분 사용법",
+      subtitle: "화면 설계·리뷰·프롬프트 작성에 실무 용어를 정확히 골라 쓰는 흐름",
+      steps: [
+        {
+          num: "1",
+          title: "설계 6단계와 상황 검색으로 용어 찾기 (⌘K / 검색창)",
+          body: "상단 6단계(문제 → 흐름 → 뼈대 → 토큰 → 스펙 → 구현)나 검색창에 \"메뉴에서 어디로 가야 할지 모르겠어\"처럼 평소 말을 입력하면 알맞은 UX/UI 카드를 바로 찾아줍니다."
+        },
+        {
+          num: "2",
+          title: "도식·인터랙티브 랩으로 동작 체감하기",
+          body: "각 카드의 시각 도식과 110개 인터랙티브 랩·미니 UI를 직접 조작해 상태 전환, 여백, 레이아웃 차이를 눈으로 확인하세요."
+        },
+        {
+          num: "3",
+          title: "프롬프트 장바구니(+ 담기)로 요구사항 묶기",
+          body: "필요한 용어를 '+ 담기'로 모으면 AI나 협업자에게 바로 전달할 수 있는 UX 스펙 프롬프트가 자동으로 조합됩니다."
+        },
+        {
+          num: "4",
+          title: "언어화 연습 모드로 실무 표현 익히기",
+          body: "상단 '언어화 연습' 버튼을 누르면 상황 문장을 보고 알맞은 용어를 고르는 4지선다 퀴즈를 풀 수 있습니다."
+        }
+      ],
+      examples: [
+        {
+          situation: "메뉴에서 환불 정책을 어디서 찾아야 할지 모르겠어",
+          term: "IA (정보 구조)",
+          dictId: "ux",
+          id: "ch01-01-ia-information-architecture"
+        },
+        {
+          situation: "상품 선택부터 주문 확인까지 화면을 어떻게 이어야 할까",
+          term: "User Flow (사용자 흐름)",
+          dictId: "ux",
+          id: "ch01-02-user-flow"
+        },
+        {
+          situation: "처음 들어온 사람에게 아직 항목이 없고 뭘 하면 되는지 알려주고 싶어",
+          term: "Empty State (빈 상태)",
+          dictId: "ux",
+          id: "ch05-01-empty-state"
+        }
+      ]
     },
-    {
-      num: "2",
-      title: "카드 읽고 지시 고치기",
-      body: "카드의 '이렇게 말하면'(나쁜 지시·결과)과 '이렇게 말하세요'(좋은 지시)를 나란히 비교하세요. '헷갈리는 말'로 비슷한 용어를 구분하고, '더 보기'의 AI 프롬프트 미리보기는 바로 복사해 쓸 수 있습니다."
+    dev: {
+      label: "개발 사전",
+      title: "개발 사전 3분 사용법",
+      subtitle: "비개발자가 AI 코딩 에이전트에게 정확히 지시하는 실전 흐름",
+      steps: [
+        {
+          num: "1",
+          title: "상황 검색으로 용어 찾기 (⌘K / 검색창)",
+          body: "정확한 용어를 몰라도 괜찮습니다. \"배포 뒤 오류가 늘었어\", \"아까 걸로 돌려놔\"처럼 평소 말이나 구어체 별칭을 입력하면 가장 가까운 카드와 비슷한 이웃 말을 찾아줍니다."
+        },
+        {
+          num: "2",
+          title: "카드 읽고 지시 고치기",
+          body: "카드의 '이렇게 말하면'(나쁜 지시·결과)과 '이렇게 말하세요'(좋은 지시)를 나란히 비교하세요. '헷갈리는 말'로 비슷한 용어를 구분하고, '더 보기'의 AI 프롬프트 미리보기는 바로 복사해 쓸 수 있습니다."
+        },
+        {
+          num: "3",
+          title: "인터랙티브 랩으로 개념 체감하기",
+          body: "리베이스·스쿼시, 트랜잭션 롤백, 단계적 롤아웃·킬 스위치, 가드레일 등 14개 핵심 개발 카드에는 직접 조작해 보는 미니 랩이 들어 있습니다."
+        },
+        {
+          num: "4",
+          title: "언어화 연습 모드로 실무 표현 익히기",
+          body: "상단 '언어화 연습' 버튼을 누르면 상황 문장을 보고 알맞은 용어를 고르는 4지선다 퀴즈를 풀 수 있습니다. 헷갈리는 말이 오답 보기로 출제되어 실전 구분력을 기릅니다."
+        }
+      ],
+      examples: [
+        {
+          situation: "배포 뒤 오류가 늘었는데 빨리 되돌리고 싶어",
+          term: "롤백 (Rollback)",
+          dictId: "dev",
+          id: "dev:롤백 (Rollback)"
+        },
+        {
+          situation: "AI가 요청한 버그 말고 주변 코드까지 다 고쳐 놨어",
+          term: "최소 변경 (Minimal Change)",
+          dictId: "dev",
+          id: "dev:최소 변경 (Minimal Change)"
+        },
+        {
+          situation: "외부 API 키를 코드에 바로 넣으려는데 유출될까 불안해",
+          term: "시크릿 (.env / Secret)",
+          dictId: "dev",
+          id: "dev:시크릿 (.env / Secret)"
+        }
+      ]
     },
-    {
-      num: "3",
-      title: "인터랙티브 랩으로 개념 체감하기",
-      body: "리베이스·스쿼시, 트랜잭션 롤백, 단계적 롤아웃·킬 스위치, 가드레일 등 14개 핵심 개발 카드에는 직접 조작해 보는 미니 랩이 들어 있습니다."
+    research: {
+      label: "리서치 사전",
+      title: "리서치 사전 3분 사용법",
+      subtitle: "질문 세우기부터 출처 검증·종합·재검토까지 조사 지시를 정확히 쓰는 흐름",
+      steps: [
+        {
+          num: "1",
+          title: "조사 5단계와 상황 검색으로 용어 찾기 (⌘K / 검색창)",
+          body: "상단 5단계(질문·출처 → 찾기·거르기 → 검증·정제 → 종합·기록 → 다시 보기)에서 지금 막힌 순간을 고르거나 평소 말로 검색해 알맞은 카드를 찾으세요."
+        },
+        {
+          num: "2",
+          title: "도식과 '이렇게 말하면 / 말하세요' 비교하기",
+          body: "65개 리서치 카드의 도식으로 조사 절차를 한눈에 보고, 모호한 요청을 구체적인 조사 지시로 고치는 예문을 바로 참고하세요."
+        },
+        {
+          num: "3",
+          title: "근거 기준과 출처 표기 점검하기",
+          body: "카드 상세에서 '헷갈리는 말'로 비슷한 조사 개념을 구분하고, '예시 · 사례'와 '예시 · 구성 예문'의 차이를 확인하며 인용·검증 기준을 세우세요."
+        },
+        {
+          num: "4",
+          title: "언어화 연습 모드로 조사 표현 익히기",
+          body: "상단 '언어화 연습'에서 리서치 사전을 선택하면 실제 조사 난관 문장을 보고 정확한 용어를 고르는 퀴즈를 풀 수 있습니다."
+        }
+      ],
+      examples: [
+        {
+          situation: "조사할 주제는 있는데 뭘 물어봐야 할지 모르겠어",
+          term: "리서치 퀘스천 (Research Question)",
+          dictId: "research",
+          id: "research:리서치 퀘스천 (Research Question)"
+        },
+        {
+          situation: "처음 보는 사이트 글을 공유하려는데 괜찮을까",
+          term: "시프트 (SIFT)",
+          dictId: "research",
+          id: "research:시프트 (SIFT)"
+        },
+        {
+          situation: "예전 보고서의 참고 링크가 오류 페이지로 열려",
+          term: "링크 부식 (Link Rot)",
+          dictId: "research",
+          id: "research:링크 부식 (Link Rot)"
+        }
+      ]
     },
-    {
-      num: "4",
-      title: "언어화 연습 모드로 실무 표현 익히기",
-      body: "상단 '언어화 연습' 버튼을 누르면 상황 문장을 보고 알맞은 용어를 고르는 4지선다 퀴즈를 풀 수 있습니다. 헷갈리는 말이 오답 보기로 출제되어 실전 구분력을 기릅니다."
+    test: {
+      label: "테스트 사전",
+      title: "테스트 사전 3분 사용법",
+      subtitle: "지킬 기준 못박기부터 실패 확인·수정 재검증까지 테스트를 지시하는 흐름",
+      steps: [
+        {
+          num: "1",
+          title: "검증 6단계와 상황 검색으로 용어 찾기 (⌘K / 검색창)",
+          body: "상단 6단계(지킬 기준 → 깨질 곳 찾기 → 시험 설계 → 시험하기 → 판정·보고 → 고친 뒤 다시 확인)에서 현재 막힌 지점을 눌러 해당 카드를 추려보세요."
+        },
+        {
+          num: "2",
+          title: "지킬 기준과 기대 결과를 문장으로 고정하기",
+          body: "카드의 '이렇게 말하면 / 이렇게 말하세요'를 비교해 \"잘 되는지 봐줘\" 대신 불변 조건·기대 결과·실행 기록을 요구하는 지시로 바꾸세요."
+        },
+        {
+          num: "3",
+          title: "판정 보류와 수정 확인 기준 구분하기",
+          body: "응답이 끊겼을 때 섣불리 실패로 단정하지 않고 판정 보류로 기록하거나, 버그 수정 뒤 원래 기능까지 함께 확인하는 기준을 카드로 익히세요."
+        },
+        {
+          num: "4",
+          title: "언어화 연습 모드로 테스트 표현 익히기",
+          body: "상단 '언어화 연습'에서 테스트 사전을 선택해 장애·검증 상황 문장을 정확한 테스트 용어로 바꾸는 연습을 할 수 있습니다."
+        }
+      ],
+      examples: [
+        {
+          situation: "저장 버튼을 두 번 눌렀어. 같은 기록이 두 개 생기면 안 돼",
+          term: "불변 조건 (Invariant)",
+          dictId: "test",
+          id: "test:불변 조건 (Invariant)"
+        },
+        {
+          situation: "두 번 누르거나 저장 중에 화면을 나가면 어디부터 봐야 할까?",
+          term: "리스크 기반 테스트 (Risk-Based Testing)",
+          dictId: "test",
+          id: "test:리스크 기반 테스트 (Risk-Based Testing)"
+        },
+        {
+          situation: "중복 저장을 고쳤대. 실패했던 경우와 정상 저장 모두 확인하고 싶어",
+          term: "수정 확인 테스트 (Confirmation Testing)",
+          dictId: "test",
+          id: "test:수정 확인 테스트 (Confirmation Testing)"
+        }
+      ]
     }
-  ];
-
-  var EXAMPLES = [
-    {
-      situation: "배포 뒤 오류가 늘었는데 빨리 되돌리고 싶어",
-      term: "롤백 (Rollback)",
-      id: "dev:롤백 (Rollback)"
-    },
-    {
-      situation: "AI가 요청한 버그 말고 주변 코드까지 다 고쳐 놨어",
-      term: "최소 변경 (Minimal Change)",
-      id: "dev:최소 변경 (Minimal Change)"
-    },
-    {
-      situation: "외부 API 키를 코드에 바로 넣으려는데 유출될까 불안해",
-      term: "시크릿 (.env / Secret)",
-      id: "dev:시크릿 (.env / Secret)"
-    }
-  ];
+  };
 
   function initGuide(appInstance) {
     var trigger = document.getElementById("guide-trigger");
@@ -65,30 +215,71 @@
 
     var esc = appInstance.escapeHtml;
 
-    var stepsHtml = STEPS.map(function (s) {
-      return '<div class="dm-step">' +
-        '<span class="dm-step-n">' + s.num + "</span>" +
-        '<div><div style="font-size:14px;font-weight:700;margin-bottom:3px">' + esc(s.title) + "</div>" +
-        '<p style="margin:0;font-size:13px;line-height:1.5;opacity:.88">' + esc(s.body) + "</p></div></div>";
-    }).join("");
+    function getActiveGuide() {
+      var dictId = (appInstance.state && appInstance.state.dictionaryId) || "ux";
+      return GUIDES[dictId] || GUIDES.dev;
+    }
 
-    var exHtml = EXAMPLES.map(function (ex, idx) {
-      return '<button type="button" data-g-example="' + idx + '" class="dm-ex">' +
-        '<span style="font-size:13px">“' + esc(ex.situation) + '”</span>' +
-        '<strong style="font-size:12px;white-space:nowrap;color:var(--primary,#2563eb)">' + esc(ex.term) + " →</strong></button>";
-    }).join("");
+    function syncTrigger() {
+      var g = getActiveGuide();
+      trigger.setAttribute("aria-label", g.label + " 사용법 열기");
+      trigger.setAttribute("title", g.title + " 보기");
+    }
 
-    panel.innerHTML =
-      '<div class="dm-head">' +
-      '<div><h2 id="guide-modal-title" class="dm-title">개발 사전 3분 사용법</h2>' +
-      '<p class="dm-sub">비개발자가 AI 코딩 에이전트에게 정확히 지시하는 실전 흐름</p></div>' +
-      '<button type="button" data-g-close class="icon-btn" aria-label="사용법 닫기">✕</button></div>' +
-      '<div class="dm-grid" style="margin-bottom:16px">' + stepsHtml + "</div>" +
-      '<div style="margin-bottom:16px"><h3 style="margin:0 0 8px;font-size:14px">자주 쓰는 상황별 빠른 시작 (클릭하면 카드가 열립니다)</h3>' +
-      '<div class="dm-grid">' + exHtml + "</div></div>" +
-      '<div class="dm-foot">' +
-      '<button type="button" data-g-practice class="uxlab-btn">언어화 연습 바로 시작</button>' +
-      '<button type="button" data-g-close class="uxlab-btn is-active">닫기</button></div>';
+    function renderGuide() {
+      var g = getActiveGuide();
+
+      var stepsHtml = g.steps.map(function (s) {
+        return '<div class="dm-step">' +
+          '<span class="dm-step-n">' + s.num + "</span>" +
+          '<div><div style="font-size:14px;font-weight:700;margin-bottom:3px">' + esc(s.title) + "</div>" +
+          '<p style="margin:0;font-size:13px;line-height:1.5;opacity:.88">' + esc(s.body) + "</p></div></div>";
+      }).join("");
+
+      var exHtml = g.examples.map(function (ex, idx) {
+        return '<button type="button" data-g-example="' + idx + '" class="dm-ex">' +
+          '<span style="font-size:13px">“' + esc(ex.situation) + '”</span>' +
+          '<strong style="font-size:12px;white-space:nowrap;color:var(--primary,#2563eb)">' + esc(ex.term) + " →</strong></button>";
+      }).join("");
+
+      panel.innerHTML =
+        '<div class="dm-head">' +
+        '<div><h2 id="guide-modal-title" class="dm-title">' + esc(g.title) + "</h2>" +
+        '<p class="dm-sub">' + esc(g.subtitle) + "</p></div>" +
+        '<button type="button" data-g-close class="icon-btn" aria-label="사용법 닫기">✕</button></div>' +
+        '<div class="dm-grid" style="margin-bottom:16px">' + stepsHtml + "</div>" +
+        '<div style="margin-bottom:16px"><h3 style="margin:0 0 8px;font-size:14px">자주 쓰는 상황별 빠른 시작 (클릭하면 카드가 열립니다)</h3>' +
+        '<div class="dm-grid">' + exHtml + "</div></div>" +
+        '<div class="dm-foot">' +
+        '<button type="button" data-g-practice class="uxlab-btn">언어화 연습 바로 시작</button>' +
+        '<button type="button" data-g-close class="uxlab-btn is-active">닫기</button></div>';
+
+      panel.querySelectorAll("[data-g-close]").forEach(function (btn) {
+        btn.addEventListener("click", close);
+      });
+
+      panel.querySelectorAll("[data-g-example]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var ex = g.examples[Number(btn.getAttribute("data-g-example"))];
+          if (!ex) return;
+          close();
+          if (typeof appInstance.selectDictionary === "function") {
+            appInstance.selectDictionary(ex.dictId, ex.id);
+          } else if (typeof appInstance.setState === "function") {
+            appInstance.setState({ dictionaryId: ex.dictId, activeTermId: ex.id });
+          }
+        });
+      });
+
+      var practiceBtn = panel.querySelector("[data-g-practice]");
+      if (practiceBtn) {
+        practiceBtn.addEventListener("click", function () {
+          close();
+          var pt = document.getElementById("practice-trigger");
+          if (pt) pt.click();
+        });
+      }
+    }
 
     function close() {
       modal.hidden = true;
@@ -97,34 +288,16 @@
     }
 
     function open() {
+      renderGuide();
       modal.hidden = false;
       modal.style.display = "flex";
       var firstBtn = panel.querySelector("[data-g-close]");
       if (firstBtn) firstBtn.focus();
     }
 
-    panel.querySelectorAll("[data-g-close]").forEach(function (btn) {
-      btn.addEventListener("click", close);
-    });
-
-    panel.querySelectorAll("[data-g-example]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var ex = EXAMPLES[Number(btn.getAttribute("data-g-example"))];
-        if (!ex) return;
-        close();
-        if (typeof appInstance.setState === "function") {
-          appInstance.setState({ activeDictionary: "dev", activeTermId: ex.id });
-        }
-      });
-    });
-
-    var practiceBtn = panel.querySelector("[data-g-practice]");
-    if (practiceBtn) {
-      practiceBtn.addEventListener("click", function () {
-        close();
-        var pt = document.getElementById("practice-trigger");
-        if (pt) pt.click();
-      });
+    syncTrigger();
+    if (typeof appInstance.subscribe === "function") {
+      appInstance.subscribe(syncTrigger);
     }
 
     trigger.addEventListener("click", open);

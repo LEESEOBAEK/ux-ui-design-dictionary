@@ -1,54 +1,55 @@
-/* 03b-dev-filters.js — 5-step AI workflow bar and domain/core/lab filter chips for Developer Dictionary */
+/* 03b-dev-filters.js — Shared situational workflow bar (dev/research/test) and dev domain/core/lab chips */
 (function () {
   "use strict";
 
   var app = window.UXDictApp;
   if (!app || typeof app.registerModule !== "function") return;
 
-  var WORKFLOWS = [
-    { id: 1, num: "01", title: "요청·설계", chapters: [1, 6] },
-    { id: 2, num: "02", title: "구현·수정", chapters: [2, 3] },
-    { id: 3, num: "03", title: "검증·리뷰", chapters: [4] },
-    { id: 4, num: "04", title: "배포·복구", chapters: [5] },
-    { id: 5, num: "05", title: "지시 규칙·다의어", chapters: [7, 8] }
-  ];
-
   var DOMAIN_ORDER = ["코어", "AI", "FE", "보안", "DB", "BE", "인프라", "모바일"];
 
   function initDevFilters(appInstance) {
     var wfEl = document.getElementById("dev-workflow-pills");
     var domEl = document.getElementById("dev-domain-filters");
-    var resetBtn = document.getElementById("meta-reset-btn");
     if (!wfEl || !domEl) return;
-
-    function getDevEntries() {
-      var dict = appInstance.getDictionary("dev");
-      return (dict && dict.entries) || [];
-    }
 
     function render() {
       var st = appInstance.state;
-      var isDev = st.dictionaryId === "dev";
-      wfEl.hidden = !isDev;
+      var dictId = st.dictionaryId;
+      var wfGroup = appInstance.getWorkflowGroup ? appInstance.getWorkflowGroup(dictId) : null;
+      var isDev = dictId === "dev";
+      wfEl.hidden = !wfGroup;
       domEl.hidden = !isDev;
+
+      if (wfGroup) {
+        var dict = appInstance.getDictionary(dictId);
+        var entries = (dict && dict.entries) || [];
+        wfEl.setAttribute("aria-label", wfGroup.ariaLabel || "상황 순서 단계 필터");
+        var wfHtml = wfGroup.steps.map(function (wf) {
+          var count = entries.filter(function (e) { return wf.chapters.indexOf(e.chapter) !== -1; }).length;
+          var active = st.selectedWorkflow === wf.id;
+          var tooltip = wf.summary ? wf.num + " " + wf.title + " — " + wf.summary : wf.num + " " + wf.title;
+          return '<button type="button" class="stage-pill' + (active ? " is-active" : "") +
+            '" data-dev-wf="' + wf.id + '" data-workflow-step="' + wf.id +
+            '" aria-pressed="' + (active ? "true" : "false") +
+            '" title="' + appInstance.escapeHtml(tooltip) + '">' +
+            '<span class="stage-pill-num">' + wf.num + "</span>" +
+            '<span class="stage-pill-title">' + appInstance.escapeHtml(wf.title) + "</span>" +
+            '<span class="filter-pill-count tabular-nums">' + count + "</span></button>";
+        }).join("");
+        wfEl.innerHTML = wfHtml;
+      } else {
+        wfEl.innerHTML = "";
+      }
+
       if (!isDev) return;
 
-      var entries = getDevEntries();
-      var wfHtml = WORKFLOWS.map(function (wf) {
-        var count = entries.filter(function (e) { return wf.chapters.indexOf(e.chapter) !== -1; }).length;
-        var active = st.selectedDevWorkflow === wf.id;
-        return '<button type="button" class="stage-pill' + (active ? " is-active" : "") + '" data-dev-wf="' + wf.id + '" aria-pressed="' + (active ? "true" : "false") + '">' +
-          '<span class="stage-pill-num">' + wf.num + "</span>" +
-          '<span class="stage-pill-title">' + appInstance.escapeHtml(wf.title) + "</span>" +
-          '<span class="filter-pill-count tabular-nums">' + count + "</span></button>";
-      }).join("");
-      wfEl.innerHTML = wfHtml;
-
+      var devDict = appInstance.getDictionary("dev");
+      var devEntries = (devDict && devDict.entries) || [];
       var counts = {};
       var labCount = 0;
       var coreCount = 0;
-      for (var i = 0; i < entries.length; i += 1) {
-        var e = entries[i];
+      for (var i = 0; i < devEntries.length; i += 1) {
+        var e = devEntries[i];
         var doms = (e.fields && e.fields["분야"]) || [];
         for (var j = 0; j < doms.length; j += 1) {
           counts[doms[j]] = (counts[doms[j]] || 0) + 1;
@@ -57,7 +58,7 @@
         if (window.UXDictVisuals && window.UXDictVisuals.hasLiveDemo(e.id)) labCount += 1;
       }
 
-      var domChips = ['<button type="button" class="filter-pill' + (st.selectedDomain === "all" ? " is-active" : "") + '" data-dev-domain="all" aria-pressed="' + (st.selectedDomain === "all" ? "true" : "false") + '">전체 <span class="filter-pill-count tabular-nums">' + entries.length + "</span></button>"];
+      var domChips = ['<button type="button" class="filter-pill' + (st.selectedDomain === "all" ? " is-active" : "") + '" data-dev-domain="all" aria-pressed="' + (st.selectedDomain === "all" ? "true" : "false") + '">전체 <span class="filter-pill-count tabular-nums">' + devEntries.length + "</span></button>"];
       for (var d = 0; d < DOMAIN_ORDER.length; d += 1) {
         var name = DOMAIN_ORDER[d];
         if (!counts[name]) continue;
@@ -78,18 +79,14 @@
         '랩만 보기 <span class="filter-pill-count tabular-nums">' + labCount + "</span></button>"
       );
       domEl.innerHTML = domChips.join("");
-
-      if (resetBtn && (st.selectedDevWorkflow !== null || st.selectedDomain !== "all" || st.onlyCore || st.onlyLabs)) {
-        resetBtn.hidden = false;
-      }
     }
 
     wfEl.addEventListener("click", function (ev) {
-      var btn = ev.target.closest("[data-dev-wf]");
+      var btn = ev.target.closest("[data-workflow-step], [data-dev-wf]");
       if (!btn) return;
-      var id = Number(btn.getAttribute("data-dev-wf"));
-      var next = appInstance.state.selectedDevWorkflow === id ? null : id;
-      appInstance.setState({ selectedDevWorkflow: next, selectedChapter: null });
+      var id = Number(btn.getAttribute("data-workflow-step") || btn.getAttribute("data-dev-wf"));
+      var next = appInstance.state.selectedWorkflow === id ? null : id;
+      appInstance.setState({ selectedWorkflow: next, selectedChapter: null });
     });
 
     domEl.addEventListener("click", function (ev) {
