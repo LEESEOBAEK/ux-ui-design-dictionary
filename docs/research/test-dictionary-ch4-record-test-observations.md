@@ -47,7 +47,7 @@
 
 - **계획한 조건**　서비스 워커의 재전송 요청까지 포함해 연결이 끊긴 상태.
 - **실제로 만든 조건**　DevTools Network 패널의 Offline. 페이지 요청만 막혀 서비스 워커 요청은 계속 나갔다.
-- **기록**　이 시험은 계획한 조건을 확인하지 않았다고 적고, OS 네트워크나 서버를 끄는 방법으로 다시 시험할 항목으로 남긴다. 관찰한 결과는 실제로 만든 조건의 결과로만 적는다. [Chrome for Developers · Workbox Background Sync](https://developer.chrome.com/docs/workbox/modules/workbox-background-sync)
+- **기록**　이 시험은 실행 불가로 적어 계획한 조건을 확인하지 않았음을 밝히고, OS 네트워크나 서버를 끄는 방법으로 다시 시험할 항목으로 남긴다. 관찰한 결과는 실제로 만든 조건의 결과로만 적는다. [Chrome for Developers · Workbox Background Sync](https://developer.chrome.com/docs/workbox/modules/workbox-background-sync)
 
 ## 함께 살필 상황과 용어의 경계
 

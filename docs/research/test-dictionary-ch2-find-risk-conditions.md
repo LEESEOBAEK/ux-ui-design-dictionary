@@ -6,20 +6,20 @@
 
 ### 우선순위 · ISTQB CTFL v4.0.1의 위험 수준과 리스크 기반 테스트
 
-- **원문 내용**　위험은 가능성(risk likelihood)과 영향(risk impact) 두 요인으로 특징지으며, 두 요인이 위험 수준을 나타내고 위험 수준이 높을수록 대응이 중요하다. [ISTQB CTFL v4.0.1 §5.2.1, p.52](https://istqb.org/?sdm_process_download=1&download_id=3345#page=52)
-- **우선순위에 쓰는 법**　정량 방식은 위험 수준을 가능성과 영향의 곱으로, 정성 방식은 위험 매트릭스로 정한다. 제품 위험 분석 결과는 시험 범위와 기법·커버리지를 정하고, 치명적인 결함을 가능한 한 일찍 찾도록 시험의 우선순위를 정하는 데 쓴다. [§5.2.3, p.52–53](https://istqb.org/?sdm_process_download=1&download_id=3345#page=52)
-- **용어**　위험 분석과 위험 통제를 바탕으로 시험 활동을 고르고 우선순위를 정해 관리하는 접근을 리스크 기반 테스트라 부른다. 제품 위험의 결과 예로 사용자 불만, 매출·신뢰 손실, 높은 유지 비용 등을 든다. [§5.2, p.51](https://istqb.org/?sdm_process_download=1&download_id=3345#page=51) · [§5.2.2, p.52](https://istqb.org/?sdm_process_download=1&download_id=3345#page=52)
+- **원문 내용**　위험은 가능성(risk likelihood)과 영향(risk impact) 두 요인으로 특징지으며, 두 요인이 위험 수준을 나타내고 위험 수준이 높을수록 대응이 중요하다. [ISTQB CTFL v4.0.1 §5.2.1, p.52](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=52)
+- **우선순위에 쓰는 법**　정량 방식은 위험 수준을 가능성과 영향의 곱으로, 정성 방식은 위험 매트릭스로 정한다. 제품 위험 분석 결과는 시험 범위와 기법·커버리지를 정하고, 치명적인 결함을 가능한 한 일찍 찾도록 시험의 우선순위를 정하는 데 쓴다. [§5.2.3, p.52–53](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=52)
+- **용어**　위험 분석과 위험 통제를 바탕으로 시험 활동을 고르고 우선순위를 정해 관리하는 접근을 리스크 기반 테스트라 부른다. 제품 위험의 결과 예로 사용자 불만, 매출·신뢰 손실, 높은 유지 비용 등을 든다. [§5.2, p.51](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=51) · [§5.2.2, p.52](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=52)
 
 ### 입력의 경계 · ISTQB CTFL v4.0.1의 동등 분할과 경곗값 분석
 
-- **원문 내용**　동등 분할은 시험 대상이 같은 방식으로 처리할 것으로 기대되는 값들을 분할로 나눈다. 분할은 입력뿐 아니라 출력, 설정, 내부 값, 시간 관련 값, 인터페이스 매개변수에도 찾을 수 있다. [§4.2.1, p.39](https://istqb.org/?sdm_process_download=1&download_id=3345#page=39)
-- **경계**　경곗값 분석은 순서가 있는 분할의 최솟값과 최댓값을 시험한다. 개발자가 경곗값에서 실수하기 쉽고, 구현된 경계가 의도보다 위아래로 어긋나거나 빠진 결함을 찾는다. [§4.2.2, p.40](https://istqb.org/?sdm_process_download=1&download_id=3345#page=40)
+- **원문 내용**　동등 분할은 시험 대상이 같은 방식으로 처리할 것으로 기대되는 값들을 분할로 나눈다. 분할은 입력뿐 아니라 출력, 설정, 내부 값, 시간 관련 값, 인터페이스 매개변수에도 찾을 수 있다. [§4.2.1, p.39](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=39)
+- **경계**　경곗값 분석은 순서가 있는 분할의 최솟값과 최댓값을 시험한다. 개발자가 경곗값에서 실수하기 쉽고, 구현된 경계가 의도보다 위아래로 어긋나거나 빠진 결함을 찾는다. [§4.2.2, p.40](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=40)
 - **사전 연결**　빈 값·0·최대 길이 같은 입력 조건은 개발 사전 `엣지 케이스`에서 구체적인 값으로 다룬다.
 
 ### 상태의 변화 · ISTQB CTFL v4.0.1의 상태 전이 시험
 
-- **원문 내용**　상태 다이어그램은 시스템의 가능한 상태와 유효한 전이를 보여 준다. 전이는 사건이 일으키며 가드 조건이 붙을 수 있다. 상태 표는 다이어그램과 같은 모델이지만 유효하지 않은 전이를 빈 칸으로 명시한다. [§4.2.4, p.41](https://istqb.org/?sdm_process_download=1&download_id=3345#page=41)
-- **조건을 찾는 법**　시험 케이스는 사건의 순서와 그에 따른 상태 변화로 표현하며, 한 케이스가 여러 전이를 지난다. 커버리지로 모든 상태, 유효 전이, 유효·무효 전이 전체를 다룬다. [§4.2.4, p.41–42](https://istqb.org/?sdm_process_download=1&download_id=3345#page=41)
+- **원문 내용**　상태 다이어그램은 시스템의 가능한 상태와 유효한 전이를 보여 준다. 전이는 사건이 일으키며 가드 조건이 붙을 수 있다. 상태 표는 다이어그램과 같은 모델이지만 유효하지 않은 전이를 빈 칸으로 명시한다. [§4.2.4, p.41](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=41)
+- **조건을 찾는 법**　시험 케이스는 사건의 순서와 그에 따른 상태 변화로 표현하며, 한 케이스가 여러 전이를 지난다. 커버리지로 모든 상태, 유효 전이, 유효·무효 전이 전체를 다룬다. [§4.2.4, p.41–42](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=41)
 
 ### 조작의 반복 · GOV.UK Button의 중복 전송 방지
 
@@ -49,7 +49,7 @@
 
 - **적용 조건**　정상 저장이 통과했고, 정해진 시간 안에 모든 조건을 확인할 수 없다.
 - **기대 결과**　찾은 조건마다 찾은 곳, 가능성, 영향, 확인 순서와 이유가 적혀 있어 3장 시험 설계로 넘길 수 있다.
-- **판단 근거**　위험 수준을 가능성과 영향으로 정하고 그 결과로 우선순위를 정한다. [ISTQB CTFL v4.0.1 §5.2.3](https://istqb.org/?sdm_process_download=1&download_id=3345#page=52)
+- **판단 근거**　위험 수준을 가능성과 영향으로 정하고 그 결과로 우선순위를 정한다. [ISTQB CTFL v4.0.1 §5.2.3](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=52)
 
 ### 연결 끊김의 시점 · 3장에 넘길 대표 위험 조건
 
@@ -63,7 +63,7 @@
 
 | 용어 | 이럴 때 쓴다 | 적용 범위 |
 | --- | --- | --- |
-| **리스크 기반 테스트 (Risk-Based Testing)** | 찾은 조건이 많을 때 가능성과 영향으로 무엇을 먼저, 어디까지 확인할지 정할 때. | 조건을 찾는 곳(입력·상태·조작)과 순서를 정하는 근거를 함께 다룬다. 개별 값의 선택은 엣지 케이스, 케이스 작성은 3장 시험 설계에서 한다. [ISTQB CTFL v4.0.1 §5.2](https://istqb.org/?sdm_process_download=1&download_id=3345#page=51) |
-| **엣지 케이스 (Edge Case)** | 빈 값, 0, 최대 길이, 중복 요청처럼 경계나 예외에 있는 입력 조건을 말할 때. | 개발 사전 카드. 입력의 경계에서 찾은 조건의 구체적인 값을 정한다. 위험 수준과 확인 순서는 다루지 않는다. [ISTQB CTFL v4.0.1 §4.2.2](https://istqb.org/?sdm_process_download=1&download_id=3345#page=40) |
+| **리스크 기반 테스트 (Risk-Based Testing)** | 찾은 조건이 많을 때 가능성과 영향으로 무엇을 먼저, 어디까지 확인할지 정할 때. | 조건을 찾는 곳(입력·상태·조작)과 순서를 정하는 근거를 함께 다룬다. 개별 값의 선택은 엣지 케이스, 케이스 작성은 3장 시험 설계에서 한다. [ISTQB CTFL v4.0.1 §5.2](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=51) |
+| **엣지 케이스 (Edge Case)** | 빈 값, 0, 최대 길이, 중복 요청처럼 경계나 예외에 있는 입력 조건을 말할 때. | 개발 사전 카드. 입력의 경계에서 찾은 조건의 구체적인 값을 정한다. 위험 수준과 확인 순서는 다루지 않는다. [ISTQB CTFL v4.0.1 §4.2.2](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=40) |
 
 개발 사전 `엣지 케이스`는 입력 조건의 값을 다루고, 2장 카드는 조건을 찾는 범위를 상태와 조작으로 넓혀 확인 순서를 정한다. 두 카드는 `함께 살필 상황`으로 연결하고 별도 표제어로 둔다. [테스트 사전 논의 기록](../../.scratch/test-dictionary/decisions.md)

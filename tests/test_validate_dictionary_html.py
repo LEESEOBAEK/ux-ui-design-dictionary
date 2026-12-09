@@ -1182,6 +1182,7 @@ for (const [sourceDictionary, query, source, term, dictionaryId] of examples) {
   assert.equal(typeof pendingSearch, "function");
   pendingSearch();
   const sourceCard = app.getDictionary(sourceDictionary).entries.find(entry => entry.term === source);
+  assert.ok(sourceCard, "Missing " + sourceDictionary + " card " + source);
   const resultIds = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"/g)];
   const match = resultIds.find(([, id]) => id === sourceCard.id);
   assert.ok(!results.hidden && match, 'Missing situation result for "' + query + '"');
@@ -1193,6 +1194,7 @@ for (const [sourceDictionary, query, source, term, dictionaryId] of examples) {
   assert.ok(node("inspector-header").innerHTML.includes(source));
   const detail = node("inspector-body").innerHTML;
   const target = app.getDictionary(dictionaryId).entries.find(entry => entry.term === term);
+  assert.ok(target, "Missing " + dictionaryId + " card " + term);
   assert.match(detail, /함께 살필 상황/);
   assert.match(detail, /href="https?:\/\//);
   assert.ok(detail.includes(linkedCardAttr(target.id)));
@@ -1211,6 +1213,7 @@ assert.ok(app.getFilteredEntries("lamport.azurewebsites.net").some(entry => entr
 app.openCard(testing.entries[0]);
 assert.match(node("inspector-body").innerHTML, /href="https:\/\/lamport\.azurewebsites\.net\/tla\/tutorial\/session6\.html"/);
 const expectedResult = testing.entries.find(entry => entry.term === "기대 결과 (Expected Result)");
+assert.ok(expectedResult, "Missing expected result card");
 assert.equal(expectedResult.chapter, 1);
 const expectedResultLinks = expectedResult.fields["함께 살필 상황"];
 assert.ok(expectedResultLinks.length >= 3 && expectedResultLinks.length <= 5);
@@ -1225,6 +1228,7 @@ for (const promise of ["같은 화면의 입력 보존", "탭을 닫은 뒤 초�
 }
 assert.ok(app.getFilteredEntries("developer.mozilla.org").some(entry => entry.id === expectedResult.id));
 const expectedActual = app.getDictionary("dev").entries.find(entry => entry.term === "기대 동작 / 실제 동작 (Expected / Actual)");
+assert.ok(expectedActual, "Missing expected/actual card");
 app.openCard(expectedActual);
 assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(expectedResult.id)));
 node("inspector-root").listeners.click({
@@ -1232,196 +1236,119 @@ node("inspector-root").listeners.click({
   preventDefault() {}
 });
 assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "test", activeTermId: expectedResult.id });
-assert.equal(testing.chapters[1].title, "깨질 곳 찾기");
-app.selectDictionary("ux");
-const riskQuery = "한 번 누르면 되는데, 두 번 누르거나 저장 중에 화면을 나가면 어디부터 봐야 할까?";
-const riskCard = testing.entries.find(entry => entry.term === "리스크 기반 테스트 (Risk-Based Testing)");
-assert.ok(riskCard, "Missing risk-based testing card");
-assert.equal(riskCard.chapter, 2);
-searchInput.value = riskQuery;
-searchInput.listeners.input();
-pendingSearch();
-const riskResult = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"/g)].find(([, id]) => id === riskCard.id);
-assert.ok(!results.hidden && riskResult, 'Missing situation result for "' + riskQuery + '"');
-assert.ok(results.innerHTML.includes("테스트 사전"));
-results.listeners.click({
-  target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: riskResult[1] } } : null }
-});
-assert.equal(app.state.dictionaryId, "test");
-assert.equal(app.state.activeTermId, riskCard.id);
-const riskLinks = riskCard.fields["함께 살필 상황"];
-assert.ok(riskLinks.length >= 3 && riskLinks.length <= 5);
-for (const { targetId } of riskLinks) {
-  assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
-  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(targetId)));
-}
-for (const condition of ["중복 저장", "저장 중 화면 이탈", "연결 끊김의 시점"]) {
-  assert.ok(riskCard.fields["실무 기준"].includes(condition), "Risk card is missing " + condition);
-}
-const edgeCase = app.getDictionary("dev").entries.find(entry => entry.term === "엣지 케이스 (Edge Case)");
-assert.ok(riskLinks.some(link => link.targetId === edgeCase.id));
-node("inspector-root").listeners.click({
-  target: { closest: selector => selector === "[data-linked-card]" ? { dataset: { linkedCard: edgeCase.id } } : null },
-  preventDefault() {}
-});
-assert.equal(app.state.dictionaryId, "dev");
-assert.equal(app.state.activeTermId, edgeCase.id);
-assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "dev", activeTermId: edgeCase.id });
-assert.ok(node("inspector-header").innerHTML.includes("엣지 케이스 (Edge Case)"));
-app.selectDictionary("test");
-assert.ok(app.getFilteredEntries("istqb.org").some(entry => entry.id === riskCard.id));
-assert.equal(testing.chapters[2].title, "시험 설계");
-app.selectDictionary("dev");
-const caseQuery = "저장 중 끊기는 경우와 저장됐는데 응답만 못 받은 경우를 어떻게 나눠서 확인하지?";
-const testCase = testing.entries.find(entry => entry.term === "테스트 케이스 (Test Case)");
-assert.ok(testCase, "Missing test case card");
-assert.equal(testCase.chapter, 3);
-searchInput.value = caseQuery;
-searchInput.listeners.input();
-pendingSearch();
-const caseResult = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"/g)].find(([, id]) => id === testCase.id);
-assert.ok(!results.hidden && caseResult, 'Missing situation result for "' + caseQuery + '"');
-assert.ok(results.innerHTML.includes("테스트 사전"));
-results.listeners.click({
-  target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: caseResult[1] } } : null }
-});
-assert.equal(app.state.dictionaryId, "test");
-assert.equal(app.state.activeTermId, testCase.id);
-const caseLinks = testCase.fields["함께 살필 상황"];
-assert.ok(caseLinks.length >= 3 && caseLinks.length <= 5);
-for (const { targetId } of caseLinks) {
-  assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
-  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(targetId)));
-}
-for (const part of ["시작 상태", "조작 또는 사건", "기대 결과", "판단 근거", "반영 전 끊김", "반영 뒤 응답 유실"]) {
-  assert.ok(testCase.fields["실무 기준"].includes(part), "Test case card is missing " + part);
-}
-const invariantCard = testing.entries.find(entry => entry.term === "불변 조건 (Invariant)");
-assert.ok(caseLinks.some(link => link.targetId === invariantCard.id));
-node("inspector-root").listeners.click({
-  target: { closest: selector => selector === "[data-linked-card]" ? { dataset: { linkedCard: invariantCard.id } } : null },
-  preventDefault() {}
-});
-assert.equal(app.state.dictionaryId, "test");
-assert.equal(app.state.activeTermId, invariantCard.id);
-assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "test", activeTermId: invariantCard.id });
-assert.ok(node("inspector-header").innerHTML.includes("불변 조건 (Invariant)"));
-assert.ok(app.getFilteredEntries("docs.stripe.com").some(entry => entry.id === testCase.id));
-const inconclusive = testing.entries.find(entry => entry.term === "판정 보류 (Inconclusive)");
-assert.ok(inconclusive, "Missing chapter 5 card");
-assert.equal(inconclusive.chapter, 5);
-assert.ok(testing.chapters.some(chapter => chapter.title === "판정·보고"));
-app.selectDictionary("ux");
-searchInput.value = "서버 응답을 못 받았고 화면에도 기록이 안 보여. 실패로 적어도 될까?";
-searchInput.listeners.input();
-pendingSearch();
-const inconclusiveResult = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"[^>]*>(.*?)<\/button>/g)]
-  .find(([, id]) => id === inconclusive.id);
-assert.ok(!results.hidden && inconclusiveResult, "Missing situation result for the inconclusive card");
-assert.ok(inconclusiveResult[2].includes(testing.name));
-results.listeners.click({
-  target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: inconclusive.id } } : null }
-});
-assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "test", activeTermId: inconclusive.id });
-const inconclusiveLinks = inconclusive.fields["함께 살필 상황"];
-assert.ok(inconclusiveLinks.length >= 3 && inconclusiveLinks.length <= 5);
-for (const { targetId } of inconclusiveLinks) {
-  assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
-  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(targetId)));
-}
-for (const part of ["적용 조건", "기대 결과", "아직 확인하지 못한", "사용자 영향"]) {
-  assert.ok(inconclusive.fields["실무 기준"].includes(part), "Inconclusive card is missing " + part);
-}
-assert.ok(app.getFilteredEntries("etsi.org").some(entry => entry.id === inconclusive.id));
-for (const term of ["패스/페일 기준·체크 (Pass/Fail)", "검증 내역 (Validation) / 테스트 방법"]) {
-  app.openCard(inconclusive);
-  const target = app.getDictionary("dev").entries.find(entry => entry.term === term);
-  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(target.id)));
+const escapeHtmlText = text => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const findCard = (dictionaryId, term) => {
+  const card = app.getDictionary(dictionaryId).entries.find(entry => entry.term === term);
+  assert.ok(card, "Missing " + dictionaryId + " card " + term);
+  return card;
+};
+const followLinkedCard = target => {
+  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(target.id)), "Missing link to " + target.term);
   node("inspector-root").listeners.click({
     target: { closest: selector => selector === "[data-linked-card]" ? { dataset: { linkedCard: target.id } } : null },
     preventDefault() {}
   });
-  assert.equal(app.state.dictionaryId, "dev");
-  assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "dev", activeTermId: target.id });
-  assert.ok(node("inspector-header").innerHTML.includes(escapeAmpersand(term)));
-}
-const confirmationQuery = "중복 저장을 고쳤대. 전에는 실패했던 경우가 이제 되고, 정상 저장도 계속 되는지 확인하고 싶어.";
-const confirmation = testing.entries.find(entry => entry.term === "수정 확인 테스트 (Confirmation Testing)");
-assert.ok(confirmation, "Missing confirmation testing card");
-assert.equal(confirmation.chapter, 6);
-assert.equal(testing.chapters.find(chapter => chapter.id === 6)?.title, "고친 뒤 다시 확인");
-app.selectDictionary("ux");
-searchInput.value = confirmationQuery;
-searchInput.listeners.input();
-pendingSearch();
-const confirmationButton = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"[\s\S]*?<\/button>/g)]
-  .find(([, id]) => id === confirmation.id);
-assert.ok(!results.hidden && confirmationButton, 'Missing situation result for "' + confirmationQuery + '"');
-assert.ok(confirmationButton[0].includes("테스트 사전"));
-results.listeners.click({
-  target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: confirmation.id } } : null }
-});
-assert.equal(app.state.dictionaryId, "test");
-assert.equal(app.state.activeTermId, confirmation.id);
-const confirmationLinks = confirmation.fields["함께 살필 상황"];
-assert.ok(confirmationLinks.length >= 3 && confirmationLinks.length <= 5);
-for (const { targetId } of confirmationLinks) {
-  assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
-  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(targetId)));
-}
-for (const scope of ["실행한 범위", "남은 범위"]) {
-  assert.ok(confirmation.fields["실무 기준"].includes(scope), "Confirmation card is missing " + scope);
-}
-assert.ok(app.getFilteredEntries("istqb.org").some(entry => entry.id === confirmation.id));
-const regressionTest = app.getDictionary("dev").entries.find(entry => entry.term === "회귀 테스트 (Regression Test)");
-assert.ok(confirmationLinks.some(link => link.targetId === regressionTest.id));
-node("inspector-root").listeners.click({
-  target: { closest: selector => selector === "[data-linked-card]" ? { dataset: { linkedCard: regressionTest.id } } : null },
-  preventDefault() {}
-});
-assert.equal(app.state.dictionaryId, "dev");
-assert.equal(app.state.activeTermId, regressionTest.id);
-assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "dev", activeTermId: regressionTest.id });
-assert.ok(node("inspector-header").innerHTML.includes("회귀 테스트 (Regression Test)"));
-assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(confirmation.id)));
-const testLog = testing.entries.find(entry => entry.term === "실행 기록 (Test Log)");
-assert.ok(testLog, "Missing test log card");
-assert.equal(testLog.chapter, 4);
-app.selectDictionary("ux");
-searchInput.value = "테스트 환경에서 연결을 끊었다가 다시 붙였어. 무엇을 기록해야 다른 사람도 확인하지?";
-searchInput.listeners.input();
-pendingSearch();
-assert.ok(!results.hidden && results.innerHTML.includes('data-situation-card="' + escapeAmpersand(testLog.id) + '"'), "Missing test log situation result");
-results.listeners.click({
-  target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: testLog.id } } : null }
-});
-assert.equal(app.state.dictionaryId, "test");
-assert.equal(app.state.activeTermId, testLog.id);
-assert.ok(node("inspector-header").innerHTML.includes("실행 기록 (Test Log)"));
-const testLogLinks = testLog.fields["함께 살필 상황"];
-assert.ok(testLogLinks.length >= 3 && testLogLinks.length <= 5);
-for (const { targetId } of testLogLinks) {
-  assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
-  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(targetId)));
-}
-for (const term of ["재현 절차 (Steps to Reproduce)", "검증 내역 (Validation) / 테스트 방법"]) {
-  const target = app.getDictionary("dev").entries.find(entry => entry.term === term);
-  assert.ok(testLogLinks.some(link => link.targetId === target.id), "Test log card does not link " + term);
-  app.openCard(testLog);
-  node("inspector-root").listeners.click({
-    target: { closest: selector => selector === "[data-linked-card]" ? { dataset: { linkedCard: target.id } } : null },
-    preventDefault() {}
-  });
-  assert.equal(app.state.dictionaryId, "dev");
+  assert.equal(app.state.dictionaryId, target.dictionary);
   assert.equal(app.state.activeTermId, target.id);
-  assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "dev", activeTermId: target.id });
-  assert.ok(node("inspector-header").innerHTML.includes(escapeAmpersand(term)));
-}
-for (const part of ["계획한 조건", "실제 환경", "수행한 조작", "관찰 결과", "재현하지 못", "확인하지 못"]) {
-  assert.ok(testLog.fields["실무 기준"].includes(part), "Test log card is missing " + part);
-}
+  assert.deepEqual({ ...app.readRoute() }, { dictionaryId: target.dictionary, activeTermId: target.id });
+  assert.ok(node("inspector-header").innerHTML.includes(escapeAmpersand(target.term)));
+};
+const openFromSituation = (fromDictionary, query, card) => {
+  app.selectDictionary(fromDictionary);
+  searchInput.value = query;
+  searchInput.listeners.input();
+  pendingSearch();
+  const button = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"[\s\S]*?<\/button>/g)]
+    .find(([, id]) => id === escapeAmpersand(card.id));
+  assert.ok(!results.hidden && button, 'Missing situation result for "' + query + '"');
+  assert.ok(button[0].includes(escapeAmpersand(card.term)), "Situation result does not name " + card.term);
+  assert.ok(button[0].includes("테스트 사전"), "Situation result for " + card.term + " does not name the testing dictionary");
+  results.listeners.click({
+    target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: card.id } } : null }
+  });
+  assert.equal(app.state.dictionaryId, "test");
+  assert.equal(app.state.activeTermId, card.id);
+  assert.ok(node("inspector-header").innerHTML.includes(escapeAmpersand(card.term)));
+};
+const assertRelatedRendered = card => {
+  const related = card.fields["함께 살필 상황"];
+  assert.ok(related.length >= 3 && related.length <= 5, card.term + " has " + related.length + " related cards");
+  const items = node("inspector-body").innerHTML.split("<li>");
+  for (const { targetId, reason } of related) {
+    assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
+    assert.ok(
+      items.some(item => item.includes(linkedCardAttr(targetId)) && item.includes(" · " + escapeHtmlText(reason))),
+      card.term + " does not render the reason for " + targetId
+    );
+  }
+};
+const chapterCases = [
+  { chapter: 2, title: "깨질 곳 찾기", term: "리스크 기반 테스트 (Risk-Based Testing)", from: "ux",
+    query: "한 번 누르면 되는데, 두 번 누르거나 저장 중에 화면을 나가면 어디부터 봐야 할까?",
+    practice: ["중복 저장", "저장 중 화면 이탈", "연결 끊김의 시점"],
+    host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=52",
+    links: [["dev", "엣지 케이스 (Edge Case)"]] },
+  { chapter: 3, title: "시험 설계", term: "테스트 케이스 (Test Case)", from: "dev",
+    query: "저장 중 끊기는 경우와 저장됐는데 응답만 못 받은 경우를 어떻게 나눠서 확인하지?",
+    practice: ["시작 상태", "조작 또는 사건", "기대 결과", "근거:", "반영 전 끊김", "반영 뒤 응답 유실"], avoid: ["판단 근거"],
+    host: "docs.stripe.com", href: "https://docs.stripe.com/error-low-level#network-errors",
+    links: [["test", "불변 조건 (Invariant)"]] },
+  { chapter: 4, title: "시험하기", term: "실행 기록 (Test Log)", from: "ux",
+    query: "테스트 환경에서 연결을 끊었다가 다시 붙였어. 무엇을 기록해야 다른 사람도 확인하지?",
+    practice: ["계획한 조건", "실제 환경", "수행한 조작", "관찰 결과", "실행 불가", "확인하지 못"],
+    host: "playwright.dev", href: "https://playwright.dev/docs/api/class-browsercontext#browser-context-set-offline",
+    links: [["dev", "재현 절차 (Steps to Reproduce)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]] },
+  { chapter: 5, title: "판정·보고", term: "판정 보류 (Inconclusive)", from: "ux",
+    query: "서버 응답을 못 받았고 화면에도 기록이 안 보여. 실패로 적어도 될까?",
+    practice: ["적용 조건", "기대 결과", "아직 확인하지 못한", "사용자 영향", "실행 불가", "제품의 시험 기준"],
+    host: "etsi.org", href: "https://www.etsi.org/deliver/etsi_es/201800_201899/20187301/04.16.01_60/es_20187301v041601p.pdf",
+    links: [["dev", "패스/페일 기준·체크 (Pass/Fail)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]] },
+  { chapter: 6, title: "고친 뒤 다시 확인", term: "수정 확인 테스트 (Confirmation Testing)", from: "ux",
+    query: "중복 저장을 고쳤대. 전에는 실패했던 경우가 이제 되고, 정상 저장도 계속 되는지 확인하고 싶어.",
+    practice: ["실행한 범위", "남은 범위", "Visual Studio Test 작업 v2", ".NET Core는 지원하지 않는다"],
+    host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=30",
+    links: [["dev", "회귀 테스트 (Regression Test)"]] }
+];
 app.selectDictionary("test");
-assert.ok(app.getFilteredEntries("playwright.dev").some(entry => entry.id === testLog.id));
+assert.deepEqual(
+  Array.from(testing.chapters, chapter => [chapter.id, chapter.title]),
+  [[1, "지킬 기준"], ...chapterCases.map(({ chapter, title }) => [chapter, title])]
+);
+for (const chapter of testing.chapters) {
+  app.setState({ selectedChapter: chapter.id });
+  const chapterEntries = app.getFilteredEntries();
+  assert.ok(chapterEntries.length > 0, "Chapter " + chapter.id + " has no cards");
+  assert.equal(chapterEntries.length, chapter.count);
+  assert.ok(chapterEntries.every(entry => entry.chapter === chapter.id));
+}
+app.setState({ selectedChapter: null });
+for (const { chapter, term, from, query, practice, avoid = [], host, href, links } of chapterCases) {
+  const card = findCard("test", term);
+  assert.equal(card.chapter, chapter);
+  openFromSituation(from, query, card);
+  assertRelatedRendered(card);
+  for (const part of practice) {
+    assert.ok(card.fields["실무 기준"].includes(part), term + " is missing " + part);
+  }
+  for (const word of avoid) assert.ok(!JSON.stringify(card.fields).includes(word), term + " still uses " + word);
+  assert.ok(node("inspector-body").innerHTML.includes('href="' + escapeHtmlText(href) + '"'), term + " does not show " + href);
+  assert.ok(app.getFilteredEntries(host).some(entry => entry.id === card.id), term + " is not found by " + host);
+  for (const [dictionaryId, linkedTerm] of links) {
+    const target = findCard(dictionaryId, linkedTerm);
+    assert.ok(card.fields["함께 살필 상황"].some(link => link.targetId === target.id), term + " does not link " + linkedTerm);
+    app.openCard(card);
+    followLinkedCard(target);
+  }
+}
+for (const [devTerm, testTerm] of [
+  ["재현 절차 (Steps to Reproduce)", "테스트 케이스 (Test Case)"],
+  ["재현 안 됨 (Cannot Reproduce)", "판정 보류 (Inconclusive)"],
+  ["검증 내역 (Validation) / 테스트 방법", "실행 기록 (Test Log)"],
+  ["회귀 테스트 (Regression Test)", "수정 확인 테스트 (Confirmation Testing)"]
+]) {
+  app.openCard(findCard("dev", devTerm));
+  followLinkedCard(findCard("test", testTerm));
+}
 app.openCard(research.entries.find(entry => entry.term === "식 ([sic])"));
 assert.match(node("inspector-body").innerHTML, /href="https:\/\/m\.blog\.naver\.com\/zaza_u\/222760685585"/);
 """, str(REPO_ROOT / OUTPUT_HTML_REL)],
