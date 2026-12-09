@@ -795,6 +795,13 @@
       "original_description": "애니메이션의 가속·감속 곡선: `ease-out`(등장 시 자연스럽게 감속), `ease-in`(퇴장 시 가속), `ease-in-out`(이동)."
     },
     {
+      "id": "ch08-10-duration-motion-token",
+      "chapter": 8,
+      "domain_id": "layout-visual-motion-ds",
+      "term": "Duration & Motion Token (지속 시간 · 모션 토큰)",
+      "original_description": "움직임이 시작해서 끝날 때까지 걸리는 시간(지속 시간)과, 그 시간과 이징 값을 `짧게`·`보통`·`길게` 같은 이름으로 묶어 화면 전체에서 같은 값을 쓰게 하는 모션 토큰."
+    },
+    {
       "id": "ch08-03-spring-physics",
       "chapter": 8,
       "domain_id": "layout-visual-motion-ds",
@@ -807,6 +814,20 @@
       "domain_id": "layout-visual-motion-ds",
       "term": "Choreography & Stagger",
       "original_description": "여러 요소가 동시에 움직일 때 시차를 두고(`Stagger`, 예: 30~50ms 간격) 질서 있게 등장시키는 연출."
+    },
+    {
+      "id": "ch08-11-view-transition",
+      "chapter": 8,
+      "domain_id": "layout-visual-motion-ds",
+      "term": "View Transition (화면 전환)",
+      "original_description": "화면의 한 상태에서 다음 상태로 바뀔 때 브라우저가 이전 화면과 새 화면을 스냅숏으로 찍어 그 사이를 애니메이션으로 잇는 기능(View Transition API). 같은 문서 안에서는 `document.startViewTransition()`으로, 같은 출처의 다른 페이지로 이동할 때는 양쪽 CSS의 `@view-transition { navigation: auto; }`로 켠다."
+    },
+    {
+      "id": "ch08-12-scroll-driven-animation",
+      "chapter": 8,
+      "domain_id": "layout-visual-motion-ds",
+      "term": "Scroll-driven Animation (스크롤 연동 애니메이션)",
+      "original_description": "시간 대신 스크롤 위치를 진행 기준(타임라인)으로 삼아 재생되는 CSS 애니메이션. 스크롤 컨테이너가 얼마나 스크롤됐는지를 따르는 스크롤 진행 타임라인(`scroll()`)과, 한 요소가 스크롤 영역에 들어와 나가기까지를 따르는 뷰 진행 타임라인(`view()`)이 있고, `animation-timeline`과 `animation-range`로 연결한다."
     },
     {
       "id": "ch08-05-affordance-signifier",

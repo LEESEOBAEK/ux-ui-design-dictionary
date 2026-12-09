@@ -382,6 +382,40 @@
       "proposed_description": "전정기관 민감성·어지럼증을 겪는 사용자를 위해 OS 모션 축소 설정을 CSS `@media (prefers-reduced-motion: reduce)`로 감지해 비필수 애니메이션(패럴랙스·확대·큰 이동 등)을 제거하거나 단순 페이드로 대체하는 접근성 대응."
     },
     {
+      "id": "ch08-10-duration-motion-token",
+      "status": "Verified",
+      "sources": [
+        "https://www.nngroup.com/articles/animation-duration/",
+        "https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md",
+        "https://developer.apple.com/design/human-interface-guidelines/motion"
+      ],
+      "notes": "대부분의 UI 애니메이션을 100~500ms로 잡고 단순 피드백 약 100ms, 큰 화면 변화 200~300ms, 나타날 때를 사라질 때보다 조금 길게 하라는 기준이 NN/g 글과, 지속 시간 16단계(50~1000ms)와 이징 7종을 테마 토큰으로 두고 면적·거리가 클수록 길게 하라는 설명이 Material Components for Android Motion 문서와, 피드백 애니메이션을 짧고 정확하게 하고 기다리게 하지 말라는 권고가 Apple HIG Motion과 일치한다."
+    },
+    {
+      "id": "ch08-11-view-transition",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/view-transition-name",
+        "https://developer.chrome.com/docs/web-platform/view-transitions/same-document",
+        "https://developer.chrome.com/docs/web-platform/view-transitions/cross-document",
+        "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html"
+      ],
+      "notes": "같은 문서 전환은 document.startViewTransition(), 같은 출처 문서 간 전환은 양쪽의 @view-transition { navigation: auto; }로 켜고 기본 애니메이션이 크로스페이드라는 설명이 MDN View Transition API와, 이름이 요소마다 고유해야 한다는 규칙이 MDN view-transition-name과, Chrome 111·126 지원과 동작 줄이기 예시가 Chrome for Developers 글과 일치한다."
+    },
+    {
+      "id": "ch08-12-scroll-driven-animation",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations/Timelines",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/animation-timeline",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-range",
+        "https://developer.chrome.com/docs/css-ui/scroll-driven-animations",
+        "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html"
+      ],
+      "notes": "스크롤 진행 타임라인과 뷰 진행 타임라인의 정의, animation 단축 속성 뒤에 animation-timeline을 적는 규칙, prefers-reduced-motion에서 animation-timeline: none으로 끄는 예가 MDN Timelines 가이드와, 메인 스레드 밖에서 돌 수 있다는 설명과 Chrome 115 지원이 Chrome for Developers 글과 일치한다."
+    },
+    {
       "id": "ch09-01-design-system",
       "status": "Verified",
       "sources": [

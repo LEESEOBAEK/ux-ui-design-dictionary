@@ -1811,6 +1811,7 @@ Apple HIG [레이아웃](https://developer.apple.com/design/human-interface-guid
 #### 헷갈리는 말
 - Z-index / Stacking Context | 겹친 요소의 앞뒤 순서와 그 순서가 갇히는 범위 | 스크롤할 때 요소가 어디에 붙어 있을지 정할 땐 Sticky / Fixed Positioning, 붙은 요소가 다른 레이어의 앞에 올지 뒤에 올지 정할 땐 Z-index / Stacking Context를 쓴다.
 - Overflow / Scroll Container (넘침 · 스크롤 컨테이너) | 넘친 내용을 자르거나 스크롤시키는 상자 | 요소가 어디에 달라붙을지 정할 땐 Sticky / Fixed Positioning, 넘친 내용을 어느 상자에서 자르거나 스크롤시킬지 정할 땐 Overflow / Scroll Container를 쓴다.
+- Scroll-driven Animation (스크롤 연동 애니메이션) | 스크롤 위치를 진행 기준으로 삼는 애니메이션 | 스크롤 중 한 자리에 붙여 둘 땐 Sticky / Fixed Positioning, 스크롤 위치에 따라 모양이나 위치를 바꿀 땐 Scroll-driven Animation을 쓴다.
 
 #### 함께 살필 상황
 - Z-index / Stacking Context | 고정한 요소는 새 쌓임 맥락을 만들므로 모달·드롭다운과의 앞뒤 순서를 정한다.
@@ -1853,6 +1854,7 @@ MDN [`position`](https://developer.mozilla.org/en-US/docs/Web/CSS/position)(2026
 - Sticky / Fixed Positioning | 머리글이 안 붙으면 가장 가까운 스크롤 컨테이너가 어느 상자인지부터 확인한다.
 - Z-index / Stacking Context | 넘침을 잘라 낸 상자 안의 드롭다운이나 툴팁이 상자 경계에서 잘려 보이는지 함께 본다.
 - Truncation & Ellipsis (`...`) | 긴 글을 스크롤시킬지, 말줄임으로 자를지 정한다.
+- Scroll-driven Animation (스크롤 연동 애니메이션) | 스크롤 타임라인은 가장 가까운 스크롤 컨테이너를 따르므로, 효과가 엉뚱한 상자를 따르면 overflow 값부터 본다.
 - 개발 사전 > 레이아웃 깨짐 (Layout Breakage) | 가로 스크롤이나 잘림을 버그로 고칠 때 넘친 요소와 재현 폭을 함께 기록한다.
 
 #### 실무 기준
@@ -2230,6 +2232,45 @@ Material Design 3 컬러 역할 체계에서 배경 면(`Surface` / `Surface Con
   - 결과: 전환 끝에서 속도가 갑자기 끊겨 보인다.
 - 좋은 지시 (구성 예문): 패널이 들어올 때 처음은 빠르고 끝은 부드럽게 멈추는 이징을 적용해줘.
 
+#### 헷갈리는 말
+- Duration & Motion Token (지속 시간 · 모션 토큰) | 움직임이 얼마나 오래 걸리는지와 그 값을 묶은 토큰 | 그 시간 안에서 어떻게 빨라지고 느려질지 정할 땐 Easing / Timing Function, 얼마나 오래 움직일지 정할 땐 Duration & Motion Token을 쓴다.
+
+### Duration & Motion Token (지속 시간 · 모션 토큰)
+#### 정의
+움직임이 시작해서 끝날 때까지 걸리는 시간(지속 시간)과, 그 시간과 이징 값을 `짧게`·`보통`·`길게` 같은 이름으로 묶어 화면 전체에서 같은 값을 쓰게 하는 모션 토큰.
+
+#### 중요도
+핵심
+
+#### 상황 문장
+- 애니메이션을 얼마나 길게 해야 할지 모르겠어
+- 메뉴가 열리는 애니메이션이 느려서 답답해
+- 화면마다 전환 속도가 제각각이라 어수선해
+
+#### 별칭
+- 애니메이션 시간
+- motion duration
+- 모션 토큰
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 애니메이션을 전부 1초로 천천히 부드럽게 해줘.
+  - 결과: 자주 누르는 토글과 메뉴까지 1초씩 기다려야 해 앱 전체가 느리게 느껴진다.
+- 부족한 지시 (구성 예문): 애니메이션을 좀 빠르게 해줘.
+  - 결과: 컴포넌트마다 다른 숫자로 줄여 화면마다 속도가 또 달라진다.
+- 좋은 지시 (구성 예문): 지속 시간을 짧게(100ms)·보통(250ms)·길게(400ms) 토큰으로 정하고 이징도 함께 묶어줘. 토글 같은 작은 피드백은 짧게, 모달처럼 화면이 크게 바뀌는 전환은 보통, 화면을 가로지르는 이동만 길게 쓰고, 닫힐 때는 열릴 때보다 조금 짧게 해줘.
+
+#### 헷갈리는 말
+- Easing / Timing Function | 움직이는 동안 속도가 어떻게 바뀌는지 정하는 곡선 | 얼마나 오래 움직일지 정할 땐 Duration & Motion Token, 그 시간 안에서 어떻게 빨라지고 느려질지 정할 땐 Easing / Timing Function을 쓴다.
+
+#### 함께 살필 상황
+- Easing / Timing Function | 같은 길이라도 곡선에 따라 느리게도 빠르게도 느껴지므로 토큰에 이징을 함께 묶는다.
+- Design Token (디자인 토큰) | 지속 시간과 이징을 색·간격 토큰과 같은 방식으로 이름 붙여 관리한다.
+- Micro-interaction (마이크로 인터랙션) | 자주 반복되는 작은 피드백일수록 짧은 토큰을 쓴다.
+- Reduced Motion (`prefers-reduced-motion`) | 동작 줄이기 설정에서는 큰 이동의 길이를 줄이거나 페이드로 바꾼다.
+
+#### 실무 기준
+NN/g [Executing UX Animations: Duration and Motion Characteristics](https://www.nngroup.com/articles/animation-duration/)(Page Laubheimer, 2020년 2월 9일)는 대부분의 UI 애니메이션 길이를 100~500ms 안에서 잡고, 어색하지 않은 범위에서 가장 짧은 시간을 찾으라고 권한다. 애니메이션은 짧은 경우보다 긴 경우가 훨씬 흔하다고 적는다. 체크박스나 토글 같은 단순 피드백은 약 100ms, 모달이 들어오는 것처럼 화면이 크게 바뀌면 200~300ms가 알맞을 수 있고, 400ms는 큰 화면을 가로지르는 큰 이동에만 쓰는 매우 느린 값이며, 500ms부터는 사용자가 늘어진다고 느끼기 시작한다고 설명한다. 사례로 팝업 창이 나타날 때 300ms, 사라질 때 200~250ms를 들어 들어오는 움직임을 나가는 움직임보다 조금 길게 잡으라고 하고, 자주 보는 애니메이션일수록 짧고 은은하게 하라고 한다. Material Components for Android [Motion 문서](https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md)(2023년 1월 23일 갱신, 라이브러리 1.6.0 이상)는 Material 3 지속 시간을 `motionDurationShort1`(50ms)부터 `motionDurationExtraLong4`(1000ms)까지 16개 테마 속성으로, 이징을 기본 곡선 `motionEasingStandardInterpolator`(`cubic-bezier(0.2, 0, 0, 1)`), 화면에 들어올 때 쓰는 `...Decelerate`, 나갈 때 쓰는 `...Accelerate` 등 7개 속성으로 둔다. 같은 문서는 움직이는 면적과 거리가 클수록 지속 시간을 늘리라고 적는다. Apple HIG [Motion](https://developer.apple.com/design/human-interface-guidelines/motion)(2025년 9월 9일 변경 기록 기준)은 숫자를 정하지 않는 대신 피드백 애니메이션을 짧고 정확하게 하고, 자주 일어나는 UI 조작에는 움직임을 되도록 넣지 말며, 애니메이션이 끝날 때까지 사람을 기다리게 하지 말라고 권한다.
+
 ### Spring Physics (스프링 물리)
 #### 정의
 고정 시간(`ms`) 대신 탄성(stiffness)·감쇠(damping)로 자연스럽고 인터럽트 가능한 움직임을 만드는 모션 방식.
@@ -2259,6 +2300,81 @@ Material Design 3 컬러 역할 체계에서 배경 면(`Surface` / `Surface Con
 - 나쁜 지시 (구성 예문): 카드마다 1초씩 기다렸다가 나타나게 해줘.
   - 결과: 뒤쪽 카드일수록 읽기 전에 오래 기다려야 한다.
 - 좋은 지시 (구성 예문): 첫 화면 카드만 짧은 간격으로 순차 표시하고 마지막 카드까지 기다리는 전체 시간을 제한해줘.
+
+#### 헷갈리는 말
+- View Transition (화면 전환) | 화면의 이전 상태와 다음 상태를 한 움직임으로 잇는 전환 | 화면 상태 사이를 이을 땐 View Transition, 여러 요소가 등장하는 순서와 간격을 정할 땐 Choreography & Stagger를 쓴다.
+
+### View Transition (화면 전환)
+#### 정의
+화면의 한 상태에서 다음 상태로 바뀔 때 브라우저가 이전 화면과 새 화면을 스냅숏으로 찍어 그 사이를 애니메이션으로 잇는 기능(View Transition API). 같은 문서 안에서는 `document.startViewTransition()`으로, 같은 출처의 다른 페이지로 이동할 때는 양쪽 CSS의 `@view-transition { navigation: auto; }`로 켠다.
+
+#### 중요도
+알면 좋음
+
+#### 상황 문장
+- 화면을 넘길 때 요소가 끊기지 않고 이어졌으면 좋겠어
+- 목록에서 누른 사진이 상세 화면의 큰 사진으로 커지듯 넘어가게 하고 싶어
+- 페이지를 옮길 때마다 화면이 하얗게 번쩍하고 바뀌어
+
+#### 별칭
+- 뷰 트랜지션
+- 페이지 전환 애니메이션
+- 공유 요소 전환
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 페이지를 이동할 때마다 화면 전체가 옆으로 날아가게 해줘.
+  - 결과: 모든 이동마다 큰 움직임이 생기고, 동작 줄이기를 켠 사용자도 같은 움직임을 겪는다.
+- 좋은 지시 (구성 예문): 목록 썸네일과 상세 화면의 대표 이미지에 같은 view-transition-name을 붙여 그 이미지만 이어지게 하고 나머지는 기본 크로스페이드로 둬. prefers-reduced-motion: reduce일 때는 이동을 빼고 짧은 페이드만 남기고, 지원하지 않는 브라우저에서는 전환 없이 바로 바뀌게 해줘.
+
+#### 헷갈리는 말
+- Choreography & Stagger | 여러 요소가 시차를 두고 차례로 움직이는 연출 | 여러 요소가 등장하는 순서와 간격을 정할 땐 Choreography & Stagger, 화면의 이전 상태와 다음 상태를 한 움직임으로 이을 땐 View Transition을 쓴다.
+- Scroll-driven Animation (스크롤 연동 애니메이션) | 스크롤 위치를 따라 앞뒤로 진행하는 애니메이션 | 화면 상태가 바뀔 때 한 번 재생할 땐 View Transition, 스크롤하는 만큼 진행할 땐 Scroll-driven Animation을 쓴다.
+
+#### 함께 살필 상황
+- Reduced Motion (`prefers-reduced-motion`) | 동작 줄이기 설정에서는 전환의 큰 이동을 끄고 짧은 페이드만 남긴다.
+- INP (Interaction to Next Paint) | 전환을 시작하는 DOM 갱신 동안 페이지가 멈추므로, 누른 뒤 다음 화면이 그려지기까지의 지연을 함께 잰다.
+- Jank / Frame Drop | 큰 이미지를 이어 붙이는 전환이 프레임을 놓쳐 끊겨 보이지 않는지 확인한다.
+- Duration & Motion Token (지속 시간 · 모션 토큰) | 전환 길이를 다른 애니메이션과 같은 토큰으로 맞춘다.
+- Choreography & Stagger | 전환 안에서 여러 요소가 함께 움직일 때 순서와 간격을 정한다.
+
+#### 실무 기준
+MDN [View Transition API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API)(2026년 9월 28일 수정본 기준)는 이 API가 단일 페이지 앱(SPA)의 DOM 상태 사이 전환과 다중 페이지 앱(MPA)의 문서 사이 이동을 애니메이션으로 잇는다고 설명한다. 같은 문서 전환은 DOM을 바꾸는 함수를 `document.startViewTransition()`에 넘겨 시작한다. 문서 간 전환은 따로 호출하지 않고 이동을 시작하면 일어나며, 현재 문서와 목적지 문서가 같은 출처여야 하고 양쪽 CSS에 `@view-transition { navigation: auto; }`가 있어야 한다. 기본 애니메이션은 이전 스냅숏의 불투명도가 1에서 0으로, 새 스냅숏이 0에서 1로 바뀌는 크로스페이드다. 이전 화면 스냅숏은 정지 이미지라 전환 중에는 조작할 수 없다. MDN [`view-transition-name`](https://developer.mozilla.org/en-US/docs/Web/CSS/view-transition-name)(2026년 11월 10일 수정본, 2025년 10월부터 Baseline)은 이름을 붙인 요소를 페이지의 나머지와 따로 애니메이션하게 하고, 이 이름은 전환에 참여하는 요소마다 고유해야 하며 같은 이름이 둘이면 전환을 건너뛴다고 적는다. Chrome for Developers [Same-document view transitions](https://developer.chrome.com/docs/web-platform/view-transitions/same-document)(2024년 9월 25일 갱신)는 Chrome 111부터 같은 문서 전환을 지원하고, 콜백의 프로미스가 끝날 때까지 페이지가 멈춰 있으니 이 지연을 최소로 하라고 한다. 같은 글은 동작 줄이기 선호에서 `::view-transition-group(*)`·`::view-transition-old(*)`·`::view-transition-new(*)`의 애니메이션을 끄는 예를 들면서도, 동작 줄이기가 움직임을 전혀 원하지 않는다는 뜻은 아니므로 더 은은한 애니메이션을 고려하라고 한다. [Cross-document view transitions](https://developer.chrome.com/docs/web-platform/view-transitions/cross-document)는 Chrome 126부터 문서 간 전환을 지원하고, Chrome에서는 이동이 4초를 넘으면 전환을 건너뛴다고 적는다. W3C [Understanding SC 2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)(WCAG 2.2, AAA, 2025년 9월 16일 갱신)은 `prefers-reduced-motion`을 따르는 페이지 전환을 충족 사례로 든다.
+
+### Scroll-driven Animation (스크롤 연동 애니메이션)
+#### 정의
+시간 대신 스크롤 위치를 진행 기준(타임라인)으로 삼아 재생되는 CSS 애니메이션. 스크롤 컨테이너가 얼마나 스크롤됐는지를 따르는 스크롤 진행 타임라인(`scroll()`)과, 한 요소가 스크롤 영역에 들어와 나가기까지를 따르는 뷰 진행 타임라인(`view()`)이 있고, `animation-timeline`과 `animation-range`로 연결한다.
+
+#### 중요도
+알면 좋음
+
+#### 상황 문장
+- 스크롤하면 따라 움직이는 효과를 넣고 싶어
+- 글을 얼마나 읽었는지 화면 위에 진행 막대로 보여주고 싶어
+- 스크롤할 때 배경이 따라 움직이는 효과 때문에 화면이 버벅거려
+
+#### 별칭
+- 스크롤 애니메이션
+- scroll timeline
+- view timeline
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): scroll 이벤트마다 요소 위치를 계산해서 top 값을 바꿔줘.
+  - 결과: 메인 스레드에서 매번 배치를 다시 계산해 효과가 스크롤보다 늦게 따라오고 끊겨 보인다.
+- 좋은 지시 (구성 예문): 읽기 진행 막대는 animation-timeline: scroll(root)로 transform: scaleX만 바꿔줘. animation 단축 속성 뒤에 animation-timeline을 적고, prefers-reduced-motion: reduce일 때는 장식용 패럴랙스에 animation-timeline: none을 줘서 꺼줘.
+
+#### 헷갈리는 말
+- Sticky / Fixed Positioning | 스크롤해도 특정 위치에 붙거나 고정되는 배치 | 요소를 스크롤 중 한 자리에 붙여 둘 땐 Sticky / Fixed Positioning, 스크롤 위치에 따라 요소의 모양이나 위치를 바꿀 땐 Scroll-driven Animation을 쓴다.
+- View Transition (화면 전환) | 화면 상태가 바뀔 때 이전 화면과 새 화면을 잇는 전환 | 스크롤하는 만큼 진행할 땐 Scroll-driven Animation, 화면 상태가 바뀔 때 한 번 재생할 땐 View Transition을 쓴다.
+
+#### 함께 살필 상황
+- Overflow / Scroll Container (넘침 · 스크롤 컨테이너) | 타임라인은 가장 가까운 스크롤 컨테이너를 따르므로, 효과가 움직이지 않으면 어느 상자가 스크롤되는지 먼저 본다.
+- Jank / Frame Drop | scroll 이벤트로 위치를 계산하던 효과를 옮긴 뒤 프레임이 끊기지 않는지 확인한다.
+- INP (Interaction to Next Paint) | 스크롤 이벤트 처리기가 메인 스레드를 붙잡아 클릭 반응이 늦어지지 않는지 함께 본다.
+- Reduced Motion (`prefers-reduced-motion`) | 스크롤에 덧붙인 장식 움직임은 동작 줄이기 설정에서 끈다.
+- Sticky / Fixed Positioning | 붙어 있는 머리글에 스크롤 효과를 더할 때 붙는 기준 상자를 함께 확인한다.
+
+#### 실무 기준
+MDN [Scroll-driven animation timelines](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations/Timelines)(2026년 10월 7일 수정본 기준)는 스크롤 진행 타임라인이 스크롤 가능한 요소(스크롤러)의 스크롤에 따라 진행하고, 뷰 진행 타임라인은 주제 요소가 가장 가까운 조상 스크롤러 안에서 차지하는 상대 위치를 따른다고 설명한다. 스크롤이 없으면 스크롤 타임라인도 없다. `animation` 단축 속성은 `animation-timeline`을 `auto`로 되돌리므로 `animation-timeline`은 그 뒤에 적는다. 지속 시간은 결과에 영향을 주지 않지만 Firefox는 0이 아닌 `animation-duration`을 요구해 흔히 `1ms`를 준다. 같은 문서는 모든 애니메이션처럼 사용자의 `prefers-reduced-motion` 선호를 반영하라고 하고, `@media (prefers-reduced-motion: reduce)` 안에서 `animation-timeline: none`으로 선택적 애니메이션을 타임라인에서 떼어 내는 예를 든다. JavaScript로 만든 같은 효과는 메인 스레드에서 `scroll` 이벤트 리스너와 `IntersectionObserver`를 써야 해 메인 스레드를 막을 위험이 있다고도 비교한다. MDN [`animation-timeline`](https://developer.mozilla.org/en-US/docs/Web/CSS/animation-timeline)(2026년 9월 16일 수정본)과 [`animation-range`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-range)는 2026년 10월부터 Baseline(새로 사용 가능)이다. Chrome for Developers [Scroll-driven animations](https://developer.chrome.com/docs/css-ui/scroll-driven-animations)(2023년 5월 5일)는 Chrome 115부터 이 API를 지원하고, 메인 스레드에서 도는 애니메이션은 끊김을 겪지만 스크롤 연동 애니메이션은 메인 스레드 밖에서 돌 수 있다고 설명한다. 사례로 그 글의 데모는 합성 애니메이션을 쓰려고 `width` 대신 `transform`을 애니메이션한다. W3C [Understanding SC 2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)(WCAG 2.2, AAA)는 새 내용을 화면으로 옮기는 스크롤 자체는 필수지만, 세로 스크롤에 맞춰 장식 요소가 가로로 드나드는 패럴랙스 같은 비필수 움직임은 끌 수 있어야 한다고 설명한다.
 
 ### Affordance & Signifier
 #### 정의
@@ -2951,6 +3067,10 @@ George Miller(1956)가 제시한 단기 기억 용량 `7±2`개 개념과, 정�
   - 결과: 긴 작업 때문에 다음 화면 갱신까지 반응이 늦어진다.
 - 좋은 지시 (구성 예문): 느린 필터 조작을 기록하고 긴 계산을 분할해 첫 피드백을 빨리 보여줘. INP를 전후 비교해줘.
 
+#### 함께 살필 상황
+- View Transition (화면 전환) | 전환을 시작하는 DOM 갱신 동안 페이지가 멈추므로, 화면 전환을 넣은 조작의 지연을 따로 잰다.
+- Scroll-driven Animation (스크롤 연동 애니메이션) | scroll 이벤트 처리기를 CSS 스크롤 타임라인으로 옮겨 메인 스레드를 비우면 입력 반응이 빨라지는지 본다.
+
 ### CLS (Cumulative Layout Shift)
 #### 정의
 이미지·광고·웹폰트가 뒤늦게 로드되면서 화면 요소가 갑자기 밀리는 누적 이동량 (`0.1` 이하 권장).
@@ -3033,6 +3153,10 @@ George Miller(1956)가 제시한 단기 기억 용량 `7±2`개 개념과, 정�
 - 나쁜 지시 (구성 예문): 움직일 때마다 위치와 크기를 모두 계산해 다시 배치해줘.
   - 결과: 한 프레임에서 작업을 다 못 끝내 드래그가 끊겨 보인다.
 - 좋은 지시 (구성 예문): 드래그 중 이동은 transform으로 표시하고 프레임 기록에서 메인 스레드를 막는 작업을 찾아 줄여줘.
+
+#### 함께 살필 상황
+- View Transition (화면 전환) | 큰 요소를 이어 붙이는 화면 전환이 프레임을 놓치지 않는지 확인한다.
+- Scroll-driven Animation (스크롤 연동 애니메이션) | 스크롤 효과를 scroll 이벤트 대신 스크롤 타임라인과 transform으로 옮겨 끊김을 줄인다.
 
 ---
 

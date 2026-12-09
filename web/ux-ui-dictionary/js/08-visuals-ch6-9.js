@@ -621,7 +621,7 @@
   });
 
   /* ========================================================================
-     CHAPTER 8: Motion & Micro-interaction (9 bespoke SVG diagrams)
+     CHAPTER 8: Motion & Micro-interaction (12 bespoke SVG diagrams)
      ======================================================================== */
 
   /* 8.1 Micro-interaction */
@@ -768,6 +768,66 @@
         '<rect x="166" y="34" width="22" height="30" rx="4" fill="var(--cat-accent)" opacity="0.6"/>' +
         '<rect x="184" y="34" width="22" height="30" rx="4" fill="var(--cat-accent)"/>' +
         '<text x="177" y="96" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">Cross-Fade</text>'
+    );
+  });
+
+  /* 8.10 Duration & Motion Token — short / medium / long bars mapped to named tokens */
+  V.registerCardVisual("ch08-10-duration-motion-token", function () {
+    function row(y, w, label, ms, opacity) {
+      return (
+        '<text x="22" y="' + (y + 11) + '" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface-muted)">' + label + "</text>" +
+        '<rect x="72" y="' + y + '" width="' + w + '" height="14" rx="4" fill="var(--cat-accent)" opacity="' + opacity + '"/>' +
+        '<text x="' + (78 + w) + '" y="' + (y + 11) + '" font-family="var(--font-mono)" font-size="8.5" fill="var(--cat-accent)">' + ms + "</text>"
+      );
+    }
+    return svgWrap(
+      "Duration & Motion Token: 짧게 100ms, 보통 250ms, 길게 400ms를 이름 붙인 토큰으로 관리",
+      '<rect x="12" y="12" width="216" height="72" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        row(20, 30, "short", "100ms", 0.9) +
+        row(40, 75, "medium", "250ms", 0.65) +
+        row(60, 120, "long", "400ms", 0.4) +
+        '<text x="120" y="100" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">작은 피드백일수록 짧게</text>'
+    );
+  });
+
+  /* 8.11 View Transition — old snapshot cross-fades to new, one named element carries over */
+  V.registerCardVisual("ch08-11-view-transition", function () {
+    return svgWrap(
+      "View Transition: 이전 화면의 썸네일이 같은 이름의 새 화면 대표 이미지로 이어지고 나머지는 크로스페이드",
+      '<rect x="14" y="14" width="86" height="70" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" opacity="0.7"/>' +
+        '<rect x="22" y="24" width="24" height="18" rx="3" fill="var(--cat-accent)"/>' +
+        '<rect x="50" y="27" width="40" height="4" rx="2" fill="var(--on-surface-muted)" opacity="0.5"/>' +
+        '<rect x="22" y="50" width="68" height="4" rx="2" fill="var(--on-surface-muted)" opacity="0.4"/>' +
+        '<rect x="22" y="60" width="68" height="4" rx="2" fill="var(--on-surface-muted)" opacity="0.4"/>' +
+        '<text x="57" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">old</text>' +
+        '<rect x="140" y="14" width="86" height="70" rx="6" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<rect x="148" y="22" width="70" height="34" rx="3" fill="var(--cat-accent)"/>' +
+        '<rect x="148" y="62" width="70" height="4" rx="2" fill="var(--on-surface-muted)" opacity="0.5"/>' +
+        '<rect x="148" y="72" width="50" height="4" rx="2" fill="var(--on-surface-muted)" opacity="0.5"/>' +
+        '<text x="183" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">new</text>' +
+        '<path d="M46 33 C88 30, 112 32, 146 38" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-dasharray="3 2"/>' +
+        '<path d="M141 38l6 0-3-5" fill="none" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="120" y="108" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--on-surface-muted)">view-transition-name: hero</text>'
+    );
+  });
+
+  /* 8.12 Scroll-driven Animation — progress bar follows the scroll position, not time */
+  V.registerCardVisual("ch08-12-scroll-driven-animation", function () {
+    return svgWrap(
+      "Scroll-driven Animation: 스크롤한 만큼 위쪽 진행 막대가 차오름",
+      '<rect x="60" y="12" width="120" height="80" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<rect x="60" y="12" width="120" height="5" rx="2" fill="var(--cat-accent-soft)"/>' +
+        '<rect x="60" y="12" width="72" height="5" rx="2" fill="var(--cat-accent)"/>' +
+        '<rect x="70" y="26" width="90" height="4" rx="2" fill="var(--on-surface-muted)" opacity="0.4"/>' +
+        '<rect x="70" y="36" width="90" height="4" rx="2" fill="var(--on-surface-muted)" opacity="0.4"/>' +
+        '<rect x="70" y="46" width="70" height="4" rx="2" fill="var(--on-surface-muted)" opacity="0.4"/>' +
+        '<rect x="70" y="58" width="90" height="4" rx="2" fill="var(--on-surface-muted)" opacity="0.4"/>' +
+        '<rect x="70" y="68" width="80" height="4" rx="2" fill="var(--on-surface-muted)" opacity="0.4"/>' +
+        '<rect x="170" y="22" width="4" height="64" rx="2" fill="var(--border)"/>' +
+        '<rect x="170" y="54" width="4" height="18" rx="2" fill="var(--cat-accent)"/>' +
+        '<text x="22" y="40" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">60%</text>' +
+        '<text x="190" y="66" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">scroll</text>' +
+        '<text x="120" y="106" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">animation-timeline: scroll()</text>'
     );
   });
 

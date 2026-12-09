@@ -1513,6 +1513,7 @@ for (const [devTerm, testTerm] of [
 // UX dictionary: one row per enriched card, across chapters. A new card or chapter adds a row.
 // `linkedFrom` lists [dictionary, term] cards whose 함께 살필 상황 must open this card.
 const devSymptomLinks = [["dev", "레이아웃 깨짐 (Layout Breakage)"], ["dev", "반응형 깨짐 (Responsive Breakage)"]];
+const perfLinks = [["ux", "INP (Interaction to Next Paint)"], ["ux", "Jank / Frame Drop"]];
 const uxChapterCases = [
   { chapter: 6, term: "Flexbox vs Grid (플렉스박스 vs 그리드)", from: "dev",
     query: "버튼을 가로로 늘어놓을지 격자로 놓을지 모르겠어",
@@ -1595,7 +1596,21 @@ const uxChapterCases = [
     symptom: "휴대폰에서 가로 스크롤바가 생겨",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/overflow",
     host: "developer.mozilla.org", diagram: true,
-    linkedFrom: devSymptomLinks }
+    linkedFrom: devSymptomLinks },
+  { chapter: 8, term: "Duration & Motion Token (지속 시간 · 모션 토큰)", from: "dev",
+    query: "애니메이션을 얼마나 길게 해야 할지 모르겠어",
+    href: "https://www.nngroup.com/articles/animation-duration/",
+    host: "nngroup.com", diagram: true },
+  { chapter: 8, term: "View Transition (화면 전환)", from: "research",
+    query: "화면을 넘길 때 요소가 끊기지 않고 이어졌으면 좋겠어",
+    href: "https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API",
+    host: "developer.chrome.com", diagram: true,
+    linkedFrom: perfLinks },
+  { chapter: 8, term: "Scroll-driven Animation (스크롤 연동 애니메이션)", from: "test",
+    query: "스크롤하면 따라 움직이는 효과를 넣고 싶어",
+    href: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations/Timelines",
+    host: "developer.mozilla.org", diagram: true,
+    linkedFrom: [...perfLinks, ["ux", "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
@@ -1619,6 +1634,20 @@ const uxChapterOrder = {
     "Masonry Grid (메이슨리 그리드)",
     "Aspect Ratio (종횡비)",
     "Z-index / Stacking Context"
+  ],
+  8: [
+    "Micro-interaction (마이크로 인터랙션)",
+    "Easing / Timing Function",
+    "Duration & Motion Token (지속 시간 · 모션 토큰)",
+    "Spring Physics (스프링 물리)",
+    "Choreography & Stagger",
+    "View Transition (화면 전환)",
+    "Scroll-driven Animation (스크롤 연동 애니메이션)",
+    "Affordance & Signifier",
+    "Gesture (제스처)",
+    "Haptic Feedback (햅틱 피드백)",
+    "Debounce / Throttle",
+    "Reduced Motion (`prefers-reduced-motion`)"
   ]
 };
 for (const [chapter, terms] of Object.entries(uxChapterOrder)) {
