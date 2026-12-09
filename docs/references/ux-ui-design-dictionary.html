@@ -175,6 +175,11 @@ html {
 scroll-behavior: smooth;
 scrollbar-gutter: stable;
 }
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+transition: none !important;
+}
 body {
 margin: 0;
 font-family: var(--font-sans);
@@ -411,7 +416,14 @@ opacity: 0.45;
 .cmdk-trigger {
 padding: 0 var(--space-3);
 gap: var(--space-2);
+color: var(--on-surface);
+}
+.cmdk-trigger svg {
 color: var(--on-surface-muted);
+transition: color var(--transition-fast);
+}
+.cmdk-trigger:hover svg {
+color: var(--on-surface);
 }
 .cmdk-trigger kbd {
 padding: 1px 6px;
@@ -14100,10 +14112,18 @@ this.applyTheme(this.state.theme);
 },
 applyTheme: function (theme) {
 var root = document.documentElement;
+if (root && root.classList) {
+root.classList.add("theme-switching");
+}
 if (theme === "light" || theme === "dark") {
 root.setAttribute("data-theme", theme);
 } else {
 root.removeAttribute("data-theme");
+}
+/* Force synchronous style flush so all buttons/surfaces switch in one atomic frame */
+if (root && root.classList) {
+void root.offsetHeight;
+root.classList.remove("theme-switching");
 }
 },
 subscribe: function (listener) {
