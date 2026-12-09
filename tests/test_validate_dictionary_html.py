@@ -1273,9 +1273,26 @@ assert.equal(app.state.activeTermId, "research-question");
     def test_developer_dictionary_has_1_to_1_svg_visuals(self) -> None:
         dev_md = (REPO_ROOT / "docs/references/developer-dictionary.md").read_text(encoding="utf-8")
         terms = re.findall(r"^### (.+)$", dev_md, re.M)
-        visuals_js = (REPO_ROOT / WEB_ROOT_REL / "js/06c-developer-visuals.js").read_text(encoding="utf-8")
-        # Card calls only: the local register(term, …), not the shared kit.register(dictionaryId, …) inside it.
-        registered = set(re.findall(r'(?<![.\w])register\("([^"]+)"', visuals_js))
+        # Run the diagram kit and developer diagrams for real and record what they register.
+        result = subprocess.run(
+            ["node", "-e", r"""
+const fs = require("node:fs");
+const vm = require("node:vm");
+const registered = {};
+const context = vm.createContext({
+  window: { UXDictVisuals: { registerCardVisual(id, render) { registered[id] = render(); } } }
+});
+for (const file of process.argv.slice(1)) vm.runInContext(fs.readFileSync(file, "utf8"), context);
+const ids = Object.keys(registered).filter(id => id.startsWith("dev:"));
+const notSvg = ids.filter(id => !registered[id].startsWith("<svg"));
+process.stdout.write(JSON.stringify({ terms: ids.map(id => id.slice(4)), notSvg }));
+""", *(str(REPO_ROOT / WEB_ROOT_REL / "js" / name) for name in ("06a-diagram-kit.js", "06c-developer-visuals.js"))],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["notSvg"], [], msg=f"Developer visuals that do not render an SVG: {report['notSvg']}")
+        registered = set(report["terms"])
         missing = [t for t in terms if t not in registered]
         extra = [r for r in registered if r not in set(terms)]
         self.assertEqual(missing, [], msg=f"Missing developer SVG visuals: {missing}")

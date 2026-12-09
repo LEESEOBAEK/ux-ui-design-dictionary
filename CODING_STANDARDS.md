@@ -11,6 +11,12 @@ Review-time judgement calls for this multi-context repository (`/` dictionary ap
 
 - Match the active context's `GLOSSARY.md` (`GLOSSARY-MAP.md`) in all user-facing copy, tooltips, badges, and headings. Avoid `_Avoid_` synonyms.
 
+## Dictionary app (`web/ux-ui-dictionary/`)
+
+- **One diagram kit**: Card diagrams in every dictionary draw with the helpers in `js/06a-diagram-kit.js` (`visuals.diagramKit`). A per-dictionary visuals file holds only its `register(...)` calls; a new drawing helper goes into the kit.
+- **One answer for which visual a card gets**: Whether a card shows a static card diagram or UX chapter art is decided by `window.UXDictVisuals.usesStaticVisual(entry)`. Rendering code that needs that answer calls the predicate rather than comparing `entry.dictionary` inline. (Features that exist in only one dictionary, such as the developer workflow filters, compare the id directly.)
+- **Test behaviour, not source shape**: Tests that check what the JS registers or renders run it in `node:vm` (see the developer 1:1 visuals test). Reading a JS file as text and matching a regex breaks when the code is refactored without changing behaviour.
+
 ## Showcase shell (`showcase/src/`)
 
 - **Pure state over DOM-coupled mutations**: Keep state transitions, filtering, URL construction, and badge branching in `showcase/src/state.ts` so `npm run test` covers them directly. Leave DOM binding and rendering in `showcase/src/main.ts`.

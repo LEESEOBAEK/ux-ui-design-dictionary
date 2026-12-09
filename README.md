@@ -106,6 +106,9 @@ python scripts/validate_dictionary_html.py --mode all
 
 # 3. 단위 테스트 실행
 python -m unittest discover -s tests -q
+
+# 1~3을 순서대로 한 번에 (CI와 같은 명령)
+python scripts/check.py
 ```
 
 ---
@@ -155,7 +158,7 @@ python -m unittest discover -s tests -q
 3. **시각 도식 / 인터랙티브 랩 추가 (선택)**: `web/ux-ui-dictionary/js/`와 `styles/`에 카드 도식 또는 라이브 랩을 등록합니다.
    - 외부 네트워크 요청(`https://` 스크립트·스타일·폰트·이미지) 금지
    - `transition: all` 및 `vh`/`dvh` 금지, 3단계 `prefers-reduced-motion` 및 시맨틱 컬러 토큰 준수
-4. **로컬 검증 후 PR 제출**: 위의 빌드·검증·테스트 명령 3종을 모두 통과한 뒤 Pull Request를 열어 주세요. `main` 병합 시 GitHub Actions가 자동으로 GitHub Pages에 배포합니다.
+4. **로컬 검증 후 PR 제출**: `python scripts/check.py`(빌드·검증·테스트)를 통과한 뒤 Pull Request를 열어 주세요. `main` 병합 시 GitHub Actions가 자동으로 GitHub Pages에 배포합니다.
 
 </details>
 

@@ -357,9 +357,10 @@
       /* Body sections: Stage Column (Interactive Lab / Visual) + Info Column (Definition / Diff / Stages / Sources) */
       var hasDevDemo = entry.dictionary === "dev" &&
         window.UXDictVisuals && window.UXDictVisuals.hasLiveDemo(entry.id);
-      var hasVisual = entry.dictionary === "ux" || hasDevDemo ||
+      var showsChapterArt = Boolean(window.UXDictVisuals) && !window.UXDictVisuals.usesStaticVisual(entry);
+      var hasVisual = showsChapterArt || hasDevDemo ||
         (window.UXDictVisuals && window.UXDictVisuals.hasCardVisual(entry.id));
-      var visualLabel = (entry.dictionary === "ux" || hasDevDemo) ? "시각 도해 및 라이브 프리뷰" : "카드 도식";
+      var visualLabel = (showsChapterArt || hasDevDemo) ? "시각 도해 및 라이브 프리뷰" : "카드 도식";
       var stageColHtml = hasVisual ?
         '<div class="inspector-stage-col">' +
         '<section class="inspector-visual-section" data-inspector-visual aria-label="' + visualLabel + '">' +

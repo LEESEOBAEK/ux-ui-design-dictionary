@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues and specs are tracked as local markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.
+Issues and specs are tracked as local markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`. Start any multi-step implementation by writing its issue file (request quote, completion criteria, checklist) so an interrupted run can resume from it.
 
 ### Triage labels
 
@@ -15,4 +15,4 @@ Multi-context layout (`GLOSSARY-MAP.md` at repo root: `/` dictionary app and `sh
 ### Verification & standards
 
 - Coding standards (review judgement calls): `CODING_STANDARDS.md`.
-- Dictionary checks: see `CONTRIBUTING.md`. Showcase checks: `cd showcase && npm run build` (entry validation, typecheck, state tests, Vite build; entry protocol in `showcase/docs/adr/`).
+- Dictionary checks: `python scripts/check.py` (build → contract → tests; tests read the built HTML). Details in `CONTRIBUTING.md`. Showcase checks: `cd showcase && npm run build` (entry validation, typecheck, state tests, Vite build; entry protocol in `showcase/docs/adr/`).

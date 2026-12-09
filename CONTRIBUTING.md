@@ -109,15 +109,11 @@ DB에서 롤백은 트랜잭션 취소를 뜻한다.
 빌드에는 Python 3이 필요합니다. 아래의 전체 검사와 단위 테스트를 실행하려면 Node.js도 설치합니다. 별도 패키지 설치는 필요하지 않습니다.
 
 ```bash
-# 1. 단일 오프라인 HTML 빌드
-python scripts/build_dictionary_html.py
-
-# 2. 전체 계약 검증 (외부 요청 0건, 번들 크기, 접근성, 모션, 랩 게이트)
-python scripts/validate_dictionary_html.py --mode all
-
-# 3. 단위 테스트 실행
-python -m unittest discover -s tests -q
+# 빌드 → 전체 계약 검증 → 단위 테스트를 순서대로 실행 (CI와 같은 명령)
+python scripts/check.py
 ```
+
+통합 테스트는 빌드된 HTML을 읽습니다. 테스트만 따로 돌리면 이전 빌드를 검사하게 되니, 위 명령으로 빌드부터 실행합니다. 단계별로 돌릴 때는 `scripts/build_dictionary_html.py`, `scripts/validate_dictionary_html.py --mode all`, `python -m unittest discover -s tests -q` 순서를 지킵니다.
 
 ## 기여 절차
 
@@ -126,5 +122,5 @@ python -m unittest discover -s tests -q
    - **카드 추가·보정**: `docs/references/ux-ui-design-dictionary.md`(위 카드 원본 형식) 및 `data/audit/manifest.json`, 해당 `data/audit/domain-*.json`
    - **앱 UI / 랩 / 도식 개선**: `web/ux-ui-dictionary/template.html`, `styles/`, `js/`
    - **문서·스크린샷 자산**: `README.md`, `docs/assets/` (앱 HTML 내부와 분리 관리)
-3. 위의 빌드·검증·테스트 3종 명령을 모두 실행해 통과를 확인합니다.
+3. `python scripts/check.py`를 실행해 통과를 확인합니다.
 4. Pull Request 템플릿에 맞춰 PR을 제출해 주세요. `main`에 병합되면 GitHub Actions(`pages.yml`)가 자동으로 검증 및 GitHub Pages 배포를 수행합니다.
