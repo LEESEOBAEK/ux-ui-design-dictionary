@@ -18910,6 +18910,84 @@ return out;
 function sourceMark(kind, x, y) {
 return label(x == null ? 140 : x, y == null ? 136 : y, "예시 · " + kind, "research-diagram-source");
 }
+/* Developer composite diagrams: each returns a draw callback for register(). */
+function flow(a, b, c, foot, cStyle) {
+return function () {
+return node(12, 42, 74, a) + arrow(88, 56, 101) +
+node(103, 42, 74, b) + arrow(179, 56, 192) +
+node(194, 42, 74, c, cStyle || "dev-accent") +
+(foot ? label(140, 108, foot) : "");
+};
+}
+function split(top, left, right, lStyle, rStyle) {
+return function () {
+return node(68, 17, 144, top) +
+path("M140 45v20H74v16 M140 65h66v16") +
+node(18, 81, 112, left, lStyle) +
+node(150, 81, 112, right, rStyle || "dev-accent");
+};
+}
+function group(title, a, b, outTitle, c, d) {
+return function () {
+return box(16, 16, 134, 110, "dev-accent") +
+label(83, 36, title) +
+node(28, 48, 110, a) +
+node(28, 84, 110, b) +
+label(212, 36, outTitle) +
+node(164, 48, 98, c) +
+node(164, 84, 98, d);
+};
+}
+function checklist(title, items, out, outStyle) {
+return function () {
+var ys = items.length === 2 ? [66, 96] : [58, 81, 104];
+var outCls = outStyle || "dev-accent";
+var body = box(20, 18, 134, 106) + label(87, 38, title);
+for (var i = 0; i < items.length; i++) {
+var y = ys[i];
+body += path("M34 " + (y - 4) + "l4 4 7-8", "dev-accent") + label(98, y, items[i]);
+}
+return body + arrow(158, 71, 180, outCls) + node(184, 57, 78, out, outCls);
+};
+}
+function pair(lTitle, lSub, rTitle, rSub, lStyle, rStyle, foot) {
+return function () {
+return box(18, 22, 112, 78, lStyle) +
+label(74, 50, lTitle) + label(74, 76, lSub) +
+box(150, 22, 112, 78, rStyle || "dev-accent") +
+label(206, 50, rTitle) + label(206, 76, rSub) +
+(foot ? label(140, 122, foot) : "");
+};
+}
+function gate(left, mid, right, downLabel, midStyle) {
+return function () {
+var cls = midStyle || "dev-accent";
+return node(14, 43, 68, left) + arrow(85, 57, 102) +
+'<path class="dev-diagram-box ' + cls + '" d="M140 25l30 32-30 32-30-32z"/>' +
+label(140, 61, mid) +
+arrow(174, 57, 192, cls) +
+node(196, 43, 70, right) +
+path("M140 89v16m-4-5 4 5 4-5") +
+label(140, 123, downLabel);
+};
+}
+function stack(title, rows, foot) {
+return function () {
+var body = label(140, 22, title);
+for (var i = 0; i < rows.length; i++) {
+var y = 32 + i * 28;
+body += box(38, y, 204, 22, rows[i][1]) + label(140, y + 15, rows[i][0]);
+}
+return body + (foot ? label(140, 128, foot) : "");
+};
+}
+function tri(center, a, b, c) {
+return function () {
+return node(84, 16, 112, center, "dev-accent") +
+path("M140 44v20 M48 64h184 M48 64v18 M140 64v18 M232 64v18") +
+node(10, 82, 76, a) + node(102, 82, 76, b) + node(194, 82, 76, c);
+};
+}
 /* UX chapter diagrams (07–09) style with inline attributes and theme variables instead of classes. */
 /* Grey 4px text placeholder line; fill defaults to the muted text color. */
 function placeholderLine(x, y, width, opacity, fill) {
@@ -18939,6 +19017,120 @@ return '<text x="' + labelX + '" y="' + (y + 11) +
 '<text x="' + (barX + 6 + width) + '" y="' + (y + 11) +
 '" font-family="var(--font-mono)" font-size="8.5" fill="var(--cat-accent)">' + value + "</text>";
 }
+function escapeAttr(str) {
+return String(str == null ? "" : str)
+.replace(/&/g, "&amp;")
+.replace(/</g, "&lt;")
+.replace(/>/g, "&gt;")
+.replace(/"/g, "&quot;");
+}
+/* 240×112 UX chapter diagram frame; the aria-label is attribute-escaped. */
+function uxSvg(ariaLabel, body) {
+return (
+'<svg viewBox="0 0 240 112" width="240" height="112" role="img" aria-label="' +
+escapeAttr(ariaLabel) +
+'" xmlns="http://www.w3.org/2000/svg">' +
+body +
+"</svg>"
+);
+}
+/* Centered muted caption on the bottom line of a UX chapter diagram. */
+function uxCaption(text) {
+return (
+'<text x="120" y="103" text-anchor="middle" font-family="var(--font-mono)" ' +
+'font-size="9" font-weight="600" fill="var(--on-surface-muted)">' +
+text +
+"</text>"
+);
+}
+/* Chapter 2 navigation-frame diagram with one region (gnb, lnb, snb, fnb) highlighted. */
+function navFrame(highlight, label) {
+var gnbOn = highlight === "gnb";
+var lnbOn = highlight === "lnb";
+var snbOn = highlight === "snb";
+var fnbOn = highlight === "fnb";
+var gnbFill = gnbOn ? "var(--cat-accent)" : "var(--surface-container)";
+var snbFill = snbOn ? "var(--cat-accent-soft)" : "var(--surface-container)";
+var fnbFill = fnbOn ? "var(--cat-accent)" : "var(--surface-container)";
+var gnbDetail = gnbOn
+? '<circle cx="44" cy="31" r="3" fill="var(--cat-on-accent)"/>' +
+'<rect x="54" y="28.5" width="22" height="5" rx="2.5" fill="var(--cat-on-accent)"/>' +
+'<rect x="82" y="28.5" width="20" height="5" rx="2.5" fill="var(--cat-on-accent)" opacity="0.55"/>' +
+'<rect x="108" y="28.5" width="20" height="5" rx="2.5" fill="var(--cat-on-accent)" opacity="0.55"/>' +
+'<rect x="158" y="28" width="16" height="6" rx="3" fill="var(--cat-on-accent)" opacity="0.85"/>'
+: '<circle cx="44" cy="31" r="2.5" fill="var(--on-surface-muted)" opacity="0.55"/>' +
+'<rect x="54" y="29" width="18" height="4" rx="2" fill="var(--border)"/>' +
+'<rect x="78" y="29" width="18" height="4" rx="2" fill="var(--border-subtle)"/>';
+var midDetail = lnbOn
+? '<rect x="36" y="40" width="144" height="13" rx="3.5" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+'<rect x="40" y="43" width="32" height="7" rx="3" fill="var(--cat-accent)"/>' +
+'<rect x="78" y="44.5" width="24" height="4" rx="2" fill="var(--cat-accent)" opacity="0.45"/>' +
+'<rect x="108" y="44.5" width="24" height="4" rx="2" fill="var(--cat-accent)" opacity="0.45"/>' +
+'<rect x="36" y="56" width="144" height="22" rx="4" fill="var(--surface-container)" stroke="var(--border-subtle)" stroke-width="1"/>'
+: '<rect x="36" y="41" width="40" height="37" rx="4" fill="' +
+snbFill +
+'" stroke="' +
+(snbOn ? "var(--cat-accent)" : "var(--border-subtle)") +
+'" stroke-width="' +
+(snbOn ? "1.5" : "1") +
+'"/>' +
+(snbOn
+? '<rect x="39" y="45" width="3" height="8" rx="1.5" fill="var(--cat-accent)"/>' +
+'<rect x="45" y="45" width="27" height="8" rx="2.5" fill="var(--cat-accent)"/>' +
+'<rect x="45" y="57" width="22" height="5" rx="2" fill="var(--cat-accent)" opacity="0.45"/>' +
+'<rect x="45" y="66" width="25" height="5" rx="2" fill="var(--cat-accent)" opacity="0.35"/>'
+: '<rect x="42" y="47" width="24" height="4" rx="2" fill="var(--border)"/>' +
+'<rect x="42" y="56" width="20" height="4" rx="2" fill="var(--border-subtle)"/>' +
+'<rect x="42" y="65" width="22" height="4" rx="2" fill="var(--border-subtle)"/>') +
+'<rect x="81" y="41" width="99" height="37" rx="4" fill="var(--surface-container)" stroke="var(--border-subtle)" stroke-width="1"/>';
+var fnbDetail = fnbOn
+? '<rect x="44" y="85.5" width="24" height="4" rx="2" fill="var(--cat-on-accent)"/>' +
+'<rect x="76" y="85.5" width="20" height="4" rx="2" fill="var(--cat-on-accent)" opacity="0.7"/>' +
+'<rect x="104" y="85.5" width="20" height="4" rx="2" fill="var(--cat-on-accent)" opacity="0.7"/>' +
+'<circle cx="164" cy="87.5" r="2.5" fill="var(--cat-on-accent)" opacity="0.85"/>' +
+'<circle cx="172" cy="87.5" r="2.5" fill="var(--cat-on-accent)" opacity="0.55"/>'
+: '<rect x="44" y="86" width="22" height="3.5" rx="1.5" fill="var(--border-subtle)"/>' +
+'<rect x="150" y="86" width="22" height="3.5" rx="1.5" fill="var(--border-subtle)"/>';
+return uxSvg(
+label + " 위치 도식",
+'<rect x="32" y="23" width="152" height="72" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+'<rect x="32" y="23" width="152" height="15" rx="6" fill="' +
+gnbFill +
+'" stroke="var(--border-subtle)" stroke-width="1"/>' +
+gnbDetail +
+midDetail +
+'<rect x="32" y="81" width="152" height="14" rx="5" fill="' +
+fnbFill +
+'" stroke="var(--border-subtle)" stroke-width="1"/>' +
+fnbDetail +
+'<text x="108" y="108" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-accent)">' +
+label +
+"</text>"
+);
+}
+/* Chapter 6 accent block (16px tall). */
+function accentBlock(x, y, w) {
+return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="16" rx="3" fill="var(--cat-accent)" opacity="0.32" stroke="var(--cat-accent)" stroke-width="1"/>';
+}
+/* Chapter 6 row of `count` equal grid tracks. */
+function gridTracks(x, y, count, w) {
+var out = "";
+for (var i = 0; i < count; i += 1) {
+out += '<rect x="' + (x + i * (w + 4)) + '" y="' + y + '" width="' + w + '" height="34" rx="3" fill="var(--cat-accent)" opacity="0.3" stroke="var(--cat-accent)" stroke-width="1"/>';
+}
+return out;
+}
+/* Chapter 6 phone frame with an address bar and a first-screen section of the given height. */
+function viewportPhone(x, label, sectionHeight, fits) {
+return (
+'<rect x="' + x + '" y="8" width="64" height="84" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+'<rect x="' + (x + 4) + '" y="12" width="56" height="12" rx="3" fill="var(--on-surface-muted)" opacity="0.3"/>' +
+'<text x="' + (x + 32) + '" y="21" text-anchor="middle" font-family="var(--font-mono)" font-size="7.5" fill="var(--on-surface-muted)">주소창</text>' +
+'<rect x="' + (x + 4) + '" y="26" width="56" height="' + sectionHeight + '" rx="3" fill="var(--cat-accent)" opacity="0.18" stroke="var(--cat-accent)" stroke-width="1" stroke-dasharray="3 2"/>' +
+'<rect x="' + (x + 12) + '" y="' + (26 + sectionHeight - 14) + '" width="40" height="10" rx="5" fill="var(--cat-accent)" opacity="' + (fits ? "0.85" : "0.35") + '"/>' +
+'<text x="' + (x + 32) + '" y="' + (fits ? 104 : 108) + '" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">' + label + "</text>"
+);
+}
 /* Registers a 280×142 diagram for the card "<dictionaryId>:<term>". */
 function register(dictionaryId, term, description, draw, svgClass) {
 visuals.registerCardVisual(dictionaryId + ":" + term, function () {
@@ -18964,7 +19156,21 @@ register: register,
 placeholderLine: placeholderLine,
 listRow: listRow,
 gripHandle: gripHandle,
-labeledBar: labeledBar
+labeledBar: labeledBar,
+flow: flow,
+split: split,
+group: group,
+checklist: checklist,
+pair: pair,
+gate: gate,
+stack: stack,
+tri: tri,
+uxSvg: uxSvg,
+uxCaption: uxCaption,
+navFrame: navFrame,
+accentBlock: accentBlock,
+gridTracks: gridTracks,
+viewportPhone: viewportPhone
 };
 })();
 /* 06b-lab-toolkit.js — Shared Zero-Dependency UXDictLab Engine (ADR-0001) */
@@ -19617,6 +19823,14 @@ var box = kit.box;
 var node = kit.node;
 var arrow = kit.arrow;
 var dot = kit.dot;
+var flow = kit.flow;
+var split = kit.split;
+var group = kit.group;
+var checklist = kit.checklist;
+var pair = kit.pair;
+var gate = kit.gate;
+var stack = kit.stack;
+var tri = kit.tri;
 function register(term, description, draw) {
 kit.register("dev", term, description, draw);
 }
@@ -19699,102 +19913,25 @@ label(217, 39, "후속 작업") +
 node(174, 48, 88, "회원가입") +
 node(174, 84, 88, "비밀번호 재설정");
 });
-function flow(a, b, c, foot, cStyle) {
-return function () {
-return node(12, 42, 74, a) + arrow(88, 56, 101) +
-node(103, 42, 74, b) + arrow(179, 56, 192) +
-node(194, 42, 74, c, cStyle || "dev-accent") +
-(foot ? label(140, 108, foot) : "");
-};
-}
-function split(top, left, right, lStyle, rStyle) {
-return function () {
-return node(68, 17, 144, top) +
-path("M140 45v20H74v16 M140 65h66v16") +
-node(18, 81, 112, left, lStyle) +
-node(150, 81, 112, right, rStyle || "dev-accent");
-};
-}
-function group(title, a, b, outTitle, c, d) {
-return function () {
-return box(16, 16, 134, 110, "dev-accent") +
-label(83, 36, title) +
-node(28, 48, 110, a) +
-node(28, 84, 110, b) +
-label(212, 36, outTitle) +
-node(164, 48, 98, c) +
-node(164, 84, 98, d);
-};
-}
-function check(title, items, out, outStyle) {
-return function () {
-var ys = items.length === 2 ? [66, 96] : [58, 81, 104];
-var outCls = outStyle || "dev-accent";
-var body = box(20, 18, 134, 106) + label(87, 38, title);
-for (var i = 0; i < items.length; i++) {
-var y = ys[i];
-body += path("M34 " + (y - 4) + "l4 4 7-8", "dev-accent") + label(98, y, items[i]);
-}
-return body + arrow(158, 71, 180, outCls) + node(184, 57, 78, out, outCls);
-};
-}
-function pair(lTitle, lSub, rTitle, rSub, lStyle, rStyle, foot) {
-return function () {
-return box(18, 22, 112, 78, lStyle) +
-label(74, 50, lTitle) + label(74, 76, lSub) +
-box(150, 22, 112, 78, rStyle || "dev-accent") +
-label(206, 50, rTitle) + label(206, 76, rSub) +
-(foot ? label(140, 122, foot) : "");
-};
-}
-function gate(left, mid, right, downLabel, midStyle) {
-return function () {
-var cls = midStyle || "dev-accent";
-return node(14, 43, 68, left) + arrow(85, 57, 102) +
-'<path class="dev-diagram-box ' + cls + '" d="M140 25l30 32-30 32-30-32z"/>' +
-label(140, 61, mid) +
-arrow(174, 57, 192, cls) +
-node(196, 43, 70, right) +
-path("M140 89v16m-4-5 4 5 4-5") +
-label(140, 123, downLabel);
-};
-}
-function stack(title, rows, foot) {
-return function () {
-var body = label(140, 22, title);
-for (var i = 0; i < rows.length; i++) {
-var y = 32 + i * 28;
-body += box(38, y, 204, 22, rows[i][1]) + label(140, y + 15, rows[i][0]);
-}
-return body + (foot ? label(140, 128, foot) : "");
-};
-}
-function tri(center, a, b, c) {
-return function () {
-return node(84, 16, 112, center, "dev-accent") +
-path("M140 44v20 M48 64h184 M48 64v18 M140 64v18 M232 64v18") +
-node(10, 82, 76, a) + node(102, 82, 76, b) + node(194, 82, 76, c);
-};
-}
 register("유저 스토리 (User Story)", "누가, 무엇을, 왜 순서로 사용자 목표를 적는다.", flow("누가", "무엇을", "왜 (목적)", "사용자 관점 한 문장"));
-register("이슈 템플릿 (Issue Template) / 이슈 폼", "필수 칸을 미리 정해 빠짐없는 이슈를 작성한다.", check("이슈 양식", ["환경 정보", "재현 절차", "기대·실제"], "이슈 생성"));
+register("이슈 템플릿 (Issue Template) / 이슈 폼", "필수 칸을 미리 정해 빠짐없는 이슈를 작성한다.", checklist("이슈 양식", ["환경 정보", "재현 절차", "기대·실제"], "이슈 생성"));
 register("에픽 (Epic)", "큰 기능을 독립 배포 가능한 스토리 단위로 쪼갠다.", tri("에픽 (큰 기능)", "스토리 1", "스토리 2", "스토리 3"));
-register("PR 템플릿 (PR Template)", "변경 이유, 검증 내역, 관련 이슈를 채워 PR을 연다.", check("PR 양식", ["변경 이유", "검증 내역", "관련 이슈"], "리뷰 요청"));
-register("디자인 독 (Design Doc) / 테크 스펙", "코딩 전 목표, 설계, 대안을 문서로 합의한다.", check("설계 문서", ["목표·비목표", "제안 설계", "검토 대안"], "구현 합의"));
+register("PR 템플릿 (PR Template)", "변경 이유, 검증 내역, 관련 이슈를 채워 PR을 연다.", checklist("PR 양식", ["변경 이유", "검증 내역", "관련 이슈"], "리뷰 요청"));
+register("디자인 독 (Design Doc) / 테크 스펙", "코딩 전 목표, 설계, 대안을 문서로 합의한다.", checklist("설계 문서", ["목표·비목표", "제안 설계", "검토 대안"], "구현 합의"));
 register("ADR (Architecture Decision Record)", "맥락과 대안을 바탕으로 결정과 결과를 기록한다.", flow("맥락·사실", "결정", "결과·대가", "저장소에 영구 기록"));
 register("RFC (Request for Comments) / RFD", "변경 초안을 공개해 팀 의견을 모은 뒤 결정한다.", flow("초안 공개", "의견 수렴", "합의·결정", "전사 영향 변경"));
 register("비기능 요구사항 (Non-functional Requirements)", "기능 외에 성능, 보안, 가용성 기준을 함께 잡는다.", tri("품질 기준", "p95 500ms", "가용성 99.9%", "보안·복구"));
-register("CLAUDE.md / AGENTS.md", "세션 시작 시 에이전트가 프로젝트 규칙 파일을 읽는다.", check("지침 파일", ["테스트 명령", "금지 경로", "완료 조건"], "세션 적용"));
+register("CLAUDE.md / AGENTS.md", "세션 시작 시 에이전트가 프로젝트 규칙 파일을 읽는다.", checklist("지침 파일", ["테스트 명령", "금지 경로", "완료 조건"], "세션 적용"));
 register("글롭 (Globs)", "경로 패턴으로 규칙이 적용될 파일만 골라낸다.", group("apps/web/**", "Button.tsx", "Modal.tsx", "제외 경로", "api/server.py", "docs/guide.md"));
 register("MCP (Model Context Protocol)", "에이전트가 허용된 권한으로 외부 도구에 연결한다.", flow("에이전트", "MCP 권한", "외부 도구", "읽기 전용 등 범위 제한"));
-register("작업 지시서 (Work Order)", "목표, 범위, 제약, 검증을 묶어 정확히 실행한다.", check("작업 지시서", ["목표·범위", "유지 제약", "검증 명령"], "실행 완료"));
+register("작업 지시서 (Work Order)", "목표, 범위, 제약, 검증을 묶어 정확히 실행한다.", checklist("작업 지시서", ["목표·범위", "유지 제약", "검증 명령"], "실행 완료"));
 register("트랜잭션 (Transaction)", "여러 DB 작업을 하나로 묶어 실패 시 전부 되돌린다.", gate("재고·결제", "전부 성공?", "커밋", "하나라도 실패 시 롤백"));
 register("오프라인 입력·동기화 (Offline Entry & Sync)", "오프라인 저장 후 재연결 시 전송하고 중복을 합친다.", flow("기기 저장", "재연결 전송", "중복 병합", "네트워크 단절 대비"));
 register("시크릿 (.env / Secret)", "코드와 예시 파일만 저장소에 올리고 실제 시크릿은 로컬에 분리한다.", group("Git 저장소", "코드·설정", ".env.example", "제외 (로컬)", ".env 시크릿", "실제 API 키"));
 register("인증·인가 (Authentication / Authorization)", "요청이 들어오면 신원 인증과 접근 권한 인가를 차례로 검사한다.", flow("요청 진입", "1. 인증", "2. 인가", "로그인 확인과 권한 검사를 둘 다 거친다"));
 register("HTTP 상태 코드 (HTTP Status Code)", "응답 성격에 따라 2xx 성공, 4xx 요청 오류, 5xx 서버 오류로 구분한다.", tri("HTTP 상태 코드", "2xx 성공", "4xx 요청오류", "5xx 서버오류"));
 register("멱등성 (Idempotency)", "같은 요청 키가 여러 번 들어와도 한 번만 반영하고 동일 결과를 반환한다.", flow("동일 요청", "키 대조", "1회만 반영", "중복 클릭·재시도에도 결과 동일"));
-register("API 계약 (API Contract)", "경로, 필드 타입, 에러 형식을 클라이언트와 서버가 미리 합의한다.", check("API 계약", ["경로·메서드", "필드·타입", "에러 형식"], "양측 합의"));
+register("API 계약 (API Contract)", "경로, 필드 타입, 에러 형식을 클라이언트와 서버가 미리 합의한다.", checklist("API 계약", ["경로·메서드", "필드·타입", "에러 형식"], "양측 합의"));
 register("기대 동작 / 실제 동작 (Expected / Actual)", "정상 기준과 실제 오류를 나란히 비교한다.", pair("기대 동작", "결제 완료 이동", "실제 동작", "500 팝업 발생", "dev-accent", "dev-alert", "원인 추적의 출발점"));
 register("재현 안 됨 (Cannot Reproduce)", "재현 실패 시 환경과 계정 조건을 추가로 수집한다.", gate("버그 보고", "재현됨?", "원인 수정", "환경·계정·로그 요청", "dev-alert"));
 register("간헐적 (Intermittent)", "열 번 중 한 번꼴로 타이밍·부하 조건에서만 터진다.", flow("요청 반복", "경합·지연", "간헐 오류", "동시성·타임아웃 점검", "dev-alert"));
@@ -19826,10 +19963,10 @@ register("오버엔지니어링 / YAGNI", "쓰지 않을 추상화 대신 지금
 register("트레이드오프 (Trade-off)", "얻는 품질과 감수하는 비용을 나란히 비교한다.", pair("얻는 것", "독립 배포", "감수할 대가", "분산 트랜잭션", "dev-accent", "dev-alert", "장단점 함께 기록"));
 register("인덱스 (Index)", "전체 행을 훑는 풀스캔 대신 인덱스로 대상 행을 바로 찾는다.", pair("인덱스 없음", "전체 행 스캔", "인덱스 적용", "대상 행 바로 탐색", "dev-alert", "dev-accent", "쓰기 비용과 트레이드오프"));
 register("커넥션 풀 (Connection Pool)", "미리 연 DB 연결을 풀에서 빌려 쓰고 완료 후 즉시 반납한다.", flow("요청 유입", "풀에서 대여", "완료 후 반납", "점유가 길어지면 풀 고갈 발생"));
-register("DoD (Definition of Done) / 던던 (DONE-done)", "코드, 테스트, 문서까지 팀 공통 기준을 모두 채운다.", check("DoD 체크리스트", ["코드 구현", "테스트 통과", "문서 갱신"], "DONE-done"));
+register("DoD (Definition of Done) / 던던 (DONE-done)", "코드, 테스트, 문서까지 팀 공통 기준을 모두 채운다.", checklist("DoD 체크리스트", ["코드 구현", "테스트 통과", "문서 갱신"], "DONE-done"));
 register("패스/페일 기준·체크 (Pass/Fail)", "측정 가능한 수치 기준으로 통과와 실패를 가른다.", gate("테스트 실행", "p95<=500?", "PASS", "FAIL (원인 보고)"));
-register("검증 내역 (Validation) / 테스트 방법", "실행 절차, 명령어, 관찰 결과를 함께 남긴다.", check("검증 내역", ["실행 절차", "테스트 명령", "관찰 결과"], "리뷰 신뢰"));
-register("셀프 리뷰 (Self Review)", "리뷰 요청 전 작성자가 먼저 diff를 점검한다.", check("셀프 리뷰", ["디버그 제거", "범위 밖 확인", "오타 점검"], "리뷰 요청"));
+register("검증 내역 (Validation) / 테스트 방법", "실행 절차, 명령어, 관찰 결과를 함께 남긴다.", checklist("검증 내역", ["실행 절차", "테스트 명령", "관찰 결과"], "리뷰 신뢰"));
+register("셀프 리뷰 (Self Review)", "리뷰 요청 전 작성자가 먼저 diff를 점검한다.", checklist("셀프 리뷰", ["디버그 제거", "범위 밖 확인", "오타 점검"], "리뷰 요청"));
 register("디프 (Diff)", "수정 전후 차이를 줄 단위로 비교해 변경을 확인한다.", pair("변경 전 (-)", "이전 로직", "변경 후 (+)", "수정 로직", "dev-alert", "dev-accent", "이유는 메시지에 기록"));
 register("어프루브 / 리퀘스트 체인지 (Approve / Request changes)", "블로킹 결함 유무로 승인과 변경 요청을 나눈다.", split("PR 리뷰 결정", "Request changes", "Approve", "dev-alert", "dev-accent"));
 register("LGTM (Looks Good To Me)", "반영과 테스트 통과를 확인하고 머지 승인한다.", flow("반영 확인", "테스트 통과", "LGTM 승인", "명확한 머지 신호"));
@@ -19837,8 +19974,8 @@ register("코드 헬스 (Code Health)", "완벽하지 않아도 전체 코드가
 register("러버 스탬핑 (Rubber Stamping)", "대충 승인하지 않고 핵심 위험 지점을 확인한다.", pair("러버 스탬핑", "읽지 않고 승인", "실질 리뷰", "경계·테스트 확인", "dev-alert", "dev-accent", "결함 유입 차단"));
 register("정상 확인 (관찰 모드)", "복구 직후 일정 시간 지표와 큐 적체를 지켜본다.", flow("롤백·복구", "15분 관찰", "장애 종료", "2차 장애 예방"));
 register("스톱 훅 (Stop Hook)", "에이전트 종료 직전 자동으로 테스트를 강제한다.", gate("작업 종료", "테스트 통과?", "완료 허용", "실패 시 완료 차단"));
-register("구조화된 출력 (Structured Output)", "결과를 고정된 필드와 타입 스키마로 받는다.", check("JSON 스키마", ["status", "changes", "errors"], "자동 파싱"));
-register("콘솔 에러 (Console Error)", "개발자 도구에서 콘솔 에러와 네트워크 실패가 0건인지 확인한다.", check("DevTools 확인", ["콘솔 에러 0건", "네트워크 정상", "주요 동작 OK"], "확인 통과"));
+register("구조화된 출력 (Structured Output)", "결과를 고정된 필드와 타입 스키마로 받는다.", checklist("JSON 스키마", ["status", "changes", "errors"], "자동 파싱"));
+register("콘솔 에러 (Console Error)", "개발자 도구에서 콘솔 에러와 네트워크 실패가 0건인지 확인한다.", checklist("DevTools 확인", ["콘솔 에러 0건", "네트워크 정상", "주요 동작 OK"], "확인 통과"));
 register("리렌더링 (Re-rendering)", "상태 변경마다 전체 화면을 다시 계산해 입력이 버벅인다.", flow("상태 변경", "전체 재계산", "입력 버벅임", "변경 영역만 좁혀 다시 그린다", "dev-alert"));
 register("PR / MR (Pull Request / Merge Request)", "작업 브랜치를 리뷰와 검증을 거쳐 대상 브랜치에 합친다.", flow("작업 브랜치", "PR 리뷰·검증", "main 머지", "변경 이유와 테스트 첨부"));
 register("드래프트 PR (Draft PR)", "머지 불가 상태로 열어 방향만 먼저 피드백받는다.", gate("초안 공유", "Draft PR", "방향 피드백", "완성 전 머지 차단"));
@@ -19861,12 +19998,12 @@ register("심각도 / SEV (Severity)", "피해 크기에 따라 SEV 1부터 3까
 register("영향 범위 (Impact)", "피해 규모를 건수, 고객 수, 지속 시간 숫자로 파악한다.", tri("영향 범위 (숫자)", "실패 1,240건", "고객 900명", "지속 35분"));
 register("인시던트 (Incident)", "서비스 중단뿐 아니라 데이터 손실과 보안 침해도 포함한다.", tri("인시던트 대상", "서비스 중단", "데이터 손실", "보안 침해"));
 register("포스트모템 / 블레임리스 (Postmortem / Blameless)", "사람 비난 대신 시스템 취약점과 재발 방지를 기록한다.", pair("비난 중심", "누가 실수했나", "블레임리스", "왜 못 막았나", "dev-alert", "dev-accent", "시스템 개선 초점"));
-register("액션 아이템 (Action Items)", "회고 개선안에 담당자와 기한을 붙여 실행으로 연결한다.", check("액션 아이템", ["구체적 작업", "담당자 지정", "목표 기한"], "재발 방지"));
+register("액션 아이템 (Action Items)", "회고 개선안에 담당자와 기한을 붙여 실행으로 연결한다.", checklist("액션 아이템", ["구체적 작업", "담당자 지정", "목표 기한"], "재발 방지"));
 register("장애 공지 / 장애 전파", "현재 영향, 조치, 다음 공유 시각을 주기적으로 알린다.", stack("장애 상황 전파 (3줄)", [["현재 영향: 로그인 일부 실패", "dev-alert"], ["현재 조치: 롤백 검토 중", "dev-accent"], ["다음 공유: 15분 뒤 업데이트", ""]], "원인 확정 전 빠르게 알림"));
 register("인시던트 커맨더 (Incident Commander)", "IC가 대응을 지휘하고 조치·공지 역할을 분리한다.", tri("장애 역할 분담", "IC (지휘)", "기술 조치", "상황 전파"));
 register("워룸 (War Room)", "흩어진 대화를 전용 장애 대응 채널 한곳으로 모은다.", flow("여러 팀·로그", "전용 워룸 채널", "단일 타임라인", "결정과 조치 집중"));
 register("검토한 대안 (Alternatives Considered)", "후보안과 탈락 이유를 함께 적어 설계 근거를 남긴다.", stack("검토한 대안", [["폴링 — 서버 부하로 탈락", ""], ["웹소켓 — 설정 변경 커서 탈락", ""], ["SSE — 최종 채택", "dev-accent"]], "같은 논의 반복 방지"));
-register("오픈 퀘스천 (Open Questions)", "미정 쟁점을 숨기지 않고 답변 담당자와 함께 남긴다.", check("열린 질문", ["미정 정책 목록", "답변 담당자", "결정 기한"], "합의 후 구현"));
+register("오픈 퀘스천 (Open Questions)", "미정 쟁점을 숨기지 않고 답변 담당자와 함께 남긴다.", checklist("열린 질문", ["미정 정책 목록", "답변 담당자", "결정 기한"], "합의 후 구현"));
 register("인터뷰 미 (Interview me) 스펙", "구현 전 핵심 질문으로 빈칸을 채워 스펙을 확정한다.", flow("핵심 질문 3개", "사용자 답변", "스펙 확정", "추측 구현 방지"));
 register("서브에이전트 (Subagent)", "넓은 탐색은 하위 에이전트에 맡기고 요약만 받는다.", split("메인 에이전트", "서브: 로그 탐색", "메인: 요약 반영", "", "dev-accent"));
 register("클리어 / 컴팩트 (/clear, /compact)", "다른 작업은 비우고 긴 작업은 핵심만 압축한다.", split("컨텍스트 관리", "/clear: 새 작업", "/compact: 요약 유지", "", "dev-accent"));
@@ -21033,21 +21170,13 @@ var V = window.UXDictVisuals;
 if (!V || typeof V.registerCardVisual !== "function") {
 return;
 }
-function svgWrap(ariaLabel, body) {
-return (
-'<svg viewBox="0 0 240 112" width="240" height="112" role="img" aria-label="' +
-ariaLabel +
-'" xmlns="http://www.w3.org/2000/svg">' +
-body +
-"</svg>"
-);
-}
+var kit = V.diagramKit;
 /* ==========================================================================
 PART A. BESPOKE INLINE SVG CARD VISUALS (CHAPTERS 1–5)
 ========================================================================== */
 /* --- Chapter 1: UX Research & Structure --- */
 V.registerCardVisual("ch01-01-ia-information-architecture", function () {
-return svgWrap(
+return kit.uxSvg(
 "IA 정보 구조 트리 도식",
 '<path d="M120 30v14M64 44h112M64 44v12M120 44v12M176 44v12M48 76v10M80 76v10M160 76v10M192 76v10M48 76h32M160 76h32" fill="none" stroke="var(--cat-accent-border)" stroke-width="1.5"/>' +
 '<rect x="90" y="12" width="60" height="18" rx="5" fill="var(--cat-accent)"/>' +
@@ -21065,7 +21194,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch01-02-user-flow", function () {
-return svgWrap(
+return kit.uxSvg(
 "User Flow 사용자 흐름 도식",
 '<line x1="56" y1="42" x2="94" y2="42" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<line x1="138" y1="42" x2="176" y2="42" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -21081,7 +21210,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch01-03-happy-path-edge-case", function () {
-return svgWrap(
+return kit.uxSvg(
 "Happy Path와 Edge Case 분기 도식",
 '<line x1="36" y1="36" x2="204" y2="36" stroke="var(--cat-accent)" stroke-width="2.2"/>' +
 '<path d="M98 36 C112 36, 114 78, 134 78 L184 78" fill="none" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
@@ -21095,7 +21224,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch01-05-user-journey-map", function () {
-return svgWrap(
+return kit.uxSvg(
 "User Journey Map 감정 곡선 도식",
 '<line x1="24" y1="54" x2="216" y2="54" stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="3 3"/>' +
 '<path d="M32 46 C64 26, 94 26, 120 74 C146 92, 178 30, 208 26" fill="none" stroke="var(--cat-accent)" stroke-width="2.2" stroke-linecap="round"/>' +
@@ -21107,7 +21236,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch01-08-wireframe", function () {
-return svgWrap(
+return kit.uxSvg(
 "Wireframe 로우파이 초안 도식",
 '<rect x="28" y="20" width="156" height="78" rx="6" fill="var(--surface)" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-dasharray="4 2" opacity="0.75"/>' +
 '<line x1="28" y1="35" x2="184" y2="35" stroke="var(--on-surface-muted)" stroke-width="1.5" opacity="0.75"/>' +
@@ -21123,7 +21252,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch01-09-mockup", function () {
-return svgWrap(
+return kit.uxSvg(
 "Mockup 하이파이 시안 도식",
 '<rect x="38" y="14" width="164" height="84" rx="8" fill="var(--surface-elevated)" stroke="var(--cat-accent-border)" stroke-width="1.5"/>' +
 '<rect x="38" y="14" width="164" height="18" rx="8" fill="var(--cat-accent-soft)"/>' +
@@ -21137,7 +21266,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch01-15-funnel-drop-off", function () {
-return svgWrap(
+return kit.uxSvg(
 "Funnel과 Drop-off 전환 도식",
 '<polygon points="34,16 176,16 164,34 46,34" fill="var(--cat-accent)" opacity="0.9"/>' +
 '<polygon points="48,38 162,38 150,56 60,56" fill="var(--cat-accent)" opacity="0.68"/>' +
@@ -21150,72 +21279,8 @@ return svgWrap(
 );
 });
 /* --- Chapter 2: Screen Structure & Navigation --- */
-function navFrameSvg(highlight, label) {
-var gnbOn = highlight === "gnb";
-var lnbOn = highlight === "lnb";
-var snbOn = highlight === "snb";
-var fnbOn = highlight === "fnb";
-var gnbFill = gnbOn ? "var(--cat-accent)" : "var(--surface-container)";
-var snbFill = snbOn ? "var(--cat-accent-soft)" : "var(--surface-container)";
-var fnbFill = fnbOn ? "var(--cat-accent)" : "var(--surface-container)";
-var gnbDetail = gnbOn
-? '<circle cx="44" cy="31" r="3" fill="var(--cat-on-accent)"/>' +
-'<rect x="54" y="28.5" width="22" height="5" rx="2.5" fill="var(--cat-on-accent)"/>' +
-'<rect x="82" y="28.5" width="20" height="5" rx="2.5" fill="var(--cat-on-accent)" opacity="0.55"/>' +
-'<rect x="108" y="28.5" width="20" height="5" rx="2.5" fill="var(--cat-on-accent)" opacity="0.55"/>' +
-'<rect x="158" y="28" width="16" height="6" rx="3" fill="var(--cat-on-accent)" opacity="0.85"/>'
-: '<circle cx="44" cy="31" r="2.5" fill="var(--on-surface-muted)" opacity="0.55"/>' +
-'<rect x="54" y="29" width="18" height="4" rx="2" fill="var(--border)"/>' +
-'<rect x="78" y="29" width="18" height="4" rx="2" fill="var(--border-subtle)"/>';
-var midDetail = lnbOn
-? '<rect x="36" y="40" width="144" height="13" rx="3.5" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
-'<rect x="40" y="43" width="32" height="7" rx="3" fill="var(--cat-accent)"/>' +
-'<rect x="78" y="44.5" width="24" height="4" rx="2" fill="var(--cat-accent)" opacity="0.45"/>' +
-'<rect x="108" y="44.5" width="24" height="4" rx="2" fill="var(--cat-accent)" opacity="0.45"/>' +
-'<rect x="36" y="56" width="144" height="22" rx="4" fill="var(--surface-container)" stroke="var(--border-subtle)" stroke-width="1"/>'
-: '<rect x="36" y="41" width="40" height="37" rx="4" fill="' +
-snbFill +
-'" stroke="' +
-(snbOn ? "var(--cat-accent)" : "var(--border-subtle)") +
-'" stroke-width="' +
-(snbOn ? "1.5" : "1") +
-'"/>' +
-(snbOn
-? '<rect x="39" y="45" width="3" height="8" rx="1.5" fill="var(--cat-accent)"/>' +
-'<rect x="45" y="45" width="27" height="8" rx="2.5" fill="var(--cat-accent)"/>' +
-'<rect x="45" y="57" width="22" height="5" rx="2" fill="var(--cat-accent)" opacity="0.45"/>' +
-'<rect x="45" y="66" width="25" height="5" rx="2" fill="var(--cat-accent)" opacity="0.35"/>'
-: '<rect x="42" y="47" width="24" height="4" rx="2" fill="var(--border)"/>' +
-'<rect x="42" y="56" width="20" height="4" rx="2" fill="var(--border-subtle)"/>' +
-'<rect x="42" y="65" width="22" height="4" rx="2" fill="var(--border-subtle)"/>') +
-'<rect x="81" y="41" width="99" height="37" rx="4" fill="var(--surface-container)" stroke="var(--border-subtle)" stroke-width="1"/>';
-var fnbDetail = fnbOn
-? '<rect x="44" y="85.5" width="24" height="4" rx="2" fill="var(--cat-on-accent)"/>' +
-'<rect x="76" y="85.5" width="20" height="4" rx="2" fill="var(--cat-on-accent)" opacity="0.7"/>' +
-'<rect x="104" y="85.5" width="20" height="4" rx="2" fill="var(--cat-on-accent)" opacity="0.7"/>' +
-'<circle cx="164" cy="87.5" r="2.5" fill="var(--cat-on-accent)" opacity="0.85"/>' +
-'<circle cx="172" cy="87.5" r="2.5" fill="var(--cat-on-accent)" opacity="0.55"/>'
-: '<rect x="44" y="86" width="22" height="3.5" rx="1.5" fill="var(--border-subtle)"/>' +
-'<rect x="150" y="86" width="22" height="3.5" rx="1.5" fill="var(--border-subtle)"/>';
-return svgWrap(
-label + " 위치 도식",
-'<rect x="32" y="23" width="152" height="72" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
-'<rect x="32" y="23" width="152" height="15" rx="6" fill="' +
-gnbFill +
-'" stroke="var(--border-subtle)" stroke-width="1"/>' +
-gnbDetail +
-midDetail +
-'<rect x="32" y="81" width="152" height="14" rx="5" fill="' +
-fnbFill +
-'" stroke="var(--border-subtle)" stroke-width="1"/>' +
-fnbDetail +
-'<text x="108" y="108" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-accent)">' +
-label +
-"</text>"
-);
-}
 V.registerCardVisual("ch02-01-app-shell", function () {
-return svgWrap(
+return kit.uxSvg(
 "App Shell 고정 프레임 도식",
 '<rect x="34" y="12" width="172" height="86" rx="8" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<rect x="34" y="12" width="172" height="16" rx="7" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -21225,19 +21290,19 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch02-03-gnb-global-navigation-bar", function () {
-return navFrameSvg("gnb", "GNB · TOP");
+return kit.navFrame("gnb", "GNB · TOP");
 });
 V.registerCardVisual("ch02-04-lnb-local-navigation-bar", function () {
-return navFrameSvg("lnb", "LNB · SUB");
+return kit.navFrame("lnb", "LNB · SUB");
 });
 V.registerCardVisual("ch02-05-snb-side-navigation-bar", function () {
-return navFrameSvg("snb", "SNB · SIDE");
+return kit.navFrame("snb", "SNB · SIDE");
 });
 V.registerCardVisual("ch02-06-fnb-footer-navigation-bar", function () {
-return navFrameSvg("fnb", "FNB · FOOTER");
+return kit.navFrame("fnb", "FNB · FOOTER");
 });
 V.registerCardVisual("ch02-07-hero-section", function () {
-return svgWrap(
+return kit.uxSvg(
 "Hero Section 히어로 영역 도식",
 '<rect x="26" y="14" width="188" height="84" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="38" y="26" width="72" height="11" rx="3" fill="var(--on-surface)" opacity="0.88"/>' +
@@ -21250,7 +21315,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch02-08-above-the-fold", function () {
-return svgWrap(
+return kit.uxSvg(
 "Above the Fold 첫 화면 기준선 도식",
 '<rect x="34" y="16" width="144" height="86" rx="7" fill="var(--surface-container)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="34" y="16" width="144" height="48" rx="7" fill="var(--surface-elevated)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -21265,7 +21330,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch02-09-master-detail-split-view", function () {
-return svgWrap(
+return kit.uxSvg(
 "Master-Detail 2단 분할 도식",
 '<rect x="28" y="14" width="184" height="84" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<line x1="94" y1="14" x2="94" y2="98" stroke="var(--border)" stroke-width="1.5"/>' +
@@ -21277,7 +21342,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch02-10-canvas-outliner-inspector", function () {
-return svgWrap(
+return kit.uxSvg(
 "Canvas Outliner Inspector 3분할 도식",
 '<rect x="18" y="22" width="204" height="72" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="24" y="28" width="44" height="60" rx="4" fill="var(--surface-container)" stroke="var(--border-subtle)"/>' +
@@ -21303,7 +21368,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch02-11-breadcrumb", function () {
-return svgWrap(
+return kit.uxSvg(
 "Breadcrumb 경로 탐색 도식",
 '<rect x="22" y="38" width="46" height="24" rx="6" fill="var(--surface)" stroke="var(--border-subtle)"/>' +
 '<text x="45" y="53" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">Home</text>' +
@@ -21316,7 +21381,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch02-12-tab-bar-bottom-navigation", function () {
-return svgWrap(
+return kit.uxSvg(
 "모바일 하단 Tab Bar 도식",
 '<rect x="70" y="10" width="100" height="92" rx="12" fill="var(--surface)" stroke="var(--on-surface-muted)" stroke-width="1.5" opacity="0.9"/>' +
 '<rect x="106" y="15" width="28" height="3" rx="1.5" fill="var(--border)"/>' +
@@ -21335,7 +21400,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch02-13-segmented-control", function () {
-return svgWrap(
+return kit.uxSvg(
 "Segmented Control 전환 바 도식",
 '<rect x="22" y="34" width="196" height="38" rx="10" fill="var(--surface-container)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="27" y="39" width="62" height="28" rx="7" fill="var(--cat-accent)" stroke="var(--cat-accent-border)" stroke-width="1"/>' +
@@ -21347,7 +21412,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch02-14-command-palette-cmd-k", function () {
-return svgWrap(
+return kit.uxSvg(
 "Command Palette Cmd+K 오버레이 도식",
 '<rect x="28" y="14" width="184" height="84" rx="8" fill="var(--surface-container)" stroke="var(--border-subtle)"/>' +
 '<rect x="46" y="20" width="148" height="72" rx="8" fill="var(--surface-elevated)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -21360,7 +21425,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch02-15-stepper-wizard", function () {
-return svgWrap(
+return kit.uxSvg(
 "Stepper Wizard 단계 진행 도식",
 '<line x1="56" y1="48" x2="120" y2="48" stroke="var(--cat-accent)" stroke-width="2.2"/>' +
 '<line x1="120" y1="48" x2="184" y2="48" stroke="var(--border-subtle)" stroke-width="2.2"/>' +
@@ -21374,7 +21439,7 @@ return svgWrap(
 });
 /* --- Chapter 3: HUD, Spatial UI & Overlays --- */
 V.registerCardVisual("ch03-01-hud-heads-up-display", function () {
-return svgWrap(
+return kit.uxSvg(
 "HUD 헤즈업 디스플레이 도식",
 '<rect x="26" y="14" width="188" height="84" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="36" y="22" width="52" height="8" rx="4" fill="var(--cat-accent)"/>' +
@@ -21388,7 +21453,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-02-diegetic-ui-ui", function () {
-return svgWrap(
+return kit.uxSvg(
 "Diegetic UI 장비 홀로그램 도식",
 '<path d="M36 74 L94 46 L116 56 L60 86 Z" fill="var(--surface-container)" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-linejoin="round"/>' +
 '<path d="M94 46 L124 34 L132 42 L116 56 Z" fill="var(--border)" opacity="0.6"/>' +
@@ -21400,7 +21465,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-03-non-diegetic-ui", function () {
-return svgWrap(
+return kit.uxSvg(
 "Non-diegetic UI 화면 외곽 고정 HUD 도식",
 '<rect x="26" y="24" width="188" height="68" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="34" y="32" width="54" height="8" rx="4" fill="var(--cat-accent)"/>' +
@@ -21413,7 +21478,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-04-spatial-ui-ui", function () {
-return svgWrap(
+return kit.uxSvg(
 "Spatial UI 3D 오브젝트 위 웨이포인트 도식",
 '<path d="M26 84 L74 56 L166 56 L214 84 Z" fill="var(--surface-container)" stroke="var(--border-subtle)" stroke-width="1.5"/>' +
 '<polygon points="120,46 140,56 140,76 120,86 100,76 100,56" fill="var(--surface-elevated)" stroke="var(--on-surface-muted)" stroke-width="1.5"/>' +
@@ -21428,7 +21493,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-05-meta-ui-ui", function () {
-return svgWrap(
+return kit.uxSvg(
 "Meta UI 화면 가장자리 피격 비네팅 도식",
 '<rect x="26" y="24" width="188" height="68" rx="8" fill="var(--surface)" stroke="var(--danger)" stroke-width="2.2"/>' +
 '<path d="M26 42 Q42 42 44 24" fill="none" stroke="var(--danger)" stroke-width="5" opacity="0.45" stroke-linecap="round"/>' +
@@ -21443,7 +21508,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-06-modal-dialog", function () {
-return svgWrap(
+return kit.uxSvg(
 "Modal Dialog 중앙 팝업 도식",
 '<rect x="28" y="14" width="184" height="84" rx="8" fill="var(--on-surface)" opacity="0.16"/>' +
 '<rect x="56" y="24" width="128" height="64" rx="8" fill="var(--surface-elevated)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -21454,7 +21519,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-07-alert-dialog", function () {
-return svgWrap(
+return kit.uxSvg(
 "Alert Dialog 경고 모달 도식",
 '<rect x="28" y="14" width="184" height="84" rx="8" fill="var(--on-surface)" opacity="0.18"/>' +
 '<rect x="56" y="22" width="128" height="68" rx="8" fill="var(--surface-elevated)" stroke="var(--danger)" stroke-width="1.5"/>' +
@@ -21467,7 +21532,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-08-drawer-side-sheet", function () {
-return svgWrap(
+return kit.uxSvg(
 "Drawer Side Sheet 슬라이드 패널 도식",
 '<rect x="28" y="14" width="184" height="84" rx="8" fill="var(--on-surface)" opacity="0.14"/>' +
 '<rect x="132" y="14" width="80" height="84" rx="7" fill="var(--surface-elevated)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -21479,7 +21544,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-09-bottom-sheet", function () {
-return svgWrap(
+return kit.uxSvg(
 "Bottom Sheet 모바일 하단 시트 도식",
 '<rect x="74" y="10" width="92" height="92" rx="12" fill="var(--on-surface)" opacity="0.14" stroke="var(--border)" stroke-width="1.5"/>' +
 '<path d="M74 52a10 10 0 0 1 10-10h72a10 10 0 0 1 10 10v40a10 10 0 0 1-10 10H84a10 10 0 0 1-10-10z" fill="var(--surface-elevated)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -21489,7 +21554,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-10-popover-dropdown", function () {
-return svgWrap(
+return kit.uxSvg(
 "Popover Dropdown 오버레이 메뉴 도식",
 '<rect x="44" y="16" width="68" height="22" rx="6" fill="var(--cat-accent)"/>' +
 '<text x="72" y="30" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-on-accent)">Menu</text>' +
@@ -21501,7 +21566,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-11-tooltip", function () {
-return svgWrap(
+return kit.uxSvg(
 "Tooltip 호버 말풍선 도식",
 '<rect x="64" y="18" width="112" height="28" rx="6" fill="var(--on-surface)"/>' +
 '<polygon points="120,52 114,45 126,45" fill="var(--on-surface)"/>' +
@@ -21511,7 +21576,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-12-toast-snackbar", function () {
-return svgWrap(
+return kit.uxSvg(
 "Toast Snackbar 비차단 알림 도식",
 '<rect x="30" y="14" width="180" height="84" rx="8" fill="var(--surface)" stroke="var(--border-subtle)"/>' +
 '<rect x="44" y="62" width="152" height="26" rx="7" fill="var(--on-surface)"/>' +
@@ -21521,7 +21586,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-13-banner", function () {
-return svgWrap(
+return kit.uxSvg(
 "Banner 상단 공지 배너 도식",
 '<rect x="28" y="14" width="184" height="84" rx="8" fill="var(--surface)" stroke="var(--border-subtle)"/>' +
 '<rect x="28" y="14" width="184" height="22" rx="7" fill="var(--cat-accent)"/>' +
@@ -21532,7 +21597,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-14-scrim-backdrop", function () {
-return svgWrap(
+return kit.uxSvg(
 "Scrim Backdrop 3레이어 반투명 막 도식",
 '<rect x="22" y="24" width="106" height="68" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="30" y="34" width="52" height="7" rx="2.5" fill="var(--on-surface-muted)" opacity="0.4"/>' +
@@ -21550,7 +21615,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-15-fab-floating-action-button", function () {
-return svgWrap(
+return kit.uxSvg(
 "FAB 플로팅 액션 버튼 도식",
 '<rect x="44" y="12" width="152" height="88" rx="8" fill="var(--surface)" stroke="var(--border-subtle)"/>' +
 '<rect x="56" y="24" width="128" height="14" rx="4" fill="var(--surface-container)"/>' +
@@ -21561,7 +21626,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-17-pip-picture-in-picture", function () {
-return svgWrap(
+return kit.uxSvg(
 "PIP 화면 속 화면 오버레이 도식",
 '<rect x="28" y="14" width="184" height="84" rx="8" fill="var(--surface)" stroke="var(--border-subtle)"/>' +
 '<rect x="40" y="24" width="96" height="8" rx="3" fill="var(--border-subtle)"/>' +
@@ -21571,7 +21636,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-18-crosshair-reticle", function () {
-return svgWrap(
+return kit.uxSvg(
 "Crosshair Reticle 조준점 도식",
 '<circle cx="120" cy="56" r="28" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<circle cx="120" cy="56" r="14" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
@@ -21583,7 +21648,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch03-19-minimap-radar-waypoint", function () {
-return svgWrap(
+return kit.uxSvg(
 "Minimap Radar Waypoint 탐색 도식",
 '<circle cx="120" cy="56" r="36" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<circle cx="120" cy="56" r="22" fill="none" stroke="var(--cat-accent-border)" stroke-width="1" stroke-dasharray="3 3"/>' +
@@ -21594,7 +21659,7 @@ return svgWrap(
 });
 /* --- Chapter 4: UI Components --- */
 V.registerCardVisual("ch04-01-cta-call-to-action", function () {
-return svgWrap(
+return kit.uxSvg(
 "CTA 핵심 행동 버튼 도식",
 '<rect x="34" y="16" width="172" height="80" rx="8" fill="var(--surface)" stroke="var(--border-subtle)"/>' +
 '<rect x="52" y="28" width="90" height="8" rx="3" fill="var(--on-surface)" opacity="0.75"/>' +
@@ -21605,7 +21670,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch04-02-button-hierarchy", function () {
-return svgWrap(
+return kit.uxSvg(
 "Button Hierarchy 4단계 버튼 위계 도식",
 '<rect x="24" y="26" width="88" height="28" rx="6" fill="var(--cat-accent)"/>' +
 '<text x="68" y="43.5" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--cat-on-accent)">Primary</text>' +
@@ -21618,7 +21683,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch04-03-combobox-autocomplete", function () {
-return svgWrap(
+return kit.uxSvg(
 "Combobox Autocomplete 검색형 선택창 도식",
 '<rect x="40" y="14" width="160" height="24" rx="6" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<text x="52" y="29" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">mod|</text>' +
@@ -21629,7 +21694,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch04-04-checkbox-radio-switch-toggle", function () {
-return svgWrap(
+return kit.uxSvg(
 "Checkbox Radio Switch 컨트롤 비교 도식",
 '<rect x="32" y="34" width="22" height="22" rx="5" fill="var(--cat-accent)"/>' +
 '<path d="M38 45l3.5 3.5 7-7" fill="none" stroke="var(--cat-on-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -21643,7 +21708,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch04-05-slider-range-slider", function () {
-return svgWrap(
+return kit.uxSvg(
 "Slider와 Range Slider 도식",
 '<rect x="32" y="32" width="176" height="6" rx="3" fill="var(--border-subtle)"/>' +
 '<rect x="32" y="32" width="106" height="6" rx="3" fill="var(--cat-accent)"/>' +
@@ -21655,7 +21720,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch04-06-chip-tag-badge-pill", function () {
-return svgWrap(
+return kit.uxSvg(
 "Chip Tag Badge Pill 비교 도식",
 '<rect x="22" y="28" width="86" height="24" rx="12" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<text x="65" y="43.5" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-accent)">Filter ×</text>' +
@@ -21668,7 +21733,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch04-07-card", function () {
-return svgWrap(
+return kit.uxSvg(
 "Card 컴포넌트 구조 도식",
 '<rect x="54" y="12" width="132" height="88" rx="9" fill="var(--surface-elevated)" stroke="var(--cat-accent-border)" stroke-width="1.5"/>' +
 '<rect x="62" y="20" width="116" height="32" rx="5" fill="var(--cat-accent-soft)"/>' +
@@ -21678,7 +21743,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch04-08-data-table-data-grid", function () {
-return svgWrap(
+return kit.uxSvg(
 "Data Table 정렬 표 도식",
 '<rect x="26" y="14" width="188" height="84" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="26" y="14" width="188" height="20" rx="6" fill="var(--cat-accent-soft)"/>' +
@@ -21693,7 +21758,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch04-10-accordion-collapsible", function () {
-return svgWrap(
+return kit.uxSvg(
 "Accordion 펼침 접힘 도식",
 '<rect x="34" y="14" width="172" height="18" rx="4" fill="var(--surface)" stroke="var(--border-subtle)"/>' +
 '<rect x="34" y="36" width="172" height="38" rx="5" fill="var(--surface-elevated)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -21705,7 +21770,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch04-11-avatar-avatar-group", function () {
-return svgWrap(
+return kit.uxSvg(
 "Avatar Group 겹침 프로필 도식",
 '<circle cx="72" cy="56" r="18" fill="var(--cat-accent)" stroke="var(--surface)" stroke-width="2.2"/>' +
 '<circle cx="102" cy="56" r="18" fill="var(--cat-accent-soft)" stroke="var(--surface)" stroke-width="2.2"/>' +
@@ -21717,7 +21782,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch04-12-carousel", function () {
-return svgWrap(
+return kit.uxSvg(
 "Carousel 좌우 슬라이드 도식",
 '<rect x="18" y="26" width="38" height="52" rx="6" fill="var(--surface-container)" stroke="var(--border-subtle)"/>' +
 '<rect x="64" y="16" width="112" height="68" rx="8" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -21729,7 +21794,7 @@ return svgWrap(
 });
 /* --- Chapter 5: Screen States & Feedback --- */
 V.registerCardVisual("ch05-01-empty-state", function () {
-return svgWrap(
+return kit.uxSvg(
 "Empty State 빈 상태 안내 도식",
 '<rect x="44" y="14" width="152" height="84" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
 '<circle cx="120" cy="38" r="13" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -21740,7 +21805,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch05-02-loading-state-spinner", function () {
-return svgWrap(
+return kit.uxSvg(
 "Loading Spinner 로딩 상태 도식",
 '<circle cx="120" cy="46" r="20" fill="none" stroke="var(--border-subtle)" stroke-width="4.5"/>' +
 '<path d="M120 26 A20 20 0 0 1 140 46" fill="none" stroke="var(--cat-accent)" stroke-width="4.5" stroke-linecap="round"/>' +
@@ -21749,7 +21814,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch05-03-skeleton-ui", function () {
-return svgWrap(
+return kit.uxSvg(
 "Skeleton UI 스켈레톤 쉬머 도식",
 '<rect x="30" y="16" width="180" height="80" rx="8" fill="var(--surface)" stroke="var(--border-subtle)"/>' +
 '<circle cx="58" cy="44" r="14" fill="var(--border-subtle)"/>' +
@@ -21759,7 +21824,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch05-04-error-state-fallback-ui", function () {
-return svgWrap(
+return kit.uxSvg(
 "Error State와 Fallback Retry 도식",
 '<rect x="34" y="18" width="150" height="80" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.5"/>' +
 '<circle cx="109" cy="40" r="12" fill="var(--surface)" stroke="var(--danger)" stroke-width="1.5"/>' +
@@ -21770,7 +21835,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch05-06-optimistic-ui", function () {
-return svgWrap(
+return kit.uxSvg(
 "Optimistic UI 선반영 및 롤백 도식",
 '<rect x="24" y="26" width="64" height="36" rx="8" fill="var(--cat-accent)"/>' +
 '<text x="56" y="47" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-on-accent)">♥ +1 NOW</text>' +
@@ -21782,7 +21847,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch05-07-interactive-states", function () {
-return svgWrap(
+return kit.uxSvg(
 "Interactive States 6종 상태 도식",
 '<rect x="22" y="18" width="58" height="28" rx="6" fill="var(--surface)" stroke="var(--border)"/>' +
 '<text x="51" y="35" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface)">Default</text>' +
@@ -21799,7 +21864,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch05-08-indeterminate-state", function () {
-return svgWrap(
+return kit.uxSvg(
 "Indeterminate 불확정 체크박스 도식",
 '<rect x="52" y="18" width="20" height="20" rx="5" fill="var(--cat-accent)"/>' +
 '<line x1="57" y1="28" x2="67" y2="28" stroke="var(--cat-on-accent)" stroke-width="2.2" stroke-linecap="round"/>' +
@@ -21813,7 +21878,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch05-09-inline-validation", function () {
-return svgWrap(
+return kit.uxSvg(
 "Inline Validation 실시간 필드 검증 도식",
 '<rect x="34" y="16" width="172" height="26" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.5"/>' +
 '<text x="44" y="32" font-family="var(--font-mono)" font-size="8.5" fill="var(--danger)">user@invalid</text>' +
@@ -21824,7 +21889,7 @@ return svgWrap(
 );
 });
 V.registerCardVisual("ch05-10-dirty-state-unsaved-changes-guard", function () {
-return svgWrap(
+return kit.uxSvg(
 "Dirty State 미저장 이탈 보호 도식",
 '<rect x="30" y="20" width="154" height="74" rx="8" fill="var(--surface)" stroke="var(--warning)" stroke-width="1.5"/>' +
 '<circle cx="46" cy="36" r="5" fill="var(--warning)"/>' +
@@ -21838,7 +21903,7 @@ return svgWrap(
 /* --- Migrated Ch1–Ch4 Card Diagrams (from 10-labs-ch1-4.js) --- */
 /* 1. Persona */
 V.registerCardVisual("ch01-04-persona", function () {
-return svgWrap(
+return kit.uxSvg(
 "Persona 대표 사용자 프로필 도식",
 '<rect x="24" y="18" width="160" height="78" rx="8" fill="var(--surface)" stroke="var(--cat-accent-border)" stroke-width="1.5"/>' +
 '<circle cx="56" cy="46" r="14" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -21859,7 +21924,7 @@ return svgWrap(
 });
 /* 2. JTBD (Jobs To Be Done) */
 V.registerCardVisual("ch01-06-jtbd-jobs-to-be-done", function () {
-return svgWrap(
+return kit.uxSvg(
 "JTBD 상황 동기 결과 구조 도식",
 '<line x1="72" y1="54" x2="90" y2="54" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<path d="M86 50l4 4-4 4" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round"/>' +
@@ -21880,7 +21945,7 @@ return svgWrap(
 });
 /* 3. Mental Model */
 V.registerCardVisual("ch01-07-mental-model", function () {
-return svgWrap(
+return kit.uxSvg(
 "Mental Model 사용자 기대와 시스템 모델 일치 도식",
 '<circle cx="62" cy="52" r="28" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<circle cx="54" cy="46" r="5" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -21898,7 +21963,7 @@ return svgWrap(
 });
 /* 4. Prototype */
 V.registerCardVisual("ch01-10-prototype", function () {
-return svgWrap(
+return kit.uxSvg(
 "Prototype 인터랙티브 화면 연결 도식",
 '<rect x="26" y="20" width="72" height="74" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="35" y="30" width="54" height="14" rx="4" fill="var(--surface-container)"/>' +
@@ -21915,7 +21980,7 @@ return svgWrap(
 });
 /* 5. Card Sorting / Tree Testing */
 V.registerCardVisual("ch01-11-card-sorting-tree-testing", function () {
-return svgWrap(
+return kit.uxSvg(
 "Card Sorting 카드 분류와 Tree Testing 도식",
 '<rect x="18" y="20" width="58" height="74" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="24" y="26" width="46" height="7" rx="2" fill="var(--cat-accent)"/>' +
@@ -21936,7 +22001,7 @@ return svgWrap(
 });
 /* 6. Usability Testing */
 V.registerCardVisual("ch01-12-usability-testing", function () {
-return svgWrap(
+return kit.uxSvg(
 "Usability Testing 과업 관찰 테스트 도식",
 '<rect x="20" y="20" width="112" height="74" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="30" y="29" width="92" height="42" rx="4" fill="var(--surface-container)"/>' +
@@ -21955,7 +22020,7 @@ return svgWrap(
 });
 /* 7. Heuristic Evaluation */
 V.registerCardVisual("ch01-13-heuristic-evaluation", function () {
-return svgWrap(
+return kit.uxSvg(
 "Heuristic Evaluation 10대 원칙 전문가 점검 도식",
 '<rect x="24" y="18" width="122" height="78" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="34" y="28" width="102" height="14" rx="3.5" fill="var(--cat-accent-soft)"/>' +
@@ -21970,7 +22035,7 @@ return svgWrap(
 });
 /* 8. Onboarding */
 V.registerCardVisual("ch01-14-onboarding", function () {
-return svgWrap(
+return kit.uxSvg(
 "Onboarding 첫 실행 단계 안내 도식",
 '<rect x="24" y="18" width="192" height="78" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="36" y="28" width="72" height="58" rx="6" fill="var(--surface-container)"/>' +
@@ -21989,7 +22054,7 @@ return svgWrap(
 });
 /* 9. TTV (Time to Value) */
 V.registerCardVisual("ch01-16-ttv-time-to-value", function () {
-return svgWrap(
+return kit.uxSvg(
 "TTV 핵심 가치 도달 시간 단축 도식",
 '<line x1="26" y1="62" x2="214" y2="62" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="30" y="37" width="84" height="8" rx="4" fill="var(--cat-accent)"/>' +
@@ -22003,7 +22068,7 @@ return svgWrap(
 });
 /* 10. Chrome / Chrome-less */
 V.registerCardVisual("ch02-02-chrome-chrome-less", function () {
-return svgWrap(
+return kit.uxSvg(
 "Chrome과 Chrome-less 몰입 화면 비교 도식",
 '<rect x="20" y="14" width="90" height="74" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="20" y="14" width="90" height="14" rx="6" fill="var(--cat-accent-soft)" stroke="var(--cat-accent-border)"/>' +
@@ -22019,7 +22084,7 @@ return svgWrap(
 });
 /* 11. Pagination / Infinite Scroll / Load More */
 V.registerCardVisual("ch02-16-pagination-infinite-scroll-load-more", function () {
-return svgWrap(
+return kit.uxSvg(
 "Pagination과 Infinite Scroll 탐색 비교 도식",
 '<rect x="18" y="22" width="94" height="74" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="26" y="30" width="78" height="9" rx="3" fill="var(--surface-container)"/>' +
@@ -22042,7 +22107,7 @@ return svgWrap(
 });
 /* 12. Floating Toolbar / Context Menu */
 V.registerCardVisual("ch03-16-floating-toolbar-context-menu", function () {
-return svgWrap(
+return kit.uxSvg(
 "Floating Toolbar와 Context Menu 문맥 도구 도식",
 '<rect x="22" y="20" width="196" height="76" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="34" y="58" width="66" height="11" rx="3" fill="var(--cat-accent-soft)" stroke="var(--cat-accent-border)"/>' +
@@ -22060,7 +22125,7 @@ return svgWrap(
 });
 /* 13. Virtualized List */
 V.registerCardVisual("ch04-09-virtualized-list", function () {
-return svgWrap(
+return kit.uxSvg(
 "Virtualized List 뷰포트 가상화 렌더링 도식",
 '<rect x="28" y="14" width="84" height="88" rx="6" fill="var(--surface-container)" stroke="var(--border)" stroke-dasharray="3 2"/>' +
 '<g class="mp-target">' +
@@ -22078,7 +22143,7 @@ return svgWrap(
 });
 /* --- Migrated Ch5 Card Diagram (from 11-labs-ch5-8.js) --- */
 V.registerCardVisual("ch05-05-partial-state", function () {
-return svgWrap(
+return kit.uxSvg(
 "Partial State 정상 위젯과 격리된 실패 위젯 재시도 도식",
 '<rect x="18" y="22" width="62" height="68" rx="7" fill="var(--surface)" stroke="var(--cat-accent-border)" stroke-width="1.5"/>' +
 '<circle cx="32" cy="36" r="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>' +
@@ -22108,22 +22173,6 @@ return svgWrap(
 if (!window.UXDictVisuals) return;
 var V = window.UXDictVisuals;
 var kit = V.diagramKit;
-function esc(str) {
-return String(str == null ? "" : str)
-.replace(/&/g, "&amp;")
-.replace(/</g, "&lt;")
-.replace(/>/g, "&gt;")
-.replace(/"/g, "&quot;");
-}
-function svgWrap(label, inner) {
-return (
-'<svg viewBox="0 0 240 112" width="240" height="112" role="img" aria-label="' +
-esc(label) +
-'" xmlns="http://www.w3.org/2000/svg">' +
-inner +
-"</svg>"
-);
-}
 /* ========================================================================
 CHAPTER 6: Layout, Grid & Responsive (18 bespoke SVG diagrams)
 ======================================================================== */
@@ -22137,7 +22186,7 @@ cols +=
 x.toFixed(1) +
 '" y="18" width="11.5" height="68" rx="1.5" fill="var(--cat-accent)" opacity="0.22" stroke="var(--cat-accent)" stroke-width="1"/>';
 }
-return svgWrap(
+return kit.uxSvg(
 "12-Column Grid: Margin, Column, Gutter 구조",
 '<rect x="14" y="14" width="212" height="76" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="14" y="14" width="14" height="76" rx="2" fill="var(--cat-accent-soft)" opacity="0.7"/>' +
@@ -22181,7 +22230,7 @@ h +
 s.lbl +
 "</text>";
 }
-return svgWrap(
+return kit.uxSvg(
 "4px / 8px Spacing Scale 시각 리듬",
 '<line x1="18" y1="80" x2="226" y2="80" stroke="var(--border)" stroke-width="1.5"/>' +
 bars +
@@ -22190,7 +22239,7 @@ bars +
 });
 /* 6.3 Responsive vs Adaptive Design */
 V.registerCardVisual("ch06-03-responsive-vs-adaptive-design", function () {
-return svgWrap(
+return kit.uxSvg(
 "Responsive 유동형 vs Adaptive 고정 단계 비교",
 '<rect x="14" y="16" width="98" height="72" rx="6" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<rect x="22" y="28" width="82" height="16" rx="3" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1"/>' +
@@ -22210,7 +22259,7 @@ return svgWrap(
 });
 /* 6.4 Breakpoint */
 V.registerCardVisual("ch06-04-breakpoint", function () {
-return svgWrap(
+return kit.uxSvg(
 "Breakpoint 뷰포트 너비 기준점 640px, 768px, 1024px",
 '<rect x="18" y="18" width="204" height="62" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="18" y="18" width="136" height="62" rx="6" fill="var(--cat-accent-soft)" opacity="0.45"/>' +
@@ -22226,7 +22275,7 @@ return svgWrap(
 });
 /* 6.5 Mobile-First */
 V.registerCardVisual("ch06-05-mobile-first", function () {
-return svgWrap(
+return kit.uxSvg(
 "Mobile-First 모바일에서 태블릿·데스크톱으로 점진 확장",
 '<rect x="20" y="34" width="32" height="52" rx="5" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<rect x="25" y="42" width="22" height="14" rx="2" fill="var(--cat-accent)"/>' +
@@ -22247,7 +22296,7 @@ return svgWrap(
 });
 /* 6.6 Safe Area (Phone Notch + Home Indicator) */
 V.registerCardVisual("ch06-06-safe-area", function () {
-return svgWrap(
+return kit.uxSvg(
 "Safe Area 모바일 노치와 하단 홈 인디케이터 안전 영역",
 '<rect x="82" y="8" width="76" height="96" rx="14" fill="var(--surface)" stroke="var(--on-surface)" stroke-width="1.5"/>' +
 '<rect x="104" y="13" width="32" height="6" rx="3" fill="var(--on-surface)"/>' +
@@ -22264,7 +22313,7 @@ return svgWrap(
 });
 /* 6.7 Full-bleed */
 V.registerCardVisual("ch06-07-full-bleed", function () {
-return svgWrap(
+return kit.uxSvg(
 "Full-bleed 좌우 여백 없이 화면 끝까지 채우는 배치",
 '<rect x="24" y="12" width="192" height="84" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<line x1="46" y1="12" x2="46" y2="96" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 2"/>' +
@@ -22278,7 +22327,7 @@ return svgWrap(
 });
 /* 6.8 Sticky / Fixed Positioning */
 V.registerCardVisual("ch06-08-sticky-fixed-positioning", function () {
-return svgWrap(
+return kit.uxSvg(
 "Sticky 스크롤 임계점 고정 vs Fixed 뷰포트 상시 고정",
 '<rect x="18" y="14" width="92" height="74" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="22" y="18" width="84" height="14" rx="3" fill="var(--cat-accent)"/>' +
@@ -22298,7 +22347,7 @@ return svgWrap(
 });
 /* 6.9 Bento Grid */
 V.registerCardVisual("ch06-09-bento-grid", function () {
-return svgWrap(
+return kit.uxSvg(
 "Bento Grid 다양한 크기의 둥근 모듈 격자 배치",
 '<rect x="24" y="12" width="92" height="52" rx="8" fill="var(--cat-accent)" opacity="0.88"/>' +
 '<rect x="122" y="12" width="44" height="24" rx="6" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -22311,7 +22360,7 @@ return svgWrap(
 });
 /* 6.10 Masonry Grid */
 V.registerCardVisual("ch06-10-masonry-grid", function () {
-return svgWrap(
+return kit.uxSvg(
 "Masonry Grid 높이가 다른 카드를 빈틈없이 쌓는 격자",
 '<rect x="26" y="12" width="56" height="36" rx="5" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<rect x="26" y="54" width="56" height="40" rx="5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
@@ -22324,7 +22373,7 @@ return svgWrap(
 });
 /* 6.11 Aspect Ratio (16:9 / 4:3 / 1:1) */
 V.registerCardVisual("ch06-11-aspect-ratio", function () {
-return svgWrap(
+return kit.uxSvg(
 "Aspect Ratio 16:9, 4:3, 1:1 비율 비교",
 '<rect x="16" y="28" width="80" height="45" rx="5" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<line x1="16" y1="28" x2="96" y2="73" stroke="var(--cat-accent)" stroke-width="1" stroke-dasharray="3 2"/>' +
@@ -22338,7 +22387,7 @@ return svgWrap(
 });
 /* 6.12 Z-index / Stacking Context */
 V.registerCardVisual("ch06-12-z-index-stacking-context", function () {
-return svgWrap(
+return kit.uxSvg(
 "Z-index Stacking Context 레이어 쌓임 순서",
 '<polygon points="120,66 192,82 120,98 48,82" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<polygon points="120,48 192,64 120,80 48,64" fill="var(--cat-accent-soft)" stroke="var(--cat-accent-border)" stroke-width="1.5"/>' +
@@ -22352,48 +22401,38 @@ return svgWrap(
 });
 /* 6.13 Flexbox vs Grid — one-direction flex lines vs two-direction grid tracks */
 V.registerCardVisual("ch06-13-flexbox-vs-grid", function () {
-function box(x, y, w) {
-return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="16" rx="3" fill="var(--cat-accent)" opacity="0.32" stroke="var(--cat-accent)" stroke-width="1"/>';
-}
-return svgWrap(
+return kit.uxSvg(
 "Flexbox vs Grid: 플렉스는 줄마다 따로 나누고 그리드는 행과 열을 함께 맞춤",
 '<rect x="12" y="14" width="104" height="66" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
-box(18, 22, 26) + box(48, 22, 40) + box(92, 22, 18) +
-box(18, 44, 52) + box(74, 44, 36) +
-box(18, 62, 92) +
+kit.accentBlock(18, 22, 26) + kit.accentBlock(48, 22, 40) + kit.accentBlock(92, 22, 18) +
+kit.accentBlock(18, 44, 52) + kit.accentBlock(74, 44, 36) +
+kit.accentBlock(18, 62, 92) +
 '<path d="M18 40h92" stroke="var(--on-surface-muted)" stroke-width="1" stroke-dasharray="2 2"/>' +
 '<text x="64" y="96" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface-muted)">flex · 한 방향</text>' +
 '<rect x="124" y="14" width="104" height="66" rx="6" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
-box(130, 22, 28) + box(162, 22, 28) + box(194, 22, 28) +
-box(130, 42, 28) + box(162, 42, 28) + box(194, 42, 28) +
-box(130, 62, 28) + box(162, 62, 28) +
+kit.accentBlock(130, 22, 28) + kit.accentBlock(162, 22, 28) + kit.accentBlock(194, 22, 28) +
+kit.accentBlock(130, 42, 28) + kit.accentBlock(162, 42, 28) + kit.accentBlock(194, 42, 28) +
+kit.accentBlock(130, 62, 28) + kit.accentBlock(162, 62, 28) +
 '<path d="M160 18v58M192 18v58" stroke="var(--cat-accent)" stroke-width="1" stroke-dasharray="2 2"/>' +
 '<text x="176" y="96" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">grid · 행 × 열</text>'
 );
 });
 /* 6.14 Auto-fit Grid — the same minmax() rule yields 4 tracks wide, 2 tracks narrow */
 V.registerCardVisual("ch06-14-auto-fit-grid", function () {
-function tracks(x, y, count, w) {
-var out = "";
-for (var i = 0; i < count; i += 1) {
-out += '<rect x="' + (x + i * (w + 4)) + '" y="' + y + '" width="' + w + '" height="34" rx="3" fill="var(--cat-accent)" opacity="0.3" stroke="var(--cat-accent)" stroke-width="1"/>';
-}
-return out;
-}
-return svgWrap(
+return kit.uxSvg(
 "Auto-fit Grid: 같은 minmax 규칙으로 넓으면 4칸, 좁으면 2칸",
 '<rect x="12" y="18" width="132" height="50" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
-tracks(18, 26, 4, 27.5) +
+kit.gridTracks(18, 26, 4, 27.5) +
 '<text x="78" y="80" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">4칸</text>' +
 '<rect x="160" y="18" width="68" height="50" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
-tracks(166, 26, 2, 26) +
+kit.gridTracks(166, 26, 2, 26) +
 '<text x="194" y="80" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">2칸</text>' +
 '<text x="120" y="100" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">repeat(auto-fit, minmax(16rem, 1fr))</text>'
 );
 });
 /* 6.15 Container Query — one viewport, the card follows its parent's width */
 V.registerCardVisual("ch06-15-container-query", function () {
-return svgWrap(
+return kit.uxSvg(
 "Container Query: 같은 카드가 넓은 본문에서는 가로, 좁은 사이드바에서는 세로 배치",
 '<rect x="10" y="10" width="220" height="74" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="18" y="18" width="136" height="58" rx="4" fill="var(--cat-accent-soft)" opacity="0.5" stroke="var(--cat-accent-border)" stroke-width="1" stroke-dasharray="3 2"/>' +
@@ -22413,7 +22452,7 @@ return svgWrap(
 });
 /* 6.16 Fluid Size — clamp(): flat at the minimum, rising with the viewport, flat at the maximum */
 V.registerCardVisual("ch06-16-fluid-size", function () {
-return svgWrap(
+return kit.uxSvg(
 "Fluid Size: clamp()로 글자 크기가 최소값과 최대값 사이에서 화면 폭에 따라 연속으로 커짐",
 '<path d="M30 14v66h190" fill="none" stroke="var(--border)" stroke-width="1.5"/>' +
 '<path d="M30 66H76L170 26H220" fill="none" stroke="var(--cat-accent)" stroke-width="2.5" stroke-linejoin="round"/>' +
@@ -22428,27 +22467,17 @@ return svgWrap(
 });
 /* 6.17 Viewport Units — 100vh overflows under an expanded address bar, 100svh fits */
 V.registerCardVisual("ch06-17-viewport-units", function () {
-function phone(x, label, sectionHeight, fits) {
-return (
-'<rect x="' + x + '" y="8" width="64" height="84" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
-'<rect x="' + (x + 4) + '" y="12" width="56" height="12" rx="3" fill="var(--on-surface-muted)" opacity="0.3"/>' +
-'<text x="' + (x + 32) + '" y="21" text-anchor="middle" font-family="var(--font-mono)" font-size="7.5" fill="var(--on-surface-muted)">주소창</text>' +
-'<rect x="' + (x + 4) + '" y="26" width="56" height="' + sectionHeight + '" rx="3" fill="var(--cat-accent)" opacity="0.18" stroke="var(--cat-accent)" stroke-width="1" stroke-dasharray="3 2"/>' +
-'<rect x="' + (x + 12) + '" y="' + (26 + sectionHeight - 14) + '" width="40" height="10" rx="5" fill="var(--cat-accent)" opacity="' + (fits ? "0.85" : "0.35") + '"/>' +
-'<text x="' + (x + 32) + '" y="' + (fits ? 104 : 108) + '" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">' + label + "</text>"
-);
-}
-return svgWrap(
+return kit.uxSvg(
 "Viewport Units: 주소창이 펼쳐지면 100vh 첫 화면의 아래 버튼이 화면 밖으로 밀리고 100svh는 화면 안에 맞음",
-phone(36, "100vh", 78, false) +
+kit.viewportPhone(36, "100vh", 78, false) +
 '<path d="M36 92h64" stroke="var(--border)" stroke-width="1.5"/>' +
 '<text x="104" y="100" font-family="var(--font-mono)" font-size="8" fill="var(--on-surface-muted)">잘림</text>' +
-phone(140, "100svh", 62, true)
+kit.viewportPhone(140, "100svh", 62, true)
 );
 });
 /* 6.18 Overflow / Scroll Container — a wide child spills out of the page vs scrolls inside its own box */
 V.registerCardVisual("ch06-18-overflow-scroll-container", function () {
-return svgWrap(
+return kit.uxSvg(
 "Overflow / Scroll Container: 넓은 표가 화면 밖으로 넘쳐 가로 스크롤이 생기는 경우와 표를 감싼 상자 안에서만 스크롤되는 경우",
 '<rect x="14" y="10" width="72" height="80" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="20" y="22" width="60" height="6" rx="3" fill="var(--on-surface-muted)" opacity="0.4"/>' +
@@ -22471,7 +22500,7 @@ CHAPTER 7: Typography, Color & Visual Style (13 bespoke SVG diagrams)
 ======================================================================== */
 /* 7.1 Visual Hierarchy */
 V.registerCardVisual("ch07-01-visual-hierarchy", function () {
-return svgWrap(
+return kit.uxSvg(
 "Visual Hierarchy 크기·굵기·대비에 따른 시선 흐름",
 '<rect x="24" y="14" width="192" height="84" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<circle cx="40" cy="33" r="8" fill="var(--cat-accent)"/>' +
@@ -22487,7 +22516,7 @@ return svgWrap(
 });
 /* 7.2 Type Scale */
 V.registerCardVisual("ch07-02-type-scale", function () {
-return svgWrap(
+return kit.uxSvg(
 "Type Scale Display, Heading, Body, Caption 폰트 크기 단계",
 '<text x="24" y="38" font-family="var(--font-sans)" font-size="24" font-weight="800" fill="var(--cat-accent)">Aa</text>' +
 '<text x="68" y="36" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">Display 32px</text>' +
@@ -22505,7 +22534,7 @@ return svgWrap(
 });
 /* 7.3 Line Height */
 V.registerCardVisual("ch07-03-line-height-leading", function () {
-return svgWrap(
+return kit.uxSvg(
 "Line Height 행간 1.5x 수직 간격 도식",
 '<rect x="24" y="16" width="192" height="72" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="34" y="28" width="136" height="10" rx="3" fill="var(--on-surface)" opacity="0.8"/>' +
@@ -22522,7 +22551,7 @@ return svgWrap(
 });
 /* 7.4 Letter Spacing */
 V.registerCardVisual("ch07-04-letter-spacing-tracking", function () {
-return svgWrap(
+return kit.uxSvg(
 "Letter Spacing 제목 좁은 자간 vs 라벨 넓은 자간",
 '<rect x="20" y="20" width="200" height="32" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<text x="32" y="40" font-family="var(--font-sans)" font-size="14" font-weight="800" letter-spacing="-0.6" fill="var(--on-surface)">HEADING</text>' +
@@ -22539,7 +22568,7 @@ return svgWrap(
 });
 /* 7.5 Measure (45–75ch / CJK <=40) */
 V.registerCardVisual("ch07-05-measure", function () {
-return svgWrap(
+return kit.uxSvg(
 "Measure 최적 행 길이 영문 45-75자 / 한글 40자 이내",
 '<rect x="22" y="14" width="196" height="68" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="34" y="24" width="132" height="48" rx="4" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5" stroke-dasharray="3 2"/>' +
@@ -22554,7 +22583,7 @@ return svgWrap(
 });
 /* 7.6 Truncation & Ellipsis */
 V.registerCardVisual("ch07-06-truncation-ellipsis", function () {
-return svgWrap(
+return kit.uxSvg(
 "Truncation & Ellipsis 말줄임표 및 line-clamp 처리",
 '<rect x="22" y="16" width="196" height="28" rx="6" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<text x="34" y="34" font-family="var(--font-sans)" font-size="11" font-weight="600" fill="var(--on-surface)">Very long title text</text>' +
@@ -22583,7 +22612,7 @@ x +
 digits[i] +
 "</text>";
 }
-return svgWrap(
+return kit.uxSvg(
 "Tabular Figures 동일 폭 숫자 정렬",
 boxes +
 '<line x1="44" y1="68" x2="194" y2="68" stroke="var(--border)" stroke-width="1.5"/>' +
@@ -22593,7 +22622,7 @@ boxes +
 });
 /* 7.8 Semantic Color */
 V.registerCardVisual("ch07-08-semantic-color", function () {
-return svgWrap(
+return kit.uxSvg(
 "Semantic Color 역할 기반 색상 체계",
 '<rect x="18" y="18" width="44" height="54" rx="6" fill="var(--primary)"/>' +
 '<text x="40" y="86" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">Primary</text>' +
@@ -22608,7 +22637,7 @@ return svgWrap(
 });
 /* 7.9 Surface / On-Surface */
 V.registerCardVisual("ch07-09-surface-on-surface", function () {
-return svgWrap(
+return kit.uxSvg(
 "Surface와 On-Surface Light/Dark 대비 쌍",
 '<rect x="20" y="24" width="92" height="66" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>' +
 '<rect x="30" y="33" width="22" height="4" rx="2" fill="#94a3b8"/>' +
@@ -22623,7 +22652,7 @@ return svgWrap(
 });
 /* 7.10 Elevation */
 V.registerCardVisual("ch07-10-elevation", function () {
-return svgWrap(
+return kit.uxSvg(
 "Elevation 0에서 3단계 고도감과 그림자 깊이",
 '<rect x="20" y="54" width="42" height="32" rx="5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<text x="41" y="74" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">L0</text>' +
@@ -22641,7 +22670,7 @@ return svgWrap(
 });
 /* 7.11 Glassmorphism */
 V.registerCardVisual("ch07-11-glassmorphism", function () {
-return svgWrap(
+return kit.uxSvg(
 "Glassmorphism 반투명 유리 질감과 배경 블러",
 '<defs><linearGradient id="d69-glass-g" x1="0" y1="0" x2="1" y2="1">' +
 '<stop offset="0%" stop-color="#1d4ed8"/><stop offset="55%" stop-color="#7e22ce"/><stop offset="100%" stop-color="#d97706"/>' +
@@ -22659,7 +22688,7 @@ return svgWrap(
 });
 /* 7.12 Skeuomorphism / Flat / Neumorphism */
 V.registerCardVisual("ch07-12-skeuomorphism-flat-neumorphism", function () {
-return svgWrap(
+return kit.uxSvg(
 "Skeuomorphism, Flat, Neumorphism 스타일 비교",
 '<rect x="16" y="22" width="62" height="62" rx="6" fill="#e2e8f0" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="25" y="33" width="44" height="40" rx="8" fill="#0f172a" opacity="0.22"/>' +
@@ -22678,7 +22707,7 @@ return svgWrap(
 });
 /* 7.13 Whitespace / Negative Space */
 V.registerCardVisual("ch07-13-whitespace-negative-space", function () {
-return svgWrap(
+return kit.uxSvg(
 "Whitespace 여유 공간으로 시선 집중 유도",
 '<rect x="24" y="12" width="192" height="80" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="24" y="12" width="192" height="80" rx="8" fill="none" stroke="var(--cat-accent-border)" stroke-width="1" stroke-dasharray="4 3"/>' +
@@ -22693,7 +22722,7 @@ CHAPTER 8: Motion & Micro-interaction (15 bespoke SVG diagrams)
 ======================================================================== */
 /* 8.1 Micro-interaction */
 V.registerCardVisual("ch08-01-micro-interaction", function () {
-return svgWrap(
+return kit.uxSvg(
 "Micro-interaction 버튼 클릭과 즉각적인 체크 피드백",
 '<rect x="24" y="34" width="70" height="34" rx="17" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<circle cx="41" cy="51" r="11" fill="var(--border)"/>' +
@@ -22707,7 +22736,7 @@ return svgWrap(
 });
 /* 8.2 Easing / Timing Function */
 V.registerCardVisual("ch08-02-easing-timing-function", function () {
-return svgWrap(
+return kit.uxSvg(
 "Easing cubic-bezier 가속 감속 곡선",
 '<rect x="30" y="14" width="180" height="72" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<line x1="48" y1="76" x2="192" y2="24" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="3 3"/>' +
@@ -22721,7 +22750,7 @@ return svgWrap(
 });
 /* 8.3 Spring Physics */
 V.registerCardVisual("ch08-03-spring-physics", function () {
-return svgWrap(
+return kit.uxSvg(
 "Spring Physics 탄성과 감쇠 오버슈트 곡선",
 '<rect x="24" y="22" width="192" height="66" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<line x1="38" y1="50" x2="202" y2="50" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 2"/>' +
@@ -22733,7 +22762,7 @@ return svgWrap(
 });
 /* 8.4 Choreography & Stagger */
 V.registerCardVisual("ch08-04-choreography-stagger", function () {
-return svgWrap(
+return kit.uxSvg(
 "Choreography & Stagger 시차 등장 타임라인",
 '<rect x="22" y="18" width="90" height="14" rx="4" fill="var(--cat-accent)"/>' +
 '<rect x="52" y="38" width="90" height="14" rx="4" fill="var(--cat-accent)" opacity="0.75"/>' +
@@ -22747,7 +22776,7 @@ return svgWrap(
 });
 /* 8.5 Affordance & Signifier */
 V.registerCardVisual("ch08-05-affordance-signifier", function () {
-return svgWrap(
+return kit.uxSvg(
 "Affordance & Signifier 드래그 핸들과 버튼 단서",
 '<rect x="26" y="24" width="188" height="44" rx="8" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<circle cx="42" cy="39" r="2.2" fill="var(--cat-accent)"/>' +
@@ -22765,7 +22794,7 @@ return svgWrap(
 });
 /* 8.6 Gesture */
 V.registerCardVisual("ch08-06-gesture", function () {
-return svgWrap(
+return kit.uxSvg(
 "Gesture 스와이프 및 핀치 터치 제스처",
 '<rect x="20" y="18" width="94" height="66" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<circle cx="44" cy="51" r="9" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -22780,7 +22809,7 @@ return svgWrap(
 });
 /* 8.7 Haptic Feedback */
 V.registerCardVisual("ch08-07-haptic-feedback", function () {
-return svgWrap(
+return kit.uxSvg(
 "Haptic Feedback 기기 미세 진동 파형",
 '<rect x="96" y="16" width="48" height="72" rx="10" fill="var(--surface)" stroke="var(--on-surface)" stroke-width="1.5"/>' +
 '<circle cx="120" cy="52" r="10" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -22792,7 +22821,7 @@ return svgWrap(
 });
 /* 8.8 Debounce vs Throttle Timeline */
 V.registerCardVisual("ch08-08-debounce-throttle", function () {
-return svgWrap(
+return kit.uxSvg(
 "Debounce 입력 종료 후 1회 실행 vs Throttle 일정 간격 실행",
 '<text x="18" y="25" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">Input</text>' +
 '<line x1="62" y1="22" x2="222" y2="22" stroke="var(--border)" stroke-width="1"/>' +
@@ -22816,7 +22845,7 @@ return svgWrap(
 });
 /* 8.9 Reduced Motion */
 V.registerCardVisual("ch08-09-reduced-motion-prefers-reduced-motion", function () {
-return svgWrap(
+return kit.uxSvg(
 "Reduced Motion 큰 이동 대신 페이드 전환",
 '<rect x="18" y="18" width="90" height="62" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<path d="M32 62 C48 28, 72 28, 92 62" fill="none" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="3 2"/>' +
@@ -22831,7 +22860,7 @@ return svgWrap(
 });
 /* 8.10 Duration & Motion Token — short / medium / long bars mapped to named tokens */
 V.registerCardVisual("ch08-10-duration-motion-token", function () {
-return svgWrap(
+return kit.uxSvg(
 "Duration & Motion Token: 짧게 100ms, 보통 250ms, 길게 400ms를 이름 붙인 토큰으로 관리",
 '<rect x="12" y="12" width="216" height="72" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 kit.labeledBar(22, 72, 20, 30, "short", "100ms", 0.9) +
@@ -22842,7 +22871,7 @@ kit.labeledBar(22, 72, 60, 120, "long", "400ms", 0.4) +
 });
 /* 8.11 View Transition — old snapshot cross-fades to new, one named element carries over */
 V.registerCardVisual("ch08-11-view-transition", function () {
-return svgWrap(
+return kit.uxSvg(
 "View Transition: 이전 화면의 썸네일이 같은 이름의 새 화면 대표 이미지로 이어지고 나머지는 크로스페이드",
 '<rect x="14" y="14" width="86" height="70" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" opacity="0.7"/>' +
 '<rect x="22" y="24" width="24" height="18" rx="3" fill="var(--cat-accent)"/>' +
@@ -22859,7 +22888,7 @@ kit.placeholderLine(148, 62, 70, 0.5) + kit.placeholderLine(148, 72, 50, 0.5) +
 });
 /* 8.12 Scroll-driven Animation — progress bar follows the scroll position, not time */
 V.registerCardVisual("ch08-12-scroll-driven-animation", function () {
-return svgWrap(
+return kit.uxSvg(
 "Scroll-driven Animation: 스크롤한 만큼 위쪽 진행 막대가 차오름",
 '<rect x="60" y="12" width="120" height="80" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="60" y="12" width="120" height="5" rx="2" fill="var(--cat-accent-soft)"/>' +
@@ -22875,7 +22904,7 @@ kit.placeholderLine(70, 58, 90, 0.4) + kit.placeholderLine(70, 68, 80, 0.4) +
 });
 /* 8.13 Hover vs Touch Input — the hover-only button vs an always-visible button for touch */
 V.registerCardVisual("ch08-13-hover-vs-touch-input", function () {
-return svgWrap(
+return kit.uxSvg(
 "Hover vs Touch Input: 마우스는 행 위에 올리면 더보기 버튼이 나타나고, 터치에서는 같은 버튼이 처음부터 보임",
 kit.listRow(16, 22, 92, 18, "var(--border)") + kit.placeholderLine(24, 29, 44, 0.5) +
 kit.listRow(16, 46, 92, 18, "var(--cat-accent)") + kit.placeholderLine(24, 53, 44, 0.5) +
@@ -22894,7 +22923,7 @@ kit.listRow(132, 70, 92, 18, "var(--border)") + kit.placeholderLine(140, 77, 44,
 });
 /* 8.14 Drag and Drop — a lifted row, the insertion line, and up/down buttons as the non-drag alternative */
 V.registerCardVisual("ch08-14-drag-and-drop", function () {
-return svgWrap(
+return kit.uxSvg(
 "Drag and Drop: 끌어 올린 행이 반투명하게 따라오고 들어갈 자리에 삽입선이 보이며, 위로·아래로 버튼으로도 옮길 수 있음",
 kit.listRow(40, 14, 120, 18, "var(--border)") + kit.gripHandle(47, 21) + kit.placeholderLine(60, 21, 60, 0.5) +
 kit.listRow(40, 62, 120, 18, "var(--border)") + kit.gripHandle(47, 69) + kit.placeholderLine(60, 69, 60, 0.5) +
@@ -22912,7 +22941,7 @@ kit.gripHandle(61, 39) + kit.placeholderLine(74, 39, 60, 0.7, "var(--cat-accent)
 });
 /* 8.15 Swipe Action / Pull-to-Refresh — a row slid open to reveal actions, the system back edge, and a pull indicator */
 V.registerCardVisual("ch08-15-swipe-action-pull-to-refresh", function () {
-return svgWrap(
+return kit.uxSvg(
 "Swipe Action / Pull-to-Refresh: 행을 밀면 삭제 버튼이 드러나고, 화면 가장자리는 시스템 뒤로 가기 영역으로 비워 두며, 맨 위에서 당기면 새로고침 표시가 내려옴",
 '<rect x="70" y="6" width="100" height="100" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="71" y="7" width="9" height="98" fill="var(--on-surface-muted)" opacity="0.15"/>' +
@@ -22935,7 +22964,7 @@ CHAPTER 9: Design System & Handoff (9 bespoke SVG diagrams)
 ======================================================================== */
 /* 9.1 Design System */
 V.registerCardVisual("ch09-01-design-system", function () {
-return svgWrap(
+return kit.uxSvg(
 "Design System 토큰, 컴포넌트, 가이드라인 통합 SSOT",
 '<rect x="78" y="36" width="84" height="34" rx="8" fill="var(--cat-accent)"/>' +
 '<text x="120" y="56" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="800" fill="var(--cat-on-accent, #fff)">SSOT</text>' +
@@ -22952,7 +22981,7 @@ return svgWrap(
 });
 /* 9.2 Design Token 3-Tier */
 V.registerCardVisual("ch09-02-design-token", function () {
-return svgWrap(
+return kit.uxSvg(
 "Design Token Primitive, Semantic, UI 3계층 체인",
 '<rect x="14" y="26" width="60" height="52" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<circle cx="44" cy="44" r="9" fill="var(--cat-accent)"/>' +
@@ -22970,7 +22999,7 @@ return svgWrap(
 });
 /* 9.3 Variant & Prop */
 V.registerCardVisual("ch09-03-variant-prop", function () {
-return svgWrap(
+return kit.uxSvg(
 "Variant & Prop 크기와 스타일 조합 매트릭스",
 '<text x="20" y="34" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">solid</text>' +
 '<rect x="56" y="22" width="44" height="18" rx="4" fill="var(--cat-accent)"/>' +
@@ -22987,7 +23016,7 @@ return svgWrap(
 });
 /* 9.4 Slot */
 V.registerCardVisual("ch09-04-slot", function () {
-return svgWrap(
+return kit.uxSvg(
 "Slot 컴포넌트 내부 확장 지점",
 '<rect x="24" y="16" width="192" height="70" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="34" y="26" width="40" height="50" rx="5" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5" stroke-dasharray="3 2"/>' +
@@ -23001,7 +23030,7 @@ return svgWrap(
 });
 /* 9.5 Atomic Design (5 Stages) */
 V.registerCardVisual("ch09-05-atomic-design", function () {
-return svgWrap(
+return kit.uxSvg(
 "Atomic Design Atom, Molecule, Organism, Template, Page 5단계",
 '<circle cx="24" cy="52" r="8" fill="var(--cat-accent)"/>' +
 '<path d="M36 52h10m-3-3 3 3-3 3" fill="none" stroke="var(--border)" stroke-width="1.5" stroke-linecap="round"/>' +
@@ -23028,7 +23057,7 @@ return svgWrap(
 });
 /* 9.6 Design Handoff */
 V.registerCardVisual("ch09-06-design-handoff", function () {
-return svgWrap(
+return kit.uxSvg(
 "Design Handoff 디자인 시안에서 코드 구현으로 전달",
 '<rect x="20" y="22" width="76" height="56" rx="7" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<circle cx="42" cy="42" r="7" fill="var(--cat-accent)"/>' +
@@ -23043,7 +23072,7 @@ return svgWrap(
 });
 /* 9.7 Redline / Spec */
 V.registerCardVisual("ch09-07-redline-spec", function () {
-return svgWrap(
+return kit.uxSvg(
 "Redline / Spec 픽셀 간격과 수치 명세 표기",
 '<rect x="34" y="22" width="172" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="54" y="36" width="132" height="30" rx="6" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -23057,7 +23086,7 @@ return svgWrap(
 });
 /* 9.8 Design-Code Parity / Drift */
 V.registerCardVisual("ch09-08-design-code-parity-drift", function () {
-return svgWrap(
+return kit.uxSvg(
 "Design-Code Parity 일치 vs Drift 어긋남 비교",
 '<rect x="20" y="18" width="88" height="60" rx="7" fill="var(--surface)" stroke="var(--success)" stroke-width="1.5"/>' +
 '<rect x="32" y="34" width="26" height="26" rx="5" fill="var(--success)" opacity="0.8"/>' +
@@ -23073,7 +23102,7 @@ return svgWrap(
 });
 /* 9.9 Storybook */
 V.registerCardVisual("ch09-09-storybook", function () {
-return svgWrap(
+return kit.uxSvg(
 "Storybook 컴포넌트 상태별 독립 문서화",
 '<rect x="20" y="14" width="200" height="74" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="20" y="14" width="54" height="74" rx="7" fill="var(--surface-container)" stroke="var(--border-subtle)"/>' +
@@ -23092,29 +23121,13 @@ return svgWrap(
 "use strict";
 var V = window.UXDictVisuals;
 if (!V) return;
-function wrapSvg(label, body) {
-return (
-'<svg viewBox="0 0 240 112" width="240" height="112" role="img" aria-label="' +
-label +
-'" xmlns="http://www.w3.org/2000/svg">' +
-body +
-"</svg>"
-);
-}
-function caption(text) {
-return (
-'<text x="120" y="103" text-anchor="middle" font-family="var(--font-mono)" ' +
-'font-size="9" font-weight="600" fill="var(--on-surface-muted)">' +
-text +
-"</text>"
-);
-}
+var kit = V.diagramKit;
 /* ========================================================================
 CHAPTER 10: Accessibility (A11y) & Internationalization (i18n)
 ======================================================================== */
 /* ch10-02: WCAG A / AA / AAA */
 V.registerCardVisual("ch10-02-wcag-a-aa-aaa", function () {
-return wrapSvg(
+return kit.uxSvg(
 "WCAG A / AA / AAA 3단 계단형 준수 등급 도식",
 '<rect x="28" y="54" width="52" height="34" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<text x="54" y="75" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="800" fill="var(--on-surface-muted)">A</text>' +
@@ -23122,12 +23135,12 @@ return wrapSvg(
 '<text x="120" y="67" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="800" fill="var(--cat-on-accent)">AA</text>' +
 '<rect x="160" y="24" width="52" height="64" rx="6" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5" stroke-dasharray="4 2"/>' +
 '<text x="186" y="60" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="800" fill="var(--cat-accent)">AAA</text>' +
-caption("WCAG 2.2 · A / AA / AAA")
+kit.uxCaption("WCAG 2.2 · A / AA / AAA")
 );
 });
 /* ch10-03: Contrast Ratio (4.5:1 vs 3:1) */
 V.registerCardVisual("ch10-03-contrast-ratio", function () {
-return wrapSvg(
+return kit.uxSvg(
 "명도 대비 4.5:1 일반 텍스트와 3:1 대형 텍스트 비교",
 '<rect x="24" y="16" width="90" height="68" rx="8" fill="var(--cat-accent)"/>' +
 '<text x="69" y="48" text-anchor="middle" font-family="var(--font-sans)" font-size="22" font-weight="800" fill="var(--cat-on-accent)">Aa</text>' +
@@ -23137,12 +23150,12 @@ return wrapSvg(
 '<text x="171" y="46" text-anchor="middle" font-family="var(--font-sans)" font-size="19" font-weight="800" fill="var(--cat-accent)">UI</text>' +
 '<rect x="142" y="58" width="58" height="16" rx="8" fill="var(--cat-accent-soft)" stroke="var(--cat-accent-border)"/>' +
 '<text x="171" y="69" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--cat-accent)">3.0:1+ UI</text>' +
-caption("NORMAL 4.5:1 · LARGE/UI 3:1")
+kit.uxCaption("NORMAL 4.5:1 · LARGE/UI 3:1")
 );
 });
 /* ch10-04: Semantic HTML */
 V.registerCardVisual("ch10-04-semantic-html", function () {
-return wrapSvg(
+return kit.uxSvg(
 "시맨틱 HTML 랜드마크 구조",
 '<rect x="34" y="12" width="172" height="76" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="42" y="18" width="156" height="14" rx="4" fill="var(--cat-accent)" />' +
@@ -23153,12 +23166,12 @@ return wrapSvg(
 '<text x="146" y="55" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">&lt;main&gt; &lt;article&gt;</text>' +
 '<rect x="42" y="72" width="156" height="11" rx="3" fill="var(--surface-hover)" stroke="var(--border-subtle)"/>' +
 '<text x="120" y="80" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">&lt;footer&gt;</text>' +
-caption("LANDMARK SEMANTIC DOM")
+kit.uxCaption("LANDMARK SEMANTIC DOM")
 );
 });
 /* ch10-05: ARIA */
 V.registerCardVisual("ch10-05-aria-aria-label-role-aria-live", function () {
-return wrapSvg(
+return kit.uxSvg(
 "ARIA 속성 역할과 보조 기술 전달",
 '<rect x="26" y="22" width="76" height="54" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="36" y="34" width="56" height="16" rx="4" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)"/>' +
@@ -23169,12 +23182,12 @@ return wrapSvg(
 '<rect x="136" y="22" width="78" height="54" rx="7" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<path d="M156 49c0-6 4-10 9-10M165 56c4-3 4-11 0-14M173 60c7-5 7-17 0-22" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round"/>' +
 '<text x="192" y="53" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-accent)">AT</text>' +
-caption("WAI-ARIA · SCREEN READER")
+kit.uxCaption("WAI-ARIA · SCREEN READER")
 );
 });
 /* ch10-06: Focus Ring & :focus-visible */
 V.registerCardVisual("ch10-06-focus-ring-focus-visible", function () {
-return wrapSvg(
+return kit.uxSvg(
 "키보드 포커스 링 :focus-visible 표시",
 '<rect x="28" y="34" width="44" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<text x="50" y="49" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--on-surface)">Tab</text>' +
@@ -23183,12 +23196,12 @@ return wrapSvg(
 '<rect x="108" y="24" width="102" height="44" rx="11" fill="none" stroke="var(--cat-accent)" stroke-width="2.2" stroke-dasharray="6 3"/>' +
 '<rect x="115" y="31" width="88" height="30" rx="7" fill="var(--cat-accent)"/>' +
 '<text x="159" y="50" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--cat-on-accent)">Submit</text>' +
-caption(":focus-visible · 2px OUTLINE")
+kit.uxCaption(":focus-visible · 2px OUTLINE")
 );
 });
 /* ch10-07: Focus Trap */
 V.registerCardVisual("ch10-07-focus-trap", function () {
-return wrapSvg(
+return kit.uxSvg(
 "모달 내부 포커스 트랩 순환 경로",
 '<rect x="26" y="14" width="188" height="72" rx="8" fill="var(--surface-container)" stroke="var(--border-subtle)" stroke-width="1.5"/>' +
 '<rect x="58" y="20" width="124" height="60" rx="8" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -23199,12 +23212,12 @@ return wrapSvg(
 '<rect x="101" y="56" width="38" height="16" rx="4" fill="var(--cat-accent)"/>' +
 '<text x="120" y="67" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-on-accent)">3.Close</text>' +
 '<path d="M111 38h18M151 48v16h-9M99 64h-10V48" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-caption("MODAL FOCUS LOOP · ESC EXIT")
+kit.uxCaption("MODAL FOCUS LOOP · ESC EXIT")
 );
 });
 /* ch10-08: Skip Link */
 V.registerCardVisual("ch10-08-skip-link", function () {
-return wrapSvg(
+return kit.uxSvg(
 "스킵 링크로 네비게이션을 건너뛰어 본문 이동",
 '<rect x="26" y="16" width="188" height="70" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="34" y="23" width="84" height="16" rx="4" fill="var(--cat-accent)"/>' +
@@ -23215,12 +23228,12 @@ return wrapSvg(
 '<text x="120" y="74" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">#main-content</text>' +
 '<path d="M122 31 C166 31, 184 44, 184 61" fill="none" stroke="var(--cat-accent)" stroke-width="2.2" stroke-linecap="round"/>' +
 '<path d="M179 56l5 6 5-6" fill="none" stroke="var(--cat-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-caption("SKIP NAVIGATION -> #MAIN")
+kit.uxCaption("SKIP NAVIGATION -> #MAIN")
 );
 });
 /* ch10-09: Touch Target Size (24px vs 44px) */
 V.registerCardVisual("ch10-09-touch-target-size", function () {
-return wrapSvg(
+return kit.uxSvg(
 "터치 타겟 크기 24px(✕) vs 44px(✓) 히트박스 비교",
 '<circle cx="64" cy="52" r="22" fill="none" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.65"/>' +
 '<rect x="52" y="40" width="24" height="24" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.5"/>' +
@@ -23229,12 +23242,12 @@ return wrapSvg(
 '<rect x="138" y="30" width="44" height="44" rx="8" fill="var(--cat-accent)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<path d="M153 52l5 5 10-10" fill="none" stroke="var(--cat-on-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
 '<text x="160" y="88" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="800" fill="var(--cat-accent)">44px ✓</text>' +
-caption("MIN HITBOX ≥ 44×44px")
+kit.uxCaption("MIN HITBOX ≥ 44×44px")
 );
 });
 /* ch10-11: RTL (Right-to-Left) mirrored layout */
 V.registerCardVisual("ch10-11-rtl-right-to-left", function () {
-return wrapSvg(
+return kit.uxSvg(
 "LTR과 RTL 좌우 반전 레이아웃 비교",
 '<rect x="20" y="18" width="84" height="66" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<text x="62" y="31" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface-muted)">LTR →</text>' +
@@ -23247,12 +23260,12 @@ return wrapSvg(
 '<rect x="194" y="38" width="18" height="38" rx="3" fill="var(--cat-accent)"/>' +
 '<rect x="144" y="38" width="44" height="10" rx="3" fill="var(--cat-accent)" opacity="0.55"/>' +
 '<rect x="156" y="53" width="32" height="8" rx="3" fill="var(--cat-accent)" opacity="0.35"/>' +
-caption("dir=\"rtl\" · MIRRORED FLOW")
+kit.uxCaption("dir=\"rtl\" · MIRRORED FLOW")
 );
 });
 /* ch10-12: Text Expansion (short label expanding 200%) */
 V.registerCardVisual("ch10-12-text-expansion", function () {
-return wrapSvg(
+return kit.uxSvg(
 "다국어 번역 시 텍스트 200% 팽창 대응 도식",
 '<rect x="26" y="18" width="76" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<text x="64" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--on-surface)">EN: Save</text>' +
@@ -23261,7 +23274,7 @@ return wrapSvg(
 '<text x="102" y="70" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--cat-accent)">DE: Änderungen speichern</text>' +
 '<rect x="184" y="55" width="34" height="22" rx="11" fill="var(--cat-accent)"/>' +
 '<text x="201" y="69" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-on-accent)">200%</text>' +
-caption("FLEXIBLE WIDTH · +30~200%")
+kit.uxCaption("FLEXIBLE WIDTH · +30~200%")
 );
 });
 /* ========================================================================
@@ -23269,7 +23282,7 @@ CHAPTER 11: UX Psychology & Behavioral Principles
 ======================================================================== */
 /* ch11-01: Fitts's Law (large/near vs small/far) */
 V.registerCardVisual("ch11-01-fitts-s-law", function () {
-return wrapSvg(
+return kit.uxSvg(
 "피츠의 법칙: 가까운 큰 타겟과 먼 작은 타겟 비교",
 '<circle cx="42" cy="68" r="7" fill="var(--on-surface)"/>' +
 '<path d="M49 65 L86 52" stroke="var(--cat-accent)" stroke-width="2.2" stroke-linecap="round"/>' +
@@ -23279,12 +23292,12 @@ return wrapSvg(
 '<rect x="194" y="18" width="20" height="20" rx="4" fill="var(--surface)" stroke="var(--danger)" stroke-width="1.5"/>' +
 '<text x="204" y="31" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--danger)">S</text>' +
 '<text x="184" y="50" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--on-surface-muted)">Far · Small</text>' +
-caption("MT = a + b · log2(2D / W)")
+kit.uxCaption("MT = a + b · log2(2D / W)")
 );
 });
 /* ch11-02: Thumb Zone (phone heat zones: easy/stretch/hard) */
 V.registerCardVisual("ch11-02-thumb-zone", function () {
-return wrapSvg(
+return kit.uxSvg(
 "모바일 한 손 엄지 영역 히트맵",
 '<defs><clipPath id="ch11-thumb-clip"><rect x="86" y="14" width="68" height="76" rx="10"/></clipPath></defs>' +
 '<rect x="82" y="10" width="76" height="84" rx="13" fill="var(--surface)" stroke="var(--on-surface-muted)" stroke-width="1.5"/>' +
@@ -23297,12 +23310,12 @@ return wrapSvg(
 '<rect x="108" y="16" width="24" height="3" rx="1.5" fill="var(--on-surface-muted)" opacity="0.7"/>' +
 '<text x="106" y="33" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--danger)">Hard</text>' +
 '<text x="128" y="80" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--success)">Easy</text>' +
-caption("EASY · STRETCH · HARD")
+kit.uxCaption("EASY · STRETCH · HARD")
 );
 });
 /* ch11-03: Hick's Law (log curve) */
 V.registerCardVisual("ch11-03-hick-s-law", function () {
-return wrapSvg(
+return kit.uxSvg(
 "힉의 법칙: 선택지 수에 따른 의사결정 시간 로그 곡선",
 '<rect x="30" y="14" width="180" height="72" rx="8" fill="var(--surface)" stroke="var(--border-subtle)" stroke-width="1.5"/>' +
 '<line x1="48" y1="74" x2="196" y2="74" stroke="var(--border)" stroke-width="1.5"/>' +
@@ -23312,12 +23325,12 @@ return wrapSvg(
 '<circle cx="144" cy="28" r="3.5" fill="var(--cat-accent)"/>' +
 '<text x="54" y="31" font-family="var(--font-mono)" font-size="9" fill="var(--on-surface-muted)">RT</text>' +
 '<text x="182" y="70" font-family="var(--font-mono)" font-size="9" fill="var(--on-surface-muted)">n</text>' +
-caption("RT = a + b · log2(n + 1)")
+kit.uxCaption("RT = a + b · log2(n + 1)")
 );
 });
 /* ch11-04: Miller's Law & Chunking (4-4-4-4) */
 V.registerCardVisual("ch11-04-miller-s-law-chunking", function () {
-return wrapSvg(
+return kit.uxSvg(
 "밀러의 법칙과 청킹 4-4-4-4 분할",
 '<rect x="26" y="18" width="188" height="22" rx="5" fill="var(--surface)" stroke="var(--border-subtle)"/>' +
 '<text x="120" y="32" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--on-surface-muted)">4829103847561920</text>' +
@@ -23330,12 +23343,12 @@ return wrapSvg(
 '<text x="144" y="72" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--cat-accent)">4756</text>' +
 '<rect x="172" y="56" width="44" height="26" rx="5" fill="var(--cat-accent)"/>' +
 '<text x="194" y="72" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--cat-on-accent)">1920</text>' +
-caption("CHUNKING · 4-4-4-4")
+kit.uxCaption("CHUNKING · 4-4-4-4")
 );
 });
 /* ch11-06: Doherty Threshold (400ms threshold + flow/drop zones) */
 V.registerCardVisual("ch11-06-doherty-threshold", function () {
-return wrapSvg(
+return kit.uxSvg(
 "도허티 임계값 400ms 몰입 구간과 이탈 구간 도식",
 '<rect x="24" y="22" width="106" height="58" rx="4" fill="var(--cat-accent-soft)"/>' +
 '<rect x="130" y="22" width="86" height="58" rx="4" fill="var(--danger-soft)"/>' +
@@ -23345,12 +23358,12 @@ return wrapSvg(
 '<text x="76" y="66" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="800" fill="var(--cat-accent)">FLOW</text>' +
 '<text x="174" y="42" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--danger)">DROP</text>' +
 '<text x="130" y="92" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--warning)">400ms</text>' +
-caption("DOHERTY THRESHOLD ≤ 400ms")
+kit.uxCaption("DOHERTY THRESHOLD ≤ 400ms")
 );
 });
 /* ch11-07: Progressive Disclosure */
 V.registerCardVisual("ch11-07-progressive-disclosure", function () {
-return wrapSvg(
+return kit.uxSvg(
 "점진적 공개 단계별 정보 확장",
 '<rect x="24" y="16" width="192" height="22" rx="6" fill="var(--cat-accent)"/>' +
 '<text x="36" y="30" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-on-accent)">1. 핵심 옵션</text>' +
@@ -23359,12 +23372,12 @@ return wrapSvg(
 '<text x="46" y="56" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">2. 고급 설정 펼치기</text>' +
 '<rect x="44" y="68" width="172" height="18" rx="5" fill="var(--surface)" stroke="var(--border-subtle)" stroke-dasharray="3 2"/>' +
 '<text x="56" y="80" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">3. 전문가 세부 옵션</text>' +
-caption("CORE FIRST · EXPAND ON DEMAND")
+kit.uxCaption("CORE FIRST · EXPAND ON DEMAND")
 );
 });
 /* ch11-11: Zeigarnik Effect (70% progress bar) */
 V.registerCardVisual("ch11-11-zeigarnik-effect", function () {
-return wrapSvg(
+return kit.uxSvg(
 "자이가르닉 효과: 70% 미완료 진행률 표시줄",
 '<rect x="26" y="20" width="188" height="62" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<text x="38" y="38" font-family="var(--font-sans)" font-size="10" font-weight="700" fill="var(--on-surface)">프로필 완성도</text>' +
@@ -23372,12 +23385,12 @@ return wrapSvg(
 '<rect x="38" y="48" width="164" height="12" rx="6" fill="var(--surface-hover)" stroke="var(--border-subtle)"/>' +
 '<rect x="38" y="48" width="115" height="12" rx="6" fill="var(--cat-accent)"/>' +
 '<text x="38" y="73" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">1단계만 남음 · 미완료 기억 효과</text>' +
-caption("ZEIGARNIK · 70% COMPLETE")
+kit.uxCaption("ZEIGARNIK · 70% COMPLETE")
 );
 });
 /* ch11-12: Peak-End Rule curve */
 V.registerCardVisual("ch11-12-peak-end-rule", function () {
-return wrapSvg(
+return kit.uxSvg(
 "절정-종결 법칙 감정 곡선",
 '<rect x="24" y="14" width="192" height="72" rx="8" fill="var(--surface)" stroke="var(--border-subtle)" stroke-width="1.5"/>' +
 '<line x1="36" y1="68" x2="204" y2="68" stroke="var(--border-subtle)" stroke-width="1"/>' +
@@ -23386,12 +23399,12 @@ return wrapSvg(
 '<text x="108" y="44" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="800" fill="var(--cat-accent)">PEAK</text>' +
 '<circle cx="200" cy="32" r="5" fill="var(--success)"/>' +
 '<text x="192" y="25" text-anchor="end" font-family="var(--font-mono)" font-size="8.5" font-weight="800" fill="var(--success)">END</text>' +
-caption("PEAK MOMENT + FINAL IMPRESSION")
+kit.uxCaption("PEAK MOMENT + FINAL IMPRESSION")
 );
 });
 /* ch11-13: Von Restorff Effect (1 highlighted card among muted cards) */
 V.registerCardVisual("ch11-13-von-restorff-effect", function () {
-return wrapSvg(
+return kit.uxSvg(
 "폰 레스토프 고립 효과: 강조된 추천 카드",
 '<rect x="22" y="26" width="56" height="58" rx="7" fill="var(--surface)" stroke="var(--border-subtle)" stroke-width="1.5"/>' +
 '<rect x="32" y="38" width="36" height="6" rx="3" fill="var(--border-subtle)"/>' +
@@ -23404,12 +23417,12 @@ return wrapSvg(
 '<rect x="162" y="26" width="56" height="58" rx="7" fill="var(--surface)" stroke="var(--border-subtle)" stroke-width="1.5"/>' +
 '<rect x="172" y="38" width="36" height="6" rx="3" fill="var(--border-subtle)"/>' +
 '<rect x="172" y="50" width="26" height="6" rx="3" fill="var(--border-subtle)"/>' +
-caption("VON RESTORFF · ISOLATION")
+kit.uxCaption("VON RESTORFF · ISOLATION")
 );
 });
 /* ch11-15: Dark Pattern (Don't asymmetric vs Do symmetric) */
 V.registerCardVisual("ch11-15-dark-pattern", function () {
-return wrapSvg(
+return kit.uxSvg(
 "다크 패턴 비대칭 유도(Don't)와 공정한 대칭 선택(Do) 2단 비교",
 '<rect x="20" y="22" width="196" height="30" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.5"/>' +
 '<text x="32" y="40.5" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--danger)">✕</text>' +
@@ -23422,7 +23435,7 @@ return wrapSvg(
 '<text x="84" y="76.5" text-anchor="middle" font-family="var(--font-sans)" font-size="9" font-weight="700" fill="var(--on-surface)">유지</text>' +
 '<rect x="130" y="63" width="76" height="20" rx="4" fill="var(--surface)" stroke="var(--success)" stroke-width="1.5"/>' +
 '<text x="168" y="76.5" text-anchor="middle" font-family="var(--font-sans)" font-size="9" font-weight="700" fill="var(--on-surface)">해지</text>' +
-caption("ASYMMETRIC VS FAIR CHOICE")
+kit.uxCaption("ASYMMETRIC VS FAIR CHOICE")
 );
 });
 /* ========================================================================
@@ -23430,7 +23443,7 @@ CHAPTER 12: Perceived Performance & Core Web Vitals
 ======================================================================== */
 /* ch12-01: LCP (<= 2.5s) */
 V.registerCardVisual("ch12-01-lcp-largest-contentful-paint", function () {
-return wrapSvg(
+return kit.uxSvg(
 "LCP 최대 콘텐츠 렌더링 2.5초 이내 양호 기준",
 '<rect x="26" y="16" width="84" height="56" rx="7" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<rect x="34" y="24" width="68" height="28" rx="4" fill="var(--cat-accent)"/>' +
@@ -23442,12 +23455,12 @@ return wrapSvg(
 '<rect x="122" y="48" width="56" height="12" rx="6" fill="var(--success)"/>' +
 '<rect x="178" y="48" width="20" height="12" fill="var(--warning)"/>' +
 '<rect x="198" y="48" width="16" height="12" rx="6" fill="var(--danger)"/>' +
-caption("LCP · LOADING ≤ 2.5s")
+kit.uxCaption("LCP · LOADING ≤ 2.5s")
 );
 });
 /* ch12-02: INP (<= 200ms) */
 V.registerCardVisual("ch12-02-inp-interaction-to-next-paint", function () {
-return wrapSvg(
+return kit.uxSvg(
 "INP 입력에서 다음 페인트까지 200ms 이내 기준",
 '<rect x="22" y="30" width="46" height="32" rx="6" fill="var(--cat-accent)"/>' +
 '<text x="45" y="49" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-on-accent)">CLICK</text>' +
@@ -23456,12 +23469,12 @@ return wrapSvg(
 '<text x="119" y="34" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--success)">≤ 200ms</text>' +
 '<rect x="170" y="30" width="48" height="32" rx="6" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<text x="194" y="49" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-accent)">PAINT</text>' +
-caption("INP · RESPONSIVENESS ≤ 200ms")
+kit.uxCaption("INP · RESPONSIVENESS ≤ 200ms")
 );
 });
 /* ch12-03: CLS (<= 0.1 shifting box diagram) */
 V.registerCardVisual("ch12-03-cls-cumulative-layout-shift", function () {
-return wrapSvg(
+return kit.uxSvg(
 "CLS 누적 레이아웃 이동 박스 밀림 도식",
 '<rect x="26" y="16" width="84" height="68" rx="7" fill="var(--surface)" stroke="var(--danger-border)" stroke-width="1.5"/>' +
 '<rect x="34" y="23" width="68" height="18" rx="4" fill="var(--warning-soft)" stroke="var(--warning)" stroke-dasharray="3 2"/>' +
@@ -23474,12 +23487,12 @@ return wrapSvg(
 '<text x="172" y="35" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">RESERVED</text>' +
 '<rect x="138" y="56" width="68" height="20" rx="4" fill="var(--success-soft)" stroke="var(--success)"/>' +
 '<text x="172" y="69" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--success)">CLS ≤ 0.1</text>' +
-caption("SHIFTING VS RESERVED SLOT")
+kit.uxCaption("SHIFTING VS RESERVED SLOT")
 );
 });
 /* ch12-04: Perceived Performance */
 V.registerCardVisual("ch12-04-perceived-performance", function () {
-return wrapSvg(
+return kit.uxSvg(
 "체감 성능: 빈 화면 대비 스켈레톤 즉각 피드백",
 '<rect x="24" y="18" width="84" height="64" rx="7" fill="var(--surface)" stroke="var(--border-subtle)" stroke-width="1.5"/>' +
 '<circle cx="66" cy="46" r="10" fill="none" stroke="var(--border)" stroke-width="2.2" stroke-dasharray="16 14"/>' +
@@ -23488,12 +23501,12 @@ return wrapSvg(
 '<rect x="142" y="27" width="64" height="14" rx="4" fill="var(--cat-accent)" opacity="0.35"/>' +
 '<rect x="142" y="46" width="46" height="8" rx="4" fill="var(--cat-accent)" opacity="0.55"/>' +
 '<text x="174" y="72" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-accent)">Feels 0.8s</text>' +
-caption("PERCEIVED SPEED · SKELETON")
+kit.uxCaption("PERCEIVED SPEED · SKELETON")
 );
 });
 /* ch12-05: Prefetching / Optimistic Navigation */
 V.registerCardVisual("ch12-05-prefetching-optimistic-navigation", function () {
-return wrapSvg(
+return kit.uxSvg(
 "호버 시 다음 화면 데이터를 미리 불러오는 프리페칭",
 '<rect x="24" y="24" width="66" height="48" rx="7" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<text x="57" y="45" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">HOVER</text>' +
@@ -23504,12 +23517,12 @@ return wrapSvg(
 '<rect x="148" y="24" width="68" height="48" rx="7" fill="var(--cat-accent)"/>' +
 '<text x="182" y="45" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="800" fill="var(--cat-on-accent)">CACHED</text>' +
 '<text x="182" y="59" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--cat-on-accent)">0ms Open</text>' +
-caption("PREFETCH -> INSTANT NAV")
+kit.uxCaption("PREFETCH -> INSTANT NAV")
 );
 });
 /* ch12-06: FOUC / FOUT */
 V.registerCardVisual("ch12-06-fouc-fout", function () {
-return wrapSvg(
+return kit.uxSvg(
 "FOUC와 FOUT 폰트·스타일 깜빡임 전환 도식",
 '<rect x="24" y="20" width="80" height="60" rx="7" fill="var(--surface)" stroke="var(--warning-border)" stroke-width="1.5" stroke-dasharray="4 2"/>' +
 '<text x="64" y="52" text-anchor="middle" font-family="serif" font-size="22" fill="var(--on-surface-muted)">Aa</text>' +
@@ -23518,12 +23531,12 @@ return wrapSvg(
 '<rect x="136" y="20" width="80" height="60" rx="7" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
 '<text x="176" y="52" text-anchor="middle" font-family="var(--font-sans)" font-size="22" font-weight="800" fill="var(--cat-accent)">Aa</text>' +
 '<text x="176" y="70" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">Webfont</text>' +
-caption("font-display: swap · FOUT")
+kit.uxCaption("font-display: swap · FOUT")
 );
 });
 /* ch12-07: Jank / Frame Drop (60fps 16.6ms frame drop bars) */
 V.registerCardVisual("ch12-07-jank-frame-drop", function () {
-return wrapSvg(
+return kit.uxSvg(
 "60fps 16.6ms 프레임 예산 초과 쟁크 막대 그래프",
 '<line x1="22" y1="48" x2="218" y2="48" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
 '<text x="216" y="42" text-anchor="end" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--warning)">16.6ms</text>' +
@@ -23535,13 +23548,13 @@ return wrapSvg(
 '<rect x="134" y="54" width="18" height="30" rx="3" fill="var(--success)"/>' +
 '<rect x="158" y="28" width="22" height="56" rx="3.5" fill="var(--danger)"/>' +
 '<rect x="186" y="55" width="18" height="29" rx="3" fill="var(--success)"/>' +
-caption("JANK · >16.6ms FRAME DROP")
+kit.uxCaption("JANK · >16.6ms FRAME DROP")
 );
 });
 /* --- Migrated Ch10–Ch11 Card Diagrams (from 14-labs-ch10-12.js) --- */
 /* ch10-01: A11y (Accessibility) — 4 Inclusive Pillars */
 V.registerCardVisual("ch10-01-a11y-accessibility", function () {
-return wrapSvg(
+return kit.uxSvg(
 "접근성 A11y 4대 영역(시각·청각·운동·인지) 포용 도식",
 '<circle cx="120" cy="48" r="22" fill="var(--cat-accent)" />' +
 '<circle cx="120" cy="38" r="4" fill="var(--cat-on-accent)"/>' +
@@ -23555,12 +23568,12 @@ return wrapSvg(
 '<rect x="164" y="56" width="56" height="22" rx="6" fill="var(--surface)" stroke="var(--cat-accent-border)" stroke-width="1.5"/>' +
 '<text x="192" y="70" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">COGNITIVE</text>' +
 '<path d="M76 29l23 11M164 29l-23 11M76 67l23-11M164 67l-23-11" stroke="var(--cat-accent-border)" stroke-width="1.5" stroke-dasharray="3 2"/>' +
-caption("A11Y · ACCESS FOR EVERYONE")
+kit.uxCaption("A11Y · ACCESS FOR EVERYONE")
 );
 });
 /* ch10-10: i18n / l10n — Single Codebase to Localized Regions */
 V.registerCardVisual("ch10-10-i18n-l10n", function () {
-return wrapSvg(
+return kit.uxSvg(
 "국제화 i18n 코어에서 다국어 현지화 l10n 분기 도식",
 '<rect x="22" y="20" width="70" height="58" rx="8" fill="var(--cat-accent)" />' +
 '<circle cx="57" cy="40" r="11" fill="none" stroke="var(--cat-on-accent)" stroke-width="1.5"/>' +
@@ -23574,12 +23587,12 @@ return wrapSvg(
 '<text x="176" y="52" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">en-US · $9.99</text>' +
 '<rect x="134" y="62" width="84" height="20" rx="5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<text x="176" y="75" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">de-DE · 9,99 €</text>' +
-caption("I18N ARCHITECTURE -> L10N")
+kit.uxCaption("I18N ARCHITECTURE -> L10N")
 );
 });
 /* ch11-05: Jakob's Law — Familiar Patterns Across Sites */
 V.registerCardVisual("ch11-05-jakob-s-law", function () {
-return wrapSvg(
+return kit.uxSvg(
 "제이콥의 법칙: 익숙한 타 사이트 패턴 전이 도식",
 '<rect x="20" y="18" width="52" height="36" rx="5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="20" y="18" width="52" height="10" rx="5" fill="var(--surface-hover)"/>' +
@@ -23596,12 +23609,12 @@ return wrapSvg(
 '<rect x="188" y="25" width="20" height="5" rx="2.5" fill="var(--cat-on-accent)"/>' +
 '<text x="172" y="56" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-accent)">FAMILIAR UI</text>' +
 '<text x="172" y="70" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">Zero Learning Curve</text>' +
-caption("JAKOB'S LAW · CONVENTION")
+kit.uxCaption("JAKOB'S LAW · CONVENTION")
 );
 });
 /* ch11-08: Cognitive Load — Overload vs Focused Clarity */
 V.registerCardVisual("ch11-08-cognitive-load", function () {
-return wrapSvg(
+return kit.uxSvg(
 "인지 부하 과부하 화면과 정리된 저부하 화면 비교",
 '<rect x="20" y="16" width="92" height="68" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" stroke-width="1.5"/>' +
 '<rect x="28" y="24" width="34" height="10" rx="3" fill="var(--danger)" opacity="0.65"/>' +
@@ -23615,12 +23628,12 @@ return wrapSvg(
 '<rect x="138" y="28" width="72" height="14" rx="4" fill="var(--success)"/>' +
 '<rect x="138" y="48" width="48" height="10" rx="4" fill="var(--success)" opacity="0.4"/>' +
 '<text x="174" y="77" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--success)">LOW LOAD</text>' +
-caption("REDUCE EXTRANEOUS LOAD")
+kit.uxCaption("REDUCE EXTRANEOUS LOAD")
 );
 });
 /* ch11-09: Friction / Positive Friction */
 V.registerCardVisual("ch11-09-friction-positive-friction", function () {
-return wrapSvg(
+return kit.uxSvg(
 "일반 마찰 제거와 위험 동작의 긍정적 마찰 확인 단계",
 '<rect x="20" y="22" width="198" height="26" rx="6" fill="var(--surface)" stroke="var(--success-border)" stroke-width="1.5"/>' +
 '<text x="32" y="38.5" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--success)">FAST</text>' +
@@ -23634,12 +23647,12 @@ return wrapSvg(
 '<text x="123" y="73.5" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--on-warning)">CONFIRM?</text>' +
 '<line x1="160" y1="70" x2="188" y2="70" stroke="var(--warning)" stroke-width="1.5"/>' +
 '<circle cx="196" cy="70" r="6" fill="var(--danger)"/>' +
-caption("REMOVE NOISE · GUARD RISK")
+kit.uxCaption("REMOVE NOISE · GUARD RISK")
 );
 });
 /* ch11-10: Tesler's Law — Complexity Balance Scale */
 V.registerCardVisual("ch11-10-tesler-s-law", function () {
-return wrapSvg(
+return kit.uxSvg(
 "테슬러의 법칙: 시스템이 복잡성을 흡수하는 시소 저울 도식",
 '<polygon points="120,66 108,86 132,86" fill="var(--surface-container)" stroke="var(--border)" stroke-width="1.5" stroke-linejoin="round"/>' +
 '<line x1="36" y1="54" x2="204" y2="74" stroke="var(--on-surface-muted)" stroke-width="2.2" stroke-linecap="round"/>' +
@@ -23647,12 +23660,12 @@ return wrapSvg(
 '<text x="60" y="42.5" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-accent)">USER</text>' +
 '<rect x="136" y="34" width="76" height="34" rx="6" fill="var(--cat-accent)"/>' +
 '<text x="174" y="54.5" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="800" fill="var(--cat-on-accent)">SYSTEM</text>' +
-caption("TESLER'S LAW · SHIFT TO SYSTEM")
+kit.uxCaption("TESLER'S LAW · SHIFT TO SYSTEM")
 );
 });
 /* ch11-14: Aesthetic-Usability Effect */
 V.registerCardVisual("ch11-14-aesthetic-usability-effect", function () {
-return wrapSvg(
+return kit.uxSvg(
 "심미적 사용성 효과: 정돈된 UI가 더 쉽게 인식되는 비교",
 '<rect x="22" y="18" width="88" height="66" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
 '<rect x="30" y="25" width="48" height="9" fill="var(--border-subtle)"/>' +
@@ -23664,7 +23677,7 @@ return wrapSvg(
 '<rect x="142" y="40" width="64" height="6" rx="3" fill="var(--cat-accent)" opacity="0.45"/>' +
 '<rect x="142" y="53" width="64" height="15" rx="7.5" fill="var(--cat-accent)"/>' +
 '<text x="174" y="63" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="800" fill="var(--cat-on-accent)">FEELS EASY ★</text>' +
-caption("POLISHED UI -> HIGHER TRUST")
+kit.uxCaption("POLISHED UI -> HIGHER TRUST")
 );
 });
 })();

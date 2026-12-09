@@ -12,6 +12,14 @@
   var node = kit.node;
   var arrow = kit.arrow;
   var dot = kit.dot;
+  var flow = kit.flow;
+  var split = kit.split;
+  var group = kit.group;
+  var checklist = kit.checklist;
+  var pair = kit.pair;
+  var gate = kit.gate;
+  var stack = kit.stack;
+  var tri = kit.tri;
 
   function register(term, description, draw) {
     kit.register("dev", term, description, draw);
@@ -106,111 +114,26 @@
       node(174, 84, 88, "비밀번호 재설정");
   });
 
-  function flow(a, b, c, foot, cStyle) {
-    return function () {
-      return node(12, 42, 74, a) + arrow(88, 56, 101) +
-        node(103, 42, 74, b) + arrow(179, 56, 192) +
-        node(194, 42, 74, c, cStyle || "dev-accent") +
-        (foot ? label(140, 108, foot) : "");
-    };
-  }
-
-  function split(top, left, right, lStyle, rStyle) {
-    return function () {
-      return node(68, 17, 144, top) +
-        path("M140 45v20H74v16 M140 65h66v16") +
-        node(18, 81, 112, left, lStyle) +
-        node(150, 81, 112, right, rStyle || "dev-accent");
-    };
-  }
-
-  function group(title, a, b, outTitle, c, d) {
-    return function () {
-      return box(16, 16, 134, 110, "dev-accent") +
-        label(83, 36, title) +
-        node(28, 48, 110, a) +
-        node(28, 84, 110, b) +
-        label(212, 36, outTitle) +
-        node(164, 48, 98, c) +
-        node(164, 84, 98, d);
-    };
-  }
-
-  function check(title, items, out, outStyle) {
-    return function () {
-      var ys = items.length === 2 ? [66, 96] : [58, 81, 104];
-      var outCls = outStyle || "dev-accent";
-      var body = box(20, 18, 134, 106) + label(87, 38, title);
-      for (var i = 0; i < items.length; i++) {
-        var y = ys[i];
-        body += path("M34 " + (y - 4) + "l4 4 7-8", "dev-accent") + label(98, y, items[i]);
-      }
-      return body + arrow(158, 71, 180, outCls) + node(184, 57, 78, out, outCls);
-    };
-  }
-
-  function pair(lTitle, lSub, rTitle, rSub, lStyle, rStyle, foot) {
-    return function () {
-      return box(18, 22, 112, 78, lStyle) +
-        label(74, 50, lTitle) + label(74, 76, lSub) +
-        box(150, 22, 112, 78, rStyle || "dev-accent") +
-        label(206, 50, rTitle) + label(206, 76, rSub) +
-        (foot ? label(140, 122, foot) : "");
-    };
-  }
-
-  function gate(left, mid, right, downLabel, midStyle) {
-    return function () {
-      var cls = midStyle || "dev-accent";
-      return node(14, 43, 68, left) + arrow(85, 57, 102) +
-        '<path class="dev-diagram-box ' + cls + '" d="M140 25l30 32-30 32-30-32z"/>' +
-        label(140, 61, mid) +
-        arrow(174, 57, 192, cls) +
-        node(196, 43, 70, right) +
-        path("M140 89v16m-4-5 4 5 4-5") +
-        label(140, 123, downLabel);
-    };
-  }
-
-  function stack(title, rows, foot) {
-    return function () {
-      var body = label(140, 22, title);
-      for (var i = 0; i < rows.length; i++) {
-        var y = 32 + i * 28;
-        body += box(38, y, 204, 22, rows[i][1]) + label(140, y + 15, rows[i][0]);
-      }
-      return body + (foot ? label(140, 128, foot) : "");
-    };
-  }
-
-  function tri(center, a, b, c) {
-    return function () {
-      return node(84, 16, 112, center, "dev-accent") +
-        path("M140 44v20 M48 64h184 M48 64v18 M140 64v18 M232 64v18") +
-        node(10, 82, 76, a) + node(102, 82, 76, b) + node(194, 82, 76, c);
-    };
-  }
-
   // Chapter 1: 만들기 (14)
   register("유저 스토리 (User Story)", "누가, 무엇을, 왜 순서로 사용자 목표를 적는다.", flow("누가", "무엇을", "왜 (목적)", "사용자 관점 한 문장"));
-  register("이슈 템플릿 (Issue Template) / 이슈 폼", "필수 칸을 미리 정해 빠짐없는 이슈를 작성한다.", check("이슈 양식", ["환경 정보", "재현 절차", "기대·실제"], "이슈 생성"));
+  register("이슈 템플릿 (Issue Template) / 이슈 폼", "필수 칸을 미리 정해 빠짐없는 이슈를 작성한다.", checklist("이슈 양식", ["환경 정보", "재현 절차", "기대·실제"], "이슈 생성"));
   register("에픽 (Epic)", "큰 기능을 독립 배포 가능한 스토리 단위로 쪼갠다.", tri("에픽 (큰 기능)", "스토리 1", "스토리 2", "스토리 3"));
-  register("PR 템플릿 (PR Template)", "변경 이유, 검증 내역, 관련 이슈를 채워 PR을 연다.", check("PR 양식", ["변경 이유", "검증 내역", "관련 이슈"], "리뷰 요청"));
-  register("디자인 독 (Design Doc) / 테크 스펙", "코딩 전 목표, 설계, 대안을 문서로 합의한다.", check("설계 문서", ["목표·비목표", "제안 설계", "검토 대안"], "구현 합의"));
+  register("PR 템플릿 (PR Template)", "변경 이유, 검증 내역, 관련 이슈를 채워 PR을 연다.", checklist("PR 양식", ["변경 이유", "검증 내역", "관련 이슈"], "리뷰 요청"));
+  register("디자인 독 (Design Doc) / 테크 스펙", "코딩 전 목표, 설계, 대안을 문서로 합의한다.", checklist("설계 문서", ["목표·비목표", "제안 설계", "검토 대안"], "구현 합의"));
   register("ADR (Architecture Decision Record)", "맥락과 대안을 바탕으로 결정과 결과를 기록한다.", flow("맥락·사실", "결정", "결과·대가", "저장소에 영구 기록"));
   register("RFC (Request for Comments) / RFD", "변경 초안을 공개해 팀 의견을 모은 뒤 결정한다.", flow("초안 공개", "의견 수렴", "합의·결정", "전사 영향 변경"));
   register("비기능 요구사항 (Non-functional Requirements)", "기능 외에 성능, 보안, 가용성 기준을 함께 잡는다.", tri("품질 기준", "p95 500ms", "가용성 99.9%", "보안·복구"));
-  register("CLAUDE.md / AGENTS.md", "세션 시작 시 에이전트가 프로젝트 규칙 파일을 읽는다.", check("지침 파일", ["테스트 명령", "금지 경로", "완료 조건"], "세션 적용"));
+  register("CLAUDE.md / AGENTS.md", "세션 시작 시 에이전트가 프로젝트 규칙 파일을 읽는다.", checklist("지침 파일", ["테스트 명령", "금지 경로", "완료 조건"], "세션 적용"));
   register("글롭 (Globs)", "경로 패턴으로 규칙이 적용될 파일만 골라낸다.", group("apps/web/**", "Button.tsx", "Modal.tsx", "제외 경로", "api/server.py", "docs/guide.md"));
   register("MCP (Model Context Protocol)", "에이전트가 허용된 권한으로 외부 도구에 연결한다.", flow("에이전트", "MCP 권한", "외부 도구", "읽기 전용 등 범위 제한"));
-  register("작업 지시서 (Work Order)", "목표, 범위, 제약, 검증을 묶어 정확히 실행한다.", check("작업 지시서", ["목표·범위", "유지 제약", "검증 명령"], "실행 완료"));
+  register("작업 지시서 (Work Order)", "목표, 범위, 제약, 검증을 묶어 정확히 실행한다.", checklist("작업 지시서", ["목표·범위", "유지 제약", "검증 명령"], "실행 완료"));
   register("트랜잭션 (Transaction)", "여러 DB 작업을 하나로 묶어 실패 시 전부 되돌린다.", gate("재고·결제", "전부 성공?", "커밋", "하나라도 실패 시 롤백"));
   register("오프라인 입력·동기화 (Offline Entry & Sync)", "오프라인 저장 후 재연결 시 전송하고 중복을 합친다.", flow("기기 저장", "재연결 전송", "중복 병합", "네트워크 단절 대비"));
   register("시크릿 (.env / Secret)", "코드와 예시 파일만 저장소에 올리고 실제 시크릿은 로컬에 분리한다.", group("Git 저장소", "코드·설정", ".env.example", "제외 (로컬)", ".env 시크릿", "실제 API 키"));
   register("인증·인가 (Authentication / Authorization)", "요청이 들어오면 신원 인증과 접근 권한 인가를 차례로 검사한다.", flow("요청 진입", "1. 인증", "2. 인가", "로그인 확인과 권한 검사를 둘 다 거친다"));
   register("HTTP 상태 코드 (HTTP Status Code)", "응답 성격에 따라 2xx 성공, 4xx 요청 오류, 5xx 서버 오류로 구분한다.", tri("HTTP 상태 코드", "2xx 성공", "4xx 요청오류", "5xx 서버오류"));
   register("멱등성 (Idempotency)", "같은 요청 키가 여러 번 들어와도 한 번만 반영하고 동일 결과를 반환한다.", flow("동일 요청", "키 대조", "1회만 반영", "중복 클릭·재시도에도 결과 동일"));
-  register("API 계약 (API Contract)", "경로, 필드 타입, 에러 형식을 클라이언트와 서버가 미리 합의한다.", check("API 계약", ["경로·메서드", "필드·타입", "에러 형식"], "양측 합의"));
+  register("API 계약 (API Contract)", "경로, 필드 타입, 에러 형식을 클라이언트와 서버가 미리 합의한다.", checklist("API 계약", ["경로·메서드", "필드·타입", "에러 형식"], "양측 합의"));
 
   // Chapter 2: 고치기 (14)
   register("기대 동작 / 실제 동작 (Expected / Actual)", "정상 기준과 실제 오류를 나란히 비교한다.", pair("기대 동작", "결제 완료 이동", "실제 동작", "500 팝업 발생", "dev-accent", "dev-alert", "원인 추적의 출발점"));
@@ -248,10 +171,10 @@
   register("커넥션 풀 (Connection Pool)", "미리 연 DB 연결을 풀에서 빌려 쓰고 완료 후 즉시 반납한다.", flow("요청 유입", "풀에서 대여", "완료 후 반납", "점유가 길어지면 풀 고갈 발생"));
 
   // Chapter 4: 확인하기 (12)
-  register("DoD (Definition of Done) / 던던 (DONE-done)", "코드, 테스트, 문서까지 팀 공통 기준을 모두 채운다.", check("DoD 체크리스트", ["코드 구현", "테스트 통과", "문서 갱신"], "DONE-done"));
+  register("DoD (Definition of Done) / 던던 (DONE-done)", "코드, 테스트, 문서까지 팀 공통 기준을 모두 채운다.", checklist("DoD 체크리스트", ["코드 구현", "테스트 통과", "문서 갱신"], "DONE-done"));
   register("패스/페일 기준·체크 (Pass/Fail)", "측정 가능한 수치 기준으로 통과와 실패를 가른다.", gate("테스트 실행", "p95<=500?", "PASS", "FAIL (원인 보고)"));
-  register("검증 내역 (Validation) / 테스트 방법", "실행 절차, 명령어, 관찰 결과를 함께 남긴다.", check("검증 내역", ["실행 절차", "테스트 명령", "관찰 결과"], "리뷰 신뢰"));
-  register("셀프 리뷰 (Self Review)", "리뷰 요청 전 작성자가 먼저 diff를 점검한다.", check("셀프 리뷰", ["디버그 제거", "범위 밖 확인", "오타 점검"], "리뷰 요청"));
+  register("검증 내역 (Validation) / 테스트 방법", "실행 절차, 명령어, 관찰 결과를 함께 남긴다.", checklist("검증 내역", ["실행 절차", "테스트 명령", "관찰 결과"], "리뷰 신뢰"));
+  register("셀프 리뷰 (Self Review)", "리뷰 요청 전 작성자가 먼저 diff를 점검한다.", checklist("셀프 리뷰", ["디버그 제거", "범위 밖 확인", "오타 점검"], "리뷰 요청"));
   register("디프 (Diff)", "수정 전후 차이를 줄 단위로 비교해 변경을 확인한다.", pair("변경 전 (-)", "이전 로직", "변경 후 (+)", "수정 로직", "dev-alert", "dev-accent", "이유는 메시지에 기록"));
   register("어프루브 / 리퀘스트 체인지 (Approve / Request changes)", "블로킹 결함 유무로 승인과 변경 요청을 나눈다.", split("PR 리뷰 결정", "Request changes", "Approve", "dev-alert", "dev-accent"));
   register("LGTM (Looks Good To Me)", "반영과 테스트 통과를 확인하고 머지 승인한다.", flow("반영 확인", "테스트 통과", "LGTM 승인", "명확한 머지 신호"));
@@ -259,8 +182,8 @@
   register("러버 스탬핑 (Rubber Stamping)", "대충 승인하지 않고 핵심 위험 지점을 확인한다.", pair("러버 스탬핑", "읽지 않고 승인", "실질 리뷰", "경계·테스트 확인", "dev-alert", "dev-accent", "결함 유입 차단"));
   register("정상 확인 (관찰 모드)", "복구 직후 일정 시간 지표와 큐 적체를 지켜본다.", flow("롤백·복구", "15분 관찰", "장애 종료", "2차 장애 예방"));
   register("스톱 훅 (Stop Hook)", "에이전트 종료 직전 자동으로 테스트를 강제한다.", gate("작업 종료", "테스트 통과?", "완료 허용", "실패 시 완료 차단"));
-  register("구조화된 출력 (Structured Output)", "결과를 고정된 필드와 타입 스키마로 받는다.", check("JSON 스키마", ["status", "changes", "errors"], "자동 파싱"));
-  register("콘솔 에러 (Console Error)", "개발자 도구에서 콘솔 에러와 네트워크 실패가 0건인지 확인한다.", check("DevTools 확인", ["콘솔 에러 0건", "네트워크 정상", "주요 동작 OK"], "확인 통과"));
+  register("구조화된 출력 (Structured Output)", "결과를 고정된 필드와 타입 스키마로 받는다.", checklist("JSON 스키마", ["status", "changes", "errors"], "자동 파싱"));
+  register("콘솔 에러 (Console Error)", "개발자 도구에서 콘솔 에러와 네트워크 실패가 0건인지 확인한다.", checklist("DevTools 확인", ["콘솔 에러 0건", "네트워크 정상", "주요 동작 OK"], "확인 통과"));
   register("리렌더링 (Re-rendering)", "상태 변경마다 전체 화면을 다시 계산해 입력이 버벅인다.", flow("상태 변경", "전체 재계산", "입력 버벅임", "변경 영역만 좁혀 다시 그린다", "dev-alert"));
 
   // Chapter 5: 내보내기·되돌리기 (13)
@@ -287,12 +210,12 @@
   register("영향 범위 (Impact)", "피해 규모를 건수, 고객 수, 지속 시간 숫자로 파악한다.", tri("영향 범위 (숫자)", "실패 1,240건", "고객 900명", "지속 35분"));
   register("인시던트 (Incident)", "서비스 중단뿐 아니라 데이터 손실과 보안 침해도 포함한다.", tri("인시던트 대상", "서비스 중단", "데이터 손실", "보안 침해"));
   register("포스트모템 / 블레임리스 (Postmortem / Blameless)", "사람 비난 대신 시스템 취약점과 재발 방지를 기록한다.", pair("비난 중심", "누가 실수했나", "블레임리스", "왜 못 막았나", "dev-alert", "dev-accent", "시스템 개선 초점"));
-  register("액션 아이템 (Action Items)", "회고 개선안에 담당자와 기한을 붙여 실행으로 연결한다.", check("액션 아이템", ["구체적 작업", "담당자 지정", "목표 기한"], "재발 방지"));
+  register("액션 아이템 (Action Items)", "회고 개선안에 담당자와 기한을 붙여 실행으로 연결한다.", checklist("액션 아이템", ["구체적 작업", "담당자 지정", "목표 기한"], "재발 방지"));
   register("장애 공지 / 장애 전파", "현재 영향, 조치, 다음 공유 시각을 주기적으로 알린다.", stack("장애 상황 전파 (3줄)", [["현재 영향: 로그인 일부 실패", "dev-alert"], ["현재 조치: 롤백 검토 중", "dev-accent"], ["다음 공유: 15분 뒤 업데이트", ""]], "원인 확정 전 빠르게 알림"));
   register("인시던트 커맨더 (Incident Commander)", "IC가 대응을 지휘하고 조치·공지 역할을 분리한다.", tri("장애 역할 분담", "IC (지휘)", "기술 조치", "상황 전파"));
   register("워룸 (War Room)", "흩어진 대화를 전용 장애 대응 채널 한곳으로 모은다.", flow("여러 팀·로그", "전용 워룸 채널", "단일 타임라인", "결정과 조치 집중"));
   register("검토한 대안 (Alternatives Considered)", "후보안과 탈락 이유를 함께 적어 설계 근거를 남긴다.", stack("검토한 대안", [["폴링 — 서버 부하로 탈락", ""], ["웹소켓 — 설정 변경 커서 탈락", ""], ["SSE — 최종 채택", "dev-accent"]], "같은 논의 반복 방지"));
-  register("오픈 퀘스천 (Open Questions)", "미정 쟁점을 숨기지 않고 답변 담당자와 함께 남긴다.", check("열린 질문", ["미정 정책 목록", "답변 담당자", "결정 기한"], "합의 후 구현"));
+  register("오픈 퀘스천 (Open Questions)", "미정 쟁점을 숨기지 않고 답변 담당자와 함께 남긴다.", checklist("열린 질문", ["미정 정책 목록", "답변 담당자", "결정 기한"], "합의 후 구현"));
   register("인터뷰 미 (Interview me) 스펙", "구현 전 핵심 질문으로 빈칸을 채워 스펙을 확정한다.", flow("핵심 질문 3개", "사용자 답변", "스펙 확정", "추측 구현 방지"));
   register("서브에이전트 (Subagent)", "넓은 탐색은 하위 에이전트에 맡기고 요약만 받는다.", split("메인 에이전트", "서브: 로그 탐색", "메인: 요약 반영", "", "dev-accent"));
   register("클리어 / 컴팩트 (/clear, /compact)", "다른 작업은 비우고 긴 작업은 핵심만 압축한다.", split("컨텍스트 관리", "/clear: 새 작업", "/compact: 요약 유지", "", "dev-accent"));
