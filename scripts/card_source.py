@@ -18,7 +18,7 @@ with only a warning) comes in through ``DictionaryConfig``.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 # Field names, in the order a card is written.
@@ -118,6 +118,7 @@ RESEARCH_DICTIONARY = DictionaryConfig(
     numbered_chapters_only=True,
     related_range=(3, 5),
 )
+TEST_DICTIONARY = replace(RESEARCH_DICTIONARY, label="테스트")
 
 
 @dataclass

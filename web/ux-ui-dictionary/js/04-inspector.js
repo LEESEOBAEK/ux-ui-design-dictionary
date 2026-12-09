@@ -459,7 +459,7 @@
       infoParts.push(detailSection("연관 개발 단계", stagesHtml || renderList(fields["연관 개발 단계"])));
 
       /* 4. Primary Sources */
-      var sources = entry.dictionary !== "research" && Array.isArray(entry.sources)
+      var sources = entry.dictionary === "ux" && Array.isArray(entry.sources)
         ? entry.sources.filter(isSafeHttpUrl) : [];
       var sourcesHtml = "";
       if (sources.length > 0) {

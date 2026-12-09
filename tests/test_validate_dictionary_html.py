@@ -16,6 +16,7 @@ VALIDATOR_SCRIPT = SCRIPTS_DIR / "validate_dictionary_html.py"
 DICT_REL = Path("docs/references/ux-ui-design-dictionary.md")
 DEV_REL = Path("docs/references/developer-dictionary.md")
 RESEARCH_REL = Path("docs/references/research-dictionary.md")
+TEST_DICTIONARY_REL = Path("docs/references/test-dictionary.md")
 MANIFEST_REL = Path("data/audit/manifest.json")
 OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
 WEB_ROOT_REL = Path("web/ux-ui-dictionary")
@@ -117,6 +118,18 @@ def write_sample_dictionary_6stages(root: Path, card_extra_lines: dict[str, list
         )
     (root / RESEARCH_REL).write_text(
         "# 리서치 사전\n\n## 1. 질문 세우기\n\n" + "\n\n".join(research_cards),
+        encoding="utf-8",
+    )
+    (root / TEST_DICTIONARY_REL).write_text(
+        "# 테스트 사전\n\n## 1. 지킬 기준\n\n### 불변 조건 (Invariant)\n\n"
+        "#### 정의\n변경 뒤에도 지켜야 하는 조건.\n\n#### 중요도\n핵심\n\n"
+        "#### 상황 문장\n- 버튼을 두 번 눌렀는데 같은 기록이 두 개 생겼어\n\n#### 지시 비교\n"
+        "- 나쁜 지시 (구성 예문): 저장되는지만 확인해 줘.\n  - 결과: 중복 저장을 놓친다.\n"
+        "- 좋은 지시 (구성 예문): 버튼을 두 번 눌러 기록이 한 건만 생기는지 확인해 줘.\n\n"
+        "#### 함께 살필 상황\n"
+        "- UX/UI 사전 > Term 1A (용어 1A) | 관찰할 화면을 확인한다\n"
+        "- UX/UI 사전 > Term 1B (용어 1B) | 화면 조건을 확인한다\n"
+        "- 리서치 사전 > 출처 | 판정 근거를 찾는다\n",
         encoding="utf-8",
     )
     return dict_path
@@ -945,7 +958,7 @@ class TestCardSourceChecks(unittest.TestCase):
             result = run_cli(BUILD_SCRIPT, root)
             self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
 
-    def test_generated_html_contains_three_dictionaries_and_resolved_related_links(self) -> None:
+    def test_generated_html_contains_four_dictionaries_and_resolved_related_links(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             build_valid_fixture(root)
@@ -962,8 +975,11 @@ class TestCardSourceChecks(unittest.TestCase):
             html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
             payload_text = html.split('<script id="ux-dictionary-data" type="application/json">', 1)[1].split("</script>", 1)[0]
             dictionaries = json.loads(payload_text)["dictionaries"]
-            ux, dev, research = dictionaries
-            self.assertEqual([ux["name"], dev["name"], research["name"]], ["UX/UI 사전", "개발 사전", "리서치 사전"])
+            ux, dev, research, testing = dictionaries
+            self.assertEqual(
+                [dictionary["name"] for dictionary in dictionaries],
+                ["UX/UI 사전", "개발 사전", "리서치 사전", "테스트 사전"],
+            )
             self.assertEqual(len(ux["stages"]), 6)
             self.assertEqual(dev["stages"], [])
             self.assertEqual(dev["entries"][0]["fields"]["상황 문장"], ["배포했더니 오류가 늘었어"])
@@ -971,6 +987,7 @@ class TestCardSourceChecks(unittest.TestCase):
             self.assertEqual(related[0]["targetId"], research["entries"][1]["id"])
             ux_target = next(entry for entry in ux["entries"] if entry["term"] == "Term 1A (용어 1A)")
             self.assertEqual(related[-1]["targetId"], ux_target["id"])
+            self.assertEqual(testing["entries"][0]["fields"]["함께 살필 상황"][-1]["targetId"], "research:출처")
             tabs = DictionaryTabsParser()
             tabs.feed(html)
             self.assertEqual(tabs.tab_ids, [dictionary["id"] for dictionary in dictionaries])
@@ -1044,7 +1061,7 @@ assert.deepEqual(rank("바나나", entries, "ux").results, []);
 
 
 class TestSearchResults(unittest.TestCase):
-    def test_built_situation_search_opens_research_cards_and_cross_dictionary_links(self) -> None:
+    def test_built_situation_search_opens_cards_and_cross_dictionary_links(self) -> None:
         result = subprocess.run(
             ["node", "-e", r"""
 const assert = require("node:assert/strict");
@@ -1116,26 +1133,33 @@ const entries = app.getFilteredEntries();
 assert.equal(entries.length, 6);
 assert.ok(entries.every(entry => entry.chapter === 9));
 
+const testing = app.getDictionary("test");
+assert.equal(testing.chapters[0].title, "지킬 기준");
+assert.equal(testing.entries[0].term, "불변 조건 (Invariant)");
+
 app.selectDictionary("dev");
+const invariantQuery = "저장 버튼을 두 번 눌렀어. 저장이 끝났을 때 같은 기록이 두 개 생기면 안 돼.";
+const relatedTerms = ["인수 조건 (Acceptance Criteria)", "패스/페일 기준·체크 (Pass/Fail)", "멱등성 (Idempotency)"];
 const examples = [
-  ["조사할 주제는 있는데 뭘 물어봐야 할지 모르겠어", "리서치 퀘스천 (Research Question)", "JTBD (Jobs To Be Done)", "ux"],
-  ["주제가 너무 크다는 말을 들었어", "주제 좁히기 (Narrowing a Topic)", "스코프 (Scope)", "dev"]
+  ["research", "조사할 주제는 있는데 뭘 물어봐야 할지 모르겠어", "리서치 퀘스천 (Research Question)", "JTBD (Jobs To Be Done)", "ux"],
+  ["research", "주제가 너무 크다는 말을 들었어", "주제 좁히기 (Narrowing a Topic)", "스코프 (Scope)", "dev"],
+  ...relatedTerms.map(term => ["test", invariantQuery, "불변 조건 (Invariant)", term, "dev"])
 ];
-for (const [query, source, term, dictionaryId] of examples) {
-  assert.notEqual(app.state.dictionaryId, "research");
+for (const [sourceDictionary, query, source, term, dictionaryId] of examples) {
+  assert.notEqual(app.state.dictionaryId, sourceDictionary);
   searchInput.value = query;
   searchInput.listeners.input();
   assert.equal(typeof pendingSearch, "function");
   pendingSearch();
-  const researchCard = research.entries.find(entry => entry.term === source);
+  const sourceCard = app.getDictionary(sourceDictionary).entries.find(entry => entry.term === source);
   const resultIds = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"/g)];
-  const match = resultIds.find(([, id]) => id === researchCard.id);
+  const match = resultIds.find(([, id]) => id === sourceCard.id);
   assert.ok(!results.hidden && match, 'Missing situation result for "' + query + '"');
   results.listeners.click({
     target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: match[1] } } : null }
   });
-  assert.equal(app.state.dictionaryId, "research");
-  assert.equal(app.state.activeTermId, researchCard.id);
+  assert.equal(app.state.dictionaryId, sourceDictionary);
+  assert.equal(app.state.activeTermId, sourceCard.id);
   assert.ok(node("inspector-header").innerHTML.includes(source));
   const detail = node("inspector-body").innerHTML;
   const target = app.getDictionary(dictionaryId).entries.find(entry => entry.term === term);

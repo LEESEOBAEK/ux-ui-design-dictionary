@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 try:
     from card_source import (
         ALIASES, CONFUSABLES, DEFINITION, PRACTICE_RULE, RELATED, DEV_DICTIONARY, RESEARCH_DICTIONARY,
-        UX_UI_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
+        TEST_DICTIONARY, UX_UI_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
     )
     from extract_dictionary_manifest import (
         DEFAULT_DICTIONARY_REL,
@@ -26,7 +26,7 @@ try:
 except ImportError:  # pragma: no cover
     from scripts.card_source import (
         ALIASES, CONFUSABLES, DEFINITION, PRACTICE_RULE, RELATED, DEV_DICTIONARY, RESEARCH_DICTIONARY,
-        UX_UI_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
+        TEST_DICTIONARY, UX_UI_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
     )
     from scripts.extract_dictionary_manifest import (
         DEFAULT_DICTIONARY_REL,
@@ -40,6 +40,7 @@ DEFAULT_WEB_DIR_REL = Path("web/ux-ui-dictionary")
 DEFAULT_OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
 DEV_SOURCE_REL = Path("docs/references/developer-dictionary.md")
 RESEARCH_SOURCE_REL = Path("docs/references/research-dictionary.md")
+TEST_SOURCE_REL = Path("docs/references/test-dictionary.md")
 
 STAGE_NUM_RE = re.compile(r"^(\d+)단계\.")
 CHAPTER_REF_RE = re.compile(r"(\d+)장")
@@ -47,7 +48,7 @@ TRAILING_CHAPTER_PARENS_RE = re.compile(r"\s*\*\([^)]*장[^)]*\)\*\s*$")
 SCRIPT_CLOSE_RE = re.compile(r"</script", re.IGNORECASE)
 BACKTICK_RE = re.compile(r"`([^`]+)`")
 PAREN_NOTE_RE = re.compile(r"\s*\([^)]*\)")
-CONFUSABLE_DICTIONARY_RE = re.compile(r"^(.+)\s+\[(UX/UI 사전|개발 사전|리서치 사전)\]$")
+CONFUSABLE_DICTIONARY_RE = re.compile(r"^(.+)\s+\[(UX/UI 사전|개발 사전|리서치 사전|테스트 사전)\]$")
 REFERENCE_URL_RE = re.compile(r"\]\((https?://[^)\s]+)\)", re.IGNORECASE)
 
 SOURCE_ORG_MAP: dict[str, str] = {
@@ -349,6 +350,7 @@ def build_payload(repo_root: Path) -> tuple[dict[str, Any], list[str]]:
             {"id": "ux", "name": "UX/UI 사전", "stages": stages, "chapters": chapters, "entries": entries},
             build_markdown_dictionary(repo_root / DEV_SOURCE_REL, "dev", "개발 사전", DEV_DICTIONARY),
             build_markdown_dictionary(repo_root / RESEARCH_SOURCE_REL, "research", "리서치 사전", RESEARCH_DICTIONARY),
+            build_markdown_dictionary(repo_root / TEST_SOURCE_REL, "test", "테스트 사전", TEST_DICTIONARY),
         ],
     }
     resolve_confusables(payload["dictionaries"])
@@ -373,7 +375,7 @@ def build_markdown_dictionary(path: Path, dictionary_id: str, name: str, config:
     ]
     if len({entry["id"] for entry in entries}) != len(entries):
         raise ValueError(f"{name}에 중복 표제어가 있습니다")
-    if dictionary_id == "research":
+    if dictionary_id in ("research", "test"):
         for entry in entries:
             notes = entry["fields"].get(PRACTICE_RULE, "")
             entry["sources"] = list(dict.fromkeys(REFERENCE_URL_RE.findall(notes)))

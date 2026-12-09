@@ -216,18 +216,20 @@ def _check_inline_js_syntax(html_text: str, html_label: str) -> list[str]:
     return errors
 
 
-def check_research_data(dictionaries: list[dict[str, Any]], html_label: str) -> list[str]:
-    research = dictionaries[2]
-    chapters = research.get("chapters")
-    entries = research.get("entries")
-    invalid_data = f"[{html_label}] Invalid research dictionary data"
+def check_related_dictionary_data(
+    dictionary: dict[str, Any], dictionaries: list[dict[str, Any]], html_label: str
+) -> list[str]:
+    chapters = dictionary.get("chapters")
+    entries = dictionary.get("entries")
+    dictionary_id = dictionary["id"]
+    invalid_data = f"[{html_label}] Invalid {dictionary_id} dictionary data"
     if (
-        research.get("stages") != []
+        dictionary.get("stages") != []
         or not isinstance(chapters, list) or not chapters
         or not isinstance(entries, list) or not entries
         or any(not isinstance(ch, dict) or type(ch.get("id")) is not int for ch in chapters)
         or any(not isinstance(entry, dict) or type(entry.get("chapter")) is not int
-               or not _is_non_empty_str(entry.get("id")) or entry.get("dictionary") != "research" for entry in entries)
+               or not _is_non_empty_str(entry.get("id")) or entry.get("dictionary") != dictionary_id for entry in entries)
     ):
         return [invalid_data]
     counts = Counter(entry["chapter"] for entry in entries)
@@ -240,11 +242,11 @@ def check_research_data(dictionaries: list[dict[str, Any]], html_label: str) -> 
         return [invalid_data]
 
     entries_by_id = {
-        entry["id"]: (dictionary["name"], entry["term"])
-        for dictionary in dictionaries if isinstance(dictionary.get("entries"), list)
-        for entry in dictionary["entries"]
+        entry["id"]: (target_dictionary["name"], entry["term"])
+        for target_dictionary in dictionaries if isinstance(target_dictionary.get("entries"), list)
+        for entry in target_dictionary["entries"]
         if isinstance(entry, dict) and _is_non_empty_str(entry.get("id"))
-        and _is_non_empty_str(entry.get("term")) and _is_non_empty_str(dictionary.get("name"))
+        and _is_non_empty_str(entry.get("term")) and _is_non_empty_str(target_dictionary.get("name"))
     }
     errors = []
     for entry in entries:
@@ -259,7 +261,7 @@ def check_research_data(dictionaries: list[dict[str, Any]], html_label: str) -> 
             if (
                 not _is_non_empty_str(target_id)
                 or target_id == entry["id"]
-                or entries_by_id.get(target_id) != (item.get("dictionary") or research.get("name"), item.get("term"))
+                or entries_by_id.get(target_id) != (item.get("dictionary") or dictionary.get("name"), item.get("term"))
                 or not _is_non_empty_str(item.get("reason"))
             ):
                 errors.append(f"[{html_label}] '{term}' has an invalid '{RELATED}' link")
@@ -306,14 +308,15 @@ def validate_data_mode(repo_root: Path) -> tuple[list[str], dict[str, Any] | Non
     if (
         not isinstance(dictionaries, list)
         or any(not isinstance(item, dict) for item in dictionaries)
-        or [item.get("id") for item in dictionaries] != ["ux", "dev", "research"]
+        or [item.get("id") for item in dictionaries] != ["ux", "dev", "research", "test"]
     ):
-        errors.append(f"[{html_label}] Expected UX/UI, developer, and research dictionaries")
+        errors.append(f"[{html_label}] Expected UX/UI, developer, research, and testing dictionaries")
         return errors, None, html_text
-    ux, dev, _ = dictionaries
+    ux, dev, research, testing = dictionaries
     if dev.get("stages") != [] or not dev.get("chapters") or not dev.get("entries"):
         errors.append(f"[{html_label}] Invalid developer dictionary data")
-    errors.extend(check_research_data(dictionaries, html_label))
+    for dictionary in (research, testing):
+        errors.extend(check_related_dictionary_data(dictionary, dictionaries, html_label))
     payload.update({key: ux.get(key) for key in ("entries", "chapters", "stages")})
 
     # 1. Validate chapters (1..12)
