@@ -133,8 +133,8 @@
     }
 
     function open() {
-      var st = appInstance.getState ? appInstance.getState() : {};
-      dictMode = st.activeDictionary || "dev";
+      var st = appInstance.state || {};
+      dictMode = st.dictionaryId || "dev";
       modal.hidden = false;
       modal.style.display = "flex";
       nextQuestion();
@@ -143,6 +143,11 @@
     function render() {
       var esc = appInstance.escapeHtml;
       var q = currentQ;
+      var dicts = (appInstance.data && appInstance.data.dictionaries) || [];
+      var dictBtnsHtml = dicts.map(function (d) {
+        var active = dictMode === d.id;
+        return '<button type="button" data-p-dict="' + esc(d.id) + '" aria-pressed="' + (active ? "true" : "false") + '" class="uxlab-btn' + (active ? " is-active" : "") + '">' + esc(d.name) + "</button>";
+      }).join("");
       var headerHtml =
         '<div class="dm-head">' +
         '<div><h2 id="practice-modal-title" class="dm-title">언어화 연습 (상황 → 실무 용어)</h2>' +
@@ -150,9 +155,8 @@
         (streak >= 2 ? " · " + streak + "연속 정답" : "") + "</div></div>" +
         '<button type="button" data-p-close class="icon-btn" aria-label="연습 모드 닫기">✕</button></div>' +
         '<div class="dm-row" style="margin-bottom:14px">' +
-        '<button type="button" data-p-dict="dev" class="uxlab-btn' + (dictMode === "dev" ? " is-active" : "") + '">개발 사전</button>' +
-        '<button type="button" data-p-dict="ux" class="uxlab-btn' + (dictMode === "ux" ? " is-active" : "") + '">UX/UI 사전</button>' +
-        '<button type="button" data-p-core class="uxlab-btn' + (coreOnly ? " is-active" : "") + '">핵심 용어만</button>' +
+        dictBtnsHtml +
+        '<button type="button" data-p-core aria-pressed="' + (coreOnly ? "true" : "false") + '" class="uxlab-btn' + (coreOnly ? " is-active" : "") + '">핵심 용어만</button>' +
         "</div>";
 
       if (!q) {
@@ -258,13 +262,12 @@
       var openCardBtn = panel.querySelector("[data-p-open-card]");
       if (openCardBtn && currentQ) {
         openCardBtn.addEventListener("click", function () {
-          var targetId = currentQ.correct.id;
-          var targetDict = currentQ.correct.dictionary;
+          var targetCard = currentQ.correct;
           close();
-          if (typeof appInstance.setState === "function" && targetDict) {
-            appInstance.setState({ activeDictionary: targetDict, activeTermId: targetId });
-          } else if (typeof appInstance.openInspector === "function") {
-            appInstance.openInspector(targetId);
+          if (typeof appInstance.openCard === "function") {
+            appInstance.openCard(targetCard);
+          } else if (typeof appInstance.selectDictionary === "function") {
+            appInstance.selectDictionary(targetCard.dictionary, targetCard.id);
           }
         });
       }

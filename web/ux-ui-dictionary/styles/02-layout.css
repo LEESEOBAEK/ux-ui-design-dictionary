@@ -1053,6 +1053,22 @@
   .app-header {
     padding-left: max(var(--space-3), var(--safe-left));
     padding-right: max(var(--space-3), var(--safe-right));
+    gap: var(--space-2);
+  }
+
+  .header-left {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .header-right {
+    flex: 0 0 auto;
+    gap: 4px;
+  }
+
+  .header-right .icon-btn {
+    padding: 0;
   }
 
   /* Guarantee >= 44x44px touch targets on mobile */
@@ -1156,6 +1172,27 @@
   background: var(--surface-container);
   color: var(--on-surface);
   font-weight: 700;
+}
+
+@media (max-width: 767px) {
+  .dictionary-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding: 6px max(var(--space-3), var(--safe-left));
+  }
+
+  .dictionary-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dictionary-tabs button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 4px 12px;
+  }
 }
 
 .stage-pills-row[hidden], .status-filters[hidden], .header-stats[hidden], .term-list[hidden] {

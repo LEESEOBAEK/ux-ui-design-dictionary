@@ -33,6 +33,82 @@
       "L" + side + " " + (y + 4), style);
   }
 
+  /* Vertical arrow from y1 to y2; the head points at y2 in either direction. */
+  function varrow(x, y1, y2, style) {
+    var side = y1 < y2 ? y2 - 5 : y2 + 5;
+    return path("M" + x + " " + y1 + "V" + y2 + " M" + (x - 4) + " " + side + "L" + x + " " + y2 +
+      "L" + (x + 4) + " " + side, style);
+  }
+
+  /* Bent (L-shaped) arrow from (x1, y1) to (x2, y2). orientation: "hv" (default) or "vh". */
+  function elbowArrow(x1, y1, x2, y2, orientation, style) {
+    if (orientation === "vh") {
+      var hSide = x1 < x2 ? x2 - 5 : x2 + 5;
+      return path("M" + x1 + " " + y1 + "V" + y2 + "H" + x2 + " M" + hSide + " " + (y2 - 4) +
+        "L" + x2 + " " + y2 + "L" + hSide + " " + (y2 + 4), style);
+    }
+    var vSide = y1 < y2 ? y2 - 5 : y2 + 5;
+    return path("M" + x1 + " " + y1 + "H" + x2 + "V" + y2 + " M" + (x2 - 4) + " " + vSide +
+      "L" + x2 + " " + y2 + "L" + (x2 + 4) + " " + vSide, style);
+  }
+
+  /* Circle/ring for nested or overlapping inclusion diagrams. */
+  function ring(cx, cy, r, style) {
+    return '<circle class="dev-diagram-box research-diagram-ring ' + (style || "") +
+      '" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>';
+  }
+
+  /* Compact table grid with optional accented header row (default true). */
+  function grid(x, y, colWidths, rowHeight, rows, headerAccent) {
+    var totalW = 0;
+    for (var c = 0; c < colWidths.length; c++) totalW += colWidths[c];
+    var totalH = rowHeight * rows.length;
+    var out = box(x, y, totalW, totalH);
+    if (headerAccent !== false && rows.length > 0) {
+      out += '<rect class="dev-diagram-box dev-accent" x="' + x + '" y="' + y +
+        '" width="' + totalW + '" height="' + rowHeight + '" rx="4"/>';
+    }
+    var cx = x;
+    for (var i = 0; i < colWidths.length - 1; i++) {
+      cx += colWidths[i];
+      out += path("M" + cx + " " + y + "V" + (y + totalH));
+    }
+    for (var r = 1; r < rows.length; r++) {
+      out += path("M" + x + " " + (y + r * rowHeight) + "H" + (x + totalW));
+    }
+    for (var rr = 0; rr < rows.length; rr++) {
+      var cellX = x;
+      for (var cc = 0; cc < rows[rr].length && cc < colWidths.length; cc++) {
+        var cellText = rows[rr][cc];
+        if (cellText !== "") {
+          out += label(cellX + colWidths[cc] / 2, y + rr * rowHeight + rowHeight / 2 + 4, cellText,
+            rr === 0 ? "research-diagram-cell-head" : "research-diagram-cell");
+        }
+        cellX += colWidths[cc];
+      }
+    }
+    return out;
+  }
+
+  /* Bidirectional tradeoff axis with left/right labels and an optional marker (0..1). */
+  function tradeoff(x, y, width, leftLabel, rightLabel, markerRatio, style) {
+    var x2 = x + width;
+    var out = path("M" + x + " " + y + "H" + x2 +
+      " M" + (x + 5) + " " + (y - 4) + "L" + x + " " + y + "L" + (x + 5) + " " + (y + 4) +
+      " M" + (x2 - 5) + " " + (y - 4) + "L" + x2 + " " + y + "L" + (x2 - 5) + " " + (y + 4), style);
+    if (typeof markerRatio === "number") {
+      out += dot(Math.round(x + width * markerRatio), y, "dev-accent");
+    }
+    if (leftLabel) out += label(x + 28, y - 10, leftLabel, "research-diagram-note");
+    if (rightLabel) out += label(x2 - 28, y - 10, rightLabel, "research-diagram-note");
+    return out;
+  }
+
+  /* Consistent source-mark label ("예시 · 사례" or "예시 · 구성 예문") for example-bearing diagrams. */
+  function sourceMark(kind, x, y) {
+    return label(x == null ? 140 : x, y == null ? 136 : y, "예시 · " + kind, "research-diagram-source");
+  }
+
   /* Registers a 280×142 diagram for the card "<dictionaryId>:<term>". */
   function register(dictionaryId, term, description, draw, svgClass) {
     visuals.registerCardVisual(dictionaryId + ":" + term, function () {
@@ -49,6 +125,12 @@
     node: node,
     dot: dot,
     arrow: arrow,
+    varrow: varrow,
+    elbowArrow: elbowArrow,
+    ring: ring,
+    grid: grid,
+    tradeoff: tradeoff,
+    sourceMark: sourceMark,
     register: register
   };
 })();

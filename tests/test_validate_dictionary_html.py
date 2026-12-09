@@ -1083,7 +1083,7 @@ function node(id) {
   return nodes.get(id);
 }
 const staticMarkup = html.split(/<script\b/)[0].replace(/<!--[\s\S]*?-->/g, "");
-for (const id of ["app", "term-list", "inline-search", "situation-results", "inspector-root"]) {
+for (const id of ["app", "term-list", "inline-search", "situation-results", "inspector-root", "stage-pills", "stage-brief", "dev-workflow-pills", "dev-domain-filters"]) {
   assert.match(staticMarkup, new RegExp('<[^>]+\\sid="' + id + '"'), "Missing built markup for " + id);
   node(id);
 }
@@ -1131,18 +1131,97 @@ const visuals = context.window.UXDictVisuals;
 assert.match(visuals.renderCardVisual(app.getDictionary("dev").entries[0]), /<svg/);
 app.selectDictionary("research");
 const diagrams = [
-  ["피코 (PICO)", ["대상", "중재", "비교", "결과"]],
-  ["검색식 (Search String)", ["OR", "AND"]],
-  ["프리즈마 (PRISMA)", ["선별 흐름 예시", "검색", "선별", "포함"]]
+  ["리서치 퀘스천 (Research Question)", ["넓은 주제", "질문 한 문장", "검색 개념"], null],
+  ["주제 좁히기 (Narrowing a Topic)", ["너무 넓음", "기준 하나", "기준 겹침"], null],
+  ["피코 (PICO)", ["대상", "중재", "비교", "결과"], null],
+  ["포함 기준 (Eligibility Criteria)", ["사전 기준표", "포함", "제외"], null],
+  ["컨텍스트 (Context)", ["역할", "독자", "맞춤 결과"], null],
+  ["제약 조건 (Constraints)", ["올린 자료만", "인용 지어내기", "억지 분류"], null],
+  ["명확화 질문 (Clarifying Question)", ["모호한 지시", "AI 되묻기", "조사 시작"], null],
+  ["1차 자료·2차 자료 (Primary / Secondary Source)", ["1차 자료", "2차 자료", "근거 확인은 1차 자료로 역추적"], null],
+  ["그레이 리터러처 (Grey Literature)", ["정식 출판", "그레이 리터러처", "함께 찾아 출판 편향 줄이기"], null],
+  ["메타데이터 (Metadata)", ["메타데이터", "받기", "보류"], null],
+  ["권위 있는 출처 우선 (Authoritative Sources)", ["1순위", "학술지 · 정부 발표 · 공시", "홍보물 · 블로그 · 의견 글"], null],
+  ["공식 통계·상업 데이터베이스 (Official Statistics / Commercial Database)", ["공식 통계", "상업 DB", "기업 보고서"], null],
+  ["1차 조사·2차 조사 (Primary / Secondary Research)", ["조사 질문", "2차 조사", "1차 조사"], null],
+  ["리스·케이씨아이 (RISS / KCI)", ["RISS", "KCI", "근거 논문 선별"], null],
+  ["논문 용어로 바꾸기", ["일상어", "결과 0건", "학술 용어"], null],
+  ["검색식 (Search String)", ["OR", "AND"], "구성 예문"],
+  ["메시 (MeSH)", ["MeSH 주제어", "자유어·동의어", "통합 검색"], null],
+  ["민감도·정밀도 (Sensitivity / Precision)", ["민감도 우선", "정밀도 우선", "넓게 검색 · OR"], null],
+  ["인용 추적 (Citation Chasing)", ["참고문헌", "씨앗 논문", "인용한 글"], null],
+  ["근거 수집과 보고서 분리", ["목록 저장", "원문 저장", "보고서 작성"], null],
+  ["구체적 추가 검색 지시", ["더 찾아봐", "몇 개", "어디서"], null],
+  ["최신 정보 기간 지정", ["최신 정보", "오늘", "1주일 전"], "사례"],
+  ["스크리닝 (Screening)", ["검색", "제목·초록", "원문 선별"], null],
+  ["중복 제거 (Deduplication)", ["검색 A", "중복 제거", "선별"], null],
+  ["제외 사유 (Reason for Exclusion)", ["원문 선별", "사유별 건수", "원문 미확보"], null],
+  ["프리즈마 (PRISMA)", ["선별 흐름", "검색", "선별", "포함"], null],
+  ["등재 구분", ["KCI 등재 필터", "방법·주장 확인", "신뢰도는 따로 검토"], null],
+  ["같은 기준으로 선별", ["인용 추적 글", "포함 기준", "포함"], null],
+  ["시프트 (SIFT)", ["멈추기", "I · 출처 조사", "T · 원출처 추적"], null],
+  ["래터럴 리딩 (Lateral Reading)", ["버티컬 리딩", "원 사이트", "외부 평판"], null],
+  ["크랩 테스트 (CRAAP Test)", ["자료 한 편", "최신성", "정확성"], null],
+  ["재인용 (Secondary Citation)", ["원전 A", "B 논문", "내 글"], null],
+  ["할루시네이션 (Hallucination)", ["AI 출력", "출처 대조", "확인 못 함"], null],
+  ["가짜 인용 점검 (Fake Citation Check)", ["1. 조회됨", "2. 그 문헌", "가짜 인용 의심"], null],
+  ["철회 논문 (Retracted Paper)", ["공식 철회", "인용 계속 누적", "목록에서 제외"], null],
+  ["팩트체크 6단계", ["1. 아이템 찾기", "4. 진술문 작성", "6. 결과 작성"], null],
+  ["교차 검증", ["다른 기관", "근거 대조", "불일치"], null],
+  ["추출표 (Data Extraction Form)", ["문헌 A", "대상", "시범 적용으로 애매한 칸 수정"], null],
+  ["값 출처 표시 (Derived Value Flag)", ["결과값", "값 출처", "계산값"], null],
+  ["독립 이중 추출 (Duplicate Extraction)", ["원자료", "검토자 A", "대조 · 합의"], null],
+  ["타이디 데이터 (Tidy Data)", ["넓은 표", "타이디 표", "열=변수 · 행=관측 · 표=단위"], null],
+  ["패싯 (Facet)", ["회사명 열", "고유값", "Acme Inc."], "구성 예문"],
+  ["표기 통일 (Normalization)", ["USA", "United States", "대응표에 원표기 기록"], "구성 예문"],
+  ["결측치 (Missing Value)", ["(빈칸)", "결측 (NA) · 미확인", "실제 관측값 0"], "구성 예문"],
+  ["정제 기록 (Cleaning Log)", ["원본 (보존)", "복사본 정제", "변경 이유"], null],
+  ["판단유보", ["근거 부족", "판단유보", "재검토 조건"], null],
+  ["절반의 사실", ["복합 주장", "확인된 부분", "절반의 사실"], null],
+  ["크로스 레퍼런스 (Cross-reference)", ["출처 A", "출처 B", "확인 기준"], null],
+  ["연구 묶어 비교 (Grouping)", ["개별 연구", "기준별 묶음", "묶음 A"], null],
+  ["종합 (Synthesis)", ["공통점 비교", "차이 대비", "질문별 정리"], null],
+  ["근거 확실성 (Certainty of Evidence)", ["판단 기준", "효과 추정 범위", "확실성 높음"], null],
+  ["근거 등급 (Evidence Tiers)", ["근거 유형", "뒷받침 범위", "통제 실험·문서"], null],
+  ["다중 출처 합의 검증 (MECV)", ["요약 문장", "지지·모순", "부분 수정"], null],
+  ["재인용 표기 (As Cited In)", ["원문 A", "읽은 문헌 B", "A (B에서 재인용)", "B만 기재"], null],
+  ["본문 인용·참고문헌 (In-text Citation / References)", ["본문 인용", "참고문헌", "doi.org/식별자"], null],
+  ["식 ([sic])", ["“연구 결과을”", "임의 수정", "“연구 결과을 [sic]”"], "구성 예문"],
+  ["접근 날짜 (Access Date)", ["원 주소", "내용 변경 · 끊김", "접근 날짜 + 보관", "인용 판본 보존"], null],
+  ["검색 기록 (Search Log)", ["검색원", "검색식·필터", "중복 -40", "선별 160"], "구성 예문"],
+  ["출처 기록 (Provenance Logging)", ["원자료", "변환·추론", "자료 위치", "모델 추론 표시"], null],
+  ["링크 부식 (Link Rot)", ["원 자료 열림", "접속 불가", "DOI · 보관본"], null],
+  ["콘텐츠 드리프트 (Content Drift)", ["인용 내용 A", "현재 내용 B", "당시 보관본"], null],
+  ["갱신 (Update)", ["기존 결론", "영향 검토", "변경 사유 · 날짜"], null],
+  ["리빙 리뷰 (Living Systematic Review)", ["판본 v1", "주기 검색", "지속 통합"], null],
+  ["최신성 (Currency)", ["실제 관측 기간", "발행일", "질문 기준 기간"], null],
+  ["정정 (Correction)", ["오류 확인", "수정 · 고지", "결론 영향"], null]
 ];
 const cardsWithDiagrams = research.entries.filter(entry => visuals.hasCardVisual(entry.id));
+assert.equal(diagrams.length, research.entries.length);
+assert.deepEqual(Array.from(cardsWithDiagrams, entry => entry.term), Array.from(research.entries, entry => entry.term));
 assert.deepEqual(Array.from(cardsWithDiagrams, entry => entry.term), diagrams.map(([term]) => term));
 inspectorVisualSlotMounted = true;
-for (const [term, labels] of diagrams) {
+for (const [term, labels, sourceKind] of diagrams) {
   const entry = research.entries.find(card => card.term === term);
   const svg = visuals.renderCardVisual(entry);
-  assert.match(svg, /<svg [^>]*role="img" aria-label="[^"]+"/);
+  const ariaMatch = svg.match(/<svg [^>]*role="img" aria-label="([^"]+)"/);
+  assert.ok(ariaMatch && ariaMatch[1].trim().length > 0, term + " is missing role/aria-label");
+  const ariaLabel = ariaMatch[1];
   for (const label of labels) assert.ok(svg.includes(">" + label + "</text>"), term + " is missing " + label);
+  if (sourceKind) {
+    const mark = "예시 · " + sourceKind;
+    assert.ok(svg.includes(">" + mark + "</text>"), term + " is missing source mark " + mark);
+    assert.ok(ariaLabel.includes(mark), term + " aria-label is missing source mark " + mark);
+    const sources = (entry.fields["지시 비교"] || []).map(item => item.source);
+    assert.ok(
+      sources.includes(sourceKind) || JSON.stringify(entry.fields).includes("(" + sourceKind + ")"),
+      term + " card source does not have (" + sourceKind + ")"
+    );
+  } else {
+    assert.ok(!svg.includes("예시 ·"), term + " should not have a source mark");
+    assert.ok(!ariaLabel.includes("예시 ·"), term + " aria-label should not have a source mark");
+  }
   const cardMarkup = node("term-list").innerHTML.split('data-term-id="' + entry.id + '"')[1];
   assert.match(cardMarkup, /class="term-card-visual"[^>]*data-static-visual/);
   assert.ok(cardMarkup.includes(svg));
@@ -1162,6 +1241,73 @@ assert.ok(entries.every(entry => entry.chapter === 9));
 const testing = app.getDictionary("test");
 assert.equal(testing.chapters[0].title, "지킬 기준");
 assert.equal(testing.entries[0].term, "불변 조건 (Invariant)");
+
+// Shared situational workflow bar: research (5 steps + brief), test (6 steps + brief), dev (5 steps, no brief)
+app.selectDictionary("research");
+const wfPills = node("dev-workflow-pills");
+const devDomainBar = node("dev-domain-filters");
+const brief = node("stage-brief");
+assert.equal(wfPills.hidden, false);
+assert.equal(devDomainBar.hidden, true);
+for (const label of ["질문·출처", "찾기·거르기", "검증·정제", "종합·기록", "다시 보기"]) {
+  assert.ok(wfPills.innerHTML.includes(label), "research workflow bar missing " + label);
+}
+assert.equal(brief.hidden, true);
+wfPills.listeners.click({
+  target: { closest: () => ({ getAttribute: attr => (attr === "data-workflow-step" ? "1" : null) }) }
+});
+assert.equal(app.state.selectedWorkflow, 1);
+assert.equal(app.getFilteredEntries().length, 14);
+assert.ok(app.getFilteredEntries().every(entry => entry.chapter === 1 || entry.chapter === 2));
+assert.equal(brief.hidden, false);
+assert.ok(brief.innerHTML.includes("01 · 질문·출처"));
+assert.ok(brief.innerHTML.includes("막히는 순간"));
+// Mutual exclusion with chapter selection
+app.setState({ selectedChapter: 9 });
+assert.equal(app.state.selectedWorkflow, null);
+assert.equal(brief.hidden, true);
+// Clicking a step clears selectedChapter; clicking again toggles it off
+wfPills.listeners.click({
+  target: { closest: () => ({ getAttribute: attr => (attr === "data-workflow-step" ? "5" : null) }) }
+});
+assert.equal(app.state.selectedChapter, null);
+assert.equal(app.state.selectedWorkflow, 5);
+assert.equal(app.getFilteredEntries().length, 6);
+wfPills.listeners.click({
+  target: { closest: () => ({ getAttribute: attr => (attr === "data-workflow-step" ? "5" : null) }) }
+});
+assert.equal(app.state.selectedWorkflow, null);
+assert.equal(app.getFilteredEntries().length, 65);
+assert.equal(brief.hidden, true);
+
+app.selectDictionary("test");
+assert.equal(wfPills.hidden, false);
+assert.equal(devDomainBar.hidden, true);
+for (const label of ["지킬 기준", "깨질 곳 찾기", "시험 설계", "시험하기", "판정·보고", "고친 뒤 다시 확인"]) {
+  assert.ok(wfPills.innerHTML.includes(label), "test workflow bar missing " + label);
+}
+wfPills.listeners.click({
+  target: { closest: () => ({ getAttribute: attr => (attr === "data-workflow-step" ? "1" : null) }) }
+});
+assert.equal(app.state.selectedWorkflow, 1);
+assert.equal(app.getFilteredEntries().length, 2);
+assert.equal(brief.hidden, false);
+assert.ok(brief.innerHTML.includes("01 · 지킬 기준"));
+app.resetFilters();
+assert.equal(app.state.selectedWorkflow, null);
+assert.equal(brief.hidden, true);
+
+app.selectDictionary("dev");
+assert.equal(wfPills.hidden, false);
+assert.equal(devDomainBar.hidden, false);
+wfPills.listeners.click({
+  target: { closest: () => ({ getAttribute: attr => (attr === "data-workflow-step" ? "1" : null) }) }
+});
+assert.equal(app.state.selectedWorkflow, 1);
+assert.equal(app.state.selectedDevWorkflow, 1);
+assert.ok(app.getFilteredEntries().every(entry => entry.chapter === 1 || entry.chapter === 6));
+assert.equal(brief.hidden, true);
+app.resetFilters();
 
 app.selectDictionary("dev");
 const invariantQuery = "저장 버튼을 두 번 눌렀어. 저장이 끝났을 때 같은 기록이 두 개 생기면 안 돼.";
