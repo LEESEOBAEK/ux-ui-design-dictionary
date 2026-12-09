@@ -1308,6 +1308,9 @@ UI 요소의 핵심 상호작용 상태: `Default(Enabled)`, `Hover`, `Focus`, `
   - 결과: 키보드 포커스와 눌림을 눈으로 구분하기 어렵다.
 - 좋은 지시 (구성 예문): 기본·호버·포커스·눌림·비활성 상태를 구분하고 Tab 키로 포커스 표시를 검증해줘.
 
+#### 헷갈리는 말
+- Micro-interaction (마이크로 인터랙션) | 행동 하나에 바로 돌아오는 짧은 반응 | 요소가 각 상태에서 어떻게 보일지 정할 땐 Interactive States, 행동 하나에 바로 돌아오는 짧은 반응을 계기부터 피드백까지 설계할 땐 Micro-interaction을 쓴다.
+
 ### Indeterminate State (불확정 상태)
 #### 정의
 참·거짓이나 진행률을 확정할 수 없는 중간 상태(CSS `:indeterminate`). 대표적으로 하위 항목 일부만 선택된 전체 선택 체크박스(`-`, `aria-checked="mixed"`), 값이 지정되지 않은 진행률 미정 `<progress>` 바, 아직 아무 항목도 선택되지 않은 라디오 버튼 그룹에 적용된다.
@@ -2211,11 +2214,29 @@ Material Design 3 컬러 역할 체계에서 배경 면(`Surface` / `Surface Con
 
 #### 상황 문장
 - 저장 아이콘을 눌렀을 때 눌린 건지 짧게 확인하고 싶어
+- 버튼을 눌러도 아무 반응이 없어서 또 누르게 돼
+- 좋아요를 누르면 하트가 살짝 커졌다 돌아오게 하고 싶어
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 저장할 때 화면 전체에 큰 애니메이션을 넣어줘.
   - 결과: 작은 상태 확인에 시선이 본문에서 벗어난다.
+- 부족한 지시 (구성 예문): 버튼에 귀여운 애니메이션을 넣어줘.
+  - 결과: 눌렀다는 것만 꾸며지고 저장이 끝났는지, 실패했는지는 여전히 알 수 없다.
 - 좋은 지시 (구성 예문): 저장 버튼 안에서 눌림과 완료를 짧은 피드백으로 보여주고 텍스트로도 현재 상태를 알려줘.
+
+#### 헷갈리는 말
+- Interactive States | 기본·호버·포커스·눌림·비활성처럼 요소가 놓일 수 있는 상태별 모양 | 요소가 각 상태에서 어떻게 보일지 정할 땐 Interactive States, 행동 하나에 바로 돌아오는 짧은 반응을 계기부터 피드백까지 설계할 땐 Micro-interaction을 쓴다.
+- Haptic Feedback (햅틱 피드백) | 기기 진동으로 주는 촉각 피드백 | 행동 하나에 돌아오는 반응 전체를 설계할 땐 Micro-interaction, 그 반응을 진동으로도 전할지 정할 땐 Haptic Feedback을 쓴다.
+
+#### 함께 살필 상황
+- Interactive States | 눌림·완료 피드백이 기본·포커스·비활성 상태 모양과 섞이지 않게 맞춘다.
+- Duration & Motion Token (지속 시간 · 모션 토큰) | 자주 반복되는 작은 피드백은 가장 짧은 길이 토큰을 쓴다.
+- Haptic Feedback (햅틱 피드백) | 스위치처럼 상태가 바뀌는 순간에만 진동을 곁들일지 정한다.
+- Toast / Snackbar | 버튼 안 피드백으로 다 전하지 못하는 실패나 되돌리기는 스낵바로 알린다.
+- Reduced Motion (`prefers-reduced-motion`) | 동작 줄이기 설정에서도 상태가 전해지도록 움직임 대신 색과 텍스트를 남긴다.
+
+#### 실무 기준
+NN/g [Microinteractions in User Experience](https://www.nngroup.com/articles/microinteractions/)(Alita Kendrick, 2018년 10월 21일)는 마이크로 인터랙션을 사용자 행동이나 시스템 상태 변화라는 계기(trigger)와, 작고 맥락에 맞는(대개 시각적인) 피드백의 짝으로 정의한다. 뚜렷한 계기 없이 늘 화면에 있는 요소는 여기에 들지 않는다. 꾸밈이 아니라 상태 알림, 오류 예방(되돌리기·입력 검증), 브랜드 같은 목적이 있어야 한다고 하고, 사례로 Gap 앱의 하트 애니메이션은 짧게만 움직여 주 작업에서 시선을 빼앗지 않는다고 든다. Jakob Nielsen의 NN/g [Response Times: The 3 Important Limits](https://www.nngroup.com/articles/response-times-3-important-limits/)(1993년, 2014년 보완)는 0.1초를 사용자가 화면 요소를 직접 조작한다고 느끼는 반응 한계로, 1초를 생각의 흐름이 끊기지 않는 한계로 두고, 1초를 넘는 지연에는 처리 중임을 알리라고 한다. Apple HIG [Motion](https://developer.apple.com/design/human-interface-guidelines/motion)(2025년 9월 9일 변경 기록 기준)은 피드백 애니메이션을 짧고 정확하게 하고, 앱에서는 자주 일어나는 조작에 움직임을 되도록 넣지 말라고 한다. 움직임을 중요한 정보를 전하는 유일한 수단으로 쓰지 말고 햅틱·소리 같은 대안도 쓰라고 권한다. Apple HIG [Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)(2026년 12월 9일 확인)은 색·텍스트·소리·햅틱으로 함께 피드백하면 기기를 무음으로 두거나 화면을 보지 않거나 VoiceOver를 쓰는 사람도 받을 수 있다고 설명한다.
 
 ### Easing / Timing Function
 #### 정의
@@ -2226,14 +2247,33 @@ Material Design 3 컬러 역할 체계에서 배경 면(`Surface` / `Surface Con
 
 #### 상황 문장
 - 패널이 끝까지 같은 속도로 움직이다 갑자기 멈춰
+- 애니메이션이 기계적으로 딱딱하게 움직여
+- 들어오는 패널과 나가는 패널에 같은 곡선을 써도 되는지 모르겠어
+
+#### 별칭
+- 이징
+- 타이밍 함수
+- 가속·감속 곡선
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 열고 닫는 패널을 모두 선형 속도로 움직여줘.
   - 결과: 전환 끝에서 속도가 갑자기 끊겨 보인다.
-- 좋은 지시 (구성 예문): 패널이 들어올 때 처음은 빠르고 끝은 부드럽게 멈추는 이징을 적용해줘.
+- 부족한 지시 (구성 예문): 모든 애니메이션에 ease-out을 넣어줘.
+  - 결과: 화면 밖으로 나가는 패널까지 느리게 끝나 답답해 보이고, 화면마다 곡선이 제각각이 된다.
+- 좋은 지시 (구성 예문): 화면에 들어오는 요소는 감속 곡선, 나가는 요소는 가속 곡선, 화면 안에서 자리만 옮기는 요소는 표준 곡선을 쓰고, 세 곡선을 지속 시간과 함께 모션 토큰으로 묶어줘.
 
 #### 헷갈리는 말
 - Duration & Motion Token (지속 시간 · 모션 토큰) | 움직임이 얼마나 오래 걸리는지와 그 값을 묶은 토큰 | 그 시간 안에서 어떻게 빨라지고 느려질지 정할 땐 Easing / Timing Function, 얼마나 오래 움직일지 정할 땐 Duration & Motion Token을 쓴다.
+- Spring Physics (스프링 물리) | 정해진 시간 대신 탄성과 감쇠로 움직임을 계산하는 방식 | 시간이 정해진 전환의 속도 변화를 정할 땐 Easing / Timing Function, 손을 뗀 속도를 이어받거나 도중에 목표가 바뀌는 움직임을 만들 땐 Spring Physics를 쓴다.
+
+#### 함께 살필 상황
+- Duration & Motion Token (지속 시간 · 모션 토큰) | 곡선과 길이를 한 토큰으로 묶어 화면마다 같은 느낌을 낸다.
+- Spring Physics (스프링 물리) | 끌다 놓는 움직임처럼 손의 속도를 이어받아야 하면 곡선 대신 스프링을 쓴다.
+- Reduced Motion (`prefers-reduced-motion`) | 동작 줄이기 설정에서는 튀어 오르는 곡선을 빼고 짧은 페이드로 바꾼다.
+- Jank / Frame Drop | 곡선이 맞아도 프레임이 끊기면 딱딱해 보이므로 transform·opacity로 움직이는지 함께 본다.
+
+#### 실무 기준
+MDN [`<easing-function>`](https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function)(2026년 4월 20일 수정본, 2015년 7월부터 Baseline 널리 사용 가능)은 `linear`가 처음부터 끝까지 같은 비율로 진행하고, `ease-in`(`cubic-bezier(0.42, 0, 1, 1)`)은 천천히 시작해 점점 빨라지다 끝에서 갑자기 멈추며, `ease-out`(`cubic-bezier(0, 0, 0.58, 1)`)은 빠르게 시작해 끝으로 갈수록 느려지고, `ease-in-out`은 천천히 시작해 빨라졌다 다시 느려진다고 정의한다. 다른 곡선은 제어점 두 개를 쓰는 `cubic-bezier()`, 여러 진행 지점을 잇는 `linear()`, 계단 모양의 `steps()`로 만든다. Material Components for Android [Motion 문서](https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md)(2025년 1월 7일 갱신, 이징·지속 시간 체계는 라이브러리 1.6.0 이상)는 Material 3 이징을 테마 속성으로 둔다. 화면 안에서 시작해 끝나는 움직임에는 `motionEasingStandardInterpolator`(`cubic-bezier(0.2, 0, 0, 1)`), 화면에 들어오는 움직임에는 `motionEasingStandardDecelerateInterpolator`(`cubic-bezier(0, 0, 0, 1)`), 나가는 움직임에는 `motionEasingStandardAccelerateInterpolator`(`cubic-bezier(0.3, 0, 1, 1)`)를 쓰고, 더 강조하는 M3 스타일 움직임에는 `Emphasized` 계열(들어올 때 `cubic-bezier(0.05, 0.7, 0.1, 1)`, 나갈 때 `cubic-bezier(0.3, 0, 0.8, 0.15)`)을 쓴다. web.dev [Choose the right easing](https://web.dev/articles/choosing-the-right-easing)(Paul Lewis, 2026년 12월 9일 확인)는 UI 요소에는 대체로 ease-out이 알맞은 기본값이라고 하고, ease-in은 끝에서 덜컥 멈추는 느낌을 시간 조절로 없앨 수 없다고 설명하며, 튀어 오르거나 탄성 있는 효과는 프로젝트에 맞을 때만 아껴 쓰라고 한다.
 
 ### Duration & Motion Token (지속 시간 · 모션 토큰)
 #### 정의
@@ -2280,11 +2320,32 @@ NN/g [Executing UX Animations: Duration and Motion Characteristics](https://www.
 
 #### 상황 문장
 - 끌어 놓은 카드가 손을 뗀 속도에 이어 자연스럽게 멈췄으면 좋겠어
+- 끌다 놓은 카드가 손을 뗀 속도와 상관없이 똑같이 돌아가서 어색해
+- 애니메이션 도중에 다시 누르면 처음 자리로 튀었다가 다시 시작해
+
+#### 별칭
+- 스프링 애니메이션
+- 물리 기반 애니메이션
+- spring animation
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 놓는 순간부터 항상 같은 속도로 원위치로 보내줘.
   - 결과: 드래그와 복귀 움직임이 끊겨 보인다.
+- 부족한 지시 (구성 예문): 스프링으로 통통 튀게 해줘.
+  - 결과: 위치뿐 아니라 색과 투명도까지 출렁여 깜빡이는 듯 보이고, 작은 버튼도 오래 흔들린다.
 - 좋은 지시 (구성 예문): 손을 뗀 속도에서 스프링 복귀를 시작하고 감쇠를 높여 카드가 크게 튀지 않게 해줘.
+
+#### 헷갈리는 말
+- Easing / Timing Function | 정해진 시간 안에서 속도가 어떻게 바뀌는지 정하는 곡선 | 손을 뗀 속도를 이어받거나 도중에 목표가 바뀌는 움직임을 만들 땐 Spring Physics, 시간이 정해진 전환의 속도 변화를 정할 땐 Easing / Timing Function을 쓴다.
+
+#### 함께 살필 상황
+- Gesture (제스처) | 끌기·밀기를 놓는 순간의 속도를 스프링의 시작 속도로 넘긴다.
+- Easing / Timing Function | 손의 속도를 이어받을 필요가 없는 단순 전환은 곡선과 길이로 충분한지 먼저 본다.
+- Duration & Motion Token (지속 시간 · 모션 토큰) | 스프링도 빠름·기본·느림 같은 이름으로 묶어 화면마다 같은 느낌을 낸다.
+- Reduced Motion (`prefers-reduced-motion`) | 동작 줄이기 설정에서는 튀어 오름을 없애고 짧은 이동이나 페이드로 바꾼다.
+
+#### 실무 기준
+Material Components for Android [Motion 문서](https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md)(2025년 1월 7일 갱신, 스프링 체계는 라이브러리 1.13.0 이상)는 감쇠비(damping ratio)를 흔들림이 얼마나 빨리 잦아드는지로, 강성(stiffness)을 스프링의 힘으로 설명하고 스프링 테마 속성 6개를 둔다. 움직이는 컴포넌트의 크기나 거리에 따라 스위치 같은 작은 컴포넌트에는 빠른(fast) 스프링, 전체 화면 전환에는 느린(slow) 스프링, 그 사이에는 기본(default) 스프링을 쓴다. 위치를 옮기는 공간(spatial) 스프링(`motionSpringFastSpatial` 감쇠 0.9·강성 1400, `motionSpringDefaultSpatial` 0.9·700, `motionSpringSlowSpatial` 0.9·300)과, 색·투명도처럼 목표값을 넘어 출렁이면 안 되는 효과(effects) 스프링(감쇠 1, 강성 3800·1600·800)을 나눈다. 사례로 눌린 버튼의 모양·크기는 `motionSpringFastSpatial`, 색은 `motionSpringFastEffects`로 따로 움직인다. Android Developers [Animate movement using spring physics](https://developer.android.com/develop/ui/views/animations/spring-animation)(2026년 10월 23일 갱신)는 물리 기반 움직임이 힘으로 움직이며 매 프레임 값과 속도를 갱신한다고 설명한다. 시작 속도는 터치 제스처의 속도로 줄 수 있고, `animateToFinalPosition()`으로 언제든 목표 위치를 바꿔 진행 방향을 바꿀 수 있으며, 감쇠비를 0으로 두면 스프링이 멈추지 않는다. Apple SwiftUI [`spring(duration:bounce:blendDuration:)`](https://developer.apple.com/documentation/swiftui/animation/spring%28duration:bounce:blendduration:%29)(iOS 13 이상)은 같은 속성에 이어지는 스프링 애니메이션이 앞선 것의 속도를 이어받는다고 설명하고, `bounce` 0을 튀지 않는 임계 감쇠로, 1에 가까울수록 더 튀는 값으로, 음수를 과감쇠로 정의하며 `duration`을 체감 지속 시간으로 둔다.
 
 ### Choreography & Stagger
 #### 정의
@@ -2295,14 +2356,33 @@ NN/g [Executing UX Animations: Duration and Motion Characteristics](https://www.
 
 #### 상황 문장
 - 새 목록의 카드가 순서대로 보이되 마지막 항목도 빨리 읽고 싶어
+- 카드가 하나씩 나타나는데 마지막 카드까지 너무 오래 기다려
+- 여러 요소가 한꺼번에 움직여서 어디를 봐야 할지 모르겠어
+
+#### 별칭
+- 스태거
+- 순차 등장
+- 모션 안무
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 카드마다 1초씩 기다렸다가 나타나게 해줘.
   - 결과: 뒤쪽 카드일수록 읽기 전에 오래 기다려야 한다.
+- 부족한 지시 (구성 예문): 목록 항목을 하나씩 차례로 나타나게 해줘.
+  - 결과: 항목이 백 개인 목록에서는 마지막 항목이 몇 초 뒤에야 보이고, 스크롤할 때마다 다시 기다린다.
 - 좋은 지시 (구성 예문): 첫 화면 카드만 짧은 간격으로 순차 표시하고 마지막 카드까지 기다리는 전체 시간을 제한해줘.
 
 #### 헷갈리는 말
 - View Transition (화면 전환) | 화면의 이전 상태와 다음 상태를 한 움직임으로 잇는 전환 | 화면 상태 사이를 이을 땐 View Transition, 여러 요소가 등장하는 순서와 간격을 정할 땐 Choreography & Stagger를 쓴다.
+
+#### 함께 살필 상황
+- View Transition (화면 전환) | 화면 전환 안에서 여러 요소가 따로 움직일 때 순서와 간격을 정한다.
+- Duration & Motion Token (지속 시간 · 모션 토큰) | 요소 하나의 길이에 시차를 더한 전체 시간이 길어지지 않게 토큰으로 맞춘다.
+- Skeleton UI (스켈레톤) | 데이터가 늦게 오면 차례 등장보다 자리 표시를 먼저 보여 줄지 정한다.
+- Perceived Performance (체감 성능) | 시차 연출이 마지막 항목을 늦게 보여 줘 오히려 느리게 느껴지지 않는지 본다.
+- Reduced Motion (`prefers-reduced-motion`) | 동작 줄이기 설정에서는 시차 등장을 빼고 한 번에 보여 준다.
+
+#### 실무 기준
+NN/g [The Role of Animation and Motion in UX](https://www.nngroup.com/articles/animation-purpose-ux/)(Page Laubheimer, 2020년 1월 12일)는 UX의 애니메이션이 방해가 되지 않고 짧고 은은해야 한다고 하고, 사례로 동시에 도는 애니메이션이 너무 많아 서로 주의를 다투는 화면을 든다. 같은 저자의 [Executing UX Animations: Duration and Motion Characteristics](https://www.nngroup.com/articles/animation-duration/)(2020년 2월 9일)는 여러 요소가 함께 또는 조금씩 시차를 두고 움직이는 애니메이션은 타임라인으로 그려 개발 팀과 공유하라고 권한다. MDN [`sibling-index()`](https://developer.mozilla.org/en-US/docs/Web/CSS/sibling-index)(2026년 4월 18일 수정본, 2026년 8월부터 Baseline 새로 사용 가능)는 요소가 형제 중 몇 번째인지를 1부터 세는 정수를 돌려주고, 사례로 `animation-delay: calc(1s * sibling-index())`처럼 순서에 비례하는 지연을 든다. 이 방식은 지연이 항목 수에 비례해 늘어나므로 항목이 많으면 마지막 항목이 그만큼 늦게 보인다. Material Components for Android [Motion 문서](https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md)(2025년 1월 7일 갱신)는 Material 전환 패턴 네 가지(컨테이너 변환, 공유 축, 페이드 스루, 페이드)를 제공하고, 컨테이너 변환은 들어올 때 `motionDurationLong1`(300ms), 나갈 때 `motionDurationMedium2`(250ms)를 기본값으로 둔다. Apple HIG [Motion](https://developer.apple.com/design/human-interface-guidelines/motion)(2025년 9월 9일 변경 기록 기준)은 사람들이 애니메이션이 끝날 때까지 기다리지 않게 하고, 되도록 움직임을 취소할 수 있게 하라고 권한다.
 
 ### View Transition (화면 전환)
 #### 정의
@@ -2415,11 +2495,32 @@ MDN [Scroll-driven animation timelines](https://developer.mozilla.org/en-US/docs
 
 #### 상황 문장
 - 스위치가 켜진 순간에 진동으로도 확인하고 싶어
+- 진동이 너무 자주 울려서 오히려 거슬려
+- 웹에서 진동을 넣었는데 아이폰에서는 아무 느낌이 없어
+
+#### 별칭
+- 햅틱
+- 진동 피드백
+- haptics
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 손가락을 옮기는 동안 계속 진동시켜줘.
   - 결과: 진동이 잦고 실제 상태 변경 시점을 구분하기 어렵다.
+- 부족한 지시 (구성 예문): 버튼을 누를 때마다 진동을 넣어줘.
+  - 결과: 모든 조작이 같은 진동을 내 성공과 실패를 손끝으로 구분할 수 없고, 진동을 지원하지 않는 브라우저에서는 피드백이 아예 사라진다.
 - 좋은 지시 (구성 예문): 설정을 존중하면서 스위치 값이 바뀐 순간에만 짧은 햅틱을 주고 화면에도 상태를 표시해줘.
+
+#### 헷갈리는 말
+- Micro-interaction (마이크로 인터랙션) | 작은 행동 하나에 돌아오는 짧은 반응 전체 | 그 반응을 진동으로도 전할지 정할 땐 Haptic Feedback, 계기부터 화면 피드백까지 반응 하나를 설계할 땐 Micro-interaction을 쓴다.
+
+#### 함께 살필 상황
+- Micro-interaction (마이크로 인터랙션) | 진동은 화면 피드백과 같은 순간에 맞춰 함께 설계한다.
+- Checkbox / Radio / Switch(Toggle) | 값이 바뀌는 순간에만 짧은 진동을 주고 바뀐 상태는 화면에도 보인다.
+- Gesture (제스처) | 끌던 항목이 자리에 맞물리는 순간처럼 손동작의 결과에 진동을 맞춘다.
+- Reduced Motion (`prefers-reduced-motion`) | 움직임을 줄인 사용자에게 진동을 보조 수단으로 쓰되, 진동도 끌 수 있게 한다.
+
+#### 실무 기준
+Apple HIG [Playing haptics](https://developer.apple.com/design/human-interface-guidelines/playing-haptics)(2024년 5월 7일 변경 기록 기준)는 시스템 햅틱 패턴을 문서에 적힌 뜻대로 쓰고, 각 햅틱과 그것을 일으킨 행동 사이의 인과를 앱 전체에서 일관되게 지키라고 한다. 햅틱은 시각·청각 피드백을 보완하도록 쓰고 진동의 세기와 날카로움을 함께 나오는 애니메이션에 맞추며, 가끔은 알맞아도 자주 울리면 성가시니 남용하지 말라고 한다. 앱에서는 떨어진 사건 하나에 맞춘 짧은 햅틱을 쓰고, 사람들이 햅틱을 끄거나 줄일 수 있게 하며 햅틱 없이도 앱을 쓸 수 있어야 한다. iOS에서는 스위치·슬라이더·피커 같은 표준 컨트롤이 기본으로 시스템 햅틱을 내고, `UIFeedbackGenerator`로 알림(notification)·충격(impact)·선택(selection) 패턴을 쓸 수 있다. Android Developers [Haptics design principles](https://developer.android.com/develop/ui/views/haptics/haptics-principles)(2026년 10월 26일 갱신)는 햅틱은 적을수록 좋고 진동이 지나치면 손이 무뎌질 수 있다고 하며, 스크롤처럼 아주 잦은 사건의 햅틱은 매우 은은해야 한다고 적는다. 비슷한 조작에는 시스템과 같은 `HapticFeedbackConstants`를 쓰고, 윙윙거리는 진동과 진동 없음 가운데서는 진동 없음을 고르며, 시각·소리·햅틱을 함께 설계하라고 권한다. MDN [`Navigator.vibrate()`](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate)(2025년 11월 30일 수정본)는 이 기능이 Baseline이 아니고, 사용자가 페이지와 상호작용한 뒤에만 동작하며, 무음·방해 금지 모드에서는 진동하지 않을 수 있다고 적는다. 같은 문서의 브라우저 호환성 표 기준으로 Safari와 iOS Safari는 이 기능을 지원하지 않는다.
 
 ### Debounce / Throttle
 #### 정의
