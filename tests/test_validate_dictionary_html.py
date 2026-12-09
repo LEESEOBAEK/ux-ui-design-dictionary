@@ -1307,6 +1307,121 @@ assert.equal(app.state.activeTermId, invariantCard.id);
 assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "test", activeTermId: invariantCard.id });
 assert.ok(node("inspector-header").innerHTML.includes("불변 조건 (Invariant)"));
 assert.ok(app.getFilteredEntries("docs.stripe.com").some(entry => entry.id === testCase.id));
+const inconclusive = testing.entries.find(entry => entry.term === "판정 보류 (Inconclusive)");
+assert.ok(inconclusive, "Missing chapter 5 card");
+assert.equal(inconclusive.chapter, 5);
+assert.ok(testing.chapters.some(chapter => chapter.title === "판정·보고"));
+app.selectDictionary("ux");
+searchInput.value = "서버 응답을 못 받았고 화면에도 기록이 안 보여. 실패로 적어도 될까?";
+searchInput.listeners.input();
+pendingSearch();
+const inconclusiveResult = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"[^>]*>(.*?)<\/button>/g)]
+  .find(([, id]) => id === inconclusive.id);
+assert.ok(!results.hidden && inconclusiveResult, "Missing situation result for the inconclusive card");
+assert.ok(inconclusiveResult[2].includes(testing.name));
+results.listeners.click({
+  target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: inconclusive.id } } : null }
+});
+assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "test", activeTermId: inconclusive.id });
+const inconclusiveLinks = inconclusive.fields["함께 살필 상황"];
+assert.ok(inconclusiveLinks.length >= 3 && inconclusiveLinks.length <= 5);
+for (const { targetId } of inconclusiveLinks) {
+  assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
+  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(targetId)));
+}
+for (const part of ["적용 조건", "기대 결과", "아직 확인하지 못한", "사용자 영향"]) {
+  assert.ok(inconclusive.fields["실무 기준"].includes(part), "Inconclusive card is missing " + part);
+}
+assert.ok(app.getFilteredEntries("etsi.org").some(entry => entry.id === inconclusive.id));
+for (const term of ["패스/페일 기준·체크 (Pass/Fail)", "검증 내역 (Validation) / 테스트 방법"]) {
+  app.openCard(inconclusive);
+  const target = app.getDictionary("dev").entries.find(entry => entry.term === term);
+  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(target.id)));
+  node("inspector-root").listeners.click({
+    target: { closest: selector => selector === "[data-linked-card]" ? { dataset: { linkedCard: target.id } } : null },
+    preventDefault() {}
+  });
+  assert.equal(app.state.dictionaryId, "dev");
+  assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "dev", activeTermId: target.id });
+  assert.ok(node("inspector-header").innerHTML.includes(escapeAmpersand(term)));
+}
+const confirmationQuery = "중복 저장을 고쳤대. 전에는 실패했던 경우가 이제 되고, 정상 저장도 계속 되는지 확인하고 싶어.";
+const confirmation = testing.entries.find(entry => entry.term === "수정 확인 테스트 (Confirmation Testing)");
+assert.ok(confirmation, "Missing confirmation testing card");
+assert.equal(confirmation.chapter, 6);
+assert.equal(testing.chapters.find(chapter => chapter.id === 6)?.title, "고친 뒤 다시 확인");
+app.selectDictionary("ux");
+searchInput.value = confirmationQuery;
+searchInput.listeners.input();
+pendingSearch();
+const confirmationButton = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"[\s\S]*?<\/button>/g)]
+  .find(([, id]) => id === confirmation.id);
+assert.ok(!results.hidden && confirmationButton, 'Missing situation result for "' + confirmationQuery + '"');
+assert.ok(confirmationButton[0].includes("테스트 사전"));
+results.listeners.click({
+  target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: confirmation.id } } : null }
+});
+assert.equal(app.state.dictionaryId, "test");
+assert.equal(app.state.activeTermId, confirmation.id);
+const confirmationLinks = confirmation.fields["함께 살필 상황"];
+assert.ok(confirmationLinks.length >= 3 && confirmationLinks.length <= 5);
+for (const { targetId } of confirmationLinks) {
+  assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
+  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(targetId)));
+}
+for (const scope of ["실행한 범위", "남은 범위"]) {
+  assert.ok(confirmation.fields["실무 기준"].includes(scope), "Confirmation card is missing " + scope);
+}
+assert.ok(app.getFilteredEntries("istqb.org").some(entry => entry.id === confirmation.id));
+const regressionTest = app.getDictionary("dev").entries.find(entry => entry.term === "회귀 테스트 (Regression Test)");
+assert.ok(confirmationLinks.some(link => link.targetId === regressionTest.id));
+node("inspector-root").listeners.click({
+  target: { closest: selector => selector === "[data-linked-card]" ? { dataset: { linkedCard: regressionTest.id } } : null },
+  preventDefault() {}
+});
+assert.equal(app.state.dictionaryId, "dev");
+assert.equal(app.state.activeTermId, regressionTest.id);
+assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "dev", activeTermId: regressionTest.id });
+assert.ok(node("inspector-header").innerHTML.includes("회귀 테스트 (Regression Test)"));
+assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(confirmation.id)));
+const testLog = testing.entries.find(entry => entry.term === "실행 기록 (Test Log)");
+assert.ok(testLog, "Missing test log card");
+assert.equal(testLog.chapter, 4);
+app.selectDictionary("ux");
+searchInput.value = "테스트 환경에서 연결을 끊었다가 다시 붙였어. 무엇을 기록해야 다른 사람도 확인하지?";
+searchInput.listeners.input();
+pendingSearch();
+assert.ok(!results.hidden && results.innerHTML.includes('data-situation-card="' + escapeAmpersand(testLog.id) + '"'), "Missing test log situation result");
+results.listeners.click({
+  target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: testLog.id } } : null }
+});
+assert.equal(app.state.dictionaryId, "test");
+assert.equal(app.state.activeTermId, testLog.id);
+assert.ok(node("inspector-header").innerHTML.includes("실행 기록 (Test Log)"));
+const testLogLinks = testLog.fields["함께 살필 상황"];
+assert.ok(testLogLinks.length >= 3 && testLogLinks.length <= 5);
+for (const { targetId } of testLogLinks) {
+  assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
+  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(targetId)));
+}
+for (const term of ["재현 절차 (Steps to Reproduce)", "검증 내역 (Validation) / 테스트 방법"]) {
+  const target = app.getDictionary("dev").entries.find(entry => entry.term === term);
+  assert.ok(testLogLinks.some(link => link.targetId === target.id), "Test log card does not link " + term);
+  app.openCard(testLog);
+  node("inspector-root").listeners.click({
+    target: { closest: selector => selector === "[data-linked-card]" ? { dataset: { linkedCard: target.id } } : null },
+    preventDefault() {}
+  });
+  assert.equal(app.state.dictionaryId, "dev");
+  assert.equal(app.state.activeTermId, target.id);
+  assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "dev", activeTermId: target.id });
+  assert.ok(node("inspector-header").innerHTML.includes(escapeAmpersand(term)));
+}
+for (const part of ["계획한 조건", "실제 환경", "수행한 조작", "관찰 결과", "재현하지 못", "확인하지 못"]) {
+  assert.ok(testLog.fields["실무 기준"].includes(part), "Test log card is missing " + part);
+}
+app.selectDictionary("test");
+assert.ok(app.getFilteredEntries("playwright.dev").some(entry => entry.id === testLog.id));
 app.openCard(research.entries.find(entry => entry.term === "식 ([sic])"));
 assert.match(node("inspector-body").innerHTML, /href="https:\/\/m\.blog\.naver\.com\/zaza_u\/222760685585"/);
 """, str(REPO_ROOT / OUTPUT_HTML_REL)],
