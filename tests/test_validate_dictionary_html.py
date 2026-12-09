@@ -1421,11 +1421,12 @@ const openFromSituation = (fromDictionary, query, card) => {
     .find(([, id]) => id === escapeAmpersand(card.id));
   assert.ok(!results.hidden && button, 'Missing situation result for "' + query + '"');
   assert.ok(button[0].includes(escapeAmpersand(card.term)), "Situation result does not name " + card.term);
-  assert.ok(button[0].includes("테스트 사전"), "Situation result for " + card.term + " does not name the testing dictionary");
+  const dictionaryName = app.getDictionary(card.dictionary).name;
+  assert.ok(button[0].includes(dictionaryName), "Situation result for " + card.term + " does not name " + dictionaryName);
   results.listeners.click({
     target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: card.id } } : null }
   });
-  assert.equal(app.state.dictionaryId, "test");
+  assert.equal(app.state.dictionaryId, card.dictionary);
   assert.equal(app.state.activeTermId, card.id);
   assert.ok(node("inspector-header").innerHTML.includes(escapeAmpersand(card.term)));
 };
@@ -1507,6 +1508,48 @@ for (const [devTerm, testTerm] of [
 ]) {
   app.openCard(findCard("dev", devTerm));
   followLinkedCard(findCard("test", testTerm));
+}
+// UX chapter 6 (레이아웃 · 그리드 · 반응형): one row per card. Later cards add a row.
+const uxLayoutCases = [
+  { term: "Flexbox vs Grid (플렉스박스 vs 그리드)", after: "Grid System (Column / Gutter / Margin)", from: "dev",
+    query: "버튼을 가로로 늘어놓을지 격자로 놓을지 모르겠어",
+    href: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Relationship_of_grid_layout_with_other_layout_methods",
+    host: "developer.mozilla.org", diagram: true },
+  { term: "Auto-fit Grid (자동 맞춤 그리드)", after: "Flexbox vs Grid (플렉스박스 vs 그리드)", from: "research",
+    query: "카드 칸 수를 화면 너비에 맞춰 알아서 바꾸고 싶어",
+    href: "https://developer.mozilla.org/en-US/docs/Web/CSS/repeat",
+    host: "developer.mozilla.org", diagram: true },
+  { term: "Container Query (컨테이너 쿼리)", after: "Breakpoint (브레이크포인트)", from: "test",
+    query: "같은 카드 컴포넌트가 본문과 사이드바에서 다르게 보여야 해",
+    symptom: "사이드바 안에서만 카드가 좁아져서 글자가 넘쳐",
+    href: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries",
+    host: "developer.mozilla.org", diagram: true }
+];
+const ux = app.getDictionary("ux");
+const uxChapter6 = ux.entries.filter(entry => entry.chapter === 6);
+for (const { term, after, from, query, symptom, href, host, diagram } of uxLayoutCases) {
+  const card = findCard("ux", term);
+  assert.equal(card.chapter, 6, term + " is not in UX chapter 6");
+  const position = uxChapter6.findIndex(entry => entry.id === card.id);
+  assert.equal(uxChapter6[position - 1] && uxChapter6[position - 1].term, after, term + " is not placed after " + after);
+  for (const situation of symptom ? [query, symptom] : [query]) openFromSituation(from, situation, card);
+  assertRelatedRendered(card);
+  assert.ok(node("inspector-body").innerHTML.includes('href="' + escapeHtmlText(href) + '"'), term + " does not show " + href);
+  assert.ok(app.getFilteredEntries(host).some(entry => entry.id === card.id), term + " is not found by " + host);
+  for (const { targetId } of card.fields["함께 살필 상황"]) {
+    const target = ["ux", "dev", "research", "test"].flatMap(id => app.getDictionary(id).entries).find(entry => entry.id === targetId);
+    app.openCard(card);
+    followLinkedCard(target);
+  }
+  if (diagram) {
+    assert.ok(visuals.hasCardVisual(card.id), term + " has no card diagram");
+    const svg = visuals.renderCardVisual(card);
+    assert.match(svg, /<svg [^>]*role="img" aria-label="[^"]+"/, term + " diagram is not an accessible SVG");
+    app.selectDictionary("ux");
+    app.resetFilters();
+    const cardMarkup = node("term-list").innerHTML.split('data-term-id="' + escapeAmpersand(card.id) + '"')[1];
+    assert.ok(cardMarkup && cardMarkup.includes(svg), term + " card list does not render its diagram");
+  }
 }
 app.openCard(research.entries.find(entry => entry.term === "식 ([sic])"));
 assert.match(node("inspector-body").innerHTML, /href="https:\/\/m\.blog\.naver\.com\/zaza_u\/222760685585"/);

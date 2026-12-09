@@ -105,6 +105,33 @@
       "proposed_description": "겹치는 요소의 앞뒤 쌓임 순서(`z-index`)와, 자식 요소의 `z-index`가 독립적으로 격리되는 3차원 범위(`Stacking Context`: `transform`·`opacity < 1`·`filter` 등으로 생성)를 관리하는 레이어 체계(예: 배경 < 콘텐츠 < Sticky < Drawer < Modal < Toast)."
     },
     {
+      "id": "ch06-13-flexbox-vs-grid",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Relationship_of_grid_layout_with_other_layout_methods"
+      ],
+      "notes": "플렉스박스는 행 또는 열 한 방향, 그리드는 행과 열 두 방향 배치를 위해 설계됐다는 구분과 고르는 질문(행이나 열 하나면 flex, 둘 다면 grid)이 MDN 그리드와 다른 배치 방식의 관계 문서와 일치한다."
+    },
+    {
+      "id": "ch06-14-auto-fit-grid",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/repeat",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/minmax",
+        "https://web.dev/learn/css/grid"
+      ],
+      "notes": "auto-fit은 auto-fill과 같이 칸을 만든 뒤 빈 칸을 0으로 접는다는 정의가 MDN repeat() 문서와, minmax()의 최소·최대 범위와 fr은 최대값에만 쓴다는 설명이 MDN minmax() 문서와, 미디어 쿼리 없는 두 방향 반응형 배치라는 설명이 web.dev Learn CSS Grid와 일치한다."
+    },
+    {
+      "id": "ch06-15-container-query",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries",
+        "https://web.dev/learn/css/container-queries"
+      ],
+      "notes": "컨테이너의 속성에 따라 스타일을 적용하는 미디어 쿼리의 대안이라는 정의, container-type(size·inline-size), 컨테이너 단위와 컨테이너가 없을 때 sv* 단위로 계산된다는 설명이 MDN 컨테이너 쿼리 문서와 일치하고, 뷰포트와 무관하게 가장 가까운 컨테이너 크기에 맞춘다는 설명이 web.dev Learn CSS와 일치한다."
+    },
+    {
       "id": "ch07-01-visual-hierarchy",
       "status": "Verified",
       "sources": [

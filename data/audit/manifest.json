@@ -571,6 +571,20 @@
       "original_description": "화면을 일정 열(`Column`, 보통 12열)로 나누고 열 사이 간격(`Gutter`)과 바깥 여백(`Margin`)을 통일하는 배치 체계."
     },
     {
+      "id": "ch06-13-flexbox-vs-grid",
+      "chapter": 6,
+      "domain_id": "layout-visual-motion-ds",
+      "term": "Flexbox vs Grid (플렉스박스 vs 그리드)",
+      "original_description": "요소를 한 방향(가로 줄 또는 세로 줄)으로 늘어놓고 내용 크기에 맞춰 나누는 플렉스박스(`display: flex`)와, 행과 열을 함께 정해 두 방향으로 칸을 맞추는 그리드(`display: grid`) 중 무엇을 쓸지 고르는 기준."
+    },
+    {
+      "id": "ch06-14-auto-fit-grid",
+      "chapter": 6,
+      "domain_id": "layout-visual-motion-ds",
+      "term": "Auto-fit Grid (자동 맞춤 그리드)",
+      "original_description": "`grid-template-columns: repeat(auto-fit, minmax(최소 폭, 1fr))`처럼 칸의 최소 폭만 정해 두고, 컨테이너 너비에 들어가는 만큼 칸 수를 그리드가 스스로 정하게 하는 배치. 남는 빈 칸을 접는 `auto-fit`과 빈 칸을 남겨 두는 `auto-fill`이 있다."
+    },
+    {
       "id": "ch06-02-4px-8px-spacing-scale",
       "chapter": 6,
       "domain_id": "layout-visual-motion-ds",
@@ -590,6 +604,13 @@
       "domain_id": "layout-visual-motion-ds",
       "term": "Breakpoint (브레이크포인트)",
       "original_description": "레이아웃이 전환되는 화면 너비 기준점(예: 모바일 `<640px`, 태블릿 `768px`, 데스크톱 `1024px+`)."
+    },
+    {
+      "id": "ch06-15-container-query",
+      "chapter": 6,
+      "domain_id": "layout-visual-motion-ds",
+      "term": "Container Query (컨테이너 쿼리)",
+      "original_description": "화면(뷰포트) 너비가 아니라 요소를 감싼 부모 컨테이너의 크기를 기준으로 스타일을 바꾸는 CSS 규칙(`container-type`으로 기준 컨테이너를 정하고 `@container`로 조건을 쓴다). 컨테이너 너비의 1%인 `cqi` 같은 컨테이너 단위도 함께 쓴다."
     },
     {
       "id": "ch06-05-mobile-first",

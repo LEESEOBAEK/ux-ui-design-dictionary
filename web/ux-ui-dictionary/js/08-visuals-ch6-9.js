@@ -24,7 +24,7 @@
   }
 
   /* ========================================================================
-     CHAPTER 6: Layout, Grid & Responsive (12 bespoke SVG diagrams)
+     CHAPTER 6: Layout, Grid & Responsive (15 bespoke SVG diagrams)
      ======================================================================== */
 
   /* 6.1 12-Column Grid (Columns / Gutters / Margins) */
@@ -259,6 +259,70 @@
         '<text x="202" y="49" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface)">Modal</text>' +
         '<text x="202" y="67" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">Sticky</text>' +
         '<text x="202" y="85" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">Base</text>'
+    );
+  });
+
+  /* 6.13 Flexbox vs Grid — one-direction flex lines vs two-direction grid tracks */
+  V.registerCardVisual("ch06-13-flexbox-vs-grid", function () {
+    function box(x, y, w) {
+      return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="16" rx="3" fill="var(--cat-accent)" opacity="0.32" stroke="var(--cat-accent)" stroke-width="1"/>';
+    }
+    return svgWrap(
+      "Flexbox vs Grid: 플렉스는 줄마다 따로 나누고 그리드는 행과 열을 함께 맞춤",
+      '<rect x="12" y="14" width="104" height="66" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        box(18, 22, 26) + box(48, 22, 40) + box(92, 22, 18) +
+        box(18, 44, 52) + box(74, 44, 36) +
+        box(18, 62, 92) +
+        '<path d="M18 40h92" stroke="var(--on-surface-muted)" stroke-width="1" stroke-dasharray="2 2"/>' +
+        '<text x="64" y="96" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface-muted)">flex · 한 방향</text>' +
+        '<rect x="124" y="14" width="104" height="66" rx="6" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        box(130, 22, 28) + box(162, 22, 28) + box(194, 22, 28) +
+        box(130, 42, 28) + box(162, 42, 28) + box(194, 42, 28) +
+        box(130, 62, 28) + box(162, 62, 28) +
+        '<path d="M160 18v58M192 18v58" stroke="var(--cat-accent)" stroke-width="1" stroke-dasharray="2 2"/>' +
+        '<text x="176" y="96" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">grid · 행 × 열</text>'
+    );
+  });
+
+  /* 6.14 Auto-fit Grid — the same minmax() rule yields 4 tracks wide, 2 tracks narrow */
+  V.registerCardVisual("ch06-14-auto-fit-grid", function () {
+    function tracks(x, y, count, w) {
+      var out = "";
+      for (var i = 0; i < count; i += 1) {
+        out += '<rect x="' + (x + i * (w + 4)) + '" y="' + y + '" width="' + w + '" height="34" rx="3" fill="var(--cat-accent)" opacity="0.3" stroke="var(--cat-accent)" stroke-width="1"/>';
+      }
+      return out;
+    }
+    return svgWrap(
+      "Auto-fit Grid: 같은 minmax 규칙으로 넓으면 4칸, 좁으면 2칸",
+      '<rect x="12" y="18" width="132" height="50" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        tracks(18, 26, 4, 27.5) +
+        '<text x="78" y="80" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">4칸</text>' +
+        '<rect x="160" y="18" width="68" height="50" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        tracks(166, 26, 2, 26) +
+        '<text x="194" y="80" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">2칸</text>' +
+        '<text x="120" y="100" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">repeat(auto-fit, minmax(16rem, 1fr))</text>'
+    );
+  });
+
+  /* 6.15 Container Query — one viewport, the card follows its parent's width */
+  V.registerCardVisual("ch06-15-container-query", function () {
+    return svgWrap(
+      "Container Query: 같은 카드가 넓은 본문에서는 가로, 좁은 사이드바에서는 세로 배치",
+      '<rect x="10" y="10" width="220" height="74" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<rect x="18" y="18" width="136" height="58" rx="4" fill="var(--cat-accent-soft)" opacity="0.5" stroke="var(--cat-accent-border)" stroke-width="1" stroke-dasharray="3 2"/>' +
+        '<rect x="26" y="28" width="120" height="38" rx="4" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<rect x="32" y="34" width="40" height="26" rx="2" fill="var(--cat-accent)" opacity="0.4"/>' +
+        '<rect x="78" y="36" width="60" height="6" rx="3" fill="var(--on-surface-muted)" opacity="0.5"/>' +
+        '<rect x="78" y="48" width="44" height="6" rx="3" fill="var(--on-surface-muted)" opacity="0.35"/>' +
+        '<rect x="162" y="18" width="60" height="58" rx="4" fill="var(--cat-accent-soft)" opacity="0.5" stroke="var(--cat-accent-border)" stroke-width="1" stroke-dasharray="3 2"/>' +
+        '<rect x="170" y="24" width="44" height="46" rx="4" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<rect x="175" y="29" width="34" height="18" rx="2" fill="var(--cat-accent)" opacity="0.4"/>' +
+        '<rect x="175" y="52" width="34" height="5" rx="2.5" fill="var(--on-surface-muted)" opacity="0.5"/>' +
+        '<rect x="175" y="61" width="24" height="5" rx="2.5" fill="var(--on-surface-muted)" opacity="0.35"/>' +
+        '<text x="86" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">본문 컨테이너</text>' +
+        '<text x="192" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">사이드바</text>' +
+        '<text x="120" y="109" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">@container · 부모 너비 기준</text>'
     );
   });
 
