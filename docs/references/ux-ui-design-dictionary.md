@@ -1532,6 +1532,7 @@ Material Design 3 [Spacing](https://m3.material.io/styles/spacing/overview)은 �
 - 반응형 깨짐 (Responsive Breakage) | 폭 전환 구현이 어긋나 화면이 망가지는 버그 | 이미 만든 반응형 화면의 깨짐을 고칠 때 반응형 깨짐을 쓴다. | 위
 - Breakpoint (브레이크포인트) | 배치가 바뀌는 화면 폭 기준점 | 어떤 폭에서 배치를 바꿀지 숫자를 정할 땐 Breakpoint, 폭 사이를 유동적으로 채울지 고정 폭 몇 개로 갈아 끼울지 전략을 정할 땐 Responsive vs Adaptive Design을 쓴다.
 - Mobile-First (모바일 우선) | 좁은 화면부터 설계해 넓혀 가는 순서 | 폭 변화에 어떤 방식으로 대응할지 정할 땐 Responsive vs Adaptive Design, 어느 화면부터 설계해 넓혀 갈지 정할 땐 Mobile-First를 쓴다.
+- Fluid Size (유동 크기) | 글자 크기·여백 같은 한 값을 최소·최대 사이에서 연속으로 바꾸는 방법 | 화면 대응 전략 전체를 정할 땐 Responsive vs Adaptive Design, 한 값을 화면 폭에 따라 부드럽게 바꾸는 방법을 말할 땐 Fluid Size를 쓴다.
 
 #### 함께 살필 상황
 - Breakpoint (브레이크포인트) | 유동 배치가 더는 버티지 못하는 폭을 콘텐츠 기준으로 찾아 전환점을 정한다.
@@ -1542,6 +1543,40 @@ Material Design 3 [Spacing](https://m3.material.io/styles/spacing/overview)은 �
 
 #### 실무 기준
 MDN [반응형 웹 디자인](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design)은 반응형 웹 디자인을 모든 화면 크기와 해상도에서 페이지가 잘 보이고 쓰기 좋게 만드는 접근 방식으로 정의하고, 별도의 기술이 아니라 접근 방식이라고 강조한다. 같은 문서는 고정 폭 페이지가 좁은 기기에서는 스크롤바를, 넓은 화면에서는 지나친 빈 공간을 만든다고 지적한다. 반응형 사이트는 유연한 그리드 위에 세우므로 모든 기기 크기를 픽셀 단위로 겨냥할 필요가 없고, 미디어 쿼리는 도움이 되지만 필수는 아니다. 넓은 모니터에서 전체 폭으로 늘어난 긴 줄은 읽기 어렵다는 점도 짚는다. 모바일 브라우저가 기기 너비를 뷰포트 너비로 쓰도록 `<meta name="viewport" content="width=device-width">`는 항상 넣으라고 권한다. web.dev [Learn Design 소개](https://web.dev/learn/design/intro)는 정해진 너비마다 고정 폭 레이아웃 몇 개를 갈아 끼우는 기법을 적응형 디자인이라 부르기도 한다고 소개하고, 이 방식은 몇몇 크기에서는 좋아 보였지만 그 사이 크기에서는 딱 맞아 보이지 않았다고 설명한다. 같은 글은 적응형이 미디어 쿼리와 고정 폭 레이아웃의 조합이라면 반응형은 미디어 쿼리와 유동(liquid) 레이아웃의 조합이라고 정리한다. 반응형이라는 말은 2010년 이선 마콧(Ethan Marcotte)이 만들었고, 유동 그리드·유동 미디어·미디어 쿼리 세 가지를 기준으로 삼았다.
+
+### Fluid Size (유동 크기)
+#### 정의
+글자 크기나 여백 같은 값을 화면(또는 컨테이너) 너비에 따라 구간 없이 연속으로 바꾸되, `clamp(최소, 선호, 최대)`로 너무 작아지거나 커지지 않게 하한과 상한을 두는 크기 지정 방식.
+
+#### 중요도
+핵심
+
+#### 상황 문장
+- 제목 크기를 화면에 따라 부드럽게 바꾸고 싶어
+- 모바일에서 큰 제목이 세 줄로 꺾여
+- 브라우저를 확대해도 제목 글자가 안 커져
+
+#### 별칭
+- 유동 타이포그래피
+- Fluid Typography
+- clamp()
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 제목 글자 크기를 5vw로 줘서 화면 폭에 맞춰 커지게 해줘.
+  - 결과: 좁은 화면에서는 너무 작고 넓은 화면에서는 지나치게 커지며, 브라우저를 확대해도 제목 글자가 커지지 않는다.
+- 좋은 지시 (구성 예문): 제목을 font-size: clamp(1.5rem, 1rem + 2.5vw, 3rem)으로 정해 최소·최대 크기를 두고, 브라우저를 200%로 확대했을 때도 글자가 커지는지 확인해줘.
+
+#### 헷갈리는 말
+- Responsive vs Adaptive Design | 화면 대응을 연속 변화로 할지 구간 전환으로 할지 고르는 전략 | 레이아웃 전체의 대응 전략을 정할 땐 Responsive vs Adaptive Design, 글자 크기나 여백 한 값을 연속으로 바꾸는 방법을 말할 땐 Fluid Size를 쓴다.
+
+#### 함께 살필 상황
+- Type Scale (타입 스케일) | 유동 크기로 바꿔도 제목과 본문 단계 사이의 크기 비율이 유지되는지 본다.
+- Measure (행 길이) | 넓은 화면에서 글자가 커질 때 한 줄 길이가 읽기 좋은 범위를 벗어나지 않는지 함께 정한다.
+- Breakpoint (브레이크포인트) | 크기 변화는 유동 값에 맡기고, 브레이크포인트는 배치 구조가 바뀌는 곳에만 남긴다.
+- Container Query (컨테이너 쿼리) | 화면이 아니라 놓인 영역 너비에 따라 커져야 하면 vw 대신 cqi 같은 컨테이너 단위를 쓴다.
+
+#### 실무 기준
+MDN [`clamp()`](https://developer.mozilla.org/en-US/docs/Web/CSS/clamp)는 최소값, 선호값, 최대값 세 값을 받아 선호값이 두 경계 사이에 있는 동안 그 값을 쓰고, 벗어나면 가까운 경계를 쓰는 함수로 정의한다. 계산은 `max(최소, min(선호, 최대))`와 같고, 미디어 쿼리 없이 한 줄로 유동 글자 크기를 만든다. 같은 문서의 접근성 항목은 `clamp()`로 글자 크기를 정할 때 최대값을 최소값의 두 배 이상인 상대 단위로 두라고 한다(예: `clamp(1rem, 2.5vw, 2rem)`). 그래야 페이지를 확대했을 때 글자가 200%까지 커질 수 있다. 이 200%는 W3C [WCAG 2.2 이해 문서 1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)의 기준으로, 자막과 글자 이미지를 빼면 보조 기술 없이 글자를 200%까지 키워도 내용과 기능을 잃지 않아야 한다. 이 문서는 실패 사례로 뷰포트 단위를 잘못 써 글자 크기를 정하는 경우(F94)를 따로 든다. web.dev [Learn Design: Typography](https://web.dev/learn/design/typography)는 `font-size`에 `vw`만 쓰면 사용자가 글자 크기를 바꿀 수 없으니 `rem` 같은 상대 단위를 섞으라고 하고, `clamp(1rem, 0.75rem + 1.5vw, 2rem)`처럼 최소값을 `1rem`으로 두어 사용자가 고른 기본 글꼴 크기 아래로 내려가지 않게 하는 예를 든다.
 
 ### Breakpoint (브레이크포인트)
 #### 정의
@@ -1673,6 +1708,7 @@ MDN [반응형 디자인](https://developer.mozilla.org/en-US/docs/Learn_web_dev
 
 #### 헷갈리는 말
 - Full-bleed | 이미지나 배경을 화면 끝까지 채우는 배치 | 배경과 사진을 가장자리까지 펼칠 땐 Full-bleed, 글과 버튼이 기기 모양에 가리지 않게 안쪽으로 들일 땐 Safe Area를 쓴다.
+- Viewport Units (뷰포트 단위) | 브라우저 화면 크기를 기준으로 한 길이 단위 | 노치·홈 표시줄 같은 기기 UI를 피할 땐 Safe Area, 브라우저 주소창이 펼쳐지고 접힐 때 화면 높이를 어디에 맞출지 정할 땐 Viewport Units를 쓴다.
 
 #### 함께 살필 상황
 - Full-bleed | 배경은 화면 끝까지 펼치고 글과 버튼만 안전 영역 안에 남겼는지 확인한다.
@@ -1682,6 +1718,43 @@ MDN [반응형 디자인](https://developer.mozilla.org/en-US/docs/Learn_web_dev
 
 #### 실무 기준
 MDN [`env()`](https://developer.mozilla.org/en-US/docs/Web/CSS/env)는 `safe-area-inset-top`·`-right`·`-bottom`·`-left`를 직사각형이 아닌 화면 모양에 잘릴 위험 없이 콘텐츠를 둘 수 있는, 뷰포트 가장자리로부터의 안전 거리로 정의한다. 네 값이 이루는 사각형 안의 콘텐츠는 모두 보인다. 뷰포트가 직사각형이면 값은 `0`이고, 아니면 `0`보다 큰 `px` 값이다. 두 번째 인자는 변수가 없을 때 대신 쓰는 값이다. 사례로 MDN은 하단 고정 푸터에 `padding: 1em 1em calc(1em + env(safe-area-inset-bottom))`을 줘 푸터 버튼이 가려지지 않게 한다. Apple HIG [레이아웃](https://developer.apple.com/design/human-interface-guidelines/layout)은 안전 영역을 창 가장자리에서 하드웨어 기능에 덮이지 않는 영역으로 정의하고, 시스템 UI와 Dynamic Island 같은 하드웨어 기능에 콘텐츠가 가리지 않게 하려면 안전 영역을 지키는 것이 필수라고 설명한다. 시스템이 정한 안전 영역·여백·가이드를 지키면 여러 기기에 맞는 인터페이스를 만드는 데 도움이 된다고도 적는다. 기본 여백 위에 안전 영역을 더하고, 세로·가로 두 방향에서 확인한다.
+
+### Viewport Units (뷰포트 단위)
+#### 정의
+브라우저 화면(뷰포트) 크기의 1%를 한 단위로 쓰는 CSS 길이. 기존 `vh`·`vw` 외에, 모바일 주소창 같은 브라우저 UI가 펼쳐졌을 때를 기준으로 하는 작은 뷰포트 단위(`svh`), 접혔을 때를 기준으로 하는 큰 뷰포트 단위(`lvh`), 그때그때 실제 크기를 따르는 동적 뷰포트 단위(`dvh`)가 있다.
+
+#### 중요도
+핵심
+
+#### 상황 문장
+- 모바일 주소창 때문에 아래 버튼이 가려져
+- 100vh로 만든 첫 화면이 모바일에서 화면보다 길어
+- 꽉 찬 화면 높이를 vh, svh, dvh 중 뭘로 잡을지 모르겠어
+
+#### 보이는 모습
+모바일 브라우저에서 페이지를 처음 열면 높이를 `100vh`로 잡은 첫 화면의 아래쪽이 주소창과 툴바만큼 잘려, 맨 아래에 둔 버튼이나 「아래로 스크롤」 표시가 보이지 않는다. 스크롤해서 주소창이 접힌 뒤에야 화면에 딱 맞아 보인다. 반대로 `dvh`로 잡은 영역은 스크롤하는 동안 높이가 바뀌어 아래 내용이 덜컹 움직인다.
+
+#### 별칭
+- 뷰포트 높이
+- svh / lvh / dvh
+- 100vh 문제
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 첫 화면을 height: 100vh로 꽉 채우고 버튼을 맨 아래에 붙여줘.
+  - 결과: 모바일에서 주소창이 펼쳐져 있는 동안 버튼이 화면 아래로 밀려 보이지 않는다.
+- 좋은 지시 (구성 예문): 첫 화면 높이는 100svh로 잡아 주소창이 펼쳐져 있어도 아래 버튼이 보이게 하고, 버튼에는 안전 영역 여백을 더해줘. 스크롤 중에 높이가 따라 바뀌어야 하는 곳에만 dvh를 써줘.
+
+#### 헷갈리는 말
+- Safe Area (안전 영역) | 노치·홈 표시줄 같은 기기 UI를 피하는 여백 | 기기 하드웨어와 시스템 UI에 겹치지 않게 할 땐 Safe Area, 브라우저 주소창이 펼쳐지고 접힐 때 높이를 어디에 맞출지 정할 땐 Viewport Units를 쓴다.
+
+#### 함께 살필 상황
+- Safe Area (안전 영역) | 화면 아래에 붙인 버튼은 뷰포트 높이와 함께 홈 표시줄 여백도 확인한다.
+- Sticky / Fixed Positioning | 화면 아래에 고정한 바가 주소창이 펼쳐지고 접힐 때 어디에 놓이는지 본다.
+- Full-bleed | 화면을 꽉 채우는 표지 영역의 높이를 어떤 뷰포트 기준으로 잡을지 정한다.
+- 개발 사전 > 반응형 깨짐 (Responsive Breakage) | 특정 기기에서만 아래가 잘리는 증상을 고칠 때 재현 기기와 주소창 상태를 함께 기록한다.
+
+#### 실무 기준
+MDN [`<length>`](https://developer.mozilla.org/en-US/docs/Web/CSS/length)는 `1vh`를 뷰포트 높이의 1%로 정의하고, 브라우저가 스크롤을 시작하면 주소창과 제목 표시줄을 숨기는 것처럼 브라우저 UI가 펼쳐지고 접히기 때문에 뷰포트 크기를 세 가지로 나눈다고 설명한다. 작은 뷰포트(`sv*`)는 브라우저 UI가 펼쳐져 있을 때도 내용이 화면을 채우게 하지만, UI가 접히면 빈 공간이 남을 수 있다. 큰 뷰포트(`lv*`)는 UI가 접혔을 때 화면을 채우지만, UI가 펼쳐지면 내용이 가려질 수 있다. 두 값은 뷰포트 자체가 바뀌지 않는 한 고정돼 안정적이다. 동적 뷰포트(`dv*`)는 UI 상태와 상관없이 화면에 정확히 맞추지만, 사용자가 스크롤하는 동안 내용 크기가 바뀌어 화면 품질이 떨어지고 성능 부담이 생길 수 있다. 같은 문서는 기본 단위 `vh`가 큰 뷰포트 단위 `lvh`와 같다고 적는다. 그래서 `100vh`는 주소창이 펼쳐진 동안 화면보다 길다. web.dev [Large, small, and dynamic viewport units](https://web.dev/blog/viewport-units)는 사례로 `100vh` 높이 요소가 툴바가 펼쳐진 상태에서 뷰포트 밖으로 넘치는 그림을 보여 준다. 이 글은 동적 뷰포트 값이 작은 값과 큰 값 사이에 놓이고, 초당 60번 갱신되지 않고 UI가 펼쳐지고 접히는 동안 갱신이 제한된다고 설명한다. 어떤 뷰포트 단위도 스크롤바 크기를 반영하지 않고, 화면 키보드는 브라우저 UI로 치지 않는다. 데스크톱 Chrome처럼 UI가 움직이지 않는 브라우저에서는 세 값이 같다. 글이 밝힌 지원 판본은 Chrome·Edge 108, Firefox 101, Safari 15.4다.
 
 ### Full-bleed
 #### 정의
@@ -1736,6 +1809,7 @@ Apple HIG [레이아웃](https://developer.apple.com/design/human-interface-guid
 
 #### 헷갈리는 말
 - Z-index / Stacking Context | 겹친 요소의 앞뒤 순서와 그 순서가 갇히는 범위 | 스크롤할 때 요소가 어디에 붙어 있을지 정할 땐 Sticky / Fixed Positioning, 붙은 요소가 다른 레이어의 앞에 올지 뒤에 올지 정할 땐 Z-index / Stacking Context를 쓴다.
+- Overflow / Scroll Container (넘침 · 스크롤 컨테이너) | 넘친 내용을 자르거나 스크롤시키는 상자 | 요소가 어디에 달라붙을지 정할 땐 Sticky / Fixed Positioning, 넘친 내용을 어느 상자에서 자르거나 스크롤시킬지 정할 땐 Overflow / Scroll Container를 쓴다.
 
 #### 함께 살필 상황
 - Z-index / Stacking Context | 고정한 요소는 새 쌓임 맥락을 만들므로 모달·드롭다운과의 앞뒤 순서를 정한다.
@@ -1745,6 +1819,43 @@ Apple HIG [레이아웃](https://developer.apple.com/design/human-interface-guid
 
 #### 실무 기준
 MDN [`position`](https://developer.mozilla.org/en-US/docs/Web/CSS/position)은 `sticky` 요소가 문서의 평소 흐름대로 놓인 뒤 가장 가까운 스크롤 조상과 포함 블록을 기준으로 위치가 조정되고, 포함 블록이 지정한 임계점을 넘기 전까지는 `relative`처럼 동작한다고 설명한다. `top`·`right`·`bottom`·`left` 중 하나 이상으로 임계점을 주지 않으면 `relative`와 구별되지 않는다. 또 sticky 요소는 실제로 스크롤되는 조상이 아니더라도 `overflow`가 `hidden`·`scroll`·`auto`·`overlay`인 가장 가까운 조상에 붙는다. 그래서 머리글이 안 붙으면 사이에 있는 조상의 `overflow`부터 확인한다. `fixed` 요소는 초기 포함 블록, 화면에서는 뷰포트를 기준으로 놓인다. 단 조상 중 하나에 `transform`·`perspective`·`filter`가 `none`이 아닌 값으로 있으면 그 조상이 기준이 된다. MDN은 두 값 모두 항상 새 쌓임 맥락을 만든다고 적는다.
+
+### Overflow / Scroll Container (넘침 · 스크롤 컨테이너)
+#### 정의
+내용이 상자보다 클 때 넘친 부분을 어떻게 다룰지 정하는 `overflow` 값(`visible`·`hidden`·`clip`·`scroll`·`auto`)과, 그중 `hidden`·`scroll`·`auto`가 만드는 스크롤할 수 있는 상자(스크롤 컨테이너).
+
+#### 중요도
+핵심
+
+#### 상황 문장
+- 휴대폰에서 가로 스크롤바가 생겨
+- 모달 안 목록만 스크롤되게 하고 싶어
+- 표 머리글에 sticky를 줬는데 안 붙어
+
+#### 보이는 모습
+휴대폰에서 페이지를 옆으로 밀면 화면 전체가 좌우로 흔들리고 오른쪽에 빈 띠가 드러난다. 긴 URL, 넓은 표, 고정 폭 이미지 하나가 화면 밖으로 삐져나온 경우가 많다. 또 sticky를 준 표 머리글이 스크롤해도 붙지 않고 함께 올라가 버리는데, 바깥 상자 중 하나에 `overflow: hidden`이나 `auto`가 걸려 그 상자가 기준이 된 경우다.
+
+#### 별칭
+- 오버플로
+- 스크롤 영역
+- overflow hidden
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 가로 스크롤이 생기니까 페이지 전체에 overflow-x: hidden을 줘서 막아줘.
+  - 결과: 넘친 요소의 오른쪽 내용이 잘려 사라지고, 원인 요소는 그대로라 다른 화면에서 다시 넘친다.
+- 좋은 지시 (구성 예문): 화면 밖으로 넘치는 요소를 먼저 찾아 긴 글은 줄바꿈하고, 넓은 표는 표를 감싼 영역에만 overflow-x: auto를 줘서 그 안에서 가로 스크롤되게 해줘. 표 머리글 sticky가 그 스크롤 영역 안에서 붙는지도 확인해줘.
+
+#### 헷갈리는 말
+- Sticky / Fixed Positioning | 스크롤할 때 달라붙거나 화면에 고정되는 배치 | 요소가 어디에 달라붙을지 정할 땐 Sticky / Fixed Positioning, 넘친 내용을 어느 상자에서 자르거나 스크롤시킬지 정할 땐 Overflow / Scroll Container를 쓴다. | 위
+
+#### 함께 살필 상황
+- Sticky / Fixed Positioning | 머리글이 안 붙으면 가장 가까운 스크롤 컨테이너가 어느 상자인지부터 확인한다.
+- Z-index / Stacking Context | 넘침을 잘라 낸 상자 안의 드롭다운이나 툴팁이 상자 경계에서 잘려 보이는지 함께 본다.
+- Truncation & Ellipsis (`...`) | 긴 글을 스크롤시킬지, 말줄임으로 자를지 정한다.
+- 개발 사전 > 레이아웃 깨짐 (Layout Breakage) | 가로 스크롤이나 잘림을 버그로 고칠 때 넘친 요소와 재현 폭을 함께 기록한다.
+
+#### 실무 기준
+MDN [`overflow`](https://developer.mozilla.org/en-US/docs/Web/CSS/overflow)는 기본값 `visible`과 `clip`은 스크롤 컨테이너를 만들지 않고, `hidden`은 스크롤바 없는 스크롤 컨테이너(코드로는 스크롤할 수 있다), `scroll`은 넘치지 않아도 늘 스크롤바가 있는 스크롤 컨테이너, `auto`는 넘칠 때 스크롤바가 생기는 스크롤 컨테이너라고 정의한다. `clip`은 잘린 내용을 코드로도 스크롤할 수 없어, 잘린 영역 안 요소에 키보드 초점이 가도 화면에 보이지 않는다. 두 축 중 하나만 `visible`이고 다른 축이 `visible`이나 `clip`이 아니면 그 `visible` 축은 `auto`처럼 동작한다. 그래서 `overflow-x: hidden`만 줘도 세로 방향이 스크롤 컨테이너가 된다. MDN [스크롤 컨테이너 용어 설명](https://developer.mozilla.org/en-US/docs/Glossary/Scroll_container)은 스크롤 컨테이너가 `position: sticky` 자손의 기준 상자가 된다고 적는다. MDN [`position`](https://developer.mozilla.org/en-US/docs/Web/CSS/position)은 sticky 요소가 `overflow`가 `hidden`, `scroll`, `auto`인 가장 가까운 조상에 붙고, 그 조상이 실제로 스크롤되지 않아도 마찬가지라고 설명한다. 붙을 축에는 `top` 같은 위치 값을 `auto`가 아닌 값으로 줘야 하며, 그렇지 않으면 `relative`처럼 동작한다. 표 머리글이 페이지 스크롤에 붙지 않는다면 표를 감싼 상자의 `overflow`부터 본다. 구성 예문으로 이 앱은 모달이 열리면 `body`에 `overflow: hidden`을 줘 뒤 화면이 함께 스크롤되지 않게 하고, 모달 안 내용만 스크롤되게 한다.
 
 ### Bento Grid (벤토 그리드)
 #### 정의

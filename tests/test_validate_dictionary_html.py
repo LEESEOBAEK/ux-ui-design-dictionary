@@ -1538,7 +1538,7 @@ const uxLayoutCases = [
     query: "데스크톱 시안부터 만들었더니 모바일에서 버튼이 잘려",
     href: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
     host: "developer.mozilla.org" },
-  { term: "Bento Grid (벤토 그리드)", after: "Sticky / Fixed Positioning", from: "ux",
+  { term: "Bento Grid (벤토 그리드)", after: "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)", from: "ux",
     query: "기능 소개 타일이 전부 같은 크기라 뭐가 중요한지 안 보여",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Grid_layout_using_line-based_placement",
     host: "developer.mozilla.org" },
@@ -1554,7 +1554,7 @@ const uxLayoutCases = [
     query: "태블릿용으로 따로 만든 화면이 그 사이 폭에서 어색해",
     href: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
     host: "developer.mozilla.org" },
-  { term: "Breakpoint (브레이크포인트)", after: "Responsive vs Adaptive Design", from: "test",
+  { term: "Breakpoint (브레이크포인트)", after: "Fluid Size (유동 크기)", from: "test",
     query: "어느 폭에서 레이아웃을 바꿀지 기준을 못 정하겠어",
     symptom: "창을 줄이면 두 열의 제목이 겹치는 지점이 있어",
     href: "https://web.dev/learn/design/media-queries",
@@ -1564,7 +1564,7 @@ const uxLayoutCases = [
     symptom: "아이폰 아래 고정 버튼이 홈 표시줄에 가려져",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/env",
     host: "developer.mozilla.org" },
-  { term: "Full-bleed", after: "Safe Area (안전 영역)", from: "dev",
+  { term: "Full-bleed", after: "Viewport Units (뷰포트 단위)", from: "dev",
     query: "배경색 띠는 화면 끝까지 채우고 글은 본문 폭에 맞추고 싶어",
     href: "https://developer.apple.com/design/human-interface-guidelines/layout",
     host: "developer.apple.com" },
@@ -1577,7 +1577,21 @@ const uxLayoutCases = [
     query: "모달, 토스트, 드롭다운 중 무엇이 위에 와야 할지 정하고 싶어",
     symptom: "드롭다운이 옆 패널 뒤로 숨어",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_positioned_layout/Stacking_context",
-    host: "developer.mozilla.org" }
+    host: "developer.mozilla.org" },
+  { term: "Fluid Size (유동 크기)", after: "Responsive vs Adaptive Design", from: "dev",
+    query: "제목 크기를 화면에 따라 부드럽게 바꾸고 싶어",
+    href: "https://developer.mozilla.org/en-US/docs/Web/CSS/clamp",
+    host: "developer.mozilla.org", diagram: true },
+  { term: "Viewport Units (뷰포트 단위)", after: "Safe Area (안전 영역)", from: "research",
+    query: "꽉 찬 화면 높이를 vh, svh, dvh 중 뭘로 잡을지 모르겠어",
+    symptom: "모바일 주소창 때문에 아래 버튼이 가려져",
+    href: "https://web.dev/blog/viewport-units",
+    host: "web.dev", diagram: true },
+  { term: "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)", after: "Sticky / Fixed Positioning", from: "test",
+    query: "모달 안 목록만 스크롤되게 하고 싶어",
+    symptom: "휴대폰에서 가로 스크롤바가 생겨",
+    href: "https://developer.mozilla.org/en-US/docs/Web/CSS/overflow",
+    host: "developer.mozilla.org", diagram: true }
 ];
 const ux = app.getDictionary("ux");
 const uxChapter6 = ux.entries.filter(entry => entry.chapter === 6);
@@ -1614,7 +1628,10 @@ for (const [fromId, fromTerm, toId, toTerm] of [
   ["ux", "Safe Area (안전 영역)", "dev", "레이아웃 깨짐 (Layout Breakage)"],
   ["ux", "Full-bleed", "dev", "레이아웃 깨짐 (Layout Breakage)"],
   ["ux", "Sticky / Fixed Positioning", "dev", "레이아웃 깨짐 (Layout Breakage)"],
-  ["ux", "Z-index / Stacking Context", "dev", "레이아웃 깨짐 (Layout Breakage)"]
+  ["ux", "Z-index / Stacking Context", "dev", "레이아웃 깨짐 (Layout Breakage)"],
+  ["dev", "레이아웃 깨짐 (Layout Breakage)", "ux", "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)"],
+  ["dev", "반응형 깨짐 (Responsive Breakage)", "ux", "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)"],
+  ["dev", "반응형 깨짐 (Responsive Breakage)", "ux", "Viewport Units (뷰포트 단위)"]
 ]) {
   const from = findCard(fromId, fromTerm);
   const to = findCard(toId, toTerm);
