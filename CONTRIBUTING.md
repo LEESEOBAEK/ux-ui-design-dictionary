@@ -8,7 +8,7 @@
 모든 변경 사항은 아래 4가지 계약을 만족해야 합니다([ADR-0001](docs/adr/0001-zero-dependency-motion-and-lab-engine.md) 참고).
 
 1. **Zero-Dependency**: 빌드된 HTML 앱(`docs/references/ux-ui-design-dictionary.html`) 내부에는 외부 CDN, 폰트, 스크립트, 이미지 요청이 **0건**이어야 합니다.
-2. **번들 상한**: 단일 HTML 파일 크기는 **`<= 3.00 MiB`** (`3,145,728 bytes`) 이하여야 합니다.
+2. **번들 상한**: 단일 HTML 파일 크기는 [ADR-0001의 상한](docs/adr/0001-zero-dependency-motion-and-lab-engine.md)을 지킵니다.
 3. **접근성 & 모션 규약**:
    - WCAG 2.2 AA 대비비와 시맨틱 컬러 토큰(`--surface`, `--on-surface`, `--primary`, `--on-primary` 등)을 사용합니다.
    - `transition: all` 및 `vh`/`dvh` 단위 사용을 금지합니다.
@@ -95,6 +95,14 @@ DB에서 롤백은 트랜잭션 취소를 뜻한다.
 - 헷갈리는 말에 이미 카드가 있는 말은 양쪽 카드에 서로 적어야 합니다. 같은 표제어가 두 사전에 있으면 `표제어 [개발 사전]` 또는 `표제어 [UX/UI 사전]`처럼 사전을 지정합니다. 카드가 없는 말은 텍스트로 표시합니다.
 
 > 주의: `scripts/extract_dictionary_manifest.py`를 다시 돌리면 `data/audit/manifest.json`을 통째로 새로 쓰면서 검수 전 원문(`original_description`)이 지금 정의로 덮입니다. 기존 카드의 검수 기록을 지키려면 새 카드 항목만 매니페스트에 직접 더하세요.
+
+## 새 사전 추가
+
+1. [ADR-0004](docs/adr/0004-situation-card-encyclopedia.md)에 따라 다루는 활동과 챕터 순서를 정합니다. 상황 문장, 근거 링크, 기존 사전으로 이어지는 `함께 살필 상황`이 있는 대표 카드 한 장으로 연동을 시작합니다.
+2. `docs/references/`에 Markdown 원본을 만들고, [카드 파서](scripts/card_source.py)에 필수 항목을, [빌더](scripts/build_dictionary_html.py)에 원본 경로와 사전 ID를 등록합니다. [HTML 검증기](scripts/validate_dictionary_html.py)에 사전의 데이터 계약을 반영합니다.
+3. [HTML 템플릿](web/ux-ui-dictionary/template.html)에 탭을 추가합니다. 빌드된 탭의 ID와 순서가 데이터의 사전 목록과 일치하고, 새 탭에서 해당 사전의 챕터와 카드가 보이는지 확인합니다.
+4. [기존 통합 테스트](tests/test_validate_dictionary_html.py)에서 빌드된 HTML의 검색 입력란에 대표 상황을 입력합니다. 결과를 선택하면 새 사전의 카드가 열리고, `함께 살필 상황`을 따라가면 연결된 사전과 카드가 열려야 합니다. 근거가 있는 카드는 출처 검색과 링크 표시도 확인합니다.
+5. 나머지 카드를 추가한 뒤 아래의 HTML 빌드, 계약 검증, 전체 테스트를 실행합니다.
 
 ## 로컬 빌드 · 검증 · 테스트
 

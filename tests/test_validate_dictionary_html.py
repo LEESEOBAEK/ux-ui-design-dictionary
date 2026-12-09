@@ -942,7 +942,8 @@ class TestCardSourceChecks(unittest.TestCase):
             self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
             html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
             payload_text = html.split('<script id="ux-dictionary-data" type="application/json">', 1)[1].split("</script>", 1)[0]
-            ux, dev, research = json.loads(payload_text)["dictionaries"]
+            dictionaries = json.loads(payload_text)["dictionaries"]
+            ux, dev, research = dictionaries
             self.assertEqual([ux["name"], dev["name"], research["name"]], ["UX/UI 사전", "개발 사전", "리서치 사전"])
             self.assertEqual(len(ux["stages"]), 6)
             self.assertEqual(dev["stages"], [])
@@ -951,7 +952,10 @@ class TestCardSourceChecks(unittest.TestCase):
             self.assertEqual(related[0]["targetId"], research["entries"][1]["id"])
             ux_target = next(entry for entry in ux["entries"] if entry["term"] == "Term 1A (용어 1A)")
             self.assertEqual(related[-1]["targetId"], ux_target["id"])
-            self.assertIn('data-dictionary="research"', html)
+            tabs = re.search(r"<nav\b[^>]*\sdata-dictionary-tabs(?=[\s>])[^>]*>(.*?)</nav>", html, re.DOTALL)
+            self.assertIsNotNone(tabs, "Missing dictionary tab navigation")
+            tab_ids = re.findall(r'<button\b[^>]*\sdata-dictionary="([^"]+)"', tabs.group(1))
+            self.assertEqual(tab_ids, [dictionary["id"] for dictionary in dictionaries])
             for hook in ("data-dictionary-tabs", "data-card-detail", "data-copy-card-prompt", 'id="situation-results"'):
                 self.assertIn(hook, html)
 
@@ -1022,7 +1026,7 @@ assert.deepEqual(rank("바나나", entries, "ux").results, []);
 
 
 class TestSearchResults(unittest.TestCase):
-    def test_built_research_card_links_open_the_destination_dictionary(self) -> None:
+    def test_built_situation_search_opens_research_cards_and_cross_dictionary_links(self) -> None:
         result = subprocess.run(
             ["node", "-e", r"""
 const assert = require("node:assert/strict");
@@ -1043,6 +1047,9 @@ function node(id) {
   return nodes.get(id);
 }
 node("ux-dictionary-data").textContent = payload;
+const searchInput = node("inline-search");
+const results = node("situation-results");
+for (const id of ["inspector-root", "inspector-header", "inspector-body", "inspector-footer"]) node(id);
 const location = { hash: "" };
 const context = vm.createContext({
   window: { location, history: { pushState(_state, _title, hash) { location.hash = hash; } } },
@@ -1050,15 +1057,16 @@ const context = vm.createContext({
   document: {
     readyState: "loading",
     body: { classList: { add() {}, remove() {} } },
-    getElementById: id => id === "inspector-visual-slot" ? null : node(id),
+    getElementById: id => nodes.get(id) ?? null,
     addEventListener() {}
   }
 });
 vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], context);
 const app = context.window.UXDictApp;
 app.loadData();
-const inspector = app.getModules().inspector;
-inspector(app);
+const modules = app.getModules();
+modules.inspector(app);
+modules.filtersAndPalette(app);
 const research = app.getDictionary("research");
 assert.equal(research.entries.length, 65);
 assert.equal(research.chapters.length, 9);
@@ -1072,12 +1080,25 @@ const entries = app.getFilteredEntries();
 assert.equal(entries.length, 6);
 assert.ok(entries.every(entry => entry.chapter === 9));
 
+app.selectDictionary("dev");
 const examples = [
-  ["리서치 퀘스천 (Research Question)", "JTBD (Jobs To Be Done)", "ux"],
-  ["주제 좁히기 (Narrowing a Topic)", "스코프 (Scope)", "dev"]
+  ["조사할 주제는 있는데 뭘 물어봐야 할지 모르겠어", "리서치 퀘스천 (Research Question)", "JTBD (Jobs To Be Done)", "ux"],
+  ["주제가 너무 크다는 말을 들었어", "주제 좁히기 (Narrowing a Topic)", "스코프 (Scope)", "dev"]
 ];
-for (const [source, term, dictionaryId] of examples) {
-  app.openCard(research.entries.find(entry => entry.term === source));
+for (const [query, source, term, dictionaryId] of examples) {
+  assert.notEqual(app.state.dictionaryId, "research");
+  searchInput.value = query;
+  searchInput.listeners.keydown({ key: "Enter" });
+  const researchCard = research.entries.find(entry => entry.term === source);
+  const resultIds = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"/g)];
+  const match = resultIds.find(([, id]) => id === researchCard.id);
+  assert.ok(!results.hidden && match, 'Missing situation result for "' + query + '"');
+  results.listeners.click({
+    target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: match[1] } } : null }
+  });
+  assert.equal(app.state.dictionaryId, "research");
+  assert.equal(app.state.activeTermId, researchCard.id);
+  assert.ok(node("inspector-header").innerHTML.includes(source));
   const detail = node("inspector-body").innerHTML;
   const target = app.getDictionary(dictionaryId).entries.find(entry => entry.term === term);
   assert.match(detail, /함께 살필 상황/);
