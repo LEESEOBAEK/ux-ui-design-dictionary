@@ -420,10 +420,12 @@
 .app-canvas {
   flex: 1;
   min-width: 0;
-  max-width: 1180px;
+  max-width: 1360px;
   width: 100%;
   margin: 0 auto;
-  padding: 0 var(--space-6) calc(var(--space-12) + 72px + var(--safe-bottom));
+  padding: 0 clamp(16px, 2.5vw, 28px) calc(var(--space-12) + 72px + var(--safe-bottom));
+  container-type: inline-size;
+  container-name: canvas;
 }
 
 /* Sticky Glassmorphism HUD */
@@ -431,8 +433,8 @@
   position: sticky;
   top: var(--header-height);
   z-index: var(--z-sticky);
-  margin: 0 calc(var(--space-6) * -1) var(--space-5);
-  padding: 10px var(--space-6);
+  margin: 0 calc(clamp(16px, 2.5vw, 28px) * -1) var(--space-5);
+  padding: 10px clamp(16px, 2.5vw, 28px);
   background: var(--surface-glass);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -772,11 +774,25 @@
   display: none;
 }
 
-/* Card Grid View (Wide 2-Column Visual Gallery on Desktop & Tablet) */
+/* Card Grid View (Adaptive Container-Query Gallery: 1 / 2 / 3 Columns) */
 .term-list[data-view="card"] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
+}
+
+@container canvas (max-width: 680px) {
+  .term-list[data-view="card"] {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+@container canvas (min-width: 1220px) {
+  .term-list[data-view="card"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
 }
 
 /* Focus Single-Column Showcase View */
@@ -969,6 +985,8 @@
 .term-table-wrap {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   background: var(--surface-elevated);
@@ -977,12 +995,16 @@
 
 .term-table {
   width: 100%;
+  min-width: 680px;
   border-collapse: collapse;
   font-size: var(--text-sm);
   text-align: left;
 }
 
 .term-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   padding: var(--space-3) var(--space-4);
   background: var(--surface-container);
   border-bottom: 1px solid var(--border-subtle);
@@ -1226,15 +1248,47 @@
   /* Guarantee >= 44x44px touch targets on mobile */
   .icon-btn,
   .snb-item,
+  .snb-group-btn,
   .stage-pill,
   .filter-pill,
   .segmented-btn,
   .basket-btn,
   .primary-btn,
+  .secondary-btn,
   .meta-reset-btn,
   .search-input,
   .search-clear-btn {
     min-height: var(--touch-min);
+  }
+
+  .snb-child,
+  .active-filter-chip {
+    min-height: 38px;
+  }
+
+  .hud-controls {
+    gap: var(--space-2);
+  }
+
+  .status-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+
+  .status-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .segmented-control {
+    width: 100%;
+  }
+
+  .segmented-btn {
+    flex: 1 1 0;
+    justify-content: center;
   }
 
   .icon-btn,
