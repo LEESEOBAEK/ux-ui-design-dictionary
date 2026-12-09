@@ -1629,7 +1629,7 @@ const uxChapterCases = [
   { chapter: 8, term: "View Transition (화면 전환)", from: "research",
     query: "화면을 넘길 때 요소가 끊기지 않고 이어졌으면 좋겠어",
     href: "https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API",
-    host: "developer.chrome.com", diagram: true,
+    host: "developer.mozilla.org", diagram: true,
     linkedFrom: perfLinks },
   { chapter: 8, term: "Scroll-driven Animation (스크롤 연동 애니메이션)", from: "test",
     query: "스크롤하면 따라 움직이는 효과를 넣고 싶어",
@@ -1650,7 +1650,7 @@ const uxChapterCases = [
     query: "스크롤하려다 새로고침돼",
     symptom: "행을 밀어서 지우려는데 자꾸 뒤로 가기가 돼",
     href: "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html",
-    host: "developer.mozilla.org", diagram: true,
+    host: "w3.org", diagram: true,
     linkedFrom: [["ux", "Touch Target Size"]] },
   { chapter: 8, term: "Affordance & Signifier", from: "dev",
     query: "어느 부분을 끌면 카드 순서를 바꿀 수 있는지 모르겠어",
@@ -1724,6 +1724,8 @@ for (const [chapter, terms] of Object.entries(uxChapterOrder)) {
 for (const { chapter, term, from, query, symptom, href, host, diagram, linkedFrom = [] } of uxChapterCases) {
   const card = findCard("ux", term);
   assert.equal(card.chapter, chapter, term + " is not in UX chapter " + chapter);
+  // `host` is the search query that must find the card: the domain of its cited `href`.
+  assert.equal(new URL(href).hostname.replace(/^www\./, ""), host, term + " host is not the domain of its href");
   for (const situation of symptom ? [query, symptom] : [query]) openFromSituation(from, situation, card);
   assertRelatedRendered(card);
   assert.ok(node("inspector-body").innerHTML.includes('href="' + escapeHtmlText(href) + '"'), term + " does not show " + href);

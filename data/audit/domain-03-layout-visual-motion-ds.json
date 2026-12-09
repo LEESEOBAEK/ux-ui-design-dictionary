@@ -311,7 +311,7 @@
         "https://developer.apple.com/design/human-interface-guidelines/motion",
         "https://developer.apple.com/design/human-interface-guidelines/feedback"
       ],
-      "notes": "작은 사용자 트리거에 즉각 반응하는 단일 과업 중심 피드백 정의가 NN/g Microinteractions 가이드와 일치한다."
+      "notes": "계기와 작고 맥락에 맞는 피드백의 짝이라는 정의와 상태 알림·오류 예방 같은 목적이 NN/g Microinteractions 글과, 0.1초·1초 반응 한계가 NN/g Response Times 글과, 피드백 애니메이션을 짧고 정확하게 하고 움직임만으로 중요한 정보를 전하지 말라는 권고가 Apple HIG Motion과, 색·텍스트·소리·햅틱을 함께 쓰는 피드백 설명이 Apple HIG Feedback과 일치한다."
     },
     {
       "id": "ch08-02-easing-timing-function",
@@ -322,7 +322,7 @@
         "https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md",
         "https://web.dev/articles/choosing-the-right-easing"
       ],
-      "notes": "등장 감속(ease-out), 퇴장 가속(ease-in), 화면 내 이동(ease-in-out)의 가속·감속 곡선 용도가 MDN <easing-function> 및 Material Design 3 이징 가이드와 일치한다."
+      "notes": "linear·ease-in·ease-out·ease-in-out 정의와 cubic-bezier()·linear()·steps()가 MDN <easing-function>과, 화면 안·들어옴·나감 이징 테마 속성과 Emphasized 계열 값이 Material Components for Android Motion 문서(2025년 1월 7일 갱신)와, UI 요소의 기본값으로 ease-out을 권하고 탄성 효과를 아껴 쓰라는 설명이 web.dev Choose the right easing과 일치한다. Material Design 3 토큰 페이지는 자바스크립트로만 그려져 본문을 직접 확인하지 못했다."
     },
     {
       "id": "ch08-03-spring-physics",
@@ -334,7 +334,7 @@
         "https://developer.android.com/develop/ui/views/animations/spring-animation",
         "https://developer.apple.com/documentation/swiftui/animation/spring%28duration:bounce:blendduration:%29"
       ],
-      "notes": "고정 시간 대신 탄성(stiffness)과 감쇠(damping) 기반 물리 모델로 자연스럽고 인터럽트 가능한 모션을 구현하는 정의가 Material Design 3 모션 물리 및 Apple HIG 스프링 가이드와 일치한다."
+      "notes": "감쇠비·강성 정의와 공간(spatial)·효과(effects) 스프링 테마 속성 6개의 값이 Material Components for Android Motion 문서(2025년 1월 7일 갱신, 라이브러리 1.13.0 이상)와, 매 프레임 값과 속도를 갱신하고 animateToFinalPosition()으로 목표를 바꾸는 설명이 Android Developers Spring animation 문서와, 이어지는 스프링이 속도를 이어받고 bounce 0이 임계 감쇠라는 정의가 Apple SwiftUI spring(duration:bounce:blendDuration:) 문서(iOS 13.0 이상 표기)와 일치한다."
     },
     {
       "id": "ch08-04-choreography-stagger",
@@ -347,7 +347,7 @@
         "https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md",
         "https://developer.apple.com/design/human-interface-guidelines/motion"
       ],
-      "notes": "다수 요소 전환 시 시차(Stagger)를 두어 시선과 리듬을 조율하는 연출 개념이 Material Design 3 모션 안무(Choreography) 가이드와 일치한다."
+      "notes": "동시에 도는 애니메이션이 주의를 다툰다는 사례가 NN/g Animation 역할 글과, 시차를 둔 움직임을 타임라인으로 공유하라는 권고가 NN/g Duration 글과, 순서에 비례한 지연 예가 MDN sibling-index()와, 전환 패턴 네 가지와 컨테이너 변환 기본 길이가 Material Components for Android Motion 문서와, 애니메이션을 기다리게 하지 말고 취소할 수 있게 하라는 권고가 Apple HIG Motion과 일치한다."
     },
     {
       "id": "ch08-05-affordance-signifier",
@@ -356,7 +356,7 @@
         "https://www.nngroup.com/articles/flat-design/",
         "https://www.nngroup.com/articles/flat-ui-less-attention-cause-uncertainty/"
       ],
-      "notes": "Don Norman의 개념에 기반한 행동 가능성(Affordance)과 이를 인지시키는 단서(Signifier) 구분 및 드래그 핸들 예시가 NN/g 문서와 일치한다."
+      "notes": "어포던스와 시그니파이어의 구분과 Flat 2.0 절충이 NN/g Flat Design 글과, 약한 시그니파이어 화면에서 과업 시간 22%·시선 고정 25% 증가 수치와 이를 위치 찾기 어려움·확신 부족으로 보는 NN/g의 해석(클릭은 측정하지 않음)이 NN/g Flat UI 시선 추적 글과 일치한다."
     },
     {
       "id": "ch08-06-gesture",
@@ -365,9 +365,10 @@
         "https://developer.apple.com/design/human-interface-guidelines/gestures",
         "https://m3.material.io/foundations/interaction/gestures",
         "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html",
-        "https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html"
+        "https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html",
+        "https://developer.apple.com/design/human-interface-guidelines/accessibility"
       ],
-      "notes": "Swipe, Pull-to-Refresh, Pinch-to-Zoom, Long Press 등 모바일 표준 터치 제스처 정의가 Apple HIG 및 Material Design 3 제스처 가이드와 일치한다."
+      "notes": "다중 포인터·경로 기반 제스처에 단일 포인터 대체 수단을 요구하는 기준이 WCAG 2.2 SC 2.5.1과, 떼는 순간 완료·취소 가능 기준이 SC 2.5.2 Understanding 문서와, 표준 제스처와 시스템 제스처 권고가 Apple HIG Gestures와, 밀어서 닫는 제스처에 버튼을 함께 두라는 권고가 Apple HIG Accessibility와 일치한다."
     },
     {
       "id": "ch08-07-haptic-feedback",
@@ -377,7 +378,7 @@
         "https://developer.android.com/develop/ui/views/haptics/haptics-principles",
         "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate"
       ],
-      "notes": "터치·성공·오류 등 상호작용 결과에 기기 진동으로 촉각 피드백을 제공하는 정의가 Apple HIG Playing Haptics 가이드와 일치한다."
+      "notes": "시스템 햅틱을 뜻대로 일관되게 쓰고 남용하지 말며 끌 수 있게 하라는 권고가 Apple HIG Playing haptics와, 적을수록 좋고 시스템 상수를 쓰라는 원칙이 Android Haptics design principles와, Baseline이 아니고 사용자 상호작용 뒤에만 동작하며 Safari가 지원하지 않는다는 설명이 MDN Navigator.vibrate()와 일치한다."
     },
     {
       "id": "ch08-08-debounce-throttle",
@@ -385,9 +386,10 @@
       "sources": [
         "https://developer.mozilla.org/en-US/docs/Glossary/Debounce",
         "https://developer.mozilla.org/en-US/docs/Glossary/Throttle",
+        "https://web.dev/articles/optimize-input-delay",
         "https://web.dev/articles/optimize-inp"
       ],
-      "notes": "연속 입력 종료 후 1회 실행하는 Debounce와 일정 주기당 최대 1회 실행하는 Throttle의 정의 및 대표 용례가 MDN 용어집과 일치한다."
+      "notes": "연속 입력 종료 후 1회 실행하는 Debounce와 일정 주기당 최대 1회 실행하는 Throttle의 정의와 대표 용례가 MDN 용어집과, 상호작용이 겹칠 때 입력 디바운스를 고려하라는 권고가 web.dev Optimize input delay와, INP 200ms 이하 기준과 작업을 나눠 메인 스레드에 양보하라는 권고가 web.dev Optimize INP(2025년 9월 2일 갱신)와 일치한다."
     },
     {
       "id": "ch08-09-reduced-motion-prefers-reduced-motion",
@@ -396,9 +398,10 @@
         "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion",
         "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
         "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html",
+        "https://developer.apple.com/design/human-interface-guidelines/accessibility",
         "https://developer.apple.com/design/human-interface-guidelines/motion"
       ],
-      "notes": "MDN과 Apple HIG 기준 prefers-reduced-motion은 단순히 페이드 대체에 국한되지 않고, CSS @media (prefers-reduced-motion: reduce)로 OS 설정을 감지해 패럴랙스·확대·큰 이동 등 비필수 모션을 최소화·제거하거나 단순 전환으로 대체하는 접근성 기능이다.",
+      "notes": "상호작용으로 촉발되는 비필수 모션을 끌 수 있어야 한다는 기준이 WCAG 2.2 SC 2.3.3과, 자동 움직임의 일시 정지 요구가 SC 2.2.2 Understanding 문서와, reduce·no-preference 값과 pulse(확대) 애니메이션을 dissolve(투명도)로 바꾸는 예제가 MDN prefers-reduced-motion과, 동작 줄이기 설정에서 축 방향 전환을 페이드로 바꾸고 스프링을 조이라는 권고가 Apple HIG Accessibility와, 움직임을 선택 사항으로 두라는 권고가 Apple HIG Motion과 일치한다.",
       "proposed_description": "전정기관 민감성·어지럼증을 겪는 사용자를 위해 OS 모션 축소 설정을 CSS `@media (prefers-reduced-motion: reduce)`로 감지해 비필수 애니메이션(패럴랙스·확대·큰 이동 등)을 제거하거나 단순 페이드로 대체하는 접근성 대응."
     },
     {
