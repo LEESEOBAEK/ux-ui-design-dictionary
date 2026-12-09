@@ -24,7 +24,8 @@
       "status": "Verified",
       "sources": [
         "https://www.nngroup.com/articles/responsive-web-design-definition/",
-        "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design"
+        "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
+        "https://web.dev/learn/design/intro"
       ],
       "notes": "뷰포트에 따라 유동적으로 변하는 반응형(Responsive)과 기기/브레이크포인트별 고정 레이아웃을 전환하는 적응형(Adaptive)의 대비가 NN/g 및 MDN 정의와 일치한다."
     },
@@ -33,7 +34,10 @@
       "status": "Verified",
       "sources": [
         "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries/Using_media_queries",
-        "https://m3.material.io/foundations/layout/applying-layout/window-size-classes"
+        "https://m3.material.io/foundations/layout/applying-layout/window-size-classes",
+        "https://web.dev/learn/design/media-queries",
+        "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
+        "https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes"
       ],
       "notes": "레이아웃 전환 기준점 정의와 대표 웹 예시(640px/768px/1024px)가 MDN 미디어 쿼리 및 실무 브레이크포인트 체계와 일치한다."
     },
@@ -99,7 +103,8 @@
       "id": "ch06-12-z-index-stacking-context",
       "status": "Corrected",
       "sources": [
-        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_positioned_layout/Stacking_context"
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_positioned_layout/Stacking_context",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/z-index"
       ],
       "notes": "원문은 z-index 층위 순서만 설명하고 Stacking Context(쌓임 맥락)의 핵심인 '자식 z-index 격리 범위'와 생성 조건(transform, opacity < 1, filter 등)이 빠져 있어 MDN 명세에 맞춰 보완했다.",
       "proposed_description": "겹치는 요소의 앞뒤 쌓임 순서(`z-index`)와, 자식 요소의 `z-index`가 독립적으로 격리되는 3차원 범위(`Stacking Context`: `transform`·`opacity < 1`·`filter` 등으로 생성)를 관리하는 레이어 체계(예: 배경 < 콘텐츠 < Sticky < Drawer < Modal < Toast)."
