@@ -1063,11 +1063,12 @@ assert.deepEqual(rank("바나나", entries, "ux").results, []);
 class TestSearchResults(unittest.TestCase):
     def test_built_situation_search_opens_cards_and_cross_dictionary_links(self) -> None:
         result = subprocess.run(
-            ["node", "-e", r"""
+            # The script is too long for a Windows command line, so it goes in on stdin.
+            ["node", "-", str(REPO_ROOT / OUTPUT_HTML_REL)], input=r"""
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const html = fs.readFileSync(process.argv[1], "utf8");
+const html = fs.readFileSync(process.argv[2], "utf8");
 const payload = html.match(/<script id="ux-dictionary-data" type="application\/json">([\s\S]*?)<\/script>/)[1];
 const nodes = new Map();
 function node(id) {
@@ -1548,7 +1549,35 @@ const uxLayoutCases = [
   { term: "Aspect Ratio (종횡비)", after: "Masonry Grid (메이슨리 그리드)", from: "research",
     query: "이미지가 늦게 뜨면서 읽던 글이 아래로 밀려",
     href: "https://web.dev/articles/optimize-cls",
-    host: "web.dev" }
+    host: "web.dev" },
+  { term: "Responsive vs Adaptive Design", after: "4px / 8px Spacing Scale", from: "dev",
+    query: "태블릿용으로 따로 만든 화면이 그 사이 폭에서 어색해",
+    href: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
+    host: "developer.mozilla.org" },
+  { term: "Breakpoint (브레이크포인트)", after: "Responsive vs Adaptive Design", from: "test",
+    query: "어느 폭에서 레이아웃을 바꿀지 기준을 못 정하겠어",
+    symptom: "창을 줄이면 두 열의 제목이 겹치는 지점이 있어",
+    href: "https://web.dev/learn/design/media-queries",
+    host: "web.dev" },
+  { term: "Safe Area (안전 영역)", after: "Mobile-First (모바일 우선)", from: "research",
+    query: "휴대폰을 가로로 돌리면 노치 쪽 글자가 잘려",
+    symptom: "아이폰 아래 고정 버튼이 홈 표시줄에 가려져",
+    href: "https://developer.mozilla.org/en-US/docs/Web/CSS/env",
+    host: "developer.mozilla.org" },
+  { term: "Full-bleed", after: "Safe Area (안전 영역)", from: "dev",
+    query: "배경색 띠는 화면 끝까지 채우고 글은 본문 폭에 맞추고 싶어",
+    href: "https://developer.apple.com/design/human-interface-guidelines/layout",
+    host: "developer.apple.com" },
+  { term: "Sticky / Fixed Positioning", after: "Full-bleed", from: "test",
+    query: "표를 아래로 내려도 열 제목은 보이고 표가 끝나면 사라졌으면 좋겠어",
+    symptom: "목차 링크로 이동하면 상단 고정 헤더가 제목을 가려",
+    href: "https://developer.mozilla.org/en-US/docs/Web/CSS/position",
+    host: "developer.mozilla.org" },
+  { term: "Z-index / Stacking Context", after: "Aspect Ratio (종횡비)", from: "research",
+    query: "모달, 토스트, 드롭다운 중 무엇이 위에 와야 할지 정하고 싶어",
+    symptom: "드롭다운이 옆 패널 뒤로 숨어",
+    href: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_positioned_layout/Stacking_context",
+    host: "developer.mozilla.org" }
 ];
 const ux = app.getDictionary("ux");
 const uxChapter6 = ux.entries.filter(entry => entry.chapter === 6);
@@ -1576,9 +1605,26 @@ for (const { term, after, from, query, symptom, href, host, diagram } of uxLayou
     assert.ok(cardMarkup && cardMarkup.includes(svg), term + " card list does not render its diagram");
   }
 }
+// Symptom cards and layout concept cards point at each other across the dev and UX dictionaries.
+for (const [fromId, fromTerm, toId, toTerm] of [
+  ["dev", "레이아웃 깨짐 (Layout Breakage)", "ux", "Container Query (컨테이너 쿼리)"],
+  ["dev", "반응형 깨짐 (Responsive Breakage)", "ux", "Container Query (컨테이너 쿼리)"],
+  ["ux", "Responsive vs Adaptive Design", "dev", "반응형 깨짐 (Responsive Breakage)"],
+  ["ux", "Breakpoint (브레이크포인트)", "dev", "반응형 깨짐 (Responsive Breakage)"],
+  ["ux", "Safe Area (안전 영역)", "dev", "레이아웃 깨짐 (Layout Breakage)"],
+  ["ux", "Full-bleed", "dev", "레이아웃 깨짐 (Layout Breakage)"],
+  ["ux", "Sticky / Fixed Positioning", "dev", "레이아웃 깨짐 (Layout Breakage)"],
+  ["ux", "Z-index / Stacking Context", "dev", "레이아웃 깨짐 (Layout Breakage)"]
+]) {
+  const from = findCard(fromId, fromTerm);
+  const to = findCard(toId, toTerm);
+  assert.ok((from.fields["함께 살필 상황"] || []).some(link => link.targetId === to.id), fromTerm + " does not link " + toTerm);
+  app.openCard(from);
+  followLinkedCard(to);
+}
 app.openCard(research.entries.find(entry => entry.term === "식 ([sic])"));
 assert.match(node("inspector-body").innerHTML, /href="https:\/\/m\.blog\.naver\.com\/zaza_u\/222760685585"/);
-""", str(REPO_ROOT / OUTPUT_HTML_REL)],
+""",
             capture_output=True, text=True, encoding="utf-8",
         )
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
