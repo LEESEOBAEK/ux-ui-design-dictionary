@@ -1232,6 +1232,44 @@ node("inspector-root").listeners.click({
   preventDefault() {}
 });
 assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "test", activeTermId: expectedResult.id });
+assert.equal(testing.chapters[1].title, "깨질 곳 찾기");
+app.selectDictionary("ux");
+const riskQuery = "한 번 누르면 되는데, 두 번 누르거나 저장 중에 화면을 나가면 어디부터 봐야 할까?";
+const riskCard = testing.entries.find(entry => entry.term === "리스크 기반 테스트 (Risk-Based Testing)");
+assert.ok(riskCard, "Missing risk-based testing card");
+assert.equal(riskCard.chapter, 2);
+searchInput.value = riskQuery;
+searchInput.listeners.input();
+pendingSearch();
+const riskResult = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"/g)].find(([, id]) => id === riskCard.id);
+assert.ok(!results.hidden && riskResult, 'Missing situation result for "' + riskQuery + '"');
+assert.ok(results.innerHTML.includes("테스트 사전"));
+results.listeners.click({
+  target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: riskResult[1] } } : null }
+});
+assert.equal(app.state.dictionaryId, "test");
+assert.equal(app.state.activeTermId, riskCard.id);
+const riskLinks = riskCard.fields["함께 살필 상황"];
+assert.ok(riskLinks.length >= 3 && riskLinks.length <= 5);
+for (const { targetId } of riskLinks) {
+  assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
+  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(targetId)));
+}
+for (const condition of ["중복 저장", "저장 중 화면 이탈", "연결 끊김의 시점"]) {
+  assert.ok(riskCard.fields["실무 기준"].includes(condition), "Risk card is missing " + condition);
+}
+const edgeCase = app.getDictionary("dev").entries.find(entry => entry.term === "엣지 케이스 (Edge Case)");
+assert.ok(riskLinks.some(link => link.targetId === edgeCase.id));
+node("inspector-root").listeners.click({
+  target: { closest: selector => selector === "[data-linked-card]" ? { dataset: { linkedCard: edgeCase.id } } : null },
+  preventDefault() {}
+});
+assert.equal(app.state.dictionaryId, "dev");
+assert.equal(app.state.activeTermId, edgeCase.id);
+assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "dev", activeTermId: edgeCase.id });
+assert.ok(node("inspector-header").innerHTML.includes("엣지 케이스 (Edge Case)"));
+app.selectDictionary("test");
+assert.ok(app.getFilteredEntries("istqb.org").some(entry => entry.id === riskCard.id));
 app.openCard(research.entries.find(entry => entry.term === "식 ([sic])"));
 assert.match(node("inspector-body").innerHTML, /href="https:\/\/m\.blog\.naver\.com\/zaza_u\/222760685585"/);
 """, str(REPO_ROOT / OUTPUT_HTML_REL)],
