@@ -8,7 +8,7 @@
 모든 변경 사항은 아래 4가지 계약을 만족해야 합니다([ADR-0001](docs/adr/0001-zero-dependency-motion-and-lab-engine.md) 참고).
 
 1. **Zero-Dependency**: 빌드된 HTML 앱(`docs/references/ux-ui-design-dictionary.html`) 내부에는 외부 CDN, 폰트, 스크립트, 이미지 요청이 **0건**이어야 합니다.
-2. **번들 상한**: 단일 HTML 파일 크기는 **`<= 1.50 MiB`** (`1,572,864 bytes`) 이하여야 합니다.
+2. **번들 상한**: 단일 HTML 파일 크기는 [ADR-0001의 상한](docs/adr/0001-zero-dependency-motion-and-lab-engine.md)을 지킵니다.
 3. **접근성 & 모션 규약**:
    - WCAG 2.2 AA 대비비와 시맨틱 컬러 토큰(`--surface`, `--on-surface`, `--primary`, `--on-primary` 등)을 사용합니다.
    - `transition: all` 및 `vh`/`dvh` 단위 사용을 금지합니다.
@@ -19,9 +19,9 @@
 
 모든 사전의 카드 원본은 같은 형식을 씁니다. 빌드(`scripts/card_source.py`)가 이 구조를 읽고 검사합니다.
 
-- `## 1. 챕터 제목`: 번호 붙은 `##` 제목이 챕터입니다. UX/UI 사전은 첫 카드 앞에 `**주요 1차 출처**` 링크 목록을 둡니다. 개발 사전은 예문마다 출처 표시를 붙입니다.
+- `## 1. 챕터 제목`: 번호 붙은 `##` 제목이 챕터입니다. UX/UI 사전은 첫 카드 앞에 `**주요 1차 출처**` 링크 목록을 둡니다. 예문마다 출처 표시를 붙입니다.
 - `### 표제어`: 챕터 안의 카드 하나입니다. 한국 현업 표현과 원어를 함께 적습니다(예: `롤백 (Rollback)`).
-- `#### 소제목`: 카드 항목입니다. 아래 14개 소제목만 쓸 수 있고, 카드 안의 글은 모두 소제목 아래에 적습니다.
+- `#### 소제목`: 카드 항목입니다. 카드 안의 글은 모두 아래 표에 있는 소제목을 붙여 적습니다.
 - 번호 없는 `##` 제목(목차, 개발 단계별 사전 활용 가이드, 부록)은 챕터가 아니며 카드를 담지 않습니다. `---` 줄은 구분선으로만 쓰입니다.
 
 | 소제목 | 적는 법 |
@@ -31,9 +31,11 @@
 | `이정표` | 짧은 글 (예: `배포`) |
 | `중요도` | `핵심` 또는 `알면 좋음` |
 | `상황 문장` | `- ` 목록, 한 줄에 하나 |
+| `보이는 모습` | 화면이나 자료에서 관찰할 수 있는 단서를 적는 선택 항목 |
 | `별칭` | `- ` 목록 |
 | `지시 비교` | `- 나쁜 지시 (구성 예문): …` 다음 줄에 `  - 결과: …`. `부족한 지시`도 같은 모양이고, `좋은 지시`는 결과 없이 씁니다. 괄호 안은 출처 표시(`사례` / `구성 예문`)입니다. 부족한 지시는 없어도 됩니다. |
 | `헷갈리는 말` | `- 표제어 \| 짧은 뜻 \| 이럴 땐 이 말`. 카드 위쪽에 올릴 말은 끝에 `\| 위`를 붙입니다. |
+| `함께 살필 상황` | `- 표제어 \| 함께 살필 이유`. 다른 사전의 카드는 `- 개발 사전 > 표제어 \| 함께 살필 이유`처럼 사전 이름을 붙입니다. |
 | `맥락 예외` | 한 줄 글 |
 | `AI 프롬프트 미리보기` | 글 (코드 블록 가능) |
 | `실무 기준` | 글 |
@@ -86,27 +88,32 @@ DB에서 롤백은 트랜잭션 취소를 뜻한다.
 
 빌드 검사:
 
-- 두 사전 공통: 알 수 없는 소제목, 같은 소제목 두 번, `중요도` 값 오류(`핵심` / `알면 좋음` 외), 형식이 틀린 목록 줄, 비어 있는 `정의`가 있으면 빌드가 실패하고 카드 이름을 알려 줍니다.
+- 알 수 없는 소제목, 중복 소제목, 잘못된 중요도나 목록 형식, 비어 있는 정의가 있으면 빌드가 실패하고 카드 이름을 알려 줍니다.
 - UX/UI 카드 150개의 보강을 마쳤습니다. 현재 카드와 새 카드 모두 공용 필수 항목과 예문 출처 표시를 채웁니다. 이전에 누락을 경고로 처리하던 `<!-- 기존 UX/UI 카드 -->` 표시는 새 카드에 붙이지 않습니다.
 - 개발 사전 원본은 `docs/references/developer-dictionary.md`입니다. 챕터 아래에 표제어를 쓰고 `정의`, `중요도`, `상황 문장`, `지시 비교`를 채웁니다. 지시 비교에는 나쁜 지시와 좋은 지시가 필요합니다. 각 예문에 `사례` 또는 `구성 예문`을 표시합니다.
+- 리서치 사전 원본은 `docs/references/research-dictionary.md`, 테스트 사전 원본은 `docs/references/test-dictionary.md`입니다. 두 사전 모두 공용 필수 항목과 `함께 살필 상황` 3~5개를 채웁니다. 연결은 앱에 있는 카드를 가리켜야 합니다.
 - 헷갈리는 말에 이미 카드가 있는 말은 양쪽 카드에 서로 적어야 합니다. 같은 표제어가 두 사전에 있으면 `표제어 [개발 사전]` 또는 `표제어 [UX/UI 사전]`처럼 사전을 지정합니다. 카드가 없는 말은 텍스트로 표시합니다.
 
 > 주의: `scripts/extract_dictionary_manifest.py`를 다시 돌리면 `data/audit/manifest.json`을 통째로 새로 쓰면서 검수 전 원문(`original_description`)이 지금 정의로 덮입니다. 기존 카드의 검수 기록을 지키려면 새 카드 항목만 매니페스트에 직접 더하세요.
+
+## 새 사전 추가
+
+1. [ADR-0004](docs/adr/0004-situation-card-encyclopedia.md)에 따라 다루는 활동과 챕터 순서를 정합니다. 상황 문장, 근거 링크, 기존 사전으로 이어지는 `함께 살필 상황`이 있는 대표 카드 한 장으로 연동을 시작합니다.
+2. `docs/references/`에 Markdown 원본을 만들고, [카드 파서](scripts/card_source.py)에 필수 항목을, [빌더](scripts/build_dictionary_html.py)에 원본 경로와 사전 ID를 등록합니다. [HTML 검증기](scripts/validate_dictionary_html.py)에 사전의 데이터 계약을 반영합니다.
+3. [HTML 템플릿](web/ux-ui-dictionary/template.html)에 탭을 추가합니다. 빌드된 탭의 ID와 순서가 데이터의 사전 목록과 일치하고, 새 탭에서 해당 사전의 챕터와 카드가 보이는지 확인합니다.
+4. [기존 통합 테스트](tests/test_validate_dictionary_html.py)에서 빌드된 HTML의 검색 입력란에 대표 상황을 입력합니다. 결과를 선택하면 새 사전의 카드가 열리고, `함께 살필 상황`을 따라가면 연결된 사전과 카드가 열려야 합니다. 근거가 있는 카드는 출처 검색과 링크 표시도 확인합니다.
+5. 나머지 카드를 추가한 뒤 아래의 HTML 빌드, 계약 검증, 전체 테스트를 실행합니다.
 
 ## 로컬 빌드 · 검증 · 테스트
 
 빌드에는 Python 3이 필요합니다. 아래의 전체 검사와 단위 테스트를 실행하려면 Node.js도 설치합니다. 별도 패키지 설치는 필요하지 않습니다.
 
 ```bash
-# 1. 단일 오프라인 HTML 빌드
-python scripts/build_dictionary_html.py
-
-# 2. 전체 계약 검증 (외부 요청 0건, 번들 크기, 접근성, 모션, 랩 게이트)
-python scripts/validate_dictionary_html.py --mode all
-
-# 3. 단위 테스트 실행
-python -m unittest discover -s tests -q
+# 빌드 → 전체 계약 검증 → 단위 테스트를 순서대로 실행 (CI와 같은 명령)
+python scripts/check.py
 ```
+
+통합 테스트는 빌드된 HTML을 읽습니다. 테스트만 따로 돌리면 이전 빌드를 검사하게 되니, 위 명령으로 빌드부터 실행합니다. 단계별로 돌릴 때는 `scripts/build_dictionary_html.py`, `scripts/validate_dictionary_html.py --mode all`, `python -m unittest discover -s tests -q` 순서를 지킵니다. 병합 중 빌드된 HTML(`docs/references/ux-ui-design-dictionary.html`)이 충돌하면 손으로 합치지 말고 카드 원본의 충돌을 먼저 푼 뒤 위 명령으로 다시 빌드합니다.
 
 ## 기여 절차
 
@@ -115,5 +122,5 @@ python -m unittest discover -s tests -q
    - **카드 추가·보정**: `docs/references/ux-ui-design-dictionary.md`(위 카드 원본 형식) 및 `data/audit/manifest.json`, 해당 `data/audit/domain-*.json`
    - **앱 UI / 랩 / 도식 개선**: `web/ux-ui-dictionary/template.html`, `styles/`, `js/`
    - **문서·스크린샷 자산**: `README.md`, `docs/assets/` (앱 HTML 내부와 분리 관리)
-3. 위의 빌드·검증·테스트 3종 명령을 모두 실행해 통과를 확인합니다.
+3. `python scripts/check.py`를 실행해 통과를 확인합니다.
 4. Pull Request 템플릿에 맞춰 PR을 제출해 주세요. `main`에 병합되면 GitHub Actions(`pages.yml`)가 자동으로 검증 및 GitHub Pages 배포를 수행합니다.

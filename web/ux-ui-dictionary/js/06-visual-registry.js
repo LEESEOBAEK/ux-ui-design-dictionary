@@ -378,10 +378,15 @@
     );
   }
 
+  /* Dictionaries other than UX/UI show a fixed card diagram instead of chapter art and live stages. */
+  function usesStaticVisual(entry) {
+    return Boolean(entry && entry.dictionary && entry.dictionary !== "ux");
+  }
+
   function renderCardVisual(entry) {
     var safeEntry = entry || { id: "", chapter: 1, term: "" };
-    var isDeveloperCard = safeEntry.dictionary === "dev";
-    var meta = isDeveloperCard ? null : getChapterMeta(safeEntry.chapter);
+    var hasChapterFallback = !safeEntry.dictionary || safeEntry.dictionary === "ux";
+    var meta = hasChapterFallback ? getChapterMeta(safeEntry.chapter) : null;
     var customFn =
       typeof safeEntry.id === "string" && Object.prototype.hasOwnProperty.call(cardVisuals, safeEntry.id)
         ? cardVisuals[safeEntry.id]
@@ -400,7 +405,7 @@
         /* Fallback to chapter archetype on custom renderer error */
       }
     }
-    return isDeveloperCard ? "" : buildChapterFallbackSvg(safeEntry, meta);
+    return hasChapterFallback ? buildChapterFallbackSvg(safeEntry, meta) : "";
   }
 
   function unmountActiveDemo() {
@@ -420,9 +425,9 @@
 
     var safeEntry = entry || { id: "", chapter: 1, term: "" };
     var demo = getLiveDemo(safeEntry.id);
-    if (safeEntry.dictionary === "dev" && !demo) {
+    if (usesStaticVisual(safeEntry) && !demo) {
       var visual = renderCardVisual(safeEntry);
-      container.innerHTML = visual ? '<div data-visual-stage data-dev-visual>' + visual + "</div>" : "";
+      container.innerHTML = visual ? "<div data-visual-stage data-static-visual>" + visual + "</div>" : "";
       return;
     }
     var meta = getChapterMeta(safeEntry.chapter);
@@ -502,6 +507,7 @@
     getMotionPreviewClass: getMotionPreviewClass,
     getMotionPreviewIds: getMotionPreviewIds,
     renderCardVisual: renderCardVisual,
+    usesStaticVisual: usesStaticVisual,
     mountInspectorVisual: mountInspectorVisual,
     unmountActiveDemo: unmountActiveDemo
   };

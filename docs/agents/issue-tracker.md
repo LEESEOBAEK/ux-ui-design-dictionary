@@ -9,6 +9,8 @@ Issues and specs for this repo live as markdown files in `.scratch/` (or `<conte
 - Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
 - Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
+- When a ticket's work is committed, tick its checklist and set `Status: done` in the same step. With parallel worktrees, whoever merges into the integration branch does this
+- `.scratch/` is gitignored, so a git worktree has no copy of it: read the spec and tickets by the main checkout's absolute path
 
 ## When a skill says "publish to the issue tracker"
 

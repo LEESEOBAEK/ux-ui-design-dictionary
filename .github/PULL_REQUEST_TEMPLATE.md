@@ -12,7 +12,7 @@
 ## 필수 계약 체크리스트
 
 - [ ] **Zero-Dependency 유지**: HTML 앱 내부에 외부 CDN·폰트·스크립트·이미지 요청이 없습니다.
-- [ ] **번들 크기 제한**: 단일 HTML 번들 크기가 `<= 1.50 MiB` (`1,572,864 bytes`) 이하입니다.
+- [ ] **번들 크기 제한**: 단일 HTML 번들 크기가 3 MiB(3,145,728바이트) 이하입니다.
 - [ ] **모션 & 토큰 규약**: `transition: all` 및 `vh`/`dvh` 단위 미사용, 3단계 `prefers-reduced-motion` 및 시맨틱 컬러 토큰을 준수합니다.
 - [ ] **로컬 검증 3종 통과**:
   - `python scripts/build_dictionary_html.py`

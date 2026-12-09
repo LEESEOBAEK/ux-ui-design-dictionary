@@ -12,7 +12,10 @@ from typing import Any
 from urllib.parse import urlparse
 
 try:
-    from card_source import ALIASES, CONFUSABLES, DEFINITION, DEV_DICTIONARY, UX_UI_DICTIONARY, CardSourceError, parse_dictionary
+    from card_source import (
+        ALIASES, CONFUSABLES, DEFINITION, PRACTICE_RULE, RELATED, DEV_DICTIONARY, RESEARCH_DICTIONARY,
+        TEST_DICTIONARY, UX_UI_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
+    )
     from extract_dictionary_manifest import (
         DEFAULT_DICTIONARY_REL,
         DEFAULT_MANIFEST_REL,
@@ -21,7 +24,10 @@ try:
         extract_workflow_guide_section,
     )
 except ImportError:  # pragma: no cover
-    from scripts.card_source import ALIASES, CONFUSABLES, DEFINITION, DEV_DICTIONARY, UX_UI_DICTIONARY, CardSourceError, parse_dictionary
+    from scripts.card_source import (
+        ALIASES, CONFUSABLES, DEFINITION, PRACTICE_RULE, RELATED, DEV_DICTIONARY, RESEARCH_DICTIONARY,
+        TEST_DICTIONARY, UX_UI_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
+    )
     from scripts.extract_dictionary_manifest import (
         DEFAULT_DICTIONARY_REL,
         DEFAULT_MANIFEST_REL,
@@ -33,6 +39,8 @@ except ImportError:  # pragma: no cover
 DEFAULT_WEB_DIR_REL = Path("web/ux-ui-dictionary")
 DEFAULT_OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
 DEV_SOURCE_REL = Path("docs/references/developer-dictionary.md")
+RESEARCH_SOURCE_REL = Path("docs/references/research-dictionary.md")
+TEST_SOURCE_REL = Path("docs/references/test-dictionary.md")
 
 STAGE_NUM_RE = re.compile(r"^(\d+)단계\.")
 CHAPTER_REF_RE = re.compile(r"(\d+)장")
@@ -40,7 +48,8 @@ TRAILING_CHAPTER_PARENS_RE = re.compile(r"\s*\*\([^)]*장[^)]*\)\*\s*$")
 SCRIPT_CLOSE_RE = re.compile(r"</script", re.IGNORECASE)
 BACKTICK_RE = re.compile(r"`([^`]+)`")
 PAREN_NOTE_RE = re.compile(r"\s*\([^)]*\)")
-CONFUSABLE_DICTIONARY_RE = re.compile(r"^(.+)\s+\[(UX/UI 사전|개발 사전)\]$")
+CONFUSABLE_DICTIONARY_RE = re.compile(r"^(.+)\s+\[(UX/UI 사전|개발 사전|리서치 사전|테스트 사전)\]$")
+REFERENCE_URL_RE = re.compile(r"\]\((https?://[^)\s]+)\)", re.IGNORECASE)
 
 SOURCE_ORG_MAP: dict[str, str] = {
     "developer.apple.com": "Apple HIG",
@@ -339,21 +348,24 @@ def build_payload(repo_root: Path) -> tuple[dict[str, Any], list[str]]:
         },
         "dictionaries": [
             {"id": "ux", "name": "UX/UI 사전", "stages": stages, "chapters": chapters, "entries": entries},
-            build_developer_dictionary(repo_root),
+            build_markdown_dictionary(repo_root / DEV_SOURCE_REL, "dev", "개발 사전", DEV_DICTIONARY),
+            build_markdown_dictionary(repo_root / RESEARCH_SOURCE_REL, "research", "리서치 사전", RESEARCH_DICTIONARY),
+            build_markdown_dictionary(repo_root / TEST_SOURCE_REL, "test", "테스트 사전", TEST_DICTIONARY),
         ],
     }
     resolve_confusables(payload["dictionaries"])
+    resolve_related(payload["dictionaries"])
     return payload, parsed.warnings
 
 
-def build_developer_dictionary(repo_root: Path) -> dict[str, Any]:
-    parsed = parse_dictionary((repo_root / DEV_SOURCE_REL).read_text(encoding="utf-8"), DEV_DICTIONARY)
+def build_markdown_dictionary(path: Path, dictionary_id: str, name: str, config: DictionaryConfig) -> dict[str, Any]:
+    parsed = parse_dictionary(path.read_text(encoding="utf-8"), config)
     if not parsed.cards:
-        raise ValueError("개발 사전에 챕터 아래 작성된 카드가 없습니다")
+        raise ValueError(f"{name}에 챕터 아래 작성된 카드가 없습니다")
     entries = [
         {
-            "id": f"dev:{card.term}",
-            "dictionary": "dev",
+            "id": f"{dictionary_id}:{card.term}",
+            "dictionary": dictionary_id,
             "term": card.term,
             "chapter": card.chapter,
             "description": card.get(DEFINITION),
@@ -362,10 +374,15 @@ def build_developer_dictionary(repo_root: Path) -> dict[str, Any]:
         for card in parsed.cards
     ]
     if len({entry["id"] for entry in entries}) != len(entries):
-        raise ValueError("개발 사전에 중복 표제어가 있습니다")
+        raise ValueError(f"{name}에 중복 표제어가 있습니다")
+    if dictionary_id in ("research", "test"):
+        for entry in entries:
+            notes = entry["fields"].get(PRACTICE_RULE, "")
+            entry["sources"] = list(dict.fromkeys(REFERENCE_URL_RE.findall(notes)))
+            entry["source_orgs"] = derive_source_orgs(entry["sources"])
     return {
-        "id": "dev",
-        "name": "개발 사전",
+        "id": dictionary_id,
+        "name": name,
         "stages": [],
         "chapters": [
             {"id": ch.id, "title": ch.title, "count": len(parsed.cards_in_chapter(ch.id)), "sources": ch.sources}
@@ -413,6 +430,25 @@ def resolve_confusables(dictionaries: list[dict[str, Any]]) -> None:
         if (target["id"], source["id"]) not in pairs:
             errors.append(f"헷갈리는 말 '{source['term']}' ↔ '{target['term']}': 양쪽 카드에 서로를 적어야 합니다")
         item["targetId"] = target["id"]
+    if errors:
+        raise CardSourceError(errors)
+
+
+def resolve_related(dictionaries: list[dict[str, Any]]) -> None:
+    dictionary_names = {dictionary["name"]: dictionary["id"] for dictionary in dictionaries}
+    entries = [entry for dictionary in dictionaries for entry in dictionary["entries"]]
+    entry_ids = {(entry["dictionary"], entry["term"]): entry["id"] for entry in entries}
+    errors: list[str] = []
+    for entry in entries:
+        for item in entry["fields"].get(RELATED, []):
+            name = item["dictionary"]
+            dictionary_id = dictionary_names.get(name) if name else entry["dictionary"]
+            target_id = entry_ids.get((dictionary_id, item["term"]))
+            if target_id is None or target_id == entry["id"]:
+                destination = f"{name} > {item['term']}" if name else item["term"]
+                errors.append(f"'{entry['term']}' 카드의 '{RELATED}'에 유효하지 않은 대상이 있습니다: {destination}")
+            else:
+                item["targetId"] = target_id
     if errors:
         raise CardSourceError(errors)
 

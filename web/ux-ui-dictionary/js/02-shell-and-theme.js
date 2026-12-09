@@ -507,7 +507,7 @@
       var shortLabel = meta && meta.label ? chapterId + "장 · " + meta.label : chapterId + "장";
       var chapter = app.getActiveDictionary().chapters.find(function (item) { return item.id === chapterId; });
       var fullTitle = chapter ? chapter.title : shortLabel;
-      if (app.state.dictionaryId === "dev") shortLabel = fullTitle;
+      if (app.state.dictionaryId !== "ux") shortLabel = fullTitle;
       var cls = extraClass ? "chapter-pill " + extraClass : "chapter-pill";
       return (
         '<span class="' + cls + '"' + catAttr + ' title="' + escapeHtml(fullTitle) + '">' +
@@ -645,7 +645,7 @@
           var chMeta = getChapterMeta(entry.chapter);
           var catAttr = chMeta && chMeta.category ? ' data-category="' + escapeHtml(chMeta.category) + '"' : "";
           var visualSvg = hasVisualRenderer ? window.UXDictVisuals.renderCardVisual(entry) : "";
-          var devVisualAttr = entry.dictionary === "dev" ? " data-dev-visual" : "";
+          var staticVisualAttr = hasVisualRenderer && window.UXDictVisuals.usesStaticVisual(entry) ? " data-static-visual" : "";
           var isMiniUi = visualSvg.indexOf("data-mini-ui") !== -1;
           var isLive = hasLiveDemoCheck && window.UXDictVisuals.hasLiveDemo(entry.id);
           var motionClass = hasMotionPreviewCheck ? window.UXDictVisuals.getMotionPreviewClass(entry.id) : "";
@@ -667,7 +667,7 @@
           var cardSummary = stripCardAuditNotes(entry.description);
           return (
             '<article class="term-card" data-term-id="' + escapeHtml(entry.id) + '"' + catAttr + ' data-active="' + (isActive ? "true" : "false") + '">' +
-            (visualSvg ? '<div class="term-card-visual" data-visual-stage="' + escapeHtml(entry.id) + '"' + catAttr + motionAttr + devVisualAttr + ">" +
+            (visualSvg ? '<div class="term-card-visual" data-visual-stage="' + escapeHtml(entry.id) + '"' + catAttr + motionAttr + staticVisualAttr + ">" +
             visualSvg +
             stageLiveBadgeHtml + "</div>" : "") +
             '<div class="term-card-body">' +

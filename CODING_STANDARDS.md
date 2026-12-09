@@ -5,11 +5,18 @@ Review-time judgement calls for this multi-context repository (`/` dictionary ap
 ## Context boundaries
 
 - **Dictionary app (`/`)**: Zero-dependency Python build (`CONTRIBUTING.md`). Keep all runtime assets self-contained in the single output HTML.
-- **Showcase (`showcase/`)**: Static Vite + TypeScript shell with iframe-isolated entries (`showcase/docs/adr/0001-iframe-isolated-entries-static-shell.md`, `0002-entry-motion-and-theme-protocol.md`). Apply shared accessibility/motion discipline (no `transition: all`, honor `prefers-reduced-motion`), while scoping dictionary-only bundle budgets (`<= 1.50 MiB`) to `/`.
+- **Showcase (`showcase/`)**: Static Vite + TypeScript shell with iframe-isolated entries (`showcase/docs/adr/0001-iframe-isolated-entries-static-shell.md`, `0002-entry-motion-and-theme-protocol.md`). Apply shared accessibility/motion discipline (no `transition: all`, honor `prefers-reduced-motion`). The dictionary bundle budget in ADR-0001 applies to `/`.
 
 ## Domain vocabulary
 
 - Match the active context's `GLOSSARY.md` (`GLOSSARY-MAP.md`) in all user-facing copy, tooltips, badges, and headings. Avoid `_Avoid_` synonyms.
+
+## Dictionary app (`web/ux-ui-dictionary/`)
+
+- **One diagram kit**: Card diagrams in every dictionary draw with the helpers in `js/06a-diagram-kit.js` (`visuals.diagramKit`). A per-dictionary visuals file holds only its `register(...)` calls; a new drawing helper goes into the kit.
+- **One answer for which visual a card gets**: Whether a card shows a static card diagram or UX chapter art is decided by `window.UXDictVisuals.usesStaticVisual(entry)`. Rendering code that needs that answer calls the predicate rather than comparing `entry.dictionary` inline. (Features that exist in only one dictionary, such as the developer workflow filters, compare the id directly.)
+- **One table per dictionary in the built-HTML test**: Per-chapter checks (situation search, related links, source href, representative link) run from one data table per dictionary in `tests/test_validate_dictionary_html.py`. A new card or chapter adds a row; a second copy of the search-and-follow steps is a review finding.
+- **Test behaviour, not source shape**: Tests that check what the JS registers or renders run it in `node:vm` (see the developer 1:1 visuals test). Reading a JS file as text and matching a regex breaks when the code is refactored without changing behaviour.
 
 ## Showcase shell (`showcase/src/`)
 

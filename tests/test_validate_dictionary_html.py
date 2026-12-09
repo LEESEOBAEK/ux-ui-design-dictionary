@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -14,9 +15,29 @@ VALIDATOR_SCRIPT = SCRIPTS_DIR / "validate_dictionary_html.py"
 
 DICT_REL = Path("docs/references/ux-ui-design-dictionary.md")
 DEV_REL = Path("docs/references/developer-dictionary.md")
+RESEARCH_REL = Path("docs/references/research-dictionary.md")
+TEST_DICTIONARY_REL = Path("docs/references/test-dictionary.md")
 MANIFEST_REL = Path("data/audit/manifest.json")
 OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
 WEB_ROOT_REL = Path("web/ux-ui-dictionary")
+
+
+class DictionaryTabsParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.nav_depth = 0
+        self.tab_ids: list[str | None] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
+        if tag == "nav" and (self.nav_depth or "data-dictionary-tabs" in attributes):
+            self.nav_depth += 1
+        elif self.nav_depth and tag == "button" and "data-dictionary" in attributes:
+            self.tab_ids.append(attributes["data-dictionary"])
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "nav" and self.nav_depth:
+            self.nav_depth -= 1
 
 
 def run_cli(script: Path, repo_root: Path, *extra_args: str) -> subprocess.CompletedProcess[str]:
@@ -81,6 +102,34 @@ def write_sample_dictionary_6stages(root: Path, card_extra_lines: dict[str, list
         "#### 상황 문장\n- 배포했더니 오류가 늘었어\n\n#### 지시 비교\n"
         "- 나쁜 지시 (구성 예문): 어떻게든 고쳐줘.\n  - 결과: 추가 수정이 생긴다.\n"
         "- 좋은 지시 (구성 예문): 직전 배포 버전으로 돌아가줘.\n",
+        encoding="utf-8",
+    )
+    research_terms = ["연구 질문", "출처", "검색식", "검색 기록"]
+    research_cards = []
+    for term in research_terms:
+        related = [f"- {target} | 검색 과정을 확인한다" for target in research_terms if target != term]
+        related.append("- UX/UI 사전 > Term 1A (용어 1A) | 화면에서 확인한다")
+        research_cards.append(
+            f"### {term}\n\n#### 정의\n조사할 내용을 기록한다.\n\n#### 중요도\n핵심\n\n"
+            "#### 상황 문장\n- 뭘 먼저 물어봐야 할지 모르겠어\n\n#### 지시 비교\n"
+            "- 나쁜 지시 (구성 예문): 조사해 줘.\n  - 결과: 범위가 정해지지 않는다.\n"
+            "- 좋은 지시 (구성 예문): 질문을 정리해 줘.\n\n"
+            "#### 함께 살필 상황\n" + "\n".join(related)
+        )
+    (root / RESEARCH_REL).write_text(
+        "# 리서치 사전\n\n## 1. 질문 세우기\n\n" + "\n\n".join(research_cards),
+        encoding="utf-8",
+    )
+    (root / TEST_DICTIONARY_REL).write_text(
+        "# 테스트 사전\n\n## 1. 지킬 기준\n\n### 불변 조건 (Invariant)\n\n"
+        "#### 정의\n변경 뒤에도 지켜야 하는 조건.\n\n#### 중요도\n핵심\n\n"
+        "#### 상황 문장\n- 버튼을 두 번 눌렀는데 같은 기록이 두 개 생겼어\n\n#### 지시 비교\n"
+        "- 나쁜 지시 (구성 예문): 저장되는지만 확인해 줘.\n  - 결과: 중복 저장을 놓친다.\n"
+        "- 좋은 지시 (구성 예문): 버튼을 두 번 눌러 기록이 한 건만 생기는지 확인해 줘.\n\n"
+        "#### 함께 살필 상황\n"
+        "- UX/UI 사전 > Term 1A (용어 1A) | 관찰할 화면을 확인한다\n"
+        "- UX/UI 사전 > Term 1B (용어 1B) | 화면 조건을 확인한다\n"
+        "- 리서치 사전 > 출처 | 판정 근거를 찾는다\n",
         encoding="utf-8",
     )
     return dict_path
@@ -617,7 +666,7 @@ class TestDictionaryHtmlValidator(unittest.TestCase):
             build_valid_fixture(root, include_full_contracts=True)
             self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
             html_path = root / OUTPUT_HTML_REL
-            oversized = html_path.read_text(encoding="utf-8") + ("<!--" + ("x" * 1_600_000) + "-->")
+            oversized = html_path.read_text(encoding="utf-8") + ("<!--" + ("x" * 3_200_000) + "-->")
             html_path.write_text(oversized, encoding="utf-8")
 
             res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")
@@ -909,7 +958,7 @@ class TestCardSourceChecks(unittest.TestCase):
             result = run_cli(BUILD_SCRIPT, root)
             self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
 
-    def test_generated_html_contains_both_dictionaries_and_card_detail_hooks(self) -> None:
+    def test_generated_html_contains_four_dictionaries_and_resolved_related_links(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             build_valid_fixture(root)
@@ -925,11 +974,23 @@ class TestCardSourceChecks(unittest.TestCase):
             self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
             html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
             payload_text = html.split('<script id="ux-dictionary-data" type="application/json">', 1)[1].split("</script>", 1)[0]
-            ux, dev = json.loads(payload_text)["dictionaries"]
-            self.assertEqual([ux["name"], dev["name"]], ["UX/UI 사전", "개발 사전"])
+            dictionaries = json.loads(payload_text)["dictionaries"]
+            ux, dev, research, testing = dictionaries
+            self.assertEqual(
+                [dictionary["name"] for dictionary in dictionaries],
+                ["UX/UI 사전", "개발 사전", "리서치 사전", "테스트 사전"],
+            )
             self.assertEqual(len(ux["stages"]), 6)
             self.assertEqual(dev["stages"], [])
             self.assertEqual(dev["entries"][0]["fields"]["상황 문장"], ["배포했더니 오류가 늘었어"])
+            related = research["entries"][0]["fields"]["함께 살필 상황"]
+            self.assertEqual(related[0]["targetId"], research["entries"][1]["id"])
+            ux_target = next(entry for entry in ux["entries"] if entry["term"] == "Term 1A (용어 1A)")
+            self.assertEqual(related[-1]["targetId"], ux_target["id"])
+            self.assertEqual(testing["entries"][0]["fields"]["함께 살필 상황"][-1]["targetId"], "research:출처")
+            tabs = DictionaryTabsParser()
+            tabs.feed(html)
+            self.assertEqual(tabs.tab_ids, [dictionary["id"] for dictionary in dictionaries])
             for hook in ("data-dictionary-tabs", "data-card-detail", "data-copy-card-prompt", 'id="situation-results"'):
                 self.assertIn(hook, html)
 
@@ -951,6 +1012,22 @@ class TestCardSourceChecks(unittest.TestCase):
             self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
             html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
             self.assertIn(f'"targetId":"dev:{shared}"', html)
+
+    def test_build_rejects_unresolved_related_link_to_another_dictionary(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root)
+            path = root / RESEARCH_REL
+            path.write_text(
+                path.read_text(encoding="utf-8").replace(
+                    "UX/UI 사전 > Term 1A (용어 1A)", "개발 사전 > 없는 표제어", 1
+                ),
+                encoding="utf-8",
+            )
+            result = run_cli(BUILD_SCRIPT, root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("연구 질문", result.stderr)
+            self.assertIn("없는 표제어", result.stderr)
 
     def test_situation_search_ranker(self) -> None:
         ranker = REPO_ROOT / WEB_ROOT_REL / "js/02b-situation-search.js"
@@ -984,6 +1061,301 @@ assert.deepEqual(rank("바나나", entries, "ux").results, []);
 
 
 class TestSearchResults(unittest.TestCase):
+    def test_built_situation_search_opens_cards_and_cross_dictionary_links(self) -> None:
+        result = subprocess.run(
+            ["node", "-e", r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const html = fs.readFileSync(process.argv[1], "utf8");
+const payload = html.match(/<script id="ux-dictionary-data" type="application\/json">([\s\S]*?)<\/script>/)[1];
+const nodes = new Map();
+function node(id) {
+  if (!nodes.has(id)) {
+    nodes.set(id, {
+      innerHTML: "", listeners: {},
+      addEventListener(name, listener) { this.listeners[name] = listener; },
+      setAttribute() {}, removeAttribute() {}, focus() {},
+      querySelector(selector) { return selector === ".inspector-panel" ? node("panel") : null; },
+      querySelectorAll() { return []; }
+    });
+  }
+  return nodes.get(id);
+}
+const staticMarkup = html.split(/<script\b/)[0].replace(/<!--[\s\S]*?-->/g, "");
+for (const id of ["app", "term-list", "inline-search", "situation-results", "inspector-root"]) {
+  assert.match(staticMarkup, new RegExp('<[^>]+\\sid="' + id + '"'), "Missing built markup for " + id);
+  node(id);
+}
+assert.match(staticMarkup, /<nav\b[^>]*\sdata-dictionary-tabs[\s>]/);
+node("ux-dictionary-data").textContent = payload;
+const searchInput = node("inline-search");
+const results = node("situation-results");
+const location = { hash: "" };
+const documentEvents = {};
+let pendingSearch;
+let inspectorVisualSlotMounted = false;
+const context = vm.createContext({
+  window: {
+    location,
+    history: { pushState(_state, _title, hash) { location.hash = hash; } },
+    addEventListener() {},
+    setTimeout(callback) { pendingSearch = callback; return 1; },
+    clearTimeout() { pendingSearch = null; }
+  },
+  URL, URLSearchParams,
+  document: {
+    readyState: "loading",
+    documentElement: node("html"),
+    body: { classList: { add() {}, remove() {} } },
+    getElementById(id) {
+      if (id === "inspector-visual-slot") {
+        return inspectorVisualSlotMounted && node("inspector-body").innerHTML.includes('id="' + id + '"') ? node(id) : null;
+      }
+      if (nodes.has(id)) return nodes.get(id);
+      if (node("inspector-root").innerHTML.includes('id="' + id + '"')) return node(id);
+      return null;
+    },
+    querySelector: selector => selector === "[data-dictionary-tabs]" ? node("dictionary-tabs") : null,
+    addEventListener(name, listener) { documentEvents[name] = listener; }
+  }
+});
+vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], context);
+const app = context.window.UXDictApp;
+assert.equal(typeof documentEvents.DOMContentLoaded, "function");
+documentEvents.DOMContentLoaded();
+const research = app.getDictionary("research");
+assert.equal(research.entries.length, 65);
+assert.equal(research.chapters.length, 9);
+const visuals = context.window.UXDictVisuals;
+assert.match(visuals.renderCardVisual(app.getDictionary("dev").entries[0]), /<svg/);
+app.selectDictionary("research");
+const diagrams = [
+  ["피코 (PICO)", ["대상", "중재", "비교", "결과"]],
+  ["검색식 (Search String)", ["OR", "AND"]],
+  ["프리즈마 (PRISMA)", ["선별 흐름 예시", "검색", "선별", "포함"]]
+];
+const cardsWithDiagrams = research.entries.filter(entry => visuals.hasCardVisual(entry.id));
+assert.deepEqual(Array.from(cardsWithDiagrams, entry => entry.term), diagrams.map(([term]) => term));
+inspectorVisualSlotMounted = true;
+for (const [term, labels] of diagrams) {
+  const entry = research.entries.find(card => card.term === term);
+  const svg = visuals.renderCardVisual(entry);
+  assert.match(svg, /<svg [^>]*role="img" aria-label="[^"]+"/);
+  for (const label of labels) assert.ok(svg.includes(">" + label + "</text>"), term + " is missing " + label);
+  const cardMarkup = node("term-list").innerHTML.split('data-term-id="' + entry.id + '"')[1];
+  assert.match(cardMarkup, /class="term-card-visual"[^>]*data-static-visual/);
+  assert.ok(cardMarkup.includes(svg));
+  app.openCard(entry);
+  assert.match(node("inspector-body").innerHTML, /id="inspector-visual-slot"[\s\S]*?>정의</);
+  assert.ok(node("inspector-visual-slot").innerHTML.includes(svg));
+  assert.match(node("inspector-visual-slot").innerHTML, /data-static-visual/);
+}
+inspectorVisualSlotMounted = false;
+app.setState({ activeTermId: null });
+assert.ok(app.getFilteredEntries("libguides.murdoch.edu.au").some(entry => entry.term === "리서치 퀘스천 (Research Question)"));
+app.setState({ selectedChapter: 9 });
+const entries = app.getFilteredEntries();
+assert.equal(entries.length, 6);
+assert.ok(entries.every(entry => entry.chapter === 9));
+
+const testing = app.getDictionary("test");
+assert.equal(testing.chapters[0].title, "지킬 기준");
+assert.equal(testing.entries[0].term, "불변 조건 (Invariant)");
+
+app.selectDictionary("dev");
+const invariantQuery = "저장 버튼을 두 번 눌렀어. 저장이 끝났을 때 같은 기록이 두 개 생기면 안 돼.";
+const relatedTerms = ["인수 조건 (Acceptance Criteria)", "패스/페일 기준·체크 (Pass/Fail)", "멱등성 (Idempotency)"];
+const escapeAmpersand = text => text.replace(/&/g, "&amp;");
+const linkedCardAttr = id => 'data-linked-card="' + escapeAmpersand(id) + '"';
+const saveFailureQuery = "연결이 끊겨 저장 실패가 떴어. 같은 화면에서 다시 시도할 수 있게 내가 쓴 내용이 남아 있어야 해.";
+const examples = [
+  ["research", "조사할 주제는 있는데 뭘 물어봐야 할지 모르겠어", "리서치 퀘스천 (Research Question)", "JTBD (Jobs To Be Done)", "ux"],
+  ["research", "주제가 너무 크다는 말을 들었어", "주제 좁히기 (Narrowing a Topic)", "스코프 (Scope)", "dev"],
+  ...relatedTerms.map(term => ["test", invariantQuery, "불변 조건 (Invariant)", term, "dev"]),
+  ["test", saveFailureQuery, "기대 결과 (Expected Result)", "오프라인 입력·동기화 (Offline Entry & Sync)", "dev"]
+];
+for (const [sourceDictionary, query, source, term, dictionaryId] of examples) {
+  assert.notEqual(app.state.dictionaryId, sourceDictionary);
+  searchInput.value = query;
+  searchInput.listeners.input();
+  assert.equal(typeof pendingSearch, "function");
+  pendingSearch();
+  const sourceCard = app.getDictionary(sourceDictionary).entries.find(entry => entry.term === source);
+  assert.ok(sourceCard, "Missing " + sourceDictionary + " card " + source);
+  const resultIds = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"/g)];
+  const match = resultIds.find(([, id]) => id === sourceCard.id);
+  assert.ok(!results.hidden && match, 'Missing situation result for "' + query + '"');
+  results.listeners.click({
+    target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: match[1] } } : null }
+  });
+  assert.equal(app.state.dictionaryId, sourceDictionary);
+  assert.equal(app.state.activeTermId, sourceCard.id);
+  assert.ok(node("inspector-header").innerHTML.includes(source));
+  const detail = node("inspector-body").innerHTML;
+  const target = app.getDictionary(dictionaryId).entries.find(entry => entry.term === term);
+  assert.ok(target, "Missing " + dictionaryId + " card " + term);
+  assert.match(detail, /함께 살필 상황/);
+  assert.match(detail, /href="https?:\/\//);
+  assert.ok(detail.includes(linkedCardAttr(target.id)));
+  const link = { dataset: { linkedCard: target.id } };
+  node("inspector-root").listeners.click({
+    target: { closest: selector => selector === "[data-linked-card]" ? link : null },
+    preventDefault() {}
+  });
+  assert.equal(app.state.dictionaryId, dictionaryId);
+  assert.equal(app.state.activeTermId, target.id);
+  assert.deepEqual({ ...app.readRoute() }, { dictionaryId, activeTermId: target.id });
+  assert.ok(node("inspector-header").innerHTML.includes(escapeAmpersand(term)));
+}
+app.selectDictionary("test");
+assert.ok(app.getFilteredEntries("lamport.azurewebsites.net").some(entry => entry.term === "불변 조건 (Invariant)"));
+app.openCard(testing.entries[0]);
+assert.match(node("inspector-body").innerHTML, /href="https:\/\/lamport\.azurewebsites\.net\/tla\/tutorial\/session6\.html"/);
+const expectedResult = testing.entries.find(entry => entry.term === "기대 결과 (Expected Result)");
+assert.ok(expectedResult, "Missing expected result card");
+assert.equal(expectedResult.chapter, 1);
+const expectedResultLinks = expectedResult.fields["함께 살필 상황"];
+assert.ok(expectedResultLinks.length >= 3 && expectedResultLinks.length <= 5);
+const cardIds = new Set(["ux", "dev", "research", "test"].flatMap(id => app.getDictionary(id).entries.map(entry => entry.id)));
+app.openCard(expectedResult);
+for (const { targetId } of expectedResultLinks) {
+  assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
+  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(targetId)));
+}
+for (const promise of ["같은 화면의 입력 보존", "탭을 닫은 뒤 초안 복원", "연결이 돌아온 뒤 서버 반영"]) {
+  assert.ok(expectedResult.fields["실무 기준"].includes(promise), "Expected result card is missing " + promise);
+}
+assert.ok(app.getFilteredEntries("developer.mozilla.org").some(entry => entry.id === expectedResult.id));
+const expectedActual = app.getDictionary("dev").entries.find(entry => entry.term === "기대 동작 / 실제 동작 (Expected / Actual)");
+assert.ok(expectedActual, "Missing expected/actual card");
+app.openCard(expectedActual);
+assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(expectedResult.id)));
+node("inspector-root").listeners.click({
+  target: { closest: selector => selector === "[data-linked-card]" ? { dataset: { linkedCard: expectedResult.id } } : null },
+  preventDefault() {}
+});
+assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "test", activeTermId: expectedResult.id });
+const escapeHtmlText = text => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const findCard = (dictionaryId, term) => {
+  const card = app.getDictionary(dictionaryId).entries.find(entry => entry.term === term);
+  assert.ok(card, "Missing " + dictionaryId + " card " + term);
+  return card;
+};
+const followLinkedCard = target => {
+  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(target.id)), "Missing link to " + target.term);
+  node("inspector-root").listeners.click({
+    target: { closest: selector => selector === "[data-linked-card]" ? { dataset: { linkedCard: target.id } } : null },
+    preventDefault() {}
+  });
+  assert.equal(app.state.dictionaryId, target.dictionary);
+  assert.equal(app.state.activeTermId, target.id);
+  assert.deepEqual({ ...app.readRoute() }, { dictionaryId: target.dictionary, activeTermId: target.id });
+  assert.ok(node("inspector-header").innerHTML.includes(escapeAmpersand(target.term)));
+};
+const openFromSituation = (fromDictionary, query, card) => {
+  app.selectDictionary(fromDictionary);
+  searchInput.value = query;
+  searchInput.listeners.input();
+  pendingSearch();
+  const button = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"[\s\S]*?<\/button>/g)]
+    .find(([, id]) => id === escapeAmpersand(card.id));
+  assert.ok(!results.hidden && button, 'Missing situation result for "' + query + '"');
+  assert.ok(button[0].includes(escapeAmpersand(card.term)), "Situation result does not name " + card.term);
+  assert.ok(button[0].includes("테스트 사전"), "Situation result for " + card.term + " does not name the testing dictionary");
+  results.listeners.click({
+    target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: card.id } } : null }
+  });
+  assert.equal(app.state.dictionaryId, "test");
+  assert.equal(app.state.activeTermId, card.id);
+  assert.ok(node("inspector-header").innerHTML.includes(escapeAmpersand(card.term)));
+};
+const assertRelatedRendered = card => {
+  const related = card.fields["함께 살필 상황"];
+  assert.ok(related.length >= 3 && related.length <= 5, card.term + " has " + related.length + " related cards");
+  const items = node("inspector-body").innerHTML.split("<li>");
+  for (const { targetId, reason } of related) {
+    assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
+    assert.ok(
+      items.some(item => item.includes(linkedCardAttr(targetId)) && item.includes(" · " + escapeHtmlText(reason))),
+      card.term + " does not render the reason for " + targetId
+    );
+  }
+};
+const chapterCases = [
+  { chapter: 2, title: "깨질 곳 찾기", term: "리스크 기반 테스트 (Risk-Based Testing)", from: "ux",
+    query: "한 번 누르면 되는데, 두 번 누르거나 저장 중에 화면을 나가면 어디부터 봐야 할까?",
+    practice: ["중복 저장", "저장 중 화면 이탈", "연결 끊김의 시점"],
+    host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=52",
+    links: [["dev", "엣지 케이스 (Edge Case)"]] },
+  { chapter: 3, title: "시험 설계", term: "테스트 케이스 (Test Case)", from: "dev",
+    query: "저장 중 끊기는 경우와 저장됐는데 응답만 못 받은 경우를 어떻게 나눠서 확인하지?",
+    practice: ["시작 상태", "조작 또는 사건", "기대 결과", "근거:", "반영 전 끊김", "반영 뒤 응답 유실"], avoid: ["판단 근거"],
+    host: "docs.stripe.com", href: "https://docs.stripe.com/error-low-level#network-errors",
+    links: [["test", "불변 조건 (Invariant)"]] },
+  { chapter: 4, title: "시험하기", term: "실행 기록 (Test Log)", from: "ux",
+    query: "테스트 환경에서 연결을 끊었다가 다시 붙였어. 무엇을 기록해야 다른 사람도 확인하지?",
+    practice: ["계획한 조건", "실제 환경", "수행한 조작", "관찰 결과", "실행 불가", "확인하지 못"],
+    host: "playwright.dev", href: "https://playwright.dev/docs/api/class-browsercontext#browser-context-set-offline",
+    links: [["dev", "재현 절차 (Steps to Reproduce)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]] },
+  { chapter: 5, title: "판정·보고", term: "판정 보류 (Inconclusive)", from: "ux",
+    query: "서버 응답을 못 받았고 화면에도 기록이 안 보여. 실패로 적어도 될까?",
+    practice: ["적용 조건", "기대 결과", "아직 확인하지 못한", "사용자 영향", "실행 불가", "제품의 시험 기준"],
+    host: "etsi.org", href: "https://www.etsi.org/deliver/etsi_es/201800_201899/20187301/04.16.01_60/es_20187301v041601p.pdf",
+    links: [["dev", "패스/페일 기준·체크 (Pass/Fail)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]] },
+  { chapter: 6, title: "고친 뒤 다시 확인", term: "수정 확인 테스트 (Confirmation Testing)", from: "ux",
+    query: "중복 저장을 고쳤대. 전에는 실패했던 경우가 이제 되고, 정상 저장도 계속 되는지 확인하고 싶어.",
+    practice: ["실행한 범위", "남은 범위", "Visual Studio Test 작업 v2", ".NET Core는 지원하지 않는다"],
+    host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=30",
+    links: [["dev", "회귀 테스트 (Regression Test)"]] }
+];
+app.selectDictionary("test");
+assert.deepEqual(
+  Array.from(testing.chapters, chapter => [chapter.id, chapter.title]),
+  [[1, "지킬 기준"], ...chapterCases.map(({ chapter, title }) => [chapter, title])]
+);
+for (const chapter of testing.chapters) {
+  app.setState({ selectedChapter: chapter.id });
+  const chapterEntries = app.getFilteredEntries();
+  assert.ok(chapterEntries.length > 0, "Chapter " + chapter.id + " has no cards");
+  assert.equal(chapterEntries.length, chapter.count);
+  assert.ok(chapterEntries.every(entry => entry.chapter === chapter.id));
+}
+app.setState({ selectedChapter: null });
+for (const { chapter, term, from, query, practice, avoid = [], host, href, links } of chapterCases) {
+  const card = findCard("test", term);
+  assert.equal(card.chapter, chapter);
+  openFromSituation(from, query, card);
+  assertRelatedRendered(card);
+  for (const part of practice) {
+    assert.ok(card.fields["실무 기준"].includes(part), term + " is missing " + part);
+  }
+  for (const word of avoid) assert.ok(!JSON.stringify(card.fields).includes(word), term + " still uses " + word);
+  assert.ok(node("inspector-body").innerHTML.includes('href="' + escapeHtmlText(href) + '"'), term + " does not show " + href);
+  assert.ok(app.getFilteredEntries(host).some(entry => entry.id === card.id), term + " is not found by " + host);
+  for (const [dictionaryId, linkedTerm] of links) {
+    const target = findCard(dictionaryId, linkedTerm);
+    assert.ok(card.fields["함께 살필 상황"].some(link => link.targetId === target.id), term + " does not link " + linkedTerm);
+    app.openCard(card);
+    followLinkedCard(target);
+  }
+}
+for (const [devTerm, testTerm] of [
+  ["재현 절차 (Steps to Reproduce)", "테스트 케이스 (Test Case)"],
+  ["재현 안 됨 (Cannot Reproduce)", "판정 보류 (Inconclusive)"],
+  ["검증 내역 (Validation) / 테스트 방법", "실행 기록 (Test Log)"],
+  ["회귀 테스트 (Regression Test)", "수정 확인 테스트 (Confirmation Testing)"]
+]) {
+  app.openCard(findCard("dev", devTerm));
+  followLinkedCard(findCard("test", testTerm));
+}
+app.openCard(research.entries.find(entry => entry.term === "식 ([sic])"));
+assert.match(node("inspector-body").innerHTML, /href="https:\/\/m\.blog\.naver\.com\/zaza_u\/222760685585"/);
+""", str(REPO_ROOT / OUTPUT_HTML_REL)],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
     def test_exact_heading_beats_partial_situation_and_inline_respects_chapter(self) -> None:
         result = subprocess.run(
             ["node", "-e", r"""
@@ -1005,9 +1377,14 @@ nodes.get("ux-dictionary-data").textContent = JSON.stringify({ dictionaries: [{
       fields: { "상황 문장": ["툴팁을 패널 뒤에 가리지 않게 하고 싶어"] } },
     { id: "tooltip", dictionary: "ux", chapter: 3, term: "Tooltip (툴팁)", fields: {} }
   ]
+}, {
+  id: "research", name: "리서치 사전", chapters: [], stages: [], entries: [
+    { id: "research-question", dictionary: "research", chapter: 1, term: "리서치 퀘스천",
+      fields: { "상황 문장": ["조사할 주제는 있는데 뭘 물어봐야 할지 모르겠어"] } }
+  ]
 }] });
 const context = vm.createContext({
-  window: {}, URL,
+  window: { location: { hash: "" }, history: { pushState() {}, replaceState() {} } }, URL, URLSearchParams,
   document: { getElementById: id => nodes.get(id), addEventListener() {} }
 });
 for (const name of ["01-state.js", "02b-situation-search.js", "03-filters-and-palette.js"]) {
@@ -1026,6 +1403,11 @@ const palette = nodes.get("cmdk-listbox");
 assert.equal(palette.innerHTML.match(/class="cmdk-option-title">(.*?)<\/span>/)[1], "Tooltip (툴팁)");
 app.setState({ selectedChapter: 1 });
 assert.equal(inline.hidden, true);
+app.setState({ searchQuery: "조사할 주제는 있는데 뭘 물어봐야 할지 모르겠어" });
+assert.match(inline.innerHTML, /data-situation-card="research-question".*리서치 사전/);
+inline.listeners.click({ target: { closest: () => ({ dataset: { situationCard: "research-question" } }) } });
+assert.equal(app.state.dictionaryId, "research");
+assert.equal(app.state.activeTermId, "research-question");
 """, str(REPO_ROOT / WEB_ROOT_REL / "js")],
             capture_output=True, text=True, encoding="utf-8",
         )
@@ -1034,8 +1416,26 @@ assert.equal(inline.hidden, true);
     def test_developer_dictionary_has_1_to_1_svg_visuals(self) -> None:
         dev_md = (REPO_ROOT / "docs/references/developer-dictionary.md").read_text(encoding="utf-8")
         terms = re.findall(r"^### (.+)$", dev_md, re.M)
-        visuals_js = (REPO_ROOT / WEB_ROOT_REL / "js/06c-developer-visuals.js").read_text(encoding="utf-8")
-        registered = set(re.findall(r'register\("([^"]+)"', visuals_js))
+        # Run the diagram kit and developer diagrams for real and record what they register.
+        result = subprocess.run(
+            ["node", "-e", r"""
+const fs = require("node:fs");
+const vm = require("node:vm");
+const registered = {};
+const context = vm.createContext({
+  window: { UXDictVisuals: { registerCardVisual(id, render) { registered[id] = render(); } } }
+});
+for (const file of process.argv.slice(1)) vm.runInContext(fs.readFileSync(file, "utf8"), context);
+const ids = Object.keys(registered).filter(id => id.startsWith("dev:"));
+const notSvg = ids.filter(id => !registered[id].startsWith("<svg"));
+process.stdout.write(JSON.stringify({ terms: ids.map(id => id.slice(4)), notSvg }));
+""", *(str(REPO_ROOT / WEB_ROOT_REL / "js" / name) for name in ("06a-diagram-kit.js", "06c-developer-visuals.js"))],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["notSvg"], [], msg=f"Developer visuals that do not render an SVG: {report['notSvg']}")
+        registered = set(report["terms"])
         missing = [t for t in terms if t not in registered]
         extra = [r for r in registered if r not in set(terms)]
         self.assertEqual(missing, [], msg=f"Missing developer SVG visuals: {missing}")

@@ -272,23 +272,45 @@
       }).join("") + "</div>";
     }
 
+    function renderCardLink(item) {
+      var target = app.getEntryById(item.targetId);
+      var name = escapeHtml(item.term);
+      if (!target) return name;
+      var dictionary = app.getDictionary(target.dictionary);
+      var chip = target.dictionary !== app.state.dictionaryId
+        ? '<span class="card-detail-tag">' + escapeHtml(dictionary.name) + "</span>" : "";
+      return '<a href="#' + escapeHtml(new URLSearchParams({ dictionary: target.dictionary, card: target.id }).toString()) +
+        '" data-linked-card="' + escapeHtml(target.id) + '">' + name + "</a>" + chip;
+    }
+
     function renderConfusables(items, pinnedOnly) {
       if (!items) return "";
       var selected = pinnedOnly ? items.filter(function (item) { return item.pinned; }).slice(0, 2) : items;
       if (!selected.length) return "";
       return '<ul class="card-detail-list">' + selected.map(function (item) {
-        var target = app.getEntryById(item.targetId);
-        var name = escapeHtml(item.term);
-        if (target) {
-          var dictionary = app.getDictionary(target.dictionary);
-          var chip = target.dictionary !== app.state.dictionaryId
-            ? '<span class="card-detail-tag">' + escapeHtml(dictionary.name) + "</span>" : "";
-          name = '<a href="#' + escapeHtml(new URLSearchParams({ dictionary: target.dictionary, card: target.id }).toString()) +
-            '" data-confusable-card="' + escapeHtml(target.id) + '">' + name + "</a>" + chip;
-        }
-        return "<li>" + name + "(=" + renderInlineMarkdown(item.meaning) + ")와 다르다. " +
+        return "<li>" + renderCardLink(item) + "(=" + renderInlineMarkdown(item.meaning) + ")와 다르다. " +
           renderInlineMarkdown(item.hint) + "</li>";
       }).join("") + "</ul>";
+    }
+
+    function renderRelated(items) {
+      if (!items || !items.length) return "";
+      return '<ul class="card-detail-list">' + items.map(function (item) {
+        return "<li>" + renderCardLink(item) + " · " + renderInlineMarkdown(item.reason) + "</li>";
+      }).join("") + "</ul>";
+    }
+
+    function renderReferenceNotes(text) {
+      var links = /\[((?:[^\[\]\n]|\[[^\[\]\n]*\])+)\]\((https?:\/\/[^\s)]+)\)/gi;
+      var html = "";
+      var offset = 0;
+      for (var match of text.matchAll(links)) {
+        html += renderInlineMarkdown(text.slice(offset, match.index)) +
+          '<a href="' + escapeHtml(match[2]) + '" target="_blank" rel="noopener noreferrer">' +
+          renderInlineMarkdown(match[1]) + "</a>";
+        offset = match.index + match[0].length;
+      }
+      return html + renderInlineMarkdown(text.slice(offset));
     }
 
     function promptText(value) {
@@ -335,9 +357,10 @@
       /* Body sections: Stage Column (Interactive Lab / Visual) + Info Column (Definition / Diff / Stages / Sources) */
       var hasDevDemo = entry.dictionary === "dev" &&
         window.UXDictVisuals && window.UXDictVisuals.hasLiveDemo(entry.id);
-      var hasVisual = entry.dictionary === "ux" || hasDevDemo ||
+      var showsChapterArt = Boolean(window.UXDictVisuals) && !window.UXDictVisuals.usesStaticVisual(entry);
+      var hasVisual = showsChapterArt || hasDevDemo ||
         (window.UXDictVisuals && window.UXDictVisuals.hasCardVisual(entry.id));
-      var visualLabel = (entry.dictionary === "ux" || hasDevDemo) ? "시각 도해 및 라이브 프리뷰" : "카드 도식";
+      var visualLabel = (showsChapterArt || hasDevDemo) ? "시각 도해 및 라이브 프리뷰" : "카드 도식";
       var stageColHtml = hasVisual ?
         '<div class="inspector-stage-col">' +
         '<section class="inspector-visual-section" data-inspector-visual aria-label="' + visualLabel + '">' +
@@ -351,7 +374,9 @@
         detailSection("정의", '<p class="inspector-desc">' + renderInlineMarkdown(entry.description) + "</p>"),
         detailSection("주의", fields["주의"] ? "<p>" + renderInlineMarkdown(fields["주의"]) + "</p>" : ""),
         detailSection("이럴 때 쓰는 말", renderList(fields["상황 문장"])),
+        detailSection("보이는 모습", fields["보이는 모습"] ? "<p>" + renderInlineMarkdown(fields["보이는 모습"]) + "</p>" : ""),
         detailSection("지시 비교", renderInstructions(fields["지시 비교"])),
+        detailSection("함께 살필 상황", renderRelated(fields["함께 살필 상황"])),
         detailSection("헷갈리는 말", renderConfusables(fields["헷갈리는 말"], true))
       ];
 
@@ -435,7 +460,8 @@
       infoParts.push(detailSection("연관 개발 단계", stagesHtml || renderList(fields["연관 개발 단계"])));
 
       /* 4. Primary Sources */
-      var sources = Array.isArray(entry.sources) ? entry.sources.filter(isSafeHttpUrl) : [];
+      var sources = entry.dictionary === "ux" && Array.isArray(entry.sources)
+        ? entry.sources.filter(isSafeHttpUrl) : [];
       var sourcesHtml = "";
       if (sources.length > 0) {
         var sourceItems = [];
@@ -486,7 +512,7 @@
           ? '<pre class="card-detail-prompt">' + escapeHtml(prompt) + '</pre><button type="button" class="filter-pill" data-copy-card-prompt>복사</button>'
           : ""),
         detailSection("맥락 예외", fields["맥락 예외"] ? "<p>" + renderInlineMarkdown(fields["맥락 예외"]) + "</p>" : ""),
-        detailSection("실무 기준", fields["실무 기준"] ? "<p>" + renderInlineMarkdown(fields["실무 기준"]) + "</p>" : ""),
+        detailSection("실무 기준", fields["실무 기준"] ? "<p>" + renderReferenceNotes(fields["실무 기준"]) + "</p>" : ""),
         detailSection("분야", renderList(fields["분야"])),
         detailSection("대상", renderList(fields["대상"]))
       ].join("") + infoParts.join("");
@@ -612,10 +638,10 @@
     var pendingNavFocus = null;
 
     rootEl.addEventListener("click", function (event) {
-      var confusableLink = event.target.closest("[data-confusable-card]");
-      if (confusableLink && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      var cardLink = event.target.closest("[data-linked-card]");
+      if (cardLink && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
         event.preventDefault();
-        var target = app.getEntryById(confusableLink.dataset.confusableCard);
+        var target = app.getEntryById(cardLink.dataset.linkedCard);
         if (target) app.openCard(target);
         return;
       }

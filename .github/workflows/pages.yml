@@ -33,14 +33,8 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Build single-file dictionary HTML
-        run: python scripts/build_dictionary_html.py
-
-      - name: Validate HTML contracts
-        run: python scripts/validate_dictionary_html.py --mode all
-
-      - name: Run unit tests
-        run: python -m unittest discover -s tests -q
+      - name: Build, validate, and test the dictionary
+        run: python scripts/check.py
 
       - name: Check and build showcase
         working-directory: showcase

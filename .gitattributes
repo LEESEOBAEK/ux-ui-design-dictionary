@@ -1,0 +1,2 @@
+# Built by scripts/build_dictionary_html.py. On a merge conflict, rebuild with `python scripts/check.py` instead of merging lines.
+docs/references/ux-ui-design-dictionary.html merge=binary linguist-generated=true
