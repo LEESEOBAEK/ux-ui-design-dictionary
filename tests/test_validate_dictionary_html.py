@@ -1270,6 +1270,43 @@ assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "dev", activeTermId: ed
 assert.ok(node("inspector-header").innerHTML.includes("엣지 케이스 (Edge Case)"));
 app.selectDictionary("test");
 assert.ok(app.getFilteredEntries("istqb.org").some(entry => entry.id === riskCard.id));
+assert.equal(testing.chapters[2].title, "시험 설계");
+app.selectDictionary("dev");
+const caseQuery = "저장 중 끊기는 경우와 저장됐는데 응답만 못 받은 경우를 어떻게 나눠서 확인하지?";
+const testCase = testing.entries.find(entry => entry.term === "테스트 케이스 (Test Case)");
+assert.ok(testCase, "Missing test case card");
+assert.equal(testCase.chapter, 3);
+searchInput.value = caseQuery;
+searchInput.listeners.input();
+pendingSearch();
+const caseResult = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"/g)].find(([, id]) => id === testCase.id);
+assert.ok(!results.hidden && caseResult, 'Missing situation result for "' + caseQuery + '"');
+assert.ok(results.innerHTML.includes("테스트 사전"));
+results.listeners.click({
+  target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: caseResult[1] } } : null }
+});
+assert.equal(app.state.dictionaryId, "test");
+assert.equal(app.state.activeTermId, testCase.id);
+const caseLinks = testCase.fields["함께 살필 상황"];
+assert.ok(caseLinks.length >= 3 && caseLinks.length <= 5);
+for (const { targetId } of caseLinks) {
+  assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
+  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(targetId)));
+}
+for (const part of ["시작 상태", "조작 또는 사건", "기대 결과", "판단 근거", "반영 전 끊김", "반영 뒤 응답 유실"]) {
+  assert.ok(testCase.fields["실무 기준"].includes(part), "Test case card is missing " + part);
+}
+const invariantCard = testing.entries.find(entry => entry.term === "불변 조건 (Invariant)");
+assert.ok(caseLinks.some(link => link.targetId === invariantCard.id));
+node("inspector-root").listeners.click({
+  target: { closest: selector => selector === "[data-linked-card]" ? { dataset: { linkedCard: invariantCard.id } } : null },
+  preventDefault() {}
+});
+assert.equal(app.state.dictionaryId, "test");
+assert.equal(app.state.activeTermId, invariantCard.id);
+assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "test", activeTermId: invariantCard.id });
+assert.ok(node("inspector-header").innerHTML.includes("불변 조건 (Invariant)"));
+assert.ok(app.getFilteredEntries("docs.stripe.com").some(entry => entry.id === testCase.id));
 app.openCard(research.entries.find(entry => entry.term === "식 ([sic])"));
 assert.match(node("inspector-body").innerHTML, /href="https:\/\/m\.blog\.naver\.com\/zaza_u\/222760685585"/);
 """, str(REPO_ROOT / OUTPUT_HTML_REL)],
