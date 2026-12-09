@@ -1062,7 +1062,11 @@ inspector(app);
 const research = app.getDictionary("research");
 assert.equal(research.entries.length, 65);
 assert.equal(research.chapters.length, 9);
+const visuals = context.window.UXDictVisuals;
+assert.ok(research.entries.every(entry => visuals.renderCardVisual(entry) === ""));
+assert.match(visuals.renderCardVisual(app.getDictionary("dev").entries[0]), /<svg/);
 app.selectDictionary("research");
+assert.ok(app.getFilteredEntries("libguides.murdoch.edu.au").some(entry => entry.term === "리서치 퀘스천 (Research Question)"));
 app.setState({ selectedChapter: 9 });
 const entries = app.getFilteredEntries();
 assert.equal(entries.length, 6);
@@ -1089,6 +1093,8 @@ for (const [source, term, dictionaryId] of examples) {
   assert.deepEqual({ ...app.readRoute() }, { dictionaryId, activeTermId: target.id });
   assert.ok(node("inspector-header").innerHTML.includes(term));
 }
+app.openCard(research.entries.find(entry => entry.term === "식 ([sic])"));
+assert.match(node("inspector-body").innerHTML, /href="https:\/\/m\.blog\.naver\.com\/zaza_u\/222760685585"/);
 """, str(REPO_ROOT / OUTPUT_HTML_REL)],
             capture_output=True, text=True, encoding="utf-8",
         )

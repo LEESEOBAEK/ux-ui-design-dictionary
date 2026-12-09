@@ -301,7 +301,7 @@
     }
 
     function renderReferenceNotes(text) {
-      var links = /\[([^\[\]\n]+)\]\((https?:\/\/[^\s)]+)\)/gi;
+      var links = /\[((?:[^\[\]\n]|\[[^\[\]\n]*\])+)\]\((https?:\/\/[^\s)]+)\)/gi;
       var html = "";
       var offset = 0;
       for (var match of text.matchAll(links)) {
@@ -459,7 +459,8 @@
       infoParts.push(detailSection("연관 개발 단계", stagesHtml || renderList(fields["연관 개발 단계"])));
 
       /* 4. Primary Sources */
-      var sources = Array.isArray(entry.sources) ? entry.sources.filter(isSafeHttpUrl) : [];
+      var sources = entry.dictionary !== "research" && Array.isArray(entry.sources)
+        ? entry.sources.filter(isSafeHttpUrl) : [];
       var sourcesHtml = "";
       if (sources.length > 0) {
         var sourceItems = [];

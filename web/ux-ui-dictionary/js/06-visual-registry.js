@@ -380,8 +380,8 @@
 
   function renderCardVisual(entry) {
     var safeEntry = entry || { id: "", chapter: 1, term: "" };
-    var isDeveloperCard = safeEntry.dictionary === "dev";
-    var meta = isDeveloperCard ? null : getChapterMeta(safeEntry.chapter);
+    var hasChapterFallback = !safeEntry.dictionary || safeEntry.dictionary === "ux";
+    var meta = hasChapterFallback ? getChapterMeta(safeEntry.chapter) : null;
     var customFn =
       typeof safeEntry.id === "string" && Object.prototype.hasOwnProperty.call(cardVisuals, safeEntry.id)
         ? cardVisuals[safeEntry.id]
@@ -400,7 +400,7 @@
         /* Fallback to chapter archetype on custom renderer error */
       }
     }
-    return isDeveloperCard ? "" : buildChapterFallbackSvg(safeEntry, meta);
+    return hasChapterFallback ? buildChapterFallbackSvg(safeEntry, meta) : "";
   }
 
   function unmountActiveDemo() {

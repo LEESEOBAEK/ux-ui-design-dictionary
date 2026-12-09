@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 
 try:
     from card_source import (
-        ALIASES, CONFUSABLES, DEFINITION, RELATED, DEV_DICTIONARY, RESEARCH_DICTIONARY,
+        ALIASES, CONFUSABLES, DEFINITION, PRACTICE_RULE, RELATED, DEV_DICTIONARY, RESEARCH_DICTIONARY,
         UX_UI_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
     )
     from extract_dictionary_manifest import (
@@ -25,7 +25,7 @@ try:
     )
 except ImportError:  # pragma: no cover
     from scripts.card_source import (
-        ALIASES, CONFUSABLES, DEFINITION, RELATED, DEV_DICTIONARY, RESEARCH_DICTIONARY,
+        ALIASES, CONFUSABLES, DEFINITION, PRACTICE_RULE, RELATED, DEV_DICTIONARY, RESEARCH_DICTIONARY,
         UX_UI_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
     )
     from scripts.extract_dictionary_manifest import (
@@ -48,6 +48,7 @@ SCRIPT_CLOSE_RE = re.compile(r"</script", re.IGNORECASE)
 BACKTICK_RE = re.compile(r"`([^`]+)`")
 PAREN_NOTE_RE = re.compile(r"\s*\([^)]*\)")
 CONFUSABLE_DICTIONARY_RE = re.compile(r"^(.+)\s+\[(UX/UI 사전|개발 사전|리서치 사전)\]$")
+REFERENCE_URL_RE = re.compile(r"\]\((https?://[^)\s]+)\)", re.IGNORECASE)
 
 SOURCE_ORG_MAP: dict[str, str] = {
     "developer.apple.com": "Apple HIG",
@@ -372,6 +373,11 @@ def build_markdown_dictionary(path: Path, dictionary_id: str, name: str, config:
     ]
     if len({entry["id"] for entry in entries}) != len(entries):
         raise ValueError(f"{name}에 중복 표제어가 있습니다")
+    if dictionary_id == "research":
+        for entry in entries:
+            notes = entry["fields"].get(PRACTICE_RULE, "")
+            entry["sources"] = list(dict.fromkeys(REFERENCE_URL_RE.findall(notes)))
+            entry["source_orgs"] = derive_source_orgs(entry["sources"])
     return {
         "id": dictionary_id,
         "name": name,
