@@ -1166,10 +1166,14 @@ assert.equal(testing.entries[0].term, "불변 조건 (Invariant)");
 app.selectDictionary("dev");
 const invariantQuery = "저장 버튼을 두 번 눌렀어. 저장이 끝났을 때 같은 기록이 두 개 생기면 안 돼.";
 const relatedTerms = ["인수 조건 (Acceptance Criteria)", "패스/페일 기준·체크 (Pass/Fail)", "멱등성 (Idempotency)"];
+const escapeAmpersand = text => text.replace(/&/g, "&amp;");
+const linkedCardAttr = id => 'data-linked-card="' + escapeAmpersand(id) + '"';
+const saveFailureQuery = "연결이 끊겨 저장 실패가 떴어. 같은 화면에서 다시 시도할 수 있게 내가 쓴 내용이 남아 있어야 해.";
 const examples = [
   ["research", "조사할 주제는 있는데 뭘 물어봐야 할지 모르겠어", "리서치 퀘스천 (Research Question)", "JTBD (Jobs To Be Done)", "ux"],
   ["research", "주제가 너무 크다는 말을 들었어", "주제 좁히기 (Narrowing a Topic)", "스코프 (Scope)", "dev"],
-  ...relatedTerms.map(term => ["test", invariantQuery, "불변 조건 (Invariant)", term, "dev"])
+  ...relatedTerms.map(term => ["test", invariantQuery, "불변 조건 (Invariant)", term, "dev"]),
+  ["test", saveFailureQuery, "기대 결과 (Expected Result)", "오프라인 입력·동기화 (Offline Entry & Sync)", "dev"]
 ];
 for (const [sourceDictionary, query, source, term, dictionaryId] of examples) {
   assert.notEqual(app.state.dictionaryId, sourceDictionary);
@@ -1191,7 +1195,7 @@ for (const [sourceDictionary, query, source, term, dictionaryId] of examples) {
   const target = app.getDictionary(dictionaryId).entries.find(entry => entry.term === term);
   assert.match(detail, /함께 살필 상황/);
   assert.match(detail, /href="https?:\/\//);
-  assert.ok(detail.includes('data-linked-card="' + target.id + '"'));
+  assert.ok(detail.includes(linkedCardAttr(target.id)));
   const link = { dataset: { linkedCard: target.id } };
   node("inspector-root").listeners.click({
     target: { closest: selector => selector === "[data-linked-card]" ? link : null },
@@ -1200,12 +1204,34 @@ for (const [sourceDictionary, query, source, term, dictionaryId] of examples) {
   assert.equal(app.state.dictionaryId, dictionaryId);
   assert.equal(app.state.activeTermId, target.id);
   assert.deepEqual({ ...app.readRoute() }, { dictionaryId, activeTermId: target.id });
-  assert.ok(node("inspector-header").innerHTML.includes(term));
+  assert.ok(node("inspector-header").innerHTML.includes(escapeAmpersand(term)));
 }
 app.selectDictionary("test");
 assert.ok(app.getFilteredEntries("lamport.azurewebsites.net").some(entry => entry.term === "불변 조건 (Invariant)"));
 app.openCard(testing.entries[0]);
 assert.match(node("inspector-body").innerHTML, /href="https:\/\/lamport\.azurewebsites\.net\/tla\/tutorial\/session6\.html"/);
+const expectedResult = testing.entries.find(entry => entry.term === "기대 결과 (Expected Result)");
+assert.equal(expectedResult.chapter, 1);
+const expectedResultLinks = expectedResult.fields["함께 살필 상황"];
+assert.ok(expectedResultLinks.length >= 3 && expectedResultLinks.length <= 5);
+const cardIds = new Set(["ux", "dev", "research", "test"].flatMap(id => app.getDictionary(id).entries.map(entry => entry.id)));
+app.openCard(expectedResult);
+for (const { targetId } of expectedResultLinks) {
+  assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
+  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(targetId)));
+}
+for (const promise of ["같은 화면의 입력 보존", "탭을 닫은 뒤 초안 복원", "연결이 돌아온 뒤 서버 반영"]) {
+  assert.ok(expectedResult.fields["실무 기준"].includes(promise), "Expected result card is missing " + promise);
+}
+assert.ok(app.getFilteredEntries("developer.mozilla.org").some(entry => entry.id === expectedResult.id));
+const expectedActual = app.getDictionary("dev").entries.find(entry => entry.term === "기대 동작 / 실제 동작 (Expected / Actual)");
+app.openCard(expectedActual);
+assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(expectedResult.id)));
+node("inspector-root").listeners.click({
+  target: { closest: selector => selector === "[data-linked-card]" ? { dataset: { linkedCard: expectedResult.id } } : null },
+  preventDefault() {}
+});
+assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "test", activeTermId: expectedResult.id });
 app.openCard(research.entries.find(entry => entry.term === "식 ([sic])"));
 assert.match(node("inspector-body").innerHTML, /href="https:\/\/m\.blog\.naver\.com\/zaza_u\/222760685585"/);
 """, str(REPO_ROOT / OUTPUT_HTML_REL)],
