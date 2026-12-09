@@ -178,6 +178,8 @@
 }
 
 .theme-toggle {
+  min-width: 88px;
+  justify-content: center;
   padding: 0 var(--space-3);
 }
 
@@ -1245,6 +1247,10 @@
     padding: 0;
   }
 
+  .theme-toggle {
+    min-width: var(--touch-min);
+  }
+
   /* Guarantee >= 44x44px touch targets on mobile */
   .icon-btn,
   .snb-item,
@@ -1388,7 +1394,6 @@
   border-color: var(--border-subtle);
   background: var(--surface-elevated);
   color: var(--primary);
-  font-weight: 700;
   box-shadow: var(--shadow-sm);
 }
 
