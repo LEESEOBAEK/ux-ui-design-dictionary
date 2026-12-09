@@ -416,6 +416,40 @@
       "notes": "스크롤 진행 타임라인과 뷰 진행 타임라인의 정의, animation 단축 속성 뒤에 animation-timeline을 적는 규칙, prefers-reduced-motion에서 animation-timeline: none으로 끄는 예가 MDN Timelines 가이드와, 메인 스레드 밖에서 돌 수 있다는 설명과 Chrome 115 지원이 Chrome for Developers 글과 일치한다."
     },
     {
+      "id": "ch08-13-hover-vs-touch-input",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/pointer",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/any-hover",
+        "https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html",
+        "https://developer.apple.com/design/human-interface-guidelines/gestures",
+        "https://developer.apple.com/design/human-interface-guidelines/pointing-devices"
+      ],
+      "notes": "hover가 주 입력 장치의 호버 가능 여부를, pointer가 주 포인팅 장치의 정확도(none·coarse·fine)를, any-hover·any-pointer가 사용 가능한 입력 장치 중 하나라도 그런지를 검사한다는 설명이 MDN 각 문서와, 호버·포커스로 나타나는 내용이 닫을 수 있고 포인터를 올려도 유지되며 지속되어야 한다는 요구가 WCAG 2.2 SC 1.4.13 Understanding 문서와, 포인터로만 하던 동작에 터치 수단을 주고 숨은 컨트롤을 탭과 컨텍스트 메뉴로 드러내라는 권고가 Apple HIG Gestures·Pointing devices(2026년 10월 28일 변경)와 일치한다."
+    },
+    {
+      "id": "ch08-14-drag-and-drop",
+      "status": "Verified",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html",
+        "https://developer.apple.com/design/human-interface-guidelines/drag-and-drop"
+      ],
+      "notes": "끄는 기능을 끌지 않는 한 번의 포인터 조작으로도 할 수 있어야 하고 정렬 목록·칸반·지도·슬라이더를 예로 드는 설명이 WCAG 2.2 SC 2.5.7 Understanding 문서와, 메뉴 명령 같은 대체 수단, 실행 취소, 약 3포인트 끌면 보이는 반투명 끌기 이미지, 놓을 수 있는 곳만 강조, 자동 스크롤 권고가 Apple HIG Drag and drop과 일치한다."
+    },
+    {
+      "id": "ch08-15-swipe-action-pull-to-refresh",
+      "status": "Verified",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html",
+        "https://developer.apple.com/design/human-interface-guidelines/gestures",
+        "https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior",
+        "https://developer.android.com/develop/ui/compose/components/pull-to-refresh"
+      ],
+      "notes": "밀기를 경로 기반 제스처로 보고 한 번의 포인터 대체 수단을 요구하되 운영체제·브라우저 제스처는 제외한다는 설명이 WCAG 2.2 SC 2.5.1 Understanding 문서와, 지름길 제스처는 표준 조작을 보태야 하고 시스템 UI 제스처와 겹치지 말라는 권고가 Apple HIG Gestures와, 가장자리 뒤로 가기와 setSystemGestureExclusionRects()가 Android Gesture navigation 문서와, overscroll-behavior로 브라우저 당겨서 새로고침을 막는 설명이 MDN과 일치한다."
+    },
+    {
       "id": "ch09-01-design-system",
       "status": "Verified",
       "sources": [

@@ -621,7 +621,7 @@
   });
 
   /* ========================================================================
-     CHAPTER 8: Motion & Micro-interaction (12 bespoke SVG diagrams)
+     CHAPTER 8: Motion & Micro-interaction (15 bespoke SVG diagrams)
      ======================================================================== */
 
   /* 8.1 Micro-interaction */
@@ -828,6 +828,72 @@
         '<text x="22" y="40" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">60%</text>' +
         '<text x="190" y="66" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">scroll</text>' +
         '<text x="120" y="106" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">animation-timeline: scroll()</text>'
+    );
+  });
+
+  /* 8.13 Hover vs Touch Input — the hover-only button vs an always-visible button for touch */
+  V.registerCardVisual("ch08-13-hover-vs-touch-input", function () {
+    function row(x, y, stroke) {
+      return '<rect x="' + x + '" y="' + y + '" width="92" height="18" rx="4" fill="var(--surface)" stroke="' + stroke + '" stroke-width="1.5"/>' +
+        '<rect x="' + (x + 8) + '" y="' + (y + 7) + '" width="44" height="4" rx="2" fill="var(--on-surface-muted)" opacity="0.5"/>';
+    }
+    return svgWrap(
+      "Hover vs Touch Input: 마우스는 행 위에 올리면 더보기 버튼이 나타나고, 터치에서는 같은 버튼이 처음부터 보임",
+      row(16, 22, "var(--border)") + row(16, 46, "var(--cat-accent)") + row(16, 70, "var(--border)") +
+        '<circle cx="96" cy="55" r="5" fill="var(--cat-accent)"/>' +
+        '<path d="M88 58l0 14 4-4 4 7 3-2-4-6 6 0z" fill="var(--on-surface)" stroke="var(--surface)" stroke-width="1"/>' +
+        '<text x="62" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--on-surface-muted)">(hover: hover)</text>' +
+        row(132, 22, "var(--border)") + row(132, 46, "var(--border)") + row(132, 70, "var(--border)") +
+        '<circle cx="212" cy="31" r="5" fill="var(--cat-accent)"/>' +
+        '<circle cx="212" cy="55" r="5" fill="var(--cat-accent)"/>' +
+        '<circle cx="212" cy="79" r="5" fill="var(--cat-accent)"/>' +
+        '<text x="178" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--cat-accent)">(hover: none)</text>'
+    );
+  });
+
+  /* 8.14 Drag and Drop — a lifted row, the insertion line, and up/down buttons as the non-drag alternative */
+  V.registerCardVisual("ch08-14-drag-and-drop", function () {
+    function handle(x, y) {
+      return '<circle cx="' + x + '" cy="' + y + '" r="1.3" fill="var(--on-surface-muted)"/><circle cx="' + (x + 4) + '" cy="' + y + '" r="1.3" fill="var(--on-surface-muted)"/>' +
+        '<circle cx="' + x + '" cy="' + (y + 4) + '" r="1.3" fill="var(--on-surface-muted)"/><circle cx="' + (x + 4) + '" cy="' + (y + 4) + '" r="1.3" fill="var(--on-surface-muted)"/>';
+    }
+    function row(y) {
+      return '<rect x="40" y="' + y + '" width="120" height="18" rx="4" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        handle(47, y + 7) + '<rect x="60" y="' + (y + 7) + '" width="60" height="4" rx="2" fill="var(--on-surface-muted)" opacity="0.5"/>';
+    }
+    return svgWrap(
+      "Drag and Drop: 끌어 올린 행이 반투명하게 따라오고 들어갈 자리에 삽입선이 보이며, 위로·아래로 버튼으로도 옮길 수 있음",
+      row(14) + row(62) + row(86) +
+        '<line x1="40" y1="58" x2="160" y2="58" stroke="var(--cat-accent)" stroke-width="2"/>' +
+        '<circle cx="40" cy="58" r="3" fill="var(--cat-accent)"/>' +
+        '<rect x="54" y="32" width="120" height="18" rx="4" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5" opacity="0.85"/>' +
+        handle(61, 39) + '<rect x="74" y="39" width="60" height="4" rx="2" fill="var(--cat-accent)" opacity="0.7"/>' +
+        '<rect x="186" y="30" width="22" height="20" rx="4" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<path d="M192 43l5-6 5 6" fill="none" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<rect x="186" y="54" width="22" height="20" rx="4" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<path d="M192 61l5 6 5-6" fill="none" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="197" y="88" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--on-surface-muted)">no drag</text>'
+    );
+  });
+
+  /* 8.15 Swipe Action / Pull-to-Refresh — a row slid open to reveal actions, the system back edge, and a pull indicator */
+  V.registerCardVisual("ch08-15-swipe-action-pull-to-refresh", function () {
+    return svgWrap(
+      "Swipe Action / Pull-to-Refresh: 행을 밀면 삭제 버튼이 드러나고, 화면 가장자리는 시스템 뒤로 가기 영역으로 비워 두며, 맨 위에서 당기면 새로고침 표시가 내려옴",
+      '<rect x="70" y="6" width="100" height="100" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<rect x="71" y="7" width="9" height="98" fill="var(--on-surface-muted)" opacity="0.15"/>' +
+        '<rect x="160" y="7" width="9" height="98" fill="var(--on-surface-muted)" opacity="0.15"/>' +
+        '<circle cx="120" cy="20" r="6" fill="none" stroke="var(--cat-accent)" stroke-width="2" stroke-dasharray="20 8"/>' +
+        '<rect x="84" y="34" width="72" height="16" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>' +
+        '<rect x="84" y="56" width="72" height="16" rx="3" fill="var(--cat-accent)"/>' +
+        '<rect x="66" y="56" width="58" height="16" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>' +
+        '<rect x="72" y="62" width="34" height="4" rx="2" fill="var(--on-surface-muted)" opacity="0.5"/>' +
+        '<text x="140" y="67" text-anchor="middle" font-family="var(--font-mono)" font-size="7.5" font-weight="700" fill="var(--surface)">삭제</text>' +
+        '<rect x="84" y="78" width="72" height="16" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>' +
+        '<text x="36" y="40" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--on-surface-muted)">pull</text>' +
+        '<path d="M36 46l0 10m-3-3l3 3 3-3" fill="none" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="36" y="92" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--on-surface-muted)">edge = back</text>' +
+        '<text x="204" y="67" text-anchor="middle" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--cat-accent)">swipe</text>'
     );
   });
 

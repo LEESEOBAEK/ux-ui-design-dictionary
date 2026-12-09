@@ -1610,7 +1610,23 @@ const uxChapterCases = [
     query: "스크롤하면 따라 움직이는 효과를 넣고 싶어",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations/Timelines",
     host: "developer.mozilla.org", diagram: true,
-    linkedFrom: [...perfLinks, ["ux", "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)"]] }
+    linkedFrom: [...perfLinks, ["ux", "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)"]] },
+  { chapter: 8, term: "Hover vs Touch Input (호버와 터치 입력)", from: "dev",
+    query: "호버 메뉴가 휴대폰에서 안 열려",
+    symptom: "마우스를 올려야만 버튼이 보여서 휴대폰에서는 누를 수가 없어",
+    href: "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover",
+    host: "developer.mozilla.org", diagram: true,
+    linkedFrom: [["ux", "Focus Ring & `:focus-visible`"]] },
+  { chapter: 8, term: "Drag and Drop (끌어 놓기)", from: "research",
+    query: "목록 순서를 끌어서 바꾸고 싶어",
+    href: "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html",
+    host: "w3.org", diagram: true },
+  { chapter: 8, term: "Swipe Action / Pull-to-Refresh (스와이프 동작 · 당겨서 새로고침)", from: "test",
+    query: "스크롤하려다 새로고침돼",
+    symptom: "행을 밀어서 지우려는데 자꾸 뒤로 가기가 돼",
+    href: "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html",
+    host: "developer.mozilla.org", diagram: true,
+    linkedFrom: [["ux", "Touch Target Size"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
@@ -1644,7 +1660,10 @@ const uxChapterOrder = {
     "View Transition (화면 전환)",
     "Scroll-driven Animation (스크롤 연동 애니메이션)",
     "Affordance & Signifier",
+    "Hover vs Touch Input (호버와 터치 입력)",
     "Gesture (제스처)",
+    "Drag and Drop (끌어 놓기)",
+    "Swipe Action / Pull-to-Refresh (스와이프 동작 · 당겨서 새로고침)",
     "Haptic Feedback (햅틱 피드백)",
     "Debounce / Throttle",
     "Reduced Motion (`prefers-reduced-motion`)"
