@@ -55,6 +55,11 @@
     var termListEl = document.getElementById("term-list");
     var emptyStateEl = document.getElementById("empty-state");
     var emptyResetBtn = document.getElementById("empty-reset-btn");
+    var scrollHudProgress = document.getElementById("scroll-hud-progress");
+    var floatingHud = document.getElementById("floating-hud");
+    var floatingHudLabel = document.getElementById("floating-hud-label");
+    var floatingHudPct = document.getElementById("floating-hud-pct");
+    var floatingHudTop = document.getElementById("floating-hud-top");
 
     if (!shellEl || !termListEl) return;
 
@@ -866,6 +871,58 @@
       renderStages();
       syncHudControls();
       renderResults();
+      updateScrollHud();
+    }
+
+    var scrollHudTicking = false;
+    function updateScrollHud() {
+      var doc = document.documentElement;
+      var scrollTop = window.scrollY || (doc && doc.scrollTop) || 0;
+      var maxScroll = doc ? Math.max(0, (doc.scrollHeight || 0) - (window.innerHeight || 0)) : 0;
+      var ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
+      if (scrollHudProgress && scrollHudProgress.style) {
+        scrollHudProgress.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+      }
+      if (floatingHud) {
+        var shouldShow = scrollTop > 280 && maxScroll > 200;
+        floatingHud.hidden = !shouldShow;
+        if (shouldShow) {
+          var dict = app.getActiveDictionary();
+          var ctxText = dict ? dict.name : "";
+          if (app.state.selectedWorkflow !== null && app.getActiveWorkflowStep) {
+            var wf = app.getActiveWorkflowStep();
+            if (wf) ctxText = wf.num + " " + wf.title;
+          } else if (app.state.selectedStage !== null && stageMap[app.state.selectedStage]) {
+            ctxText = app.state.selectedStage + "단계";
+          } else if (app.state.selectedChapter !== null && dict) {
+            var chObj = dict.chapters.find(function (c) { return c.id === app.state.selectedChapter; });
+            if (chObj) ctxText = chObj.id + "장 " + chObj.title;
+          }
+          if (floatingHudLabel) floatingHudLabel.textContent = ctxText;
+          if (floatingHudPct) floatingHudPct.textContent = Math.round(ratio * 100) + "%";
+        }
+      }
+    }
+
+    if (typeof window.addEventListener === "function") {
+      window.addEventListener("scroll", function () {
+        if (scrollHudTicking) return;
+        scrollHudTicking = true;
+        var raf = window.requestAnimationFrame || function (cb) { cb(); };
+        raf(function () {
+          scrollHudTicking = false;
+          updateScrollHud();
+        });
+      }, { passive: true });
+    }
+
+    if (floatingHudTop) {
+      floatingHudTop.addEventListener("click", function () {
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (typeof window.scrollTo === "function") {
+          window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+        }
+      });
     }
 
     app.subscribe(function () {

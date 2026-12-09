@@ -1324,8 +1324,99 @@
   }
 }
 
-.stage-pills-row[hidden], .status-filters[hidden], .header-stats[hidden], .term-list[hidden] {
+.stage-pills-row[hidden], .status-filters[hidden], .header-stats[hidden], .term-list[hidden], .floating-hud[hidden] {
   display: none;
+}
+
+/* HUD Reading Progress Bar & Floating Spatial Context HUD */
+.scroll-hud-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--primary);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  opacity: 0.85;
+  transition: transform 90ms linear;
+}
+
+.floating-hud {
+  position: fixed;
+  right: max(20px, var(--safe-right));
+  bottom: calc(74px + var(--safe-bottom));
+  z-index: calc(var(--z-header) - 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-md);
+  color: var(--on-surface);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.floating-hud-label {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--on-surface);
+}
+
+.floating-hud-pct {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--primary);
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: var(--primary-soft);
+}
+
+.floating-hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+  color: var(--on-surface);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.floating-hud-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+@media (max-width: 767px) {
+  .floating-hud {
+    right: max(12px, var(--safe-right));
+    bottom: calc(68px + var(--safe-bottom));
+    padding: 5px 6px 5px 10px;
+  }
+
+  .floating-hud-label {
+    max-width: 130px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hud-progress {
+    transition: none;
+  }
 }
 
 #situation-results:not([hidden]) {

@@ -136,6 +136,7 @@
           <span id="theme-toggle-label" class="theme-toggle-label">테마</span>
         </button>
       </div>
+      <div id="scroll-hud-progress" class="scroll-hud-progress" aria-hidden="true"></div>
     </header>
 
     <div class="app-body">
@@ -269,6 +270,11 @@
 
     <div id="command-palette-root" data-command-palette></div>
     <div id="prompt-tray-root" data-prompt-tray></div>
+    <div id="floating-hud" class="floating-hud" hidden role="region" aria-label="현재 위치 HUD">
+      <span id="floating-hud-label" class="floating-hud-label"></span>
+      <span id="floating-hud-pct" class="floating-hud-pct tabular-nums">0%</span>
+      <button id="floating-hud-top" type="button" class="floating-hud-btn" aria-label="맨 위로 이동" title="맨 위로 이동">↑</button>
+    </div>
     <div id="toast-root" class="toast-root" data-toast-region role="status" aria-live="polite" aria-atomic="true"></div>
   </div>
 
