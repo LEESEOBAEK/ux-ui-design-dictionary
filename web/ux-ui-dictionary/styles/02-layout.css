@@ -613,6 +613,28 @@
 
 .search-input:focus {
   border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+  outline: none;
+}
+
+.search-kbd {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface-container);
+  color: var(--on-surface-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.search-kbd[hidden] {
+  display: none;
 }
 
 .search-clear-btn {
@@ -1324,8 +1346,52 @@
   }
 }
 
-.stage-pills-row[hidden], .status-filters[hidden], .header-stats[hidden], .term-list[hidden], .floating-hud[hidden] {
+.stage-pills-row[hidden], .status-filters[hidden], .header-stats[hidden], .term-list[hidden], .floating-hud[hidden], .active-filter-chips[hidden] {
   display: none;
+}
+
+/* Removable Active Filter Chips & Unified Focus-Visible Rings */
+.active-filter-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+
+.active-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.active-filter-chip:hover {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.active-filter-chip-x {
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+.snb-group-btn:focus-visible,
+.snb-child:focus-visible,
+.dictionary-tabs button:focus-visible,
+.floating-hud-btn:focus-visible,
+.active-filter-chip:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* HUD Reading Progress Bar & Floating Spatial Context HUD */

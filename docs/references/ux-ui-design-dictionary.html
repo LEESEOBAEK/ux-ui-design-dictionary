@@ -798,6 +798,26 @@ border-color: var(--border);
 }
 .search-input:focus {
 border-color: var(--primary);
+box-shadow: 0 0 0 3px var(--primary-soft);
+outline: none;
+}
+.search-kbd {
+position: absolute;
+right: 10px;
+top: 50%;
+transform: translateY(-50%);
+padding: 1px 6px;
+border-radius: 5px;
+border: 1px solid var(--border);
+background: var(--surface-container);
+color: var(--on-surface-muted);
+font-family: var(--font-mono);
+font-size: 11px;
+line-height: 1.4;
+pointer-events: none;
+}
+.search-kbd[hidden] {
+display: none;
 }
 .search-clear-btn {
 position: absolute;
@@ -1403,8 +1423,46 @@ padding: 4px 6px;
 font-size: 12.5px;
 }
 }
-.stage-pills-row[hidden], .status-filters[hidden], .header-stats[hidden], .term-list[hidden], .floating-hud[hidden] {
+.stage-pills-row[hidden], .status-filters[hidden], .header-stats[hidden], .term-list[hidden], .floating-hud[hidden], .active-filter-chips[hidden] {
 display: none;
+}
+.active-filter-chips {
+display: inline-flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 6px;
+flex: 1 1 auto;
+}
+.active-filter-chip {
+display: inline-flex;
+align-items: center;
+gap: 5px;
+padding: 3px 9px;
+border-radius: var(--radius-full);
+border: 1px solid var(--primary);
+background: var(--primary-soft);
+color: var(--primary);
+font-size: 12px;
+font-weight: 600;
+cursor: pointer;
+transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+.active-filter-chip:hover {
+background: var(--primary);
+color: var(--on-primary);
+}
+.active-filter-chip-x {
+font-size: 13px;
+line-height: 1;
+opacity: 0.85;
+}
+.snb-group-btn:focus-visible,
+.snb-child:focus-visible,
+.dictionary-tabs button:focus-visible,
+.floating-hud-btn:focus-visible,
+.active-filter-chip:focus-visible {
+outline: 2px solid var(--primary);
+outline-offset: 2px;
 }
 .scroll-hud-progress {
 position: absolute;
@@ -13472,6 +13530,7 @@ color: var(--on-surface-muted);
                 autocomplete="off"
                 spellcheck="false"
               >
+              <kbd id="inline-search-kbd" class="search-kbd" aria-hidden="true">/</kbd>
               <button
                 id="inline-search-clear"
                 class="search-clear-btn"
@@ -13530,6 +13589,7 @@ color: var(--on-surface-muted);
 
         <div id="results-meta" class="results-meta" aria-live="polite">
           <span id="results-count"></span>
+          <div id="active-filter-chips" class="active-filter-chips" role="group" aria-label="적용된 필터" hidden></div>
           <button id="meta-reset-btn" class="meta-reset-btn" type="button" hidden>필터 초기화</button>
         </div>
 
@@ -14236,6 +14296,8 @@ var stagePillsEl = document.getElementById("stage-pills");
 var stageBriefEl = document.getElementById("stage-brief");
 var searchInput = document.getElementById("inline-search");
 var searchClearBtn = document.getElementById("inline-search-clear");
+var searchKbdEl = document.getElementById("inline-search-kbd");
+var activeFilterChipsEl = document.getElementById("active-filter-chips");
 var statusFiltersEl = document.getElementById("status-filters");
 var labFilterBtn = document.getElementById("lab-filter-btn");
 var labFilterCountEl = document.getElementById("lab-filter-count");
@@ -14652,10 +14714,36 @@ if (searchInput) {
 searchInput.addEventListener("input", function () {
 var val = searchInput.value;
 if (searchClearBtn) searchClearBtn.hidden = !val;
+if (searchKbdEl) searchKbdEl.hidden = Boolean(val);
 if (searchTimer) window.clearTimeout(searchTimer);
 searchTimer = window.setTimeout(function () {
 app.setState({ searchQuery: val });
 }, 120);
+});
+searchInput.addEventListener("keydown", function (event) {
+if (event.key === "Escape") {
+if (searchInput.value) {
+event.preventDefault();
+searchInput.value = "";
+if (searchClearBtn) searchClearBtn.hidden = true;
+if (searchKbdEl) searchKbdEl.hidden = false;
+app.setState({ searchQuery: "" });
+}
+if (typeof searchInput.blur === "function") searchInput.blur();
+}
+});
+}
+if (typeof document.addEventListener === "function") {
+document.addEventListener("keydown", function (event) {
+if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+var target = event.target;
+var tag = target && target.tagName ? target.tagName.toUpperCase() : "";
+if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (target && target.isContentEditable)) return;
+if (document.querySelector && document.querySelector("[role='dialog']:not([hidden])")) return;
+if (searchInput && typeof searchInput.focus === "function") {
+event.preventDefault();
+searchInput.focus();
+}
 });
 }
 if (searchClearBtn && searchInput) {
@@ -14695,6 +14783,9 @@ searchInput.value = app.state.searchQuery || "";
 }
 if (searchClearBtn) {
 searchClearBtn.hidden = !(app.state.searchQuery && app.state.searchQuery.length > 0);
+}
+if (searchKbdEl) {
+searchKbdEl.hidden = Boolean(app.state.searchQuery && app.state.searchQuery.length > 0);
 }
 if (statusFiltersEl) {
 var statusBtns = statusFiltersEl.querySelectorAll("[data-status-filter]");
@@ -14827,6 +14918,47 @@ if (app.state.onlyLabs) {
 parts.push("랩만 보기");
 }
 resultsCountEl.innerHTML = parts.join(" · ");
+}
+if (activeFilterChipsEl) {
+var chips = [];
+var st = app.state;
+var dict = app.getActiveDictionary();
+if (st.selectedWorkflow !== null && app.getActiveWorkflowStep) {
+var wfStep = app.getActiveWorkflowStep();
+if (wfStep) chips.push({ key: "workflow", label: wfStep.num + " " + wfStep.title });
+}
+if (st.selectedStage !== null) {
+chips.push({ key: "stage", label: st.selectedStage + "단계" });
+}
+if (st.selectedChapter !== null && dict) {
+var chObj = dict.chapters.find(function (ch) { return ch.id === st.selectedChapter; });
+if (chObj) chips.push({ key: "chapter", label: chObj.id + "장 " + chObj.title });
+}
+if (st.selectedDomain && st.selectedDomain !== "all") {
+chips.push({ key: "domain", label: "분야: " + st.selectedDomain });
+}
+if (st.onlyCore) {
+chips.push({ key: "core", label: "핵심만" });
+}
+if (st.selectedStatus !== "all") {
+chips.push({ key: "status", label: st.selectedStatus });
+}
+if (st.onlyLabs) {
+chips.push({ key: "labs", label: "랩만 보기" });
+}
+if ((st.searchQuery || "").trim()) {
+chips.push({ key: "search", label: "검색: " + st.searchQuery.trim() });
+}
+activeFilterChipsEl.hidden = chips.length === 0;
+activeFilterChipsEl.innerHTML = chips
+.map(function (chip) {
+return (
+'<button type="button" class="active-filter-chip" data-remove-filter="' +
+escapeHtml(chip.key) + '" aria-label="' + escapeHtml(chip.label + " 필터 해제") + '">' +
+'<span>' + escapeHtml(chip.label) + '</span><span class="active-filter-chip-x" aria-hidden="true">×</span></button>'
+);
+})
+.join("");
 }
 if (metaResetBtn) {
 metaResetBtn.hidden = !isFiltered();
@@ -14969,6 +15101,21 @@ app.setState({ activeTermId: termId });
 });
 function handleReset() {
 app.resetFilters();
+}
+if (activeFilterChipsEl) {
+activeFilterChipsEl.addEventListener("click", function (event) {
+var btn = event.target.closest("[data-remove-filter]");
+if (!btn) return;
+var key = btn.getAttribute("data-remove-filter");
+if (key === "workflow") app.setState({ selectedWorkflow: null });
+else if (key === "stage") app.setState({ selectedStage: null });
+else if (key === "chapter") app.setState({ selectedChapter: null });
+else if (key === "domain") app.setState({ selectedDomain: "all" });
+else if (key === "core") app.setState({ onlyCore: false });
+else if (key === "status") app.setState({ selectedStatus: "all" });
+else if (key === "labs") app.setState({ onlyLabs: false });
+else if (key === "search") app.setState({ searchQuery: "" });
+});
 }
 if (metaResetBtn) metaResetBtn.addEventListener("click", handleReset);
 if (emptyResetBtn) emptyResetBtn.addEventListener("click", handleReset);
@@ -17574,7 +17721,8 @@ feedbackHtml =
 } else {
 feedbackHtml =
 '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">' +
-'<button type="button" data-p-hint class="uxlab-btn">힌트 보기</button>' +
+'<button type="button" data-p-hint class="uxlab-btn"' + (showHint ? " disabled aria-disabled=\"true\"" : "") + ">" +
+(showHint ? "힌트 표시됨" : "힌트 보기") + "</button>" +
 '<span style="font-size:12px;opacity:.65">단축키: 1~4 선택 · Enter 다음 · Esc 닫기</span></div>';
 }
 panel.innerHTML =

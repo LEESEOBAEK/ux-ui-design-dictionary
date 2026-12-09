@@ -215,7 +215,8 @@
       } else {
         feedbackHtml =
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">' +
-          '<button type="button" data-p-hint class="uxlab-btn">힌트 보기</button>' +
+          '<button type="button" data-p-hint class="uxlab-btn"' + (showHint ? " disabled aria-disabled=\"true\"" : "") + ">" +
+          (showHint ? "힌트 표시됨" : "힌트 보기") + "</button>" +
           '<span style="font-size:12px;opacity:.65">단축키: 1~4 선택 · Enter 다음 · Esc 닫기</span></div>';
       }
 

@@ -187,6 +187,7 @@
                 autocomplete="off"
                 spellcheck="false"
               >
+              <kbd id="inline-search-kbd" class="search-kbd" aria-hidden="true">/</kbd>
               <button
                 id="inline-search-clear"
                 class="search-clear-btn"
@@ -245,6 +246,7 @@
 
         <div id="results-meta" class="results-meta" aria-live="polite">
           <span id="results-count"></span>
+          <div id="active-filter-chips" class="active-filter-chips" role="group" aria-label="적용된 필터" hidden></div>
           <button id="meta-reset-btn" class="meta-reset-btn" type="button" hidden>필터 초기화</button>
         </div>
 

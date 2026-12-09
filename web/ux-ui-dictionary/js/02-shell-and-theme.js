@@ -46,6 +46,8 @@
     var stageBriefEl = document.getElementById("stage-brief");
     var searchInput = document.getElementById("inline-search");
     var searchClearBtn = document.getElementById("inline-search-clear");
+    var searchKbdEl = document.getElementById("inline-search-kbd");
+    var activeFilterChipsEl = document.getElementById("active-filter-chips");
     var statusFiltersEl = document.getElementById("status-filters");
     var labFilterBtn = document.getElementById("lab-filter-btn");
     var labFilterCountEl = document.getElementById("lab-filter-count");
@@ -494,10 +496,37 @@
       searchInput.addEventListener("input", function () {
         var val = searchInput.value;
         if (searchClearBtn) searchClearBtn.hidden = !val;
+        if (searchKbdEl) searchKbdEl.hidden = Boolean(val);
         if (searchTimer) window.clearTimeout(searchTimer);
         searchTimer = window.setTimeout(function () {
           app.setState({ searchQuery: val });
         }, 120);
+      });
+      searchInput.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          if (searchInput.value) {
+            event.preventDefault();
+            searchInput.value = "";
+            if (searchClearBtn) searchClearBtn.hidden = true;
+            if (searchKbdEl) searchKbdEl.hidden = false;
+            app.setState({ searchQuery: "" });
+          }
+          if (typeof searchInput.blur === "function") searchInput.blur();
+        }
+      });
+    }
+
+    if (typeof document.addEventListener === "function") {
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+        var target = event.target;
+        var tag = target && target.tagName ? target.tagName.toUpperCase() : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (target && target.isContentEditable)) return;
+        if (document.querySelector && document.querySelector("[role='dialog']:not([hidden])")) return;
+        if (searchInput && typeof searchInput.focus === "function") {
+          event.preventDefault();
+          searchInput.focus();
+        }
       });
     }
 
@@ -541,6 +570,9 @@
       }
       if (searchClearBtn) {
         searchClearBtn.hidden = !(app.state.searchQuery && app.state.searchQuery.length > 0);
+      }
+      if (searchKbdEl) {
+        searchKbdEl.hidden = Boolean(app.state.searchQuery && app.state.searchQuery.length > 0);
       }
 
       if (statusFiltersEl) {
@@ -685,6 +717,48 @@
           parts.push("랩만 보기");
         }
         resultsCountEl.innerHTML = parts.join(" · ");
+      }
+
+      if (activeFilterChipsEl) {
+        var chips = [];
+        var st = app.state;
+        var dict = app.getActiveDictionary();
+        if (st.selectedWorkflow !== null && app.getActiveWorkflowStep) {
+          var wfStep = app.getActiveWorkflowStep();
+          if (wfStep) chips.push({ key: "workflow", label: wfStep.num + " " + wfStep.title });
+        }
+        if (st.selectedStage !== null) {
+          chips.push({ key: "stage", label: st.selectedStage + "단계" });
+        }
+        if (st.selectedChapter !== null && dict) {
+          var chObj = dict.chapters.find(function (ch) { return ch.id === st.selectedChapter; });
+          if (chObj) chips.push({ key: "chapter", label: chObj.id + "장 " + chObj.title });
+        }
+        if (st.selectedDomain && st.selectedDomain !== "all") {
+          chips.push({ key: "domain", label: "분야: " + st.selectedDomain });
+        }
+        if (st.onlyCore) {
+          chips.push({ key: "core", label: "핵심만" });
+        }
+        if (st.selectedStatus !== "all") {
+          chips.push({ key: "status", label: st.selectedStatus });
+        }
+        if (st.onlyLabs) {
+          chips.push({ key: "labs", label: "랩만 보기" });
+        }
+        if ((st.searchQuery || "").trim()) {
+          chips.push({ key: "search", label: "검색: " + st.searchQuery.trim() });
+        }
+        activeFilterChipsEl.hidden = chips.length === 0;
+        activeFilterChipsEl.innerHTML = chips
+          .map(function (chip) {
+            return (
+              '<button type="button" class="active-filter-chip" data-remove-filter="' +
+              escapeHtml(chip.key) + '" aria-label="' + escapeHtml(chip.label + " 필터 해제") + '">' +
+              '<span>' + escapeHtml(chip.label) + '</span><span class="active-filter-chip-x" aria-hidden="true">×</span></button>'
+            );
+          })
+          .join("");
       }
 
       if (metaResetBtn) {
@@ -841,6 +915,22 @@
 
     function handleReset() {
       app.resetFilters();
+    }
+
+    if (activeFilterChipsEl) {
+      activeFilterChipsEl.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-remove-filter]");
+        if (!btn) return;
+        var key = btn.getAttribute("data-remove-filter");
+        if (key === "workflow") app.setState({ selectedWorkflow: null });
+        else if (key === "stage") app.setState({ selectedStage: null });
+        else if (key === "chapter") app.setState({ selectedChapter: null });
+        else if (key === "domain") app.setState({ selectedDomain: "all" });
+        else if (key === "core") app.setState({ onlyCore: false });
+        else if (key === "status") app.setState({ selectedStatus: "all" });
+        else if (key === "labs") app.setState({ onlyLabs: false });
+        else if (key === "search") app.setState({ searchQuery: "" });
+      });
     }
 
     if (metaResetBtn) metaResetBtn.addEventListener("click", handleReset);
