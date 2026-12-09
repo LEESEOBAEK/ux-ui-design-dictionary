@@ -645,7 +645,7 @@
           var chMeta = getChapterMeta(entry.chapter);
           var catAttr = chMeta && chMeta.category ? ' data-category="' + escapeHtml(chMeta.category) + '"' : "";
           var visualSvg = hasVisualRenderer ? window.UXDictVisuals.renderCardVisual(entry) : "";
-          var devVisualAttr = entry.dictionary === "dev" ? " data-dev-visual" : "";
+          var staticVisualAttr = hasVisualRenderer && window.UXDictVisuals.usesStaticVisual(entry) ? " data-static-visual" : "";
           var isMiniUi = visualSvg.indexOf("data-mini-ui") !== -1;
           var isLive = hasLiveDemoCheck && window.UXDictVisuals.hasLiveDemo(entry.id);
           var motionClass = hasMotionPreviewCheck ? window.UXDictVisuals.getMotionPreviewClass(entry.id) : "";
@@ -667,7 +667,7 @@
           var cardSummary = stripCardAuditNotes(entry.description);
           return (
             '<article class="term-card" data-term-id="' + escapeHtml(entry.id) + '"' + catAttr + ' data-active="' + (isActive ? "true" : "false") + '">' +
-            (visualSvg ? '<div class="term-card-visual" data-visual-stage="' + escapeHtml(entry.id) + '"' + catAttr + motionAttr + devVisualAttr + ">" +
+            (visualSvg ? '<div class="term-card-visual" data-visual-stage="' + escapeHtml(entry.id) + '"' + catAttr + motionAttr + staticVisualAttr + ">" +
             visualSvg +
             stageLiveBadgeHtml + "</div>" : "") +
             '<div class="term-card-body">' +

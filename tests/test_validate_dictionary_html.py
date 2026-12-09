@@ -1094,6 +1094,7 @@ const results = node("situation-results");
 const location = { hash: "" };
 const documentEvents = {};
 let pendingSearch;
+let inspectorVisualSlotMounted = false;
 const context = vm.createContext({
   window: {
     location,
@@ -1108,8 +1109,11 @@ const context = vm.createContext({
     documentElement: node("html"),
     body: { classList: { add() {}, remove() {} } },
     getElementById(id) {
+      if (id === "inspector-visual-slot") {
+        return inspectorVisualSlotMounted && node("inspector-body").innerHTML.includes('id="' + id + '"') ? node(id) : null;
+      }
       if (nodes.has(id)) return nodes.get(id);
-      if (node("inspector-root").innerHTML.includes('id="' + id + '"') && id !== "inspector-visual-slot") return node(id);
+      if (node("inspector-root").innerHTML.includes('id="' + id + '"')) return node(id);
       return null;
     },
     querySelector: selector => selector === "[data-dictionary-tabs]" ? node("dictionary-tabs") : null,
@@ -1124,9 +1128,31 @@ const research = app.getDictionary("research");
 assert.equal(research.entries.length, 65);
 assert.equal(research.chapters.length, 9);
 const visuals = context.window.UXDictVisuals;
-assert.ok(research.entries.every(entry => visuals.renderCardVisual(entry) === ""));
 assert.match(visuals.renderCardVisual(app.getDictionary("dev").entries[0]), /<svg/);
 app.selectDictionary("research");
+const diagrams = [
+  ["피코 (PICO)", ["대상", "중재", "비교", "결과"]],
+  ["검색식 (Search String)", ["OR", "AND"]],
+  ["프리즈마 (PRISMA)", ["선별 흐름 예시", "검색", "선별", "포함"]]
+];
+const cardsWithDiagrams = research.entries.filter(entry => visuals.hasCardVisual(entry.id));
+assert.deepEqual(Array.from(cardsWithDiagrams, entry => entry.term), diagrams.map(([term]) => term));
+inspectorVisualSlotMounted = true;
+for (const [term, labels] of diagrams) {
+  const entry = research.entries.find(card => card.term === term);
+  const svg = visuals.renderCardVisual(entry);
+  assert.match(svg, /<svg [^>]*role="img" aria-label="[^"]+"/);
+  for (const label of labels) assert.ok(svg.includes(">" + label + "</text>"), term + " is missing " + label);
+  const cardMarkup = node("term-list").innerHTML.split('data-term-id="' + entry.id + '"')[1];
+  assert.match(cardMarkup, /class="term-card-visual"[^>]*data-static-visual/);
+  assert.ok(cardMarkup.includes(svg));
+  app.openCard(entry);
+  assert.match(node("inspector-body").innerHTML, /id="inspector-visual-slot"[\s\S]*?>정의</);
+  assert.ok(node("inspector-visual-slot").innerHTML.includes(svg));
+  assert.match(node("inspector-visual-slot").innerHTML, /data-static-visual/);
+}
+inspectorVisualSlotMounted = false;
+app.setState({ activeTermId: null });
 assert.ok(app.getFilteredEntries("libguides.murdoch.edu.au").some(entry => entry.term === "리서치 퀘스천 (Research Question)"));
 app.setState({ selectedChapter: 9 });
 const entries = app.getFilteredEntries();
@@ -1248,7 +1274,8 @@ assert.equal(app.state.activeTermId, "research-question");
         dev_md = (REPO_ROOT / "docs/references/developer-dictionary.md").read_text(encoding="utf-8")
         terms = re.findall(r"^### (.+)$", dev_md, re.M)
         visuals_js = (REPO_ROOT / WEB_ROOT_REL / "js/06c-developer-visuals.js").read_text(encoding="utf-8")
-        registered = set(re.findall(r'register\("([^"]+)"', visuals_js))
+        # Card calls only: the local register(term, …), not the shared kit.register(dictionaryId, …) inside it.
+        registered = set(re.findall(r'(?<![.\w])register\("([^"]+)"', visuals_js))
         missing = [t for t in terms if t not in registered]
         extra = [r for r in registered if r not in set(terms)]
         self.assertEqual(missing, [], msg=f"Missing developer SVG visuals: {missing}")

@@ -3173,13 +3173,29 @@ height: 100%;
 max-height: 156px;
 display: block;
 }
-.term-card-visual[data-dev-visual],
-.inspector-visual-slot [data-dev-visual] {
+.term-card-visual[data-static-visual],
+.inspector-visual-slot [data-static-visual] {
 background-color: var(--primary-soft);
 background-image: radial-gradient(var(--border) 0.65px, transparent 0.65px);
 }
-.inspector-visual-slot [data-dev-visual] > svg {
+.inspector-visual-slot [data-static-visual] > svg {
 margin-inline: auto;
+}
+.research-diagram .research-diagram-term,
+.research-diagram .research-diagram-op {
+font-family: var(--font-mono);
+}
+.research-diagram .research-diagram-op {
+fill: var(--primary);
+font-weight: 700;
+}
+.research-diagram .research-diagram-key {
+fill: var(--primary);
+font-family: var(--font-mono);
+}
+.research-diagram .research-diagram-note {
+fill: var(--on-surface-muted);
+font-weight: 500;
 }
 .dev-diagram text {
 fill: var(--on-surface);
@@ -14348,7 +14364,7 @@ var isActive = activeId === entry.id;
 var chMeta = getChapterMeta(entry.chapter);
 var catAttr = chMeta && chMeta.category ? ' data-category="' + escapeHtml(chMeta.category) + '"' : "";
 var visualSvg = hasVisualRenderer ? window.UXDictVisuals.renderCardVisual(entry) : "";
-var devVisualAttr = entry.dictionary === "dev" ? " data-dev-visual" : "";
+var staticVisualAttr = hasVisualRenderer && window.UXDictVisuals.usesStaticVisual(entry) ? " data-static-visual" : "";
 var isMiniUi = visualSvg.indexOf("data-mini-ui") !== -1;
 var isLive = hasLiveDemoCheck && window.UXDictVisuals.hasLiveDemo(entry.id);
 var motionClass = hasMotionPreviewCheck ? window.UXDictVisuals.getMotionPreviewClass(entry.id) : "";
@@ -14370,7 +14386,7 @@ var footerLiveBadgeHtml = isMiniUi ? liveBadgeHtml : "";
 var cardSummary = stripCardAuditNotes(entry.description);
 return (
 '<article class="term-card" data-term-id="' + escapeHtml(entry.id) + '"' + catAttr + ' data-active="' + (isActive ? "true" : "false") + '">' +
-(visualSvg ? '<div class="term-card-visual" data-visual-stage="' + escapeHtml(entry.id) + '"' + catAttr + motionAttr + devVisualAttr + ">" +
+(visualSvg ? '<div class="term-card-visual" data-visual-stage="' + escapeHtml(entry.id) + '"' + catAttr + motionAttr + staticVisualAttr + ">" +
 visualSvg +
 stageLiveBadgeHtml + "</div>" : "") +
 '<div class="term-card-body">' +
@@ -17544,6 +17560,10 @@ label +
 "</svg>"
 );
 }
+/* Dictionaries other than UX/UI show a fixed card diagram instead of chapter art and live stages. */
+function usesStaticVisual(entry) {
+return Boolean(entry && entry.dictionary && entry.dictionary !== "ux");
+}
 function renderCardVisual(entry) {
 var safeEntry = entry || { id: "", chapter: 1, term: "" };
 var hasChapterFallback = !safeEntry.dictionary || safeEntry.dictionary === "ux";
@@ -17582,9 +17602,9 @@ if (!container) return;
 unmountActiveDemo();
 var safeEntry = entry || { id: "", chapter: 1, term: "" };
 var demo = getLiveDemo(safeEntry.id);
-if (safeEntry.dictionary === "dev" && !demo) {
+if (usesStaticVisual(safeEntry) && !demo) {
 var visual = renderCardVisual(safeEntry);
-container.innerHTML = visual ? '<div data-visual-stage data-dev-visual>' + visual + "</div>" : "";
+container.innerHTML = visual ? "<div data-visual-stage data-static-visual>" + visual + "</div>" : "";
 return;
 }
 var meta = getChapterMeta(safeEntry.chapter);
@@ -17654,8 +17674,54 @@ hasMotionPreview: hasMotionPreview,
 getMotionPreviewClass: getMotionPreviewClass,
 getMotionPreviewIds: getMotionPreviewIds,
 renderCardVisual: renderCardVisual,
+usesStaticVisual: usesStaticVisual,
 mountInspectorVisual: mountInspectorVisual,
 unmountActiveDemo: unmountActiveDemo
+};
+})();
+/* Shared drawing kit for card diagrams in the developer (06c) and research (06d) dictionaries. */
+(function () {
+"use strict";
+var visuals = window.UXDictVisuals;
+if (!visuals) return;
+function path(points, style) {
+return '<path class="dev-diagram-line ' + (style || "") + '" d="' + points + '"/>';
+}
+function label(x, y, text, style) {
+return "<text" + (style ? ' class="' + style + '"' : "") + ' x="' + x + '" y="' + y + '">' + text + "</text>";
+}
+function box(x, y, width, height, style) {
+return '<rect class="dev-diagram-box ' + (style || "") + '" x="' + x + '" y="' + y +
+'" width="' + width + '" height="' + height + '" rx="7"/>';
+}
+function node(x, y, width, text, style) {
+return box(x, y, width, 28, style) + label(x + width / 2, y + 18, text);
+}
+function dot(x, y, style) {
+return '<circle class="dev-diagram-box ' + (style || "") + '" cx="' + x + '" cy="' + y + '" r="6"/>';
+}
+/* Horizontal arrow from x1 to x2; the head points at x2 in either direction. */
+function arrow(x1, y, x2, style) {
+var side = x1 < x2 ? x2 - 5 : x2 + 5;
+return path("M" + x1 + " " + y + "H" + x2 + " M" + side + " " + (y - 4) + "L" + x2 + " " + y +
+"L" + side + " " + (y + 4), style);
+}
+/* Registers a 280×142 diagram for the card "<dictionaryId>:<term>". */
+function register(dictionaryId, term, description, draw, svgClass) {
+visuals.registerCardVisual(dictionaryId + ":" + term, function () {
+return '<svg class="dev-diagram' + (svgClass ? " " + svgClass : "") +
+'" viewBox="0 0 280 142" width="280" height="142" role="img" aria-label="' +
+description + '">' + draw() + "</svg>";
+});
+}
+visuals.diagramKit = {
+path: path,
+label: label,
+box: box,
+node: node,
+dot: dot,
+arrow: arrow,
+register: register
 };
 })();
 /* 06b-lab-toolkit.js — Shared Zero-Dependency UXDictLab Engine (ADR-0001) */
@@ -18300,33 +18366,16 @@ onReducedMotionChange: onReducedMotionChange
 (function () {
 "use strict";
 var visuals = window.UXDictVisuals;
-if (!visuals) return;
-function path(points, style) {
-return '<path class="dev-diagram-line ' + (style || "") + '" d="' + points + '"/>';
-}
-function label(x, y, text) {
-return '<text x="' + x + '" y="' + y + '">' + text + "</text>";
-}
-function box(x, y, width, height, style) {
-return '<rect class="dev-diagram-box ' + (style || "") + '" x="' + x + '" y="' + y +
-'" width="' + width + '" height="' + height + '" rx="7"/>';
-}
-function node(x, y, width, text, style) {
-return box(x, y, width, 28, style) + label(x + width / 2, y + 18, text);
-}
-function dot(x, y, style) {
-return '<circle class="dev-diagram-box ' + (style || "") + '" cx="' + x + '" cy="' + y + '" r="6"/>';
-}
-function arrow(x1, y, x2, style) {
-var side = x1 < x2 ? x2 - 5 : x2 + 5;
-return path("M" + x1 + " " + y + "H" + x2 + " M" + side + " " + (y - 4) + "L" + x2 + " " + y +
-"L" + side + " " + (y + 4), style);
-}
+if (!visuals || !visuals.diagramKit) return;
+var kit = visuals.diagramKit;
+var path = kit.path;
+var label = kit.label;
+var box = kit.box;
+var node = kit.node;
+var arrow = kit.arrow;
+var dot = kit.dot;
 function register(term, description, draw) {
-visuals.registerCardVisual("dev:" + term, function () {
-return '<svg class="dev-diagram" viewBox="0 0 280 142" width="280" height="142" role="img" aria-label="' +
-description + '">' + draw() + "</svg>";
-});
+kit.register("dev", term, description, draw);
 }
 register("인수 조건 (Acceptance Criteria)", "두 인수 조건이 모두 충족되어 가입 작업을 완료한다.", function () {
 return box(32, 23, 116, 96) +
@@ -18606,6 +18655,65 @@ register("훅 (Hook)", "Git 훅, AI 에이전트 훅, React 훅으로 대상이 
 register("인터페이스 (Interface)", "공개 API 계약, 사용자 화면 UI, 언어 타입으로 갈린다.", tri("인터페이스", "공개 API", "화면 (UI)", "타입 선언"));
 register("환경 정보 (Environment)", "기기·브라우저, 스테이징·운영 서버, 격리 실행 환경.", tri("환경 (Env)", "OS·브라우저", "스테이징·운영", "컨테이너·격리"));
 register("마이그레이션 (Migration)", "DB 스키마 변경 실행과 시스템·데이터 이전으로 갈린다.", split("마이그레이션", "DB 스키마 변경", "시스템·데이터 이전", "dev-accent", ""));
+})();
+/* Research dictionary card diagrams. Drawn with the shared kit (06a), like the developer diagrams (06c). */
+(function () {
+"use strict";
+var visuals = window.UXDictVisuals;
+if (!visuals || !visuals.diagramKit) return;
+var kit = visuals.diagramKit;
+var path = kit.path;
+var label = kit.label;
+var box = kit.box;
+var node = kit.node;
+var arrow = kit.arrow;
+function register(term, description, draw) {
+kit.register("research", term, description, draw, "research-diagram");
+}
+register("피코 (PICO)", "효과를 묻는 질문 하나를 대상, 중재, 비교, 결과 네 조각으로 나눈다.", function () {
+return node(90, 14, 100, "효과 질문") +
+path("M140 42v16 M40 58H240 M40 58v14 M108 58v14 M172 58v14 M240 58v14") +
+node(12, 72, 56, "대상", "dev-accent") +
+node(80, 72, 56, "중재", "dev-accent") +
+node(144, 72, 56, "비교", "dev-accent") +
+node(212, 72, 56, "결과", "dev-accent") +
+label(40, 122, "P", "research-diagram-key") +
+label(108, 122, "I", "research-diagram-key") +
+label(172, 122, "C", "research-diagram-key") +
+label(240, 122, "O", "research-diagram-key");
+});
+register("검색식 (Search String)",
+"검색식 예시. electronic, internet, web은 OR로 묶고 vote와 voting도 OR로 묶는다. 두 묶음은 AND로 이어 양쪽에서 하나 이상 일치해야 한다.",
+function () {
+return box(8, 8, 112, 100) + box(160, 8, 112, 100) +
+label(64, 26, "온라인 방식") + label(216, 26, "투표") +
+label(64, 44, "electronic", "research-diagram-term") +
+label(64, 57, "OR", "research-diagram-op") +
+label(64, 70, "internet", "research-diagram-term") +
+label(64, 83, "OR", "research-diagram-op") +
+label(64, 96, "web", "research-diagram-term") +
+label(216, 50, "vote", "research-diagram-term") +
+label(216, 63, "OR", "research-diagram-op") +
+label(216, 76, "voting", "research-diagram-term") +
+path("M120 58h4 M156 58h4", "dev-accent") +
+box(124, 46, 32, 24, "dev-accent") +
+label(140, 62, "AND", "research-diagram-op") +
+label(140, 130, "각 묶음에서 하나 이상 일치", "research-diagram-note");
+});
+register("프리즈마 (PRISMA)",
+"선별 흐름 예시. 검색으로 찾은 기록을 선별하고, 제외한 기록은 사유를 남기며, 남은 연구를 포함한다.",
+function () {
+return label(140, 18, "선별 흐름 예시", "research-diagram-note") +
+node(12, 34, 64, "검색") +
+arrow(80, 48, 104) +
+node(108, 34, 64, "선별") +
+arrow(176, 48, 200) +
+node(204, 34, 64, "포함", "dev-accent") +
+path("M140 62v26 M136 83l4 5 4-5", "dev-alert") +
+node(92, 92, 96, "제외 · 사유 기록", "dev-alert") +
+label(44, 80, "건수 기록", "research-diagram-note") +
+label(236, 80, "건수 기록", "research-diagram-note");
+});
 })();
 /* 07-visuals-ch1-5.js — Bespoke Card SVG Diagrams (Chapters 1–5) */
 (function () {
