@@ -214,56 +214,113 @@
       }
     });
 
-    /* 4. Render 12-Chapter SNB */
+    /* 4. Render 2-Level Situational Tree SNB (Variant B: Stage/Workflow Groups -> Chapters) */
     function renderSnb() {
       if (!snbNav) return;
       var dictionary = app.getActiveDictionary();
       var chapters = dictionary.chapters;
-      if (snbHeading) snbHeading.textContent = "챕터 (" + chapters.length + ")";
-      var totalCount = dictionary.entries.length;
-      var selected = app.state.selectedChapter;
+      var entries = dictionary.entries || [];
+      var chMap = {};
+      for (var m = 0; m < chapters.length; m += 1) {
+        chMap[chapters[m].id] = chapters[m];
+      }
+
+      var selectedCh = app.state.selectedChapter;
+      var selectedSt = app.state.selectedStage;
+      var selectedWf = app.state.selectedWorkflow;
+      var isAllActive = selectedCh === null && selectedSt === null && selectedWf === null;
 
       var itemsHtml =
         '<button type="button" class="snb-item' +
-        (selected === null ? " is-active" : "") +
-        '" data-chapter="all"' +
-        (selected === null ? ' aria-current="page"' : "") +
+        (isAllActive ? " is-active" : "") +
+        '" data-snb-all data-chapter="all"' +
+        (isAllActive ? ' aria-current="page"' : "") +
         ">" +
         '<span class="snb-item-label">' +
         '<span class="snb-item-num">ALL</span>' +
-        '<span class="snb-item-title">전체 ' + escapeHtml(chapters.length) + '개 챕터</span>' +
+        '<span class="snb-item-title">전체 보기</span>' +
         "</span>" +
-        '<span class="snb-item-count">' + escapeHtml(totalCount) + "</span>" +
-        "</button>" +
-        '<div class="snb-divider" role="separator"></div>';
+        '<span class="snb-item-count">' + escapeHtml(entries.length) + "</span>" +
+        "</button>";
 
-      for (var c = 0; c < chapters.length; c += 1) {
-        var ch = chapters[c];
-        var active = selected === ch.id;
+      function renderChildChapter(chId) {
+        var ch = chMap[chId];
+        if (!ch) return "";
+        var active = selectedCh === ch.id;
         var numStr = ch.id < 10 ? "0" + ch.id : String(ch.id);
-        var chMeta =
-          app.state.dictionaryId === "ux" && window.UXDictVisuals && typeof window.UXDictVisuals.getChapterMeta === "function"
-            ? window.UXDictVisuals.getChapterMeta(ch.id)
-            : null;
-        var catAttr = chMeta && chMeta.category ? ' data-category="' + escapeHtml(chMeta.category) + '"' : "";
-        var iconHtml =
-          chMeta && chMeta.iconSvg
-            ? '<span class="snb-ch-icon" aria-hidden="true">' + chMeta.iconSvg + "</span>"
-            : "";
-        itemsHtml +=
-          '<button type="button" class="snb-item' +
+        return (
+          '<button type="button" class="snb-child' +
           (active ? " is-active" : "") +
           '" data-chapter="' + escapeHtml(ch.id) + '"' +
-          catAttr +
           (active ? ' aria-current="page"' : "") +
           ' title="' + escapeHtml(ch.id + "장. " + ch.title) + '">' +
           '<span class="snb-item-label">' +
-          iconHtml +
           '<span class="snb-item-num">' + numStr + "</span>" +
           '<span class="snb-item-title">' + escapeHtml(ch.title) + "</span>" +
           "</span>" +
           '<span class="snb-item-count">' + escapeHtml(ch.count) + "</span>" +
-          "</button>";
+          "</button>"
+        );
+      }
+
+      if (dictionary.stages && dictionary.stages.length > 0) {
+        if (snbHeading) snbHeading.textContent = "상황 순서 (" + dictionary.stages.length + "단계)";
+        for (var s = 0; s < dictionary.stages.length; s += 1) {
+          var st = dictionary.stages[s];
+          var isStActive = selectedSt === st.id;
+          var keyword = STAGE_SHORT_KEYWORDS[st.id] || st.title.replace(/^\d+단계\.\s*/, "");
+          var stCount = entries.filter(function (e) { return (e.stages || []).indexOf(st.id) !== -1; }).length;
+          var stChapters = st.chapters || [];
+          var childrenHtml = stChapters.map(renderChildChapter).join("");
+          var hasActiveChild = stChapters.indexOf(selectedCh) !== -1;
+          itemsHtml +=
+            '<div class="snb-group' + (isStActive || hasActiveChild ? " is-active" : "") + '">' +
+            '<button type="button" class="snb-group-btn' + (isStActive ? " is-selected" : "") +
+            '" data-snb-stage="' + escapeHtml(st.id) + '"' +
+            ' aria-pressed="' + (isStActive ? "true" : "false") + '"' +
+            ' title="' + escapeHtml(stripInlineMarkdownForAttr(st.summary || st.title)) + '">' +
+            '<span class="snb-item-label">' +
+            '<span class="snb-item-num">0' + escapeHtml(st.id) + "</span>" +
+            '<span class="snb-item-title">' + escapeHtml(keyword) + "</span>" +
+            "</span>" +
+            '<span class="snb-item-count">' + escapeHtml(stCount) + "</span>" +
+            "</button>" +
+            (childrenHtml ? '<div class="snb-children">' + childrenHtml + "</div>" : "") +
+            "</div>";
+        }
+      } else {
+        var wfGroup = app.getWorkflowGroup ? app.getWorkflowGroup(dictionary.id) : null;
+        if (wfGroup && wfGroup.steps && wfGroup.steps.length > 0) {
+          if (snbHeading) snbHeading.textContent = "상황 순서 (" + wfGroup.steps.length + "단계)";
+          for (var w = 0; w < wfGroup.steps.length; w += 1) {
+            var wf = wfGroup.steps[w];
+            var isWfActive = selectedWf === wf.id;
+            var wfCount = entries.filter(function (e) { return wf.chapters.indexOf(e.chapter) !== -1; }).length;
+            var showChildren = wf.chapters.length > 1;
+            var wfChildrenHtml = showChildren ? wf.chapters.map(renderChildChapter).join("") : "";
+            var wfHasActiveChild = wf.chapters.indexOf(selectedCh) !== -1;
+            var wfTip = wf.summary ? wf.num + " " + wf.title + " — " + wf.summary : wf.num + " " + wf.title;
+            itemsHtml +=
+              '<div class="snb-group' + (isWfActive || wfHasActiveChild ? " is-active" : "") + '">' +
+              '<button type="button" class="snb-group-btn' + (isWfActive ? " is-selected" : "") +
+              '" data-snb-workflow="' + escapeHtml(wf.id) + '" data-workflow-step="' + escapeHtml(wf.id) + '"' +
+              ' aria-pressed="' + (isWfActive ? "true" : "false") + '"' +
+              ' title="' + escapeHtml(wfTip) + '">' +
+              '<span class="snb-item-label">' +
+              '<span class="snb-item-num">' + escapeHtml(wf.num) + "</span>" +
+              '<span class="snb-item-title">' + escapeHtml(wf.title) + "</span>" +
+              "</span>" +
+              '<span class="snb-item-count">' + escapeHtml(wfCount) + "</span>" +
+              "</button>" +
+              (wfChildrenHtml ? '<div class="snb-children">' + wfChildrenHtml + "</div>" : "") +
+              "</div>";
+          }
+        } else {
+          if (snbHeading) snbHeading.textContent = "챕터 (" + chapters.length + ")";
+          for (var c = 0; c < chapters.length; c += 1) {
+            itemsHtml += renderChildChapter(chapters[c].id);
+          }
+        }
       }
 
       snbNav.innerHTML = itemsHtml;
@@ -271,12 +328,43 @@
 
     if (snbNav) {
       snbNav.addEventListener("click", function (event) {
+        var allBtn = event.target.closest("[data-snb-all]");
+        if (allBtn) {
+          app.setState({ selectedChapter: null, selectedStage: null, selectedWorkflow: null });
+          if (isMobileDrawerOpen) setMobileDrawer(false);
+          return;
+        }
+        var stBtn = event.target.closest("[data-snb-stage]");
+        if (stBtn) {
+          var stId = parseInt(stBtn.getAttribute("data-snb-stage"), 10);
+          if (!isNaN(stId)) {
+            app.setState({ selectedStage: app.state.selectedStage === stId ? null : stId, selectedChapter: null });
+            if (isMobileDrawerOpen) setMobileDrawer(false);
+          }
+          return;
+        }
+        var wfBtn = event.target.closest("[data-snb-workflow]");
+        if (wfBtn) {
+          var wfId = parseInt(wfBtn.getAttribute("data-snb-workflow"), 10);
+          if (!isNaN(wfId)) {
+            app.setState({ selectedWorkflow: app.state.selectedWorkflow === wfId ? null : wfId, selectedChapter: null });
+            if (isMobileDrawerOpen) setMobileDrawer(false);
+          }
+          return;
+        }
         var btn = event.target.closest("[data-chapter]");
         if (!btn) return;
         var raw = btn.getAttribute("data-chapter");
         var nextChapter = raw === "all" ? null : parseInt(raw, 10);
         if (isNaN(nextChapter)) nextChapter = null;
-        app.setState({ selectedChapter: nextChapter });
+        var patch = { selectedChapter: app.state.selectedChapter === nextChapter ? null : nextChapter };
+        if (app.state.dictionaryId === "ux" && app.state.selectedStage !== null && patch.selectedChapter !== null) {
+          var activeStageObj = stageMap[app.state.selectedStage];
+          if (!activeStageObj || (activeStageObj.chapters || []).indexOf(patch.selectedChapter) === -1) {
+            patch.selectedStage = null;
+          }
+        }
+        app.setState(patch);
         if (isMobileDrawerOpen) {
           setMobileDrawer(false);
         }
@@ -767,7 +855,7 @@
       var dictionary = app.getActiveDictionary();
       var hasStages = dictionary.stages.length > 0;
       if (brandTitle) brandTitle.textContent = hasStages ? "UX/UI 실무 용어 사전" : dictionary.name;
-      if (stagePillsEl) stagePillsEl.hidden = !hasStages;
+      if (stagePillsEl) stagePillsEl.hidden = true;
       if (statusFiltersEl) statusFiltersEl.hidden = !hasStages;
       if (headerStatsEl) headerStatsEl.hidden = !hasStages;
       tabs.querySelectorAll("[data-dictionary]").forEach(function (button) {

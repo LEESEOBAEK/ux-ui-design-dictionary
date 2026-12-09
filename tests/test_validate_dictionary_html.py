@@ -447,7 +447,7 @@ class TestDictionaryHtmlValidator(unittest.TestCase):
             payload = json.loads(html_text[start_idx:end_idx])
 
             # Mutate payload: drop a term, drop a stage, clear Corrected notes, drop a source URL
-            dictionary = payload["dictionaries"][0]
+            dictionary = next(d for d in payload["dictionaries"] if d["id"] == "ux")
             dropped_id = dictionary["entries"].pop()["id"]
             dictionary["stages"].pop()
             for item in dictionary["entries"]:
@@ -975,10 +975,10 @@ class TestCardSourceChecks(unittest.TestCase):
             html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
             payload_text = html.split('<script id="ux-dictionary-data" type="application/json">', 1)[1].split("</script>", 1)[0]
             dictionaries = json.loads(payload_text)["dictionaries"]
-            ux, dev, research, testing = dictionaries
+            research, dev, ux, testing = dictionaries
             self.assertEqual(
                 [dictionary["name"] for dictionary in dictionaries],
-                ["UX/UI 사전", "개발 사전", "리서치 사전", "테스트 사전"],
+                ["리서치 사전", "개발 사전", "UX/UI 사전", "테스트 사전"],
             )
             self.assertEqual(len(ux["stages"]), 6)
             self.assertEqual(dev["stages"], [])
@@ -1083,7 +1083,7 @@ function node(id) {
   return nodes.get(id);
 }
 const staticMarkup = html.split(/<script\b/)[0].replace(/<!--[\s\S]*?-->/g, "");
-for (const id of ["app", "term-list", "inline-search", "situation-results", "inspector-root", "stage-pills", "stage-brief", "dev-workflow-pills", "dev-domain-filters"]) {
+for (const id of ["app", "term-list", "inline-search", "situation-results", "inspector-root", "snb-nav", "stage-pills", "stage-brief", "dev-workflow-pills", "dev-domain-filters"]) {
   assert.match(staticMarkup, new RegExp('<[^>]+\\sid="' + id + '"'), "Missing built markup for " + id);
   node(id);
 }
@@ -1242,20 +1242,29 @@ const testing = app.getDictionary("test");
 assert.equal(testing.chapters[0].title, "지킬 기준");
 assert.equal(testing.entries[0].term, "불변 조건 (Invariant)");
 
-// Shared situational workflow bar: research (5 steps + brief), test (6 steps + brief), dev (5 steps, no brief)
-app.selectDictionary("research");
+// Variant B 2-level situational tree SNB across all 4 dictionaries (top stage/workflow bars hidden; all 4 show stage-brief)
+const snbNav = node("snb-nav");
+const stagePills = node("stage-pills");
 const wfPills = node("dev-workflow-pills");
 const devDomainBar = node("dev-domain-filters");
 const brief = node("stage-brief");
-assert.equal(wfPills.hidden, false);
+const clickSnb = (attrName, val) => snbNav.listeners.click({
+  target: { closest: sel => sel === "[" + attrName + "]" ? { getAttribute: a => (a === attrName ? String(val) : null) } : null }
+});
+
+// Verify 4-dictionary tab order: research > dev > ux > test
+const tabMatches = [...staticMarkup.matchAll(/data-dictionary="([^"]+)"/g)].map(m => m[1]);
+assert.deepEqual(tabMatches, ["research", "dev", "ux", "test"]);
+
+app.selectDictionary("research");
+assert.equal(stagePills.hidden, true);
+assert.equal(wfPills.hidden, true);
 assert.equal(devDomainBar.hidden, true);
 for (const label of ["질문·출처", "찾기·거르기", "검증·정제", "종합·기록", "다시 보기"]) {
-  assert.ok(wfPills.innerHTML.includes(label), "research workflow bar missing " + label);
+  assert.ok(snbNav.innerHTML.includes(label), "research 2-level SNB missing " + label);
 }
 assert.equal(brief.hidden, true);
-wfPills.listeners.click({
-  target: { closest: () => ({ getAttribute: attr => (attr === "data-workflow-step" ? "1" : null) }) }
-});
+clickSnb("data-snb-workflow", 1);
 assert.equal(app.state.selectedWorkflow, 1);
 assert.equal(app.getFilteredEntries().length, 14);
 assert.ok(app.getFilteredEntries().every(entry => entry.chapter === 1 || entry.chapter === 2));
@@ -1267,28 +1276,23 @@ app.setState({ selectedChapter: 9 });
 assert.equal(app.state.selectedWorkflow, null);
 assert.equal(brief.hidden, true);
 // Clicking a step clears selectedChapter; clicking again toggles it off
-wfPills.listeners.click({
-  target: { closest: () => ({ getAttribute: attr => (attr === "data-workflow-step" ? "5" : null) }) }
-});
+clickSnb("data-snb-workflow", 5);
 assert.equal(app.state.selectedChapter, null);
 assert.equal(app.state.selectedWorkflow, 5);
 assert.equal(app.getFilteredEntries().length, 6);
-wfPills.listeners.click({
-  target: { closest: () => ({ getAttribute: attr => (attr === "data-workflow-step" ? "5" : null) }) }
-});
+clickSnb("data-snb-workflow", 5);
 assert.equal(app.state.selectedWorkflow, null);
 assert.equal(app.getFilteredEntries().length, 65);
 assert.equal(brief.hidden, true);
 
 app.selectDictionary("test");
-assert.equal(wfPills.hidden, false);
+assert.equal(stagePills.hidden, true);
+assert.equal(wfPills.hidden, true);
 assert.equal(devDomainBar.hidden, true);
 for (const label of ["지킬 기준", "깨질 곳 찾기", "시험 설계", "시험하기", "판정·보고", "고친 뒤 다시 확인"]) {
-  assert.ok(wfPills.innerHTML.includes(label), "test workflow bar missing " + label);
+  assert.ok(snbNav.innerHTML.includes(label), "test SNB missing " + label);
 }
-wfPills.listeners.click({
-  target: { closest: () => ({ getAttribute: attr => (attr === "data-workflow-step" ? "1" : null) }) }
-});
+clickSnb("data-snb-workflow", 1);
 assert.equal(app.state.selectedWorkflow, 1);
 assert.equal(app.getFilteredEntries().length, 2);
 assert.equal(brief.hidden, false);
@@ -1298,15 +1302,24 @@ assert.equal(app.state.selectedWorkflow, null);
 assert.equal(brief.hidden, true);
 
 app.selectDictionary("dev");
-assert.equal(wfPills.hidden, false);
+assert.equal(stagePills.hidden, true);
+assert.equal(wfPills.hidden, true);
 assert.equal(devDomainBar.hidden, false);
-wfPills.listeners.click({
-  target: { closest: () => ({ getAttribute: attr => (attr === "data-workflow-step" ? "1" : null) }) }
-});
+clickSnb("data-snb-workflow", 1);
 assert.equal(app.state.selectedWorkflow, 1);
 assert.equal(app.state.selectedDevWorkflow, 1);
 assert.ok(app.getFilteredEntries().every(entry => entry.chapter === 1 || entry.chapter === 6));
-assert.equal(brief.hidden, true);
+assert.equal(brief.hidden, false);
+assert.ok(brief.innerHTML.includes("01 · 요청·설계"));
+assert.ok(brief.innerHTML.includes("막히는 순간"));
+app.resetFilters();
+
+app.selectDictionary("ux");
+assert.equal(stagePills.hidden, true);
+assert.equal(wfPills.hidden, true);
+clickSnb("data-snb-stage", 1);
+assert.equal(app.state.selectedStage, 1);
+assert.equal(brief.hidden, false);
 app.resetFilters();
 
 app.selectDictionary("dev");

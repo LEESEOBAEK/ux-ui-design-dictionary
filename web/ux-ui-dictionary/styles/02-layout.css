@@ -235,10 +235,97 @@
 }
 
 .snb-nav {
-  padding: var(--space-2);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.snb-group {
+  border: 1px solid var(--border-subtle);
+  border-radius: 11px;
+  padding: 6px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.snb-group.is-active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.snb-group-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--on-surface);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.snb-group-btn:hover {
+  background: var(--surface-hover);
+}
+
+.snb-group-btn.is-selected {
+  color: var(--primary);
+}
+
+.snb-children {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  padding-top: 2px;
+}
+
+.snb-child {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px 6px 20px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--on-surface-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.snb-child:hover {
+  background: var(--surface-hover);
+  color: var(--on-surface);
+}
+
+.snb-child.is-active {
+  background: var(--surface);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.snb-group-btn.is-selected .snb-item-num,
+.snb-child.is-active .snb-item-num {
+  color: var(--primary);
+}
+
+.snb-group-btn.is-selected .snb-item-count,
+.snb-child.is-active .snb-item-count {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
 }
 
 .snb-item {
@@ -1180,8 +1267,8 @@
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    gap: 6px;
-    padding: 6px max(var(--space-3), var(--safe-left));
+    gap: 4px;
+    padding: 6px max(10px, var(--safe-left));
   }
 
   .dictionary-tabs::-webkit-scrollbar {
@@ -1191,7 +1278,8 @@
   .dictionary-tabs button {
     flex: 0 0 auto;
     white-space: nowrap;
-    padding: 4px 12px;
+    padding: 4px 10px;
+    font-size: 13px;
   }
 }
 
