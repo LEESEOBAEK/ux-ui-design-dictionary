@@ -306,7 +306,10 @@
       "id": "ch08-01-micro-interaction",
       "status": "Verified",
       "sources": [
-        "https://www.nngroup.com/articles/microinteractions/"
+        "https://www.nngroup.com/articles/microinteractions/",
+        "https://www.nngroup.com/articles/response-times-3-important-limits/",
+        "https://developer.apple.com/design/human-interface-guidelines/motion",
+        "https://developer.apple.com/design/human-interface-guidelines/feedback"
       ],
       "notes": "작은 사용자 트리거에 즉각 반응하는 단일 과업 중심 피드백 정의가 NN/g Microinteractions 가이드와 일치한다."
     },
@@ -315,7 +318,9 @@
       "status": "Verified",
       "sources": [
         "https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function",
-        "https://m3.material.io/styles/motion/easing-and-duration/tokens-specs"
+        "https://m3.material.io/styles/motion/easing-and-duration/tokens-specs",
+        "https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md",
+        "https://web.dev/articles/choosing-the-right-easing"
       ],
       "notes": "등장 감속(ease-out), 퇴장 가속(ease-in), 화면 내 이동(ease-in-out)의 가속·감속 곡선 용도가 MDN <easing-function> 및 Material Design 3 이징 가이드와 일치한다."
     },
@@ -324,7 +329,10 @@
       "status": "Verified",
       "sources": [
         "https://m3.material.io/styles/motion/overview",
-        "https://developer.apple.com/design/human-interface-guidelines/motion"
+        "https://developer.apple.com/design/human-interface-guidelines/motion",
+        "https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md",
+        "https://developer.android.com/develop/ui/views/animations/spring-animation",
+        "https://developer.apple.com/documentation/swiftui/animation/spring%28duration:bounce:blendduration:%29"
       ],
       "notes": "고정 시간 대신 탄성(stiffness)과 감쇠(damping) 기반 물리 모델로 자연스럽고 인터럽트 가능한 모션을 구현하는 정의가 Material Design 3 모션 물리 및 Apple HIG 스프링 가이드와 일치한다."
     },
@@ -332,7 +340,12 @@
       "id": "ch08-04-choreography-stagger",
       "status": "Verified",
       "sources": [
-        "https://m3.material.io/styles/motion/transitions/transition-patterns"
+        "https://m3.material.io/styles/motion/transitions/transition-patterns",
+        "https://www.nngroup.com/articles/animation-purpose-ux/",
+        "https://www.nngroup.com/articles/animation-duration/",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/sibling-index",
+        "https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md",
+        "https://developer.apple.com/design/human-interface-guidelines/motion"
       ],
       "notes": "다수 요소 전환 시 시차(Stagger)를 두어 시선과 리듬을 조율하는 연출 개념이 Material Design 3 모션 안무(Choreography) 가이드와 일치한다."
     },
@@ -357,7 +370,9 @@
       "id": "ch08-07-haptic-feedback",
       "status": "Verified",
       "sources": [
-        "https://developer.apple.com/design/human-interface-guidelines/playing-haptics"
+        "https://developer.apple.com/design/human-interface-guidelines/playing-haptics",
+        "https://developer.android.com/develop/ui/views/haptics/haptics-principles",
+        "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate"
       ],
       "notes": "터치·성공·오류 등 상호작용 결과에 기기 진동으로 촉각 피드백을 제공하는 정의가 Apple HIG Playing Haptics 가이드와 일치한다."
     },
