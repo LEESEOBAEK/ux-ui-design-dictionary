@@ -1523,6 +1523,20 @@ const uxLayoutCases = [
     query: "같은 카드 컴포넌트가 본문과 사이드바에서 다르게 보여야 해",
     symptom: "사이드바 안에서만 카드가 좁아져서 글자가 넘쳐",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries",
+    host: "developer.mozilla.org", diagram: true },
+  { term: "Fluid Size (유동 크기)", after: "Responsive vs Adaptive Design", from: "dev",
+    query: "제목 크기를 화면에 따라 부드럽게 바꾸고 싶어",
+    href: "https://developer.mozilla.org/en-US/docs/Web/CSS/clamp",
+    host: "developer.mozilla.org", diagram: true },
+  { term: "Viewport Units (뷰포트 단위)", after: "Safe Area (안전 영역)", from: "research",
+    query: "꽉 찬 화면 높이를 vh, svh, dvh 중 뭘로 잡을지 모르겠어",
+    symptom: "모바일 주소창 때문에 아래 버튼이 가려져",
+    href: "https://web.dev/blog/viewport-units",
+    host: "web.dev", diagram: true },
+  { term: "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)", after: "Sticky / Fixed Positioning", from: "test",
+    query: "모달 안 목록만 스크롤되게 하고 싶어",
+    symptom: "휴대폰에서 가로 스크롤바가 생겨",
+    href: "https://developer.mozilla.org/en-US/docs/Web/CSS/overflow",
     host: "developer.mozilla.org", diagram: true }
 ];
 const ux = app.getDictionary("ux");
@@ -1550,6 +1564,15 @@ for (const { term, after, from, query, symptom, href, host, diagram } of uxLayou
     const cardMarkup = node("term-list").innerHTML.split('data-term-id="' + escapeAmpersand(card.id) + '"')[1];
     assert.ok(cardMarkup && cardMarkup.includes(svg), term + " card list does not render its diagram");
   }
+}
+// Developer layout bugs lead to the chapter-6 concept that explains them.
+for (const [devTerm, uxTerm] of [
+  ["레이아웃 깨짐 (Layout Breakage)", "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)"],
+  ["반응형 깨짐 (Responsive Breakage)", "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)"],
+  ["반응형 깨짐 (Responsive Breakage)", "Viewport Units (뷰포트 단위)"]
+]) {
+  app.openCard(findCard("dev", devTerm));
+  followLinkedCard(findCard("ux", uxTerm));
 }
 app.openCard(research.entries.find(entry => entry.term === "식 ([sic])"));
 assert.match(node("inspector-body").innerHTML, /href="https:\/\/m\.blog\.naver\.com\/zaza_u\/222760685585"/);

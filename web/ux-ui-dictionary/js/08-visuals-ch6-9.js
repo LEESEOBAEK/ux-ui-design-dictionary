@@ -24,7 +24,7 @@
   }
 
   /* ========================================================================
-     CHAPTER 6: Layout, Grid & Responsive (15 bespoke SVG diagrams)
+     CHAPTER 6: Layout, Grid & Responsive (18 bespoke SVG diagrams)
      ======================================================================== */
 
   /* 6.1 12-Column Grid (Columns / Gutters / Margins) */
@@ -323,6 +323,64 @@
         '<text x="86" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">본문 컨테이너</text>' +
         '<text x="192" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">사이드바</text>' +
         '<text x="120" y="109" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">@container · 부모 너비 기준</text>'
+    );
+  });
+
+  /* 6.16 Fluid Size — clamp(): flat at the minimum, rising with the viewport, flat at the maximum */
+  V.registerCardVisual("ch06-16-fluid-size", function () {
+    return svgWrap(
+      "Fluid Size: clamp()로 글자 크기가 최소값과 최대값 사이에서 화면 폭에 따라 연속으로 커짐",
+      '<path d="M30 14v66h190" fill="none" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<path d="M30 66H76L170 26H220" fill="none" stroke="var(--cat-accent)" stroke-width="2.5" stroke-linejoin="round"/>' +
+        '<path d="M30 66h46M170 26h50" stroke="var(--cat-accent)" stroke-width="5" opacity="0.25" stroke-linecap="round"/>' +
+        '<text x="34" y="60" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--cat-accent)">최소 1.5rem</text>' +
+        '<text x="216" y="20" text-anchor="end" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--cat-accent)">최대 3rem</text>' +
+        '<text x="128" y="56" font-family="var(--font-mono)" font-size="8" fill="var(--on-surface-muted)">선호값 1rem + 2.5vw</text>' +
+        '<text x="24" y="48" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--on-surface-muted)" transform="rotate(-90 24 48)">글자 크기</text>' +
+        '<text x="216" y="90" text-anchor="end" font-family="var(--font-mono)" font-size="8" fill="var(--on-surface-muted)">화면 폭 →</text>' +
+        '<text x="120" y="106" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">clamp(최소, 선호, 최대)</text>'
+    );
+  });
+
+  /* 6.17 Viewport Units — 100vh overflows under an expanded address bar, 100svh fits */
+  V.registerCardVisual("ch06-17-viewport-units", function () {
+    function phone(x, label, sectionHeight, fits) {
+      return (
+        '<rect x="' + x + '" y="8" width="64" height="84" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<rect x="' + (x + 4) + '" y="12" width="56" height="12" rx="3" fill="var(--on-surface-muted)" opacity="0.3"/>' +
+        '<text x="' + (x + 32) + '" y="21" text-anchor="middle" font-family="var(--font-mono)" font-size="7.5" fill="var(--on-surface-muted)">주소창</text>' +
+        '<rect x="' + (x + 4) + '" y="26" width="56" height="' + sectionHeight + '" rx="3" fill="var(--cat-accent)" opacity="0.18" stroke="var(--cat-accent)" stroke-width="1" stroke-dasharray="3 2"/>' +
+        '<rect x="' + (x + 12) + '" y="' + (26 + sectionHeight - 14) + '" width="40" height="10" rx="5" fill="var(--cat-accent)" opacity="' + (fits ? "0.85" : "0.35") + '"/>' +
+        '<text x="' + (x + 32) + '" y="' + (fits ? 104 : 108) + '" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">' + label + "</text>"
+      );
+    }
+    return svgWrap(
+      "Viewport Units: 주소창이 펼쳐지면 100vh 첫 화면의 아래 버튼이 화면 밖으로 밀리고 100svh는 화면 안에 맞음",
+      phone(36, "100vh", 78, false) +
+        '<path d="M36 92h64" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<text x="104" y="100" font-family="var(--font-mono)" font-size="8" fill="var(--on-surface-muted)">잘림</text>' +
+        phone(140, "100svh", 62, true)
+    );
+  });
+
+  /* 6.18 Overflow / Scroll Container — a wide child spills out of the page vs scrolls inside its own box */
+  V.registerCardVisual("ch06-18-overflow-scroll-container", function () {
+    return svgWrap(
+      "Overflow / Scroll Container: 넓은 표가 화면 밖으로 넘쳐 가로 스크롤이 생기는 경우와 표를 감싼 상자 안에서만 스크롤되는 경우",
+      '<rect x="14" y="10" width="72" height="80" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<rect x="20" y="22" width="60" height="6" rx="3" fill="var(--on-surface-muted)" opacity="0.4"/>' +
+        '<rect x="20" y="36" width="96" height="30" rx="3" fill="var(--cat-accent)" opacity="0.3" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<path d="M86 36v30" stroke="var(--cat-accent)" stroke-width="1" stroke-dasharray="2 2"/>' +
+        '<rect x="20" y="74" width="48" height="6" rx="3" fill="var(--on-surface-muted)" opacity="0.4"/>' +
+        '<text x="50" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface-muted)">visible · 화면 밖</text>' +
+        '<rect x="144" y="10" width="72" height="80" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<rect x="150" y="22" width="60" height="6" rx="3" fill="var(--on-surface-muted)" opacity="0.4"/>' +
+        '<rect x="150" y="34" width="60" height="36" rx="3" fill="none" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<rect x="153" y="37" width="54" height="24" rx="2" fill="var(--cat-accent)" opacity="0.3"/>' +
+        '<rect x="153" y="64" width="54" height="3" rx="1.5" fill="var(--border)"/>' +
+        '<rect x="153" y="64" width="22" height="3" rx="1.5" fill="var(--cat-accent)"/>' +
+        '<rect x="150" y="76" width="48" height="6" rx="3" fill="var(--on-surface-muted)" opacity="0.4"/>' +
+        '<text x="180" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">overflow-x: auto</text>'
     );
   });
 

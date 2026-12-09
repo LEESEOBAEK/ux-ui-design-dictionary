@@ -132,6 +132,35 @@
       "notes": "컨테이너의 속성에 따라 스타일을 적용하는 미디어 쿼리의 대안이라는 정의, container-type(size·inline-size), 컨테이너 단위와 컨테이너가 없을 때 sv* 단위로 계산된다는 설명이 MDN 컨테이너 쿼리 문서와 일치하고, 뷰포트와 무관하게 가장 가까운 컨테이너 크기에 맞춘다는 설명이 web.dev Learn CSS와 일치한다."
     },
     {
+      "id": "ch06-16-fluid-size",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/clamp",
+        "https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html",
+        "https://web.dev/learn/design/typography"
+      ],
+      "notes": "최소·선호·최대 세 값과 max(MIN, min(VAL, MAX)) 계산, 글자 크기에 쓸 때 최대값을 최소값의 두 배 이상인 상대 단위로 두어 200% 확대를 보장하라는 접근성 기준이 MDN clamp() 문서와, 200% 글자 확대 기준과 뷰포트 단위 오용 실패 사례(F94) 언급이 WCAG 2.2 이해 문서 1.4.4와, vw만 쓰지 말고 rem을 섞으며 최소값을 1rem으로 두라는 설명이 web.dev Learn Design 타이포그래피와 일치한다."
+    },
+    {
+      "id": "ch06-17-viewport-units",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/length",
+        "https://web.dev/blog/viewport-units"
+      ],
+      "notes": "1vh가 뷰포트 높이의 1%라는 정의, 작은·큰·동적 뷰포트의 의미와 동적 단위가 스크롤 중 크기를 바꿔 성능 부담을 줄 수 있다는 주의, vh가 lvh와 같다는 설명이 MDN <length> 문서와, 100vh가 툴바가 펼쳐진 상태에서 넘친다는 사례, 동적 값의 갱신 제한, 스크롤바·화면 키보드 미반영, 지원 판본(Chrome·Edge 108, Firefox 101, Safari 15.4)이 web.dev 뷰포트 단위 글과 일치한다."
+    },
+    {
+      "id": "ch06-18-overflow-scroll-container",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/overflow",
+        "https://developer.mozilla.org/en-US/docs/Glossary/Scroll_container",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/position"
+      ],
+      "notes": "visible·clip은 스크롤 컨테이너가 아니고 hidden·scroll·auto는 스크롤 컨테이너라는 값 정의, clip의 코드 스크롤 불가, 한 축만 visible이면 auto처럼 동작한다는 규칙이 MDN overflow 문서와, 스크롤 컨테이너가 sticky 자손의 기준 상자라는 설명이 MDN 스크롤 컨테이너 용어 설명과, sticky가 스크롤 장치가 있는 가장 가까운 조상에 붙고 inset이 auto면 relative처럼 동작한다는 설명이 MDN position 문서와 일치한다."
+    },
+    {
       "id": "ch07-01-visual-hierarchy",
       "status": "Verified",
       "sources": [
