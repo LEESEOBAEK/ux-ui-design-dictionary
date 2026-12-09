@@ -1232,6 +1232,44 @@ node("inspector-root").listeners.click({
   preventDefault() {}
 });
 assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "test", activeTermId: expectedResult.id });
+const testLog = testing.entries.find(entry => entry.term === "실행 기록 (Test Log)");
+assert.ok(testLog, "Missing test log card");
+assert.equal(testLog.chapter, 4);
+app.selectDictionary("ux");
+searchInput.value = "테스트 환경에서 연결을 끊었다가 다시 붙였어. 무엇을 기록해야 다른 사람도 확인하지?";
+searchInput.listeners.input();
+pendingSearch();
+assert.ok(!results.hidden && results.innerHTML.includes('data-situation-card="' + escapeAmpersand(testLog.id) + '"'), "Missing test log situation result");
+results.listeners.click({
+  target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: testLog.id } } : null }
+});
+assert.equal(app.state.dictionaryId, "test");
+assert.equal(app.state.activeTermId, testLog.id);
+assert.ok(node("inspector-header").innerHTML.includes("실행 기록 (Test Log)"));
+const testLogLinks = testLog.fields["함께 살필 상황"];
+assert.ok(testLogLinks.length >= 3 && testLogLinks.length <= 5);
+for (const { targetId } of testLogLinks) {
+  assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
+  assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(targetId)));
+}
+for (const term of ["재현 절차 (Steps to Reproduce)", "검증 내역 (Validation) / 테스트 방법"]) {
+  const target = app.getDictionary("dev").entries.find(entry => entry.term === term);
+  assert.ok(testLogLinks.some(link => link.targetId === target.id), "Test log card does not link " + term);
+  app.openCard(testLog);
+  node("inspector-root").listeners.click({
+    target: { closest: selector => selector === "[data-linked-card]" ? { dataset: { linkedCard: target.id } } : null },
+    preventDefault() {}
+  });
+  assert.equal(app.state.dictionaryId, "dev");
+  assert.equal(app.state.activeTermId, target.id);
+  assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "dev", activeTermId: target.id });
+  assert.ok(node("inspector-header").innerHTML.includes(escapeAmpersand(term)));
+}
+for (const part of ["계획한 조건", "실제 환경", "수행한 조작", "관찰 결과", "재현하지 못", "확인하지 못"]) {
+  assert.ok(testLog.fields["실무 기준"].includes(part), "Test log card is missing " + part);
+}
+app.selectDictionary("test");
+assert.ok(app.getFilteredEntries("playwright.dev").some(entry => entry.id === testLog.id));
 app.openCard(research.entries.find(entry => entry.term === "식 ([sic])"));
 assert.match(node("inspector-body").innerHTML, /href="https:\/\/m\.blog\.naver\.com\/zaza_u\/222760685585"/);
 """, str(REPO_ROOT / OUTPUT_HTML_REL)],
