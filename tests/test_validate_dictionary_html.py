@@ -886,6 +886,21 @@ class TestCardSourceChecks(unittest.TestCase):
         self.assertIn("Term 8A (용어 8A)", res.stderr)
         self.assertIn("Term 9A (용어 9A)", res.stderr)
 
+    def test_same_source_link_needs_the_same_date_on_every_card(self) -> None:
+        url = "https://example.org/guide"
+
+        def practice(date: str) -> list[str]:
+            return ["#### 실무 기준", f"예시 [Guide]({url})({date} 갱신)는 짧게 하라고 한다.", ""]
+
+        res = self._build_with({"Term 3A (용어 3A)": practice("2025년 1월 7일"), "Term 4A (용어 4A)": practice("2025년 1월 7일")})
+        self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+
+        res = self._build_with({"Term 3A (용어 3A)": practice("2025년 1월 7일"), "Term 4A (용어 4A)": practice("2023년 1월 23일")})
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn(url, res.stderr)
+        self.assertIn("Term 3A (용어 3A)", res.stderr)
+        self.assertIn("Term 4A (용어 4A)", res.stderr)
+
     def test_empty_definition_fails_build_and_names_card(self) -> None:
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

@@ -355,6 +355,7 @@ def build_payload(repo_root: Path) -> tuple[dict[str, Any], list[str]]:
     }
     resolve_confusables(payload["dictionaries"])
     resolve_related(payload["dictionaries"])
+    check_source_dates(payload["dictionaries"])
     return payload, parsed.warnings
 
 
@@ -449,6 +450,29 @@ def resolve_related(dictionaries: list[dict[str, Any]]) -> None:
                 errors.append(f"'{entry['term']}' 카드의 '{RELATED}'에 유효하지 않은 대상이 있습니다: {destination}")
             else:
                 item["targetId"] = target_id
+    if errors:
+        raise CardSourceError(errors)
+
+
+CITED_LINK_RE = re.compile(r"\]\((https?://[^)\s]+)\)\(([^)]*)\)")
+KOREAN_DATE_RE = re.compile(r"\d{4}년 \d{1,2}월(?: \d{1,2}일)?")
+
+
+def check_source_dates(dictionaries: list[dict[str, Any]]) -> None:
+    """A source cited as `[글](url)(… 날짜 …)` carries one date across every card, so readers see one edition."""
+    dates: dict[str, dict[str, list[str]]] = {}
+    for dictionary in dictionaries:
+        for entry in dictionary["entries"]:
+            for url, note in CITED_LINK_RE.findall(entry["fields"].get(PRACTICE_RULE, "") or ""):
+                date = KOREAN_DATE_RE.search(note)
+                if date:
+                    dates.setdefault(url, {}).setdefault(date.group(0), []).append(entry["term"])
+    errors = [
+        f"출처 {url}의 날짜가 카드마다 다릅니다: "
+        + "; ".join(f"{date} ({', '.join(dict.fromkeys(terms))})" for date, terms in by_date.items())
+        for url, by_date in dates.items()
+        if len(by_date) > 1
+    ]
     if errors:
         raise CardSourceError(errors)
 

@@ -4,25 +4,7 @@
 
   var V = window.UXDictVisuals;
   if (!V) return;
-
-  function wrapSvg(label, body) {
-    return (
-      '<svg viewBox="0 0 240 112" width="240" height="112" role="img" aria-label="' +
-      label +
-      '" xmlns="http://www.w3.org/2000/svg">' +
-      body +
-      "</svg>"
-    );
-  }
-
-  function caption(text) {
-    return (
-      '<text x="120" y="103" text-anchor="middle" font-family="var(--font-mono)" ' +
-      'font-size="9" font-weight="600" fill="var(--on-surface-muted)">' +
-      text +
-      "</text>"
-    );
-  }
+  var kit = V.diagramKit;
 
   /* ========================================================================
      CHAPTER 10: Accessibility (A11y) & Internationalization (i18n)
@@ -30,7 +12,7 @@
 
   /* ch10-02: WCAG A / AA / AAA */
   V.registerCardVisual("ch10-02-wcag-a-aa-aaa", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "WCAG A / AA / AAA 3단 계단형 준수 등급 도식",
       '<rect x="28" y="54" width="52" height="34" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
         '<text x="54" y="75" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="800" fill="var(--on-surface-muted)">A</text>' +
@@ -38,13 +20,13 @@
         '<text x="120" y="67" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="800" fill="var(--cat-on-accent)">AA</text>' +
         '<rect x="160" y="24" width="52" height="64" rx="6" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5" stroke-dasharray="4 2"/>' +
         '<text x="186" y="60" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="800" fill="var(--cat-accent)">AAA</text>' +
-        caption("WCAG 2.2 · A / AA / AAA")
+        kit.uxCaption("WCAG 2.2 · A / AA / AAA")
     );
   });
 
   /* ch10-03: Contrast Ratio (4.5:1 vs 3:1) */
   V.registerCardVisual("ch10-03-contrast-ratio", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "명도 대비 4.5:1 일반 텍스트와 3:1 대형 텍스트 비교",
       '<rect x="24" y="16" width="90" height="68" rx="8" fill="var(--cat-accent)"/>' +
         '<text x="69" y="48" text-anchor="middle" font-family="var(--font-sans)" font-size="22" font-weight="800" fill="var(--cat-on-accent)">Aa</text>' +
@@ -54,13 +36,13 @@
         '<text x="171" y="46" text-anchor="middle" font-family="var(--font-sans)" font-size="19" font-weight="800" fill="var(--cat-accent)">UI</text>' +
         '<rect x="142" y="58" width="58" height="16" rx="8" fill="var(--cat-accent-soft)" stroke="var(--cat-accent-border)"/>' +
         '<text x="171" y="69" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--cat-accent)">3.0:1+ UI</text>' +
-        caption("NORMAL 4.5:1 · LARGE/UI 3:1")
+        kit.uxCaption("NORMAL 4.5:1 · LARGE/UI 3:1")
     );
   });
 
   /* ch10-04: Semantic HTML */
   V.registerCardVisual("ch10-04-semantic-html", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "시맨틱 HTML 랜드마크 구조",
       '<rect x="34" y="12" width="172" height="76" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
         '<rect x="42" y="18" width="156" height="14" rx="4" fill="var(--cat-accent)" />' +
@@ -71,13 +53,13 @@
         '<text x="146" y="55" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">&lt;main&gt; &lt;article&gt;</text>' +
         '<rect x="42" y="72" width="156" height="11" rx="3" fill="var(--surface-hover)" stroke="var(--border-subtle)"/>' +
         '<text x="120" y="80" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">&lt;footer&gt;</text>' +
-        caption("LANDMARK SEMANTIC DOM")
+        kit.uxCaption("LANDMARK SEMANTIC DOM")
     );
   });
 
   /* ch10-05: ARIA */
   V.registerCardVisual("ch10-05-aria-aria-label-role-aria-live", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "ARIA 속성 역할과 보조 기술 전달",
       '<rect x="26" y="22" width="76" height="54" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
         '<rect x="36" y="34" width="56" height="16" rx="4" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)"/>' +
@@ -88,13 +70,13 @@
         '<rect x="136" y="22" width="78" height="54" rx="7" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
         '<path d="M156 49c0-6 4-10 9-10M165 56c4-3 4-11 0-14M173 60c7-5 7-17 0-22" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round"/>' +
         '<text x="192" y="53" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-accent)">AT</text>' +
-        caption("WAI-ARIA · SCREEN READER")
+        kit.uxCaption("WAI-ARIA · SCREEN READER")
     );
   });
 
   /* ch10-06: Focus Ring & :focus-visible */
   V.registerCardVisual("ch10-06-focus-ring-focus-visible", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "키보드 포커스 링 :focus-visible 표시",
       '<rect x="28" y="34" width="44" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
         '<text x="50" y="49" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--on-surface)">Tab</text>' +
@@ -103,13 +85,13 @@
         '<rect x="108" y="24" width="102" height="44" rx="11" fill="none" stroke="var(--cat-accent)" stroke-width="2.2" stroke-dasharray="6 3"/>' +
         '<rect x="115" y="31" width="88" height="30" rx="7" fill="var(--cat-accent)"/>' +
         '<text x="159" y="50" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--cat-on-accent)">Submit</text>' +
-        caption(":focus-visible · 2px OUTLINE")
+        kit.uxCaption(":focus-visible · 2px OUTLINE")
     );
   });
 
   /* ch10-07: Focus Trap */
   V.registerCardVisual("ch10-07-focus-trap", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "모달 내부 포커스 트랩 순환 경로",
       '<rect x="26" y="14" width="188" height="72" rx="8" fill="var(--surface-container)" stroke="var(--border-subtle)" stroke-width="1.5"/>' +
         '<rect x="58" y="20" width="124" height="60" rx="8" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
@@ -120,13 +102,13 @@
         '<rect x="101" y="56" width="38" height="16" rx="4" fill="var(--cat-accent)"/>' +
         '<text x="120" y="67" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-on-accent)">3.Close</text>' +
         '<path d="M111 38h18M151 48v16h-9M99 64h-10V48" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-        caption("MODAL FOCUS LOOP · ESC EXIT")
+        kit.uxCaption("MODAL FOCUS LOOP · ESC EXIT")
     );
   });
 
   /* ch10-08: Skip Link */
   V.registerCardVisual("ch10-08-skip-link", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "스킵 링크로 네비게이션을 건너뛰어 본문 이동",
       '<rect x="26" y="16" width="188" height="70" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
         '<rect x="34" y="23" width="84" height="16" rx="4" fill="var(--cat-accent)"/>' +
@@ -137,13 +119,13 @@
         '<text x="120" y="74" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">#main-content</text>' +
         '<path d="M122 31 C166 31, 184 44, 184 61" fill="none" stroke="var(--cat-accent)" stroke-width="2.2" stroke-linecap="round"/>' +
         '<path d="M179 56l5 6 5-6" fill="none" stroke="var(--cat-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-        caption("SKIP NAVIGATION -> #MAIN")
+        kit.uxCaption("SKIP NAVIGATION -> #MAIN")
     );
   });
 
   /* ch10-09: Touch Target Size (24px vs 44px) */
   V.registerCardVisual("ch10-09-touch-target-size", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "터치 타겟 크기 24px(✕) vs 44px(✓) 히트박스 비교",
       '<circle cx="64" cy="52" r="22" fill="none" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.65"/>' +
         '<rect x="52" y="40" width="24" height="24" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.5"/>' +
@@ -152,13 +134,13 @@
         '<rect x="138" y="30" width="44" height="44" rx="8" fill="var(--cat-accent)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
         '<path d="M153 52l5 5 10-10" fill="none" stroke="var(--cat-on-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
         '<text x="160" y="88" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="800" fill="var(--cat-accent)">44px ✓</text>' +
-        caption("MIN HITBOX ≥ 44×44px")
+        kit.uxCaption("MIN HITBOX ≥ 44×44px")
     );
   });
 
   /* ch10-11: RTL (Right-to-Left) mirrored layout */
   V.registerCardVisual("ch10-11-rtl-right-to-left", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "LTR과 RTL 좌우 반전 레이아웃 비교",
       '<rect x="20" y="18" width="84" height="66" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
         '<text x="62" y="31" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface-muted)">LTR →</text>' +
@@ -171,13 +153,13 @@
         '<rect x="194" y="38" width="18" height="38" rx="3" fill="var(--cat-accent)"/>' +
         '<rect x="144" y="38" width="44" height="10" rx="3" fill="var(--cat-accent)" opacity="0.55"/>' +
         '<rect x="156" y="53" width="32" height="8" rx="3" fill="var(--cat-accent)" opacity="0.35"/>' +
-        caption("dir=\"rtl\" · MIRRORED FLOW")
+        kit.uxCaption("dir=\"rtl\" · MIRRORED FLOW")
     );
   });
 
   /* ch10-12: Text Expansion (short label expanding 200%) */
   V.registerCardVisual("ch10-12-text-expansion", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "다국어 번역 시 텍스트 200% 팽창 대응 도식",
       '<rect x="26" y="18" width="76" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
         '<text x="64" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--on-surface)">EN: Save</text>' +
@@ -186,7 +168,7 @@
         '<text x="102" y="70" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--cat-accent)">DE: Änderungen speichern</text>' +
         '<rect x="184" y="55" width="34" height="22" rx="11" fill="var(--cat-accent)"/>' +
         '<text x="201" y="69" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-on-accent)">200%</text>' +
-        caption("FLEXIBLE WIDTH · +30~200%")
+        kit.uxCaption("FLEXIBLE WIDTH · +30~200%")
     );
   });
 
@@ -196,7 +178,7 @@
 
   /* ch11-01: Fitts's Law (large/near vs small/far) */
   V.registerCardVisual("ch11-01-fitts-s-law", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "피츠의 법칙: 가까운 큰 타겟과 먼 작은 타겟 비교",
       '<circle cx="42" cy="68" r="7" fill="var(--on-surface)"/>' +
         '<path d="M49 65 L86 52" stroke="var(--cat-accent)" stroke-width="2.2" stroke-linecap="round"/>' +
@@ -206,13 +188,13 @@
         '<rect x="194" y="18" width="20" height="20" rx="4" fill="var(--surface)" stroke="var(--danger)" stroke-width="1.5"/>' +
         '<text x="204" y="31" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--danger)">S</text>' +
         '<text x="184" y="50" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--on-surface-muted)">Far · Small</text>' +
-        caption("MT = a + b · log2(2D / W)")
+        kit.uxCaption("MT = a + b · log2(2D / W)")
     );
   });
 
   /* ch11-02: Thumb Zone (phone heat zones: easy/stretch/hard) */
   V.registerCardVisual("ch11-02-thumb-zone", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "모바일 한 손 엄지 영역 히트맵",
       '<defs><clipPath id="ch11-thumb-clip"><rect x="86" y="14" width="68" height="76" rx="10"/></clipPath></defs>' +
         '<rect x="82" y="10" width="76" height="84" rx="13" fill="var(--surface)" stroke="var(--on-surface-muted)" stroke-width="1.5"/>' +
@@ -225,13 +207,13 @@
         '<rect x="108" y="16" width="24" height="3" rx="1.5" fill="var(--on-surface-muted)" opacity="0.7"/>' +
         '<text x="106" y="33" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--danger)">Hard</text>' +
         '<text x="128" y="80" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--success)">Easy</text>' +
-        caption("EASY · STRETCH · HARD")
+        kit.uxCaption("EASY · STRETCH · HARD")
     );
   });
 
   /* ch11-03: Hick's Law (log curve) */
   V.registerCardVisual("ch11-03-hick-s-law", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "힉의 법칙: 선택지 수에 따른 의사결정 시간 로그 곡선",
       '<rect x="30" y="14" width="180" height="72" rx="8" fill="var(--surface)" stroke="var(--border-subtle)" stroke-width="1.5"/>' +
         '<line x1="48" y1="74" x2="196" y2="74" stroke="var(--border)" stroke-width="1.5"/>' +
@@ -241,13 +223,13 @@
         '<circle cx="144" cy="28" r="3.5" fill="var(--cat-accent)"/>' +
         '<text x="54" y="31" font-family="var(--font-mono)" font-size="9" fill="var(--on-surface-muted)">RT</text>' +
         '<text x="182" y="70" font-family="var(--font-mono)" font-size="9" fill="var(--on-surface-muted)">n</text>' +
-        caption("RT = a + b · log2(n + 1)")
+        kit.uxCaption("RT = a + b · log2(n + 1)")
     );
   });
 
   /* ch11-04: Miller's Law & Chunking (4-4-4-4) */
   V.registerCardVisual("ch11-04-miller-s-law-chunking", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "밀러의 법칙과 청킹 4-4-4-4 분할",
       '<rect x="26" y="18" width="188" height="22" rx="5" fill="var(--surface)" stroke="var(--border-subtle)"/>' +
         '<text x="120" y="32" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--on-surface-muted)">4829103847561920</text>' +
@@ -260,13 +242,13 @@
         '<text x="144" y="72" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--cat-accent)">4756</text>' +
         '<rect x="172" y="56" width="44" height="26" rx="5" fill="var(--cat-accent)"/>' +
         '<text x="194" y="72" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--cat-on-accent)">1920</text>' +
-        caption("CHUNKING · 4-4-4-4")
+        kit.uxCaption("CHUNKING · 4-4-4-4")
     );
   });
 
   /* ch11-06: Doherty Threshold (400ms threshold + flow/drop zones) */
   V.registerCardVisual("ch11-06-doherty-threshold", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "도허티 임계값 400ms 몰입 구간과 이탈 구간 도식",
       '<rect x="24" y="22" width="106" height="58" rx="4" fill="var(--cat-accent-soft)"/>' +
         '<rect x="130" y="22" width="86" height="58" rx="4" fill="var(--danger-soft)"/>' +
@@ -276,13 +258,13 @@
         '<text x="76" y="66" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="800" fill="var(--cat-accent)">FLOW</text>' +
         '<text x="174" y="42" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--danger)">DROP</text>' +
         '<text x="130" y="92" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--warning)">400ms</text>' +
-        caption("DOHERTY THRESHOLD ≤ 400ms")
+        kit.uxCaption("DOHERTY THRESHOLD ≤ 400ms")
     );
   });
 
   /* ch11-07: Progressive Disclosure */
   V.registerCardVisual("ch11-07-progressive-disclosure", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "점진적 공개 단계별 정보 확장",
       '<rect x="24" y="16" width="192" height="22" rx="6" fill="var(--cat-accent)"/>' +
         '<text x="36" y="30" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-on-accent)">1. 핵심 옵션</text>' +
@@ -291,13 +273,13 @@
         '<text x="46" y="56" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">2. 고급 설정 펼치기</text>' +
         '<rect x="44" y="68" width="172" height="18" rx="5" fill="var(--surface)" stroke="var(--border-subtle)" stroke-dasharray="3 2"/>' +
         '<text x="56" y="80" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">3. 전문가 세부 옵션</text>' +
-        caption("CORE FIRST · EXPAND ON DEMAND")
+        kit.uxCaption("CORE FIRST · EXPAND ON DEMAND")
     );
   });
 
   /* ch11-11: Zeigarnik Effect (70% progress bar) */
   V.registerCardVisual("ch11-11-zeigarnik-effect", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "자이가르닉 효과: 70% 미완료 진행률 표시줄",
       '<rect x="26" y="20" width="188" height="62" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
         '<text x="38" y="38" font-family="var(--font-sans)" font-size="10" font-weight="700" fill="var(--on-surface)">프로필 완성도</text>' +
@@ -305,13 +287,13 @@
         '<rect x="38" y="48" width="164" height="12" rx="6" fill="var(--surface-hover)" stroke="var(--border-subtle)"/>' +
         '<rect x="38" y="48" width="115" height="12" rx="6" fill="var(--cat-accent)"/>' +
         '<text x="38" y="73" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">1단계만 남음 · 미완료 기억 효과</text>' +
-        caption("ZEIGARNIK · 70% COMPLETE")
+        kit.uxCaption("ZEIGARNIK · 70% COMPLETE")
     );
   });
 
   /* ch11-12: Peak-End Rule curve */
   V.registerCardVisual("ch11-12-peak-end-rule", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "절정-종결 법칙 감정 곡선",
       '<rect x="24" y="14" width="192" height="72" rx="8" fill="var(--surface)" stroke="var(--border-subtle)" stroke-width="1.5"/>' +
         '<line x1="36" y1="68" x2="204" y2="68" stroke="var(--border-subtle)" stroke-width="1"/>' +
@@ -320,13 +302,13 @@
         '<text x="108" y="44" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="800" fill="var(--cat-accent)">PEAK</text>' +
         '<circle cx="200" cy="32" r="5" fill="var(--success)"/>' +
         '<text x="192" y="25" text-anchor="end" font-family="var(--font-mono)" font-size="8.5" font-weight="800" fill="var(--success)">END</text>' +
-        caption("PEAK MOMENT + FINAL IMPRESSION")
+        kit.uxCaption("PEAK MOMENT + FINAL IMPRESSION")
     );
   });
 
   /* ch11-13: Von Restorff Effect (1 highlighted card among muted cards) */
   V.registerCardVisual("ch11-13-von-restorff-effect", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "폰 레스토프 고립 효과: 강조된 추천 카드",
       '<rect x="22" y="26" width="56" height="58" rx="7" fill="var(--surface)" stroke="var(--border-subtle)" stroke-width="1.5"/>' +
         '<rect x="32" y="38" width="36" height="6" rx="3" fill="var(--border-subtle)"/>' +
@@ -339,13 +321,13 @@
         '<rect x="162" y="26" width="56" height="58" rx="7" fill="var(--surface)" stroke="var(--border-subtle)" stroke-width="1.5"/>' +
         '<rect x="172" y="38" width="36" height="6" rx="3" fill="var(--border-subtle)"/>' +
         '<rect x="172" y="50" width="26" height="6" rx="3" fill="var(--border-subtle)"/>' +
-        caption("VON RESTORFF · ISOLATION")
+        kit.uxCaption("VON RESTORFF · ISOLATION")
     );
   });
 
   /* ch11-15: Dark Pattern (Don't asymmetric vs Do symmetric) */
   V.registerCardVisual("ch11-15-dark-pattern", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "다크 패턴 비대칭 유도(Don't)와 공정한 대칭 선택(Do) 2단 비교",
       '<rect x="20" y="22" width="196" height="30" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.5"/>' +
         '<text x="32" y="40.5" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--danger)">✕</text>' +
@@ -358,7 +340,7 @@
         '<text x="84" y="76.5" text-anchor="middle" font-family="var(--font-sans)" font-size="9" font-weight="700" fill="var(--on-surface)">유지</text>' +
         '<rect x="130" y="63" width="76" height="20" rx="4" fill="var(--surface)" stroke="var(--success)" stroke-width="1.5"/>' +
         '<text x="168" y="76.5" text-anchor="middle" font-family="var(--font-sans)" font-size="9" font-weight="700" fill="var(--on-surface)">해지</text>' +
-        caption("ASYMMETRIC VS FAIR CHOICE")
+        kit.uxCaption("ASYMMETRIC VS FAIR CHOICE")
     );
   });
 
@@ -368,7 +350,7 @@
 
   /* ch12-01: LCP (<= 2.5s) */
   V.registerCardVisual("ch12-01-lcp-largest-contentful-paint", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "LCP 최대 콘텐츠 렌더링 2.5초 이내 양호 기준",
       '<rect x="26" y="16" width="84" height="56" rx="7" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
         '<rect x="34" y="24" width="68" height="28" rx="4" fill="var(--cat-accent)"/>' +
@@ -380,13 +362,13 @@
         '<rect x="122" y="48" width="56" height="12" rx="6" fill="var(--success)"/>' +
         '<rect x="178" y="48" width="20" height="12" fill="var(--warning)"/>' +
         '<rect x="198" y="48" width="16" height="12" rx="6" fill="var(--danger)"/>' +
-        caption("LCP · LOADING ≤ 2.5s")
+        kit.uxCaption("LCP · LOADING ≤ 2.5s")
     );
   });
 
   /* ch12-02: INP (<= 200ms) */
   V.registerCardVisual("ch12-02-inp-interaction-to-next-paint", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "INP 입력에서 다음 페인트까지 200ms 이내 기준",
       '<rect x="22" y="30" width="46" height="32" rx="6" fill="var(--cat-accent)"/>' +
         '<text x="45" y="49" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-on-accent)">CLICK</text>' +
@@ -395,13 +377,13 @@
         '<text x="119" y="34" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--success)">≤ 200ms</text>' +
         '<rect x="170" y="30" width="48" height="32" rx="6" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
         '<text x="194" y="49" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-accent)">PAINT</text>' +
-        caption("INP · RESPONSIVENESS ≤ 200ms")
+        kit.uxCaption("INP · RESPONSIVENESS ≤ 200ms")
     );
   });
 
   /* ch12-03: CLS (<= 0.1 shifting box diagram) */
   V.registerCardVisual("ch12-03-cls-cumulative-layout-shift", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "CLS 누적 레이아웃 이동 박스 밀림 도식",
       '<rect x="26" y="16" width="84" height="68" rx="7" fill="var(--surface)" stroke="var(--danger-border)" stroke-width="1.5"/>' +
         '<rect x="34" y="23" width="68" height="18" rx="4" fill="var(--warning-soft)" stroke="var(--warning)" stroke-dasharray="3 2"/>' +
@@ -414,13 +396,13 @@
         '<text x="172" y="35" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">RESERVED</text>' +
         '<rect x="138" y="56" width="68" height="20" rx="4" fill="var(--success-soft)" stroke="var(--success)"/>' +
         '<text x="172" y="69" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--success)">CLS ≤ 0.1</text>' +
-        caption("SHIFTING VS RESERVED SLOT")
+        kit.uxCaption("SHIFTING VS RESERVED SLOT")
     );
   });
 
   /* ch12-04: Perceived Performance */
   V.registerCardVisual("ch12-04-perceived-performance", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "체감 성능: 빈 화면 대비 스켈레톤 즉각 피드백",
       '<rect x="24" y="18" width="84" height="64" rx="7" fill="var(--surface)" stroke="var(--border-subtle)" stroke-width="1.5"/>' +
         '<circle cx="66" cy="46" r="10" fill="none" stroke="var(--border)" stroke-width="2.2" stroke-dasharray="16 14"/>' +
@@ -429,13 +411,13 @@
         '<rect x="142" y="27" width="64" height="14" rx="4" fill="var(--cat-accent)" opacity="0.35"/>' +
         '<rect x="142" y="46" width="46" height="8" rx="4" fill="var(--cat-accent)" opacity="0.55"/>' +
         '<text x="174" y="72" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-accent)">Feels 0.8s</text>' +
-        caption("PERCEIVED SPEED · SKELETON")
+        kit.uxCaption("PERCEIVED SPEED · SKELETON")
     );
   });
 
   /* ch12-05: Prefetching / Optimistic Navigation */
   V.registerCardVisual("ch12-05-prefetching-optimistic-navigation", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "호버 시 다음 화면 데이터를 미리 불러오는 프리페칭",
       '<rect x="24" y="24" width="66" height="48" rx="7" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
         '<text x="57" y="45" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">HOVER</text>' +
@@ -446,13 +428,13 @@
         '<rect x="148" y="24" width="68" height="48" rx="7" fill="var(--cat-accent)"/>' +
         '<text x="182" y="45" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="800" fill="var(--cat-on-accent)">CACHED</text>' +
         '<text x="182" y="59" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--cat-on-accent)">0ms Open</text>' +
-        caption("PREFETCH -> INSTANT NAV")
+        kit.uxCaption("PREFETCH -> INSTANT NAV")
     );
   });
 
   /* ch12-06: FOUC / FOUT */
   V.registerCardVisual("ch12-06-fouc-fout", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "FOUC와 FOUT 폰트·스타일 깜빡임 전환 도식",
       '<rect x="24" y="20" width="80" height="60" rx="7" fill="var(--surface)" stroke="var(--warning-border)" stroke-width="1.5" stroke-dasharray="4 2"/>' +
         '<text x="64" y="52" text-anchor="middle" font-family="serif" font-size="22" fill="var(--on-surface-muted)">Aa</text>' +
@@ -461,13 +443,13 @@
         '<rect x="136" y="20" width="80" height="60" rx="7" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
         '<text x="176" y="52" text-anchor="middle" font-family="var(--font-sans)" font-size="22" font-weight="800" fill="var(--cat-accent)">Aa</text>' +
         '<text x="176" y="70" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">Webfont</text>' +
-        caption("font-display: swap · FOUT")
+        kit.uxCaption("font-display: swap · FOUT")
     );
   });
 
   /* ch12-07: Jank / Frame Drop (60fps 16.6ms frame drop bars) */
   V.registerCardVisual("ch12-07-jank-frame-drop", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "60fps 16.6ms 프레임 예산 초과 쟁크 막대 그래프",
       '<line x1="22" y1="48" x2="218" y2="48" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
         '<text x="216" y="42" text-anchor="end" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--warning)">16.6ms</text>' +
@@ -479,7 +461,7 @@
         '<rect x="134" y="54" width="18" height="30" rx="3" fill="var(--success)"/>' +
         '<rect x="158" y="28" width="22" height="56" rx="3.5" fill="var(--danger)"/>' +
         '<rect x="186" y="55" width="18" height="29" rx="3" fill="var(--success)"/>' +
-        caption("JANK · >16.6ms FRAME DROP")
+        kit.uxCaption("JANK · >16.6ms FRAME DROP")
     );
   });
 
@@ -487,7 +469,7 @@
 
   /* ch10-01: A11y (Accessibility) — 4 Inclusive Pillars */
   V.registerCardVisual("ch10-01-a11y-accessibility", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "접근성 A11y 4대 영역(시각·청각·운동·인지) 포용 도식",
       '<circle cx="120" cy="48" r="22" fill="var(--cat-accent)" />' +
         '<circle cx="120" cy="38" r="4" fill="var(--cat-on-accent)"/>' +
@@ -501,13 +483,13 @@
         '<rect x="164" y="56" width="56" height="22" rx="6" fill="var(--surface)" stroke="var(--cat-accent-border)" stroke-width="1.5"/>' +
         '<text x="192" y="70" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">COGNITIVE</text>' +
         '<path d="M76 29l23 11M164 29l-23 11M76 67l23-11M164 67l-23-11" stroke="var(--cat-accent-border)" stroke-width="1.5" stroke-dasharray="3 2"/>' +
-        caption("A11Y · ACCESS FOR EVERYONE")
+        kit.uxCaption("A11Y · ACCESS FOR EVERYONE")
     );
   });
 
   /* ch10-10: i18n / l10n — Single Codebase to Localized Regions */
   V.registerCardVisual("ch10-10-i18n-l10n", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "국제화 i18n 코어에서 다국어 현지화 l10n 분기 도식",
       '<rect x="22" y="20" width="70" height="58" rx="8" fill="var(--cat-accent)" />' +
         '<circle cx="57" cy="40" r="11" fill="none" stroke="var(--cat-on-accent)" stroke-width="1.5"/>' +
@@ -521,13 +503,13 @@
         '<text x="176" y="52" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">en-US · $9.99</text>' +
         '<rect x="134" y="62" width="84" height="20" rx="5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
         '<text x="176" y="75" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">de-DE · 9,99 €</text>' +
-        caption("I18N ARCHITECTURE -> L10N")
+        kit.uxCaption("I18N ARCHITECTURE -> L10N")
     );
   });
 
   /* ch11-05: Jakob's Law — Familiar Patterns Across Sites */
   V.registerCardVisual("ch11-05-jakob-s-law", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "제이콥의 법칙: 익숙한 타 사이트 패턴 전이 도식",
       '<rect x="20" y="18" width="52" height="36" rx="5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
         '<rect x="20" y="18" width="52" height="10" rx="5" fill="var(--surface-hover)"/>' +
@@ -544,13 +526,13 @@
         '<rect x="188" y="25" width="20" height="5" rx="2.5" fill="var(--cat-on-accent)"/>' +
         '<text x="172" y="56" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-accent)">FAMILIAR UI</text>' +
         '<text x="172" y="70" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">Zero Learning Curve</text>' +
-        caption("JAKOB'S LAW · CONVENTION")
+        kit.uxCaption("JAKOB'S LAW · CONVENTION")
     );
   });
 
   /* ch11-08: Cognitive Load — Overload vs Focused Clarity */
   V.registerCardVisual("ch11-08-cognitive-load", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "인지 부하 과부하 화면과 정리된 저부하 화면 비교",
       '<rect x="20" y="16" width="92" height="68" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" stroke-width="1.5"/>' +
         '<rect x="28" y="24" width="34" height="10" rx="3" fill="var(--danger)" opacity="0.65"/>' +
@@ -564,13 +546,13 @@
         '<rect x="138" y="28" width="72" height="14" rx="4" fill="var(--success)"/>' +
         '<rect x="138" y="48" width="48" height="10" rx="4" fill="var(--success)" opacity="0.4"/>' +
         '<text x="174" y="77" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--success)">LOW LOAD</text>' +
-        caption("REDUCE EXTRANEOUS LOAD")
+        kit.uxCaption("REDUCE EXTRANEOUS LOAD")
     );
   });
 
   /* ch11-09: Friction / Positive Friction */
   V.registerCardVisual("ch11-09-friction-positive-friction", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "일반 마찰 제거와 위험 동작의 긍정적 마찰 확인 단계",
       '<rect x="20" y="22" width="198" height="26" rx="6" fill="var(--surface)" stroke="var(--success-border)" stroke-width="1.5"/>' +
         '<text x="32" y="38.5" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--success)">FAST</text>' +
@@ -584,13 +566,13 @@
         '<text x="123" y="73.5" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--on-warning)">CONFIRM?</text>' +
         '<line x1="160" y1="70" x2="188" y2="70" stroke="var(--warning)" stroke-width="1.5"/>' +
         '<circle cx="196" cy="70" r="6" fill="var(--danger)"/>' +
-        caption("REMOVE NOISE · GUARD RISK")
+        kit.uxCaption("REMOVE NOISE · GUARD RISK")
     );
   });
 
   /* ch11-10: Tesler's Law — Complexity Balance Scale */
   V.registerCardVisual("ch11-10-tesler-s-law", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "테슬러의 법칙: 시스템이 복잡성을 흡수하는 시소 저울 도식",
       '<polygon points="120,66 108,86 132,86" fill="var(--surface-container)" stroke="var(--border)" stroke-width="1.5" stroke-linejoin="round"/>' +
         '<line x1="36" y1="54" x2="204" y2="74" stroke="var(--on-surface-muted)" stroke-width="2.2" stroke-linecap="round"/>' +
@@ -598,13 +580,13 @@
         '<text x="60" y="42.5" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-accent)">USER</text>' +
         '<rect x="136" y="34" width="76" height="34" rx="6" fill="var(--cat-accent)"/>' +
         '<text x="174" y="54.5" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="800" fill="var(--cat-on-accent)">SYSTEM</text>' +
-        caption("TESLER'S LAW · SHIFT TO SYSTEM")
+        kit.uxCaption("TESLER'S LAW · SHIFT TO SYSTEM")
     );
   });
 
   /* ch11-14: Aesthetic-Usability Effect */
   V.registerCardVisual("ch11-14-aesthetic-usability-effect", function () {
-    return wrapSvg(
+    return kit.uxSvg(
       "심미적 사용성 효과: 정돈된 UI가 더 쉽게 인식되는 비교",
       '<rect x="22" y="18" width="88" height="66" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
         '<rect x="30" y="25" width="48" height="9" fill="var(--border-subtle)"/>' +
@@ -616,7 +598,7 @@
         '<rect x="142" y="40" width="64" height="6" rx="3" fill="var(--cat-accent)" opacity="0.45"/>' +
         '<rect x="142" y="53" width="64" height="15" rx="7.5" fill="var(--cat-accent)"/>' +
         '<text x="174" y="63" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="800" fill="var(--cat-on-accent)">FEELS EASY ★</text>' +
-        caption("POLISHED UI -> HIGHER TRUST")
+        kit.uxCaption("POLISHED UI -> HIGHER TRUST")
     );
   });
 })();
