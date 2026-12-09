@@ -854,10 +854,10 @@
     function renderAll() {
       var dictionary = app.getActiveDictionary();
       var hasStages = dictionary.stages.length > 0;
-      if (brandTitle) brandTitle.textContent = hasStages ? "UX/UI 실무 용어 사전" : dictionary.name;
+      if (brandTitle) brandTitle.textContent = "실무 용어 사전";
       if (stagePillsEl) stagePillsEl.hidden = true;
       if (statusFiltersEl) statusFiltersEl.hidden = !hasStages;
-      if (headerStatsEl) headerStatsEl.hidden = !hasStages;
+      if (headerStatsEl) headerStatsEl.hidden = true;
       tabs.querySelectorAll("[data-dictionary]").forEach(function (button) {
         button.setAttribute("aria-pressed", String(button.dataset.dictionary === app.state.dictionaryId));
       });

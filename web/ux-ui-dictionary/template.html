@@ -57,18 +57,25 @@
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
             </svg>
           </span>
-          <h1 class="brand-title">UX/UI 실무 용어 사전</h1>
+          <h1 class="brand-title">실무 용어 사전</h1>
           <span class="brand-badge">Reference</span>
         </div>
       </div>
 
-      <div id="header-stats" class="header-stats" aria-label="검수 통계 요약">
+      <div id="header-stats" class="header-stats" hidden aria-label="검수 통계 요약">
         <span><strong>150</strong> 용어</span>
         <span class="header-stats-sep" aria-hidden="true">·</span>
         <span><strong>40</strong> 교정</span>
         <span class="header-stats-sep" aria-hidden="true">·</span>
         <span><strong>205</strong> 출처</span>
       </div>
+
+      <nav class="dictionary-tabs" aria-label="사전 선택" data-dictionary-tabs>
+        <button type="button" data-dictionary="research" aria-pressed="false">리서치 사전</button>
+        <button type="button" data-dictionary="dev" aria-pressed="false">개발 사전</button>
+        <button type="button" data-dictionary="ux" aria-pressed="true">UX/UI 사전</button>
+        <button type="button" data-dictionary="test" aria-pressed="false">테스트 사전</button>
+      </nav>
 
       <div class="header-right">
         <button
@@ -130,12 +137,6 @@
         </button>
       </div>
     </header>
-    <nav class="dictionary-tabs" aria-label="사전 선택" data-dictionary-tabs>
-      <button type="button" data-dictionary="research" aria-pressed="false">리서치 사전</button>
-      <button type="button" data-dictionary="dev" aria-pressed="false">개발 사전</button>
-      <button type="button" data-dictionary="ux" aria-pressed="true">UX/UI 사전</button>
-      <button type="button" data-dictionary="test" aria-pressed="false">테스트 사전</button>
-    </nav>
 
     <div class="app-body">
       <div id="snb-scrim" class="snb-scrim" hidden aria-hidden="true"></div>
