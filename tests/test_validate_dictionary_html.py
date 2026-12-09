@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -18,6 +19,24 @@ RESEARCH_REL = Path("docs/references/research-dictionary.md")
 MANIFEST_REL = Path("data/audit/manifest.json")
 OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
 WEB_ROOT_REL = Path("web/ux-ui-dictionary")
+
+
+class DictionaryTabsParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.nav_depth = 0
+        self.tab_ids: list[str | None] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
+        if tag == "nav" and (self.nav_depth or "data-dictionary-tabs" in attributes):
+            self.nav_depth += 1
+        elif self.nav_depth and tag == "button" and "data-dictionary" in attributes:
+            self.tab_ids.append(attributes["data-dictionary"])
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "nav" and self.nav_depth:
+            self.nav_depth -= 1
 
 
 def run_cli(script: Path, repo_root: Path, *extra_args: str) -> subprocess.CompletedProcess[str]:
@@ -952,10 +971,9 @@ class TestCardSourceChecks(unittest.TestCase):
             self.assertEqual(related[0]["targetId"], research["entries"][1]["id"])
             ux_target = next(entry for entry in ux["entries"] if entry["term"] == "Term 1A (용어 1A)")
             self.assertEqual(related[-1]["targetId"], ux_target["id"])
-            tabs = re.search(r"<nav\b[^>]*\sdata-dictionary-tabs(?=[\s>])[^>]*>(.*?)</nav>", html, re.DOTALL)
-            self.assertIsNotNone(tabs, "Missing dictionary tab navigation")
-            tab_ids = re.findall(r'<button\b[^>]*\sdata-dictionary="([^"]+)"', tabs.group(1))
-            self.assertEqual(tab_ids, [dictionary["id"] for dictionary in dictionaries])
+            tabs = DictionaryTabsParser()
+            tabs.feed(html)
+            self.assertEqual(tabs.tab_ids, [dictionary["id"] for dictionary in dictionaries])
             for hook in ("data-dictionary-tabs", "data-card-detail", "data-copy-card-prompt", 'id="situation-results"'):
                 self.assertIn(hook, html)
 
@@ -1040,33 +1058,51 @@ function node(id) {
     nodes.set(id, {
       innerHTML: "", listeners: {},
       addEventListener(name, listener) { this.listeners[name] = listener; },
-      setAttribute() {}, focus() {},
-      querySelector(selector) { return selector === ".inspector-panel" ? node("panel") : null; }
+      setAttribute() {}, removeAttribute() {}, focus() {},
+      querySelector(selector) { return selector === ".inspector-panel" ? node("panel") : null; },
+      querySelectorAll() { return []; }
     });
   }
   return nodes.get(id);
 }
+const staticMarkup = html.split(/<script\b/)[0].replace(/<!--[\s\S]*?-->/g, "");
+for (const id of ["app", "term-list", "inline-search", "situation-results", "inspector-root"]) {
+  assert.match(staticMarkup, new RegExp('<[^>]+\\sid="' + id + '"'), "Missing built markup for " + id);
+  node(id);
+}
+assert.match(staticMarkup, /<nav\b[^>]*\sdata-dictionary-tabs[\s>]/);
 node("ux-dictionary-data").textContent = payload;
 const searchInput = node("inline-search");
 const results = node("situation-results");
-for (const id of ["inspector-root", "inspector-header", "inspector-body", "inspector-footer"]) node(id);
 const location = { hash: "" };
+const documentEvents = {};
+let pendingSearch;
 const context = vm.createContext({
-  window: { location, history: { pushState(_state, _title, hash) { location.hash = hash; } } },
+  window: {
+    location,
+    history: { pushState(_state, _title, hash) { location.hash = hash; } },
+    addEventListener() {},
+    setTimeout(callback) { pendingSearch = callback; return 1; },
+    clearTimeout() { pendingSearch = null; }
+  },
   URL, URLSearchParams,
   document: {
     readyState: "loading",
+    documentElement: node("html"),
     body: { classList: { add() {}, remove() {} } },
-    getElementById: id => nodes.get(id) ?? null,
-    addEventListener() {}
+    getElementById(id) {
+      if (nodes.has(id)) return nodes.get(id);
+      if (node("inspector-root").innerHTML.includes('id="' + id + '"') && id !== "inspector-visual-slot") return node(id);
+      return null;
+    },
+    querySelector: selector => selector === "[data-dictionary-tabs]" ? node("dictionary-tabs") : null,
+    addEventListener(name, listener) { documentEvents[name] = listener; }
   }
 });
 vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], context);
 const app = context.window.UXDictApp;
-app.loadData();
-const modules = app.getModules();
-modules.inspector(app);
-modules.filtersAndPalette(app);
+assert.equal(typeof documentEvents.DOMContentLoaded, "function");
+documentEvents.DOMContentLoaded();
 const research = app.getDictionary("research");
 assert.equal(research.entries.length, 65);
 assert.equal(research.chapters.length, 9);
@@ -1088,7 +1124,9 @@ const examples = [
 for (const [query, source, term, dictionaryId] of examples) {
   assert.notEqual(app.state.dictionaryId, "research");
   searchInput.value = query;
-  searchInput.listeners.keydown({ key: "Enter" });
+  searchInput.listeners.input();
+  assert.equal(typeof pendingSearch, "function");
+  pendingSearch();
   const researchCard = research.entries.find(entry => entry.term === source);
   const resultIds = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"/g)];
   const match = resultIds.find(([, id]) => id === researchCard.id);
