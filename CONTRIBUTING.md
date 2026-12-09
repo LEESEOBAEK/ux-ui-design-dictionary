@@ -113,7 +113,7 @@ DB에서 롤백은 트랜잭션 취소를 뜻한다.
 python scripts/check.py
 ```
 
-통합 테스트는 빌드된 HTML을 읽습니다. 테스트만 따로 돌리면 이전 빌드를 검사하게 되니, 위 명령으로 빌드부터 실행합니다. 단계별로 돌릴 때는 `scripts/build_dictionary_html.py`, `scripts/validate_dictionary_html.py --mode all`, `python -m unittest discover -s tests -q` 순서를 지킵니다.
+통합 테스트는 빌드된 HTML을 읽습니다. 테스트만 따로 돌리면 이전 빌드를 검사하게 되니, 위 명령으로 빌드부터 실행합니다. 단계별로 돌릴 때는 `scripts/build_dictionary_html.py`, `scripts/validate_dictionary_html.py --mode all`, `python -m unittest discover -s tests -q` 순서를 지킵니다. 병합 중 빌드된 HTML(`docs/references/ux-ui-design-dictionary.html`)이 충돌하면 손으로 합치지 말고 카드 원본의 충돌을 먼저 푼 뒤 위 명령으로 다시 빌드합니다.
 
 ## 기여 절차
 
