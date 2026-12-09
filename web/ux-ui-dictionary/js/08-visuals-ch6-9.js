@@ -4,6 +4,7 @@
 
   if (!window.UXDictVisuals) return;
   var V = window.UXDictVisuals;
+  var kit = V.diagramKit;
 
   function esc(str) {
     return String(str == null ? "" : str)
@@ -621,7 +622,7 @@
   });
 
   /* ========================================================================
-     CHAPTER 8: Motion & Micro-interaction (9 bespoke SVG diagrams)
+     CHAPTER 8: Motion & Micro-interaction (15 bespoke SVG diagrams)
      ======================================================================== */
 
   /* 8.1 Micro-interaction */
@@ -768,6 +769,113 @@
         '<rect x="166" y="34" width="22" height="30" rx="4" fill="var(--cat-accent)" opacity="0.6"/>' +
         '<rect x="184" y="34" width="22" height="30" rx="4" fill="var(--cat-accent)"/>' +
         '<text x="177" y="96" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">Cross-Fade</text>'
+    );
+  });
+
+  /* 8.10 Duration & Motion Token — short / medium / long bars mapped to named tokens */
+  V.registerCardVisual("ch08-10-duration-motion-token", function () {
+    return svgWrap(
+      "Duration & Motion Token: 짧게 100ms, 보통 250ms, 길게 400ms를 이름 붙인 토큰으로 관리",
+      '<rect x="12" y="12" width="216" height="72" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        kit.labeledBar(22, 72, 20, 30, "short", "100ms", 0.9) +
+        kit.labeledBar(22, 72, 40, 75, "medium", "250ms", 0.65) +
+        kit.labeledBar(22, 72, 60, 120, "long", "400ms", 0.4) +
+        '<text x="120" y="100" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">작은 피드백일수록 짧게</text>'
+    );
+  });
+
+  /* 8.11 View Transition — old snapshot cross-fades to new, one named element carries over */
+  V.registerCardVisual("ch08-11-view-transition", function () {
+    return svgWrap(
+      "View Transition: 이전 화면의 썸네일이 같은 이름의 새 화면 대표 이미지로 이어지고 나머지는 크로스페이드",
+      '<rect x="14" y="14" width="86" height="70" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" opacity="0.7"/>' +
+        '<rect x="22" y="24" width="24" height="18" rx="3" fill="var(--cat-accent)"/>' +
+        kit.placeholderLine(50, 27, 40, 0.5) + kit.placeholderLine(22, 50, 68, 0.4) + kit.placeholderLine(22, 60, 68, 0.4) +
+        '<text x="57" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">old</text>' +
+        '<rect x="140" y="14" width="86" height="70" rx="6" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<rect x="148" y="22" width="70" height="34" rx="3" fill="var(--cat-accent)"/>' +
+        kit.placeholderLine(148, 62, 70, 0.5) + kit.placeholderLine(148, 72, 50, 0.5) +
+        '<text x="183" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">new</text>' +
+        '<path d="M46 33 C88 30, 112 32, 146 38" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-dasharray="3 2"/>' +
+        '<path d="M141 38l6 0-3-5" fill="none" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="120" y="108" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--on-surface-muted)">view-transition-name: hero</text>'
+    );
+  });
+
+  /* 8.12 Scroll-driven Animation — progress bar follows the scroll position, not time */
+  V.registerCardVisual("ch08-12-scroll-driven-animation", function () {
+    return svgWrap(
+      "Scroll-driven Animation: 스크롤한 만큼 위쪽 진행 막대가 차오름",
+      '<rect x="60" y="12" width="120" height="80" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<rect x="60" y="12" width="120" height="5" rx="2" fill="var(--cat-accent-soft)"/>' +
+        '<rect x="60" y="12" width="72" height="5" rx="2" fill="var(--cat-accent)"/>' +
+        kit.placeholderLine(70, 26, 90, 0.4) + kit.placeholderLine(70, 36, 90, 0.4) + kit.placeholderLine(70, 46, 70, 0.4) +
+        kit.placeholderLine(70, 58, 90, 0.4) + kit.placeholderLine(70, 68, 80, 0.4) +
+        '<rect x="170" y="22" width="4" height="64" rx="2" fill="var(--border)"/>' +
+        '<rect x="170" y="54" width="4" height="18" rx="2" fill="var(--cat-accent)"/>' +
+        '<text x="22" y="40" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">60%</text>' +
+        '<text x="190" y="66" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">scroll</text>' +
+        '<text x="120" y="106" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">animation-timeline: scroll()</text>'
+    );
+  });
+
+  /* 8.13 Hover vs Touch Input — the hover-only button vs an always-visible button for touch */
+  V.registerCardVisual("ch08-13-hover-vs-touch-input", function () {
+    return svgWrap(
+      "Hover vs Touch Input: 마우스는 행 위에 올리면 더보기 버튼이 나타나고, 터치에서는 같은 버튼이 처음부터 보임",
+      kit.listRow(16, 22, 92, 18, "var(--border)") + kit.placeholderLine(24, 29, 44, 0.5) +
+        kit.listRow(16, 46, 92, 18, "var(--cat-accent)") + kit.placeholderLine(24, 53, 44, 0.5) +
+        kit.listRow(16, 70, 92, 18, "var(--border)") + kit.placeholderLine(24, 77, 44, 0.5) +
+        '<circle cx="96" cy="55" r="5" fill="var(--cat-accent)"/>' +
+        '<path d="M88 58l0 14 4-4 4 7 3-2-4-6 6 0z" fill="var(--on-surface)" stroke="var(--surface)" stroke-width="1"/>' +
+        '<text x="62" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--on-surface-muted)">(hover: hover)</text>' +
+        kit.listRow(132, 22, 92, 18, "var(--border)") + kit.placeholderLine(140, 29, 44, 0.5) +
+        kit.listRow(132, 46, 92, 18, "var(--border)") + kit.placeholderLine(140, 53, 44, 0.5) +
+        kit.listRow(132, 70, 92, 18, "var(--border)") + kit.placeholderLine(140, 77, 44, 0.5) +
+        '<circle cx="212" cy="31" r="5" fill="var(--cat-accent)"/>' +
+        '<circle cx="212" cy="55" r="5" fill="var(--cat-accent)"/>' +
+        '<circle cx="212" cy="79" r="5" fill="var(--cat-accent)"/>' +
+        '<text x="178" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--cat-accent)">(hover: none)</text>'
+    );
+  });
+
+  /* 8.14 Drag and Drop — a lifted row, the insertion line, and up/down buttons as the non-drag alternative */
+  V.registerCardVisual("ch08-14-drag-and-drop", function () {
+    return svgWrap(
+      "Drag and Drop: 끌어 올린 행이 반투명하게 따라오고 들어갈 자리에 삽입선이 보이며, 위로·아래로 버튼으로도 옮길 수 있음",
+      kit.listRow(40, 14, 120, 18, "var(--border)") + kit.gripHandle(47, 21) + kit.placeholderLine(60, 21, 60, 0.5) +
+        kit.listRow(40, 62, 120, 18, "var(--border)") + kit.gripHandle(47, 69) + kit.placeholderLine(60, 69, 60, 0.5) +
+        kit.listRow(40, 86, 120, 18, "var(--border)") + kit.gripHandle(47, 93) + kit.placeholderLine(60, 93, 60, 0.5) +
+        '<line x1="40" y1="58" x2="160" y2="58" stroke="var(--cat-accent)" stroke-width="2"/>' +
+        '<circle cx="40" cy="58" r="3" fill="var(--cat-accent)"/>' +
+        '<rect x="54" y="32" width="120" height="18" rx="4" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5" opacity="0.85"/>' +
+        kit.gripHandle(61, 39) + kit.placeholderLine(74, 39, 60, 0.7, "var(--cat-accent)") +
+        '<rect x="186" y="30" width="22" height="20" rx="4" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<path d="M192 43l5-6 5 6" fill="none" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<rect x="186" y="54" width="22" height="20" rx="4" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<path d="M192 61l5 6 5-6" fill="none" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="197" y="88" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--on-surface-muted)">no drag</text>'
+    );
+  });
+
+  /* 8.15 Swipe Action / Pull-to-Refresh — a row slid open to reveal actions, the system back edge, and a pull indicator */
+  V.registerCardVisual("ch08-15-swipe-action-pull-to-refresh", function () {
+    return svgWrap(
+      "Swipe Action / Pull-to-Refresh: 행을 밀면 삭제 버튼이 드러나고, 화면 가장자리는 시스템 뒤로 가기 영역으로 비워 두며, 맨 위에서 당기면 새로고침 표시가 내려옴",
+      '<rect x="70" y="6" width="100" height="100" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<rect x="71" y="7" width="9" height="98" fill="var(--on-surface-muted)" opacity="0.15"/>' +
+        '<rect x="160" y="7" width="9" height="98" fill="var(--on-surface-muted)" opacity="0.15"/>' +
+        '<circle cx="120" cy="20" r="6" fill="none" stroke="var(--cat-accent)" stroke-width="2" stroke-dasharray="20 8"/>' +
+        '<rect x="84" y="34" width="72" height="16" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>' +
+        '<rect x="84" y="56" width="72" height="16" rx="3" fill="var(--cat-accent)"/>' +
+        '<rect x="66" y="56" width="58" height="16" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>' +
+        kit.placeholderLine(72, 62, 34, 0.5) +
+        '<text x="140" y="67" text-anchor="middle" font-family="var(--font-mono)" font-size="7.5" font-weight="700" fill="var(--surface)">삭제</text>' +
+        '<rect x="84" y="78" width="72" height="16" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>' +
+        '<text x="36" y="40" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--on-surface-muted)">pull</text>' +
+        '<path d="M36 46l0 10m-3-3l3 3 3-3" fill="none" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="36" y="92" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--on-surface-muted)">edge = back</text>' +
+        '<text x="204" y="67" text-anchor="middle" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--cat-accent)">swipe</text>'
     );
   });
 

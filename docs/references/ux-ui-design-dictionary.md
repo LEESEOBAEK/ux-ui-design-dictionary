@@ -1308,6 +1308,9 @@ UI 요소의 핵심 상호작용 상태: `Default(Enabled)`, `Hover`, `Focus`, `
   - 결과: 키보드 포커스와 눌림을 눈으로 구분하기 어렵다.
 - 좋은 지시 (구성 예문): 기본·호버·포커스·눌림·비활성 상태를 구분하고 Tab 키로 포커스 표시를 검증해줘.
 
+#### 헷갈리는 말
+- Micro-interaction (마이크로 인터랙션) | 행동 하나에 바로 돌아오는 짧은 반응 | 요소가 각 상태에서 어떻게 보일지 정할 땐 Interactive States, 행동 하나에 바로 돌아오는 짧은 반응을 계기부터 피드백까지 설계할 땐 Micro-interaction을 쓴다.
+
 ### Indeterminate State (불확정 상태)
 #### 정의
 참·거짓이나 진행률을 확정할 수 없는 중간 상태(CSS `:indeterminate`). 대표적으로 하위 항목 일부만 선택된 전체 선택 체크박스(`-`, `aria-checked="mixed"`), 값이 지정되지 않은 진행률 미정 `<progress>` 바, 아직 아무 항목도 선택되지 않은 라디오 버튼 그룹에 적용된다.
@@ -1811,6 +1814,7 @@ Apple HIG [레이아웃](https://developer.apple.com/design/human-interface-guid
 #### 헷갈리는 말
 - Z-index / Stacking Context | 겹친 요소의 앞뒤 순서와 그 순서가 갇히는 범위 | 스크롤할 때 요소가 어디에 붙어 있을지 정할 땐 Sticky / Fixed Positioning, 붙은 요소가 다른 레이어의 앞에 올지 뒤에 올지 정할 땐 Z-index / Stacking Context를 쓴다.
 - Overflow / Scroll Container (넘침 · 스크롤 컨테이너) | 넘친 내용을 자르거나 스크롤시키는 상자 | 요소가 어디에 달라붙을지 정할 땐 Sticky / Fixed Positioning, 넘친 내용을 어느 상자에서 자르거나 스크롤시킬지 정할 땐 Overflow / Scroll Container를 쓴다.
+- Scroll-driven Animation (스크롤 연동 애니메이션) | 스크롤 위치를 진행 기준으로 삼는 애니메이션 | 스크롤 중 한 자리에 붙여 둘 땐 Sticky / Fixed Positioning, 스크롤 위치에 따라 모양이나 위치를 바꿀 땐 Scroll-driven Animation을 쓴다.
 
 #### 함께 살필 상황
 - Z-index / Stacking Context | 고정한 요소는 새 쌓임 맥락을 만들므로 모달·드롭다운과의 앞뒤 순서를 정한다.
@@ -1853,6 +1857,7 @@ MDN [`position`](https://developer.mozilla.org/en-US/docs/Web/CSS/position)(2026
 - Sticky / Fixed Positioning | 머리글이 안 붙으면 가장 가까운 스크롤 컨테이너가 어느 상자인지부터 확인한다.
 - Z-index / Stacking Context | 넘침을 잘라 낸 상자 안의 드롭다운이나 툴팁이 상자 경계에서 잘려 보이는지 함께 본다.
 - Truncation & Ellipsis (`...`) | 긴 글을 스크롤시킬지, 말줄임으로 자를지 정한다.
+- Scroll-driven Animation (스크롤 연동 애니메이션) | 스크롤 타임라인은 가장 가까운 스크롤 컨테이너를 따르므로, 효과가 엉뚱한 상자를 따르면 overflow 값부터 본다.
 - 개발 사전 > 레이아웃 깨짐 (Layout Breakage) | 가로 스크롤이나 잘림을 버그로 고칠 때 넘친 요소와 재현 폭을 함께 기록한다.
 
 #### 실무 기준
@@ -2209,11 +2214,29 @@ Material Design 3 컬러 역할 체계에서 배경 면(`Surface` / `Surface Con
 
 #### 상황 문장
 - 저장 아이콘을 눌렀을 때 눌린 건지 짧게 확인하고 싶어
+- 버튼을 눌러도 아무 반응이 없어서 또 누르게 돼
+- 좋아요를 누르면 하트가 살짝 커졌다 돌아오게 하고 싶어
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 저장할 때 화면 전체에 큰 애니메이션을 넣어줘.
   - 결과: 작은 상태 확인에 시선이 본문에서 벗어난다.
+- 부족한 지시 (구성 예문): 버튼에 귀여운 애니메이션을 넣어줘.
+  - 결과: 눌렀다는 것만 꾸며지고 저장이 끝났는지, 실패했는지는 여전히 알 수 없다.
 - 좋은 지시 (구성 예문): 저장 버튼 안에서 눌림과 완료를 짧은 피드백으로 보여주고 텍스트로도 현재 상태를 알려줘.
+
+#### 헷갈리는 말
+- Interactive States | 기본·호버·포커스·눌림·비활성처럼 요소가 놓일 수 있는 상태별 모양 | 요소가 각 상태에서 어떻게 보일지 정할 땐 Interactive States, 행동 하나에 바로 돌아오는 짧은 반응을 계기부터 피드백까지 설계할 땐 Micro-interaction을 쓴다.
+- Haptic Feedback (햅틱 피드백) | 기기 진동으로 주는 촉각 피드백 | 행동 하나에 돌아오는 반응 전체를 설계할 땐 Micro-interaction, 그 반응을 진동으로도 전할지 정할 땐 Haptic Feedback을 쓴다.
+
+#### 함께 살필 상황
+- Interactive States | 눌림·완료 피드백이 기본·포커스·비활성 상태 모양과 섞이지 않게 맞춘다.
+- Duration & Motion Token (지속 시간 · 모션 토큰) | 자주 반복되는 작은 피드백은 가장 짧은 길이 토큰을 쓴다.
+- Haptic Feedback (햅틱 피드백) | 스위치처럼 상태가 바뀌는 순간에만 진동을 곁들일지 정한다.
+- Toast / Snackbar | 버튼 안 피드백으로 다 전하지 못하는 실패나 되돌리기는 스낵바로 알린다.
+- Reduced Motion (`prefers-reduced-motion`) | 동작 줄이기 설정에서도 상태가 전해지도록 움직임 대신 색과 텍스트를 남긴다.
+
+#### 실무 기준
+NN/g [Microinteractions in User Experience](https://www.nngroup.com/articles/microinteractions/)(Alita Kendrick, 2018년 10월 21일)는 마이크로 인터랙션을 사용자 행동이나 시스템 상태 변화라는 계기(trigger)와, 작고 맥락에 맞는(대개 시각적인) 피드백의 짝으로 정의한다. 뚜렷한 계기 없이 늘 화면에 있는 요소는 여기에 들지 않는다. 꾸밈이 아니라 상태 알림, 오류 예방(되돌리기·입력 검증), 브랜드 같은 목적이 있어야 한다고 하고, 사례로 Gap 앱의 하트 애니메이션은 짧게만 움직여 주 작업에서 시선을 빼앗지 않는다고 든다. Jakob Nielsen의 NN/g [Response Times: The 3 Important Limits](https://www.nngroup.com/articles/response-times-3-important-limits/)(1993년, 2014년 보완)는 0.1초를 사용자가 화면 요소를 직접 조작한다고 느끼는 반응 한계로, 1초를 생각의 흐름이 끊기지 않는 한계로 두고, 1초를 넘는 지연에는 처리 중임을 알리라고 한다. Apple HIG [Motion](https://developer.apple.com/design/human-interface-guidelines/motion)(2025년 9월 9일 변경 기록 기준)은 피드백 애니메이션을 짧고 정확하게 하고, 앱에서는 자주 일어나는 조작에 움직임을 되도록 넣지 말라고 한다. 움직임을 중요한 정보를 전하는 유일한 수단으로 쓰지 말고 햅틱·소리 같은 대안도 쓰라고 권한다. Apple HIG [Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)(2026년 12월 9일 확인)은 색·텍스트·소리·햅틱으로 함께 피드백하면 기기를 무음으로 두거나 화면을 보지 않거나 VoiceOver를 쓰는 사람도 받을 수 있다고 설명한다.
 
 ### Easing / Timing Function
 #### 정의
@@ -2224,11 +2247,70 @@ Material Design 3 컬러 역할 체계에서 배경 면(`Surface` / `Surface Con
 
 #### 상황 문장
 - 패널이 끝까지 같은 속도로 움직이다 갑자기 멈춰
+- 애니메이션이 기계적으로 딱딱하게 움직여
+- 들어오는 패널과 나가는 패널에 같은 곡선을 써도 되는지 모르겠어
+
+#### 별칭
+- 이징
+- 타이밍 함수
+- 가속·감속 곡선
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 열고 닫는 패널을 모두 선형 속도로 움직여줘.
   - 결과: 전환 끝에서 속도가 갑자기 끊겨 보인다.
-- 좋은 지시 (구성 예문): 패널이 들어올 때 처음은 빠르고 끝은 부드럽게 멈추는 이징을 적용해줘.
+- 부족한 지시 (구성 예문): 모든 애니메이션에 ease-out을 넣어줘.
+  - 결과: 화면 밖으로 나가는 패널까지 느리게 끝나 답답해 보이고, 화면마다 곡선이 제각각이 된다.
+- 좋은 지시 (구성 예문): 화면에 들어오는 요소는 감속 곡선, 나가는 요소는 가속 곡선, 화면 안에서 자리만 옮기는 요소는 표준 곡선을 쓰고, 세 곡선을 지속 시간과 함께 모션 토큰으로 묶어줘.
+
+#### 헷갈리는 말
+- Duration & Motion Token (지속 시간 · 모션 토큰) | 움직임이 얼마나 오래 걸리는지와 그 값을 묶은 토큰 | 그 시간 안에서 어떻게 빨라지고 느려질지 정할 땐 Easing / Timing Function, 얼마나 오래 움직일지 정할 땐 Duration & Motion Token을 쓴다.
+- Spring Physics (스프링 물리) | 정해진 시간 대신 탄성과 감쇠로 움직임을 계산하는 방식 | 시간이 정해진 전환의 속도 변화를 정할 땐 Easing / Timing Function, 손을 뗀 속도를 이어받거나 도중에 목표가 바뀌는 움직임을 만들 땐 Spring Physics를 쓴다.
+
+#### 함께 살필 상황
+- Duration & Motion Token (지속 시간 · 모션 토큰) | 곡선과 길이를 한 토큰으로 묶어 화면마다 같은 느낌을 낸다.
+- Spring Physics (스프링 물리) | 끌다 놓는 움직임처럼 손의 속도를 이어받아야 하면 곡선 대신 스프링을 쓴다.
+- Reduced Motion (`prefers-reduced-motion`) | 동작 줄이기 설정에서는 튀어 오르는 곡선을 빼고 짧은 페이드로 바꾼다.
+- Jank / Frame Drop | 곡선이 맞아도 프레임이 끊기면 딱딱해 보이므로 transform·opacity로 움직이는지 함께 본다.
+
+#### 실무 기준
+MDN [`<easing-function>`](https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function)(2026년 4월 20일 수정본, 2015년 7월부터 Baseline 널리 사용 가능)은 `linear`가 처음부터 끝까지 같은 비율로 진행하고, `ease-in`(`cubic-bezier(0.42, 0, 1, 1)`)은 천천히 시작해 점점 빨라지다 끝에서 갑자기 멈추며, `ease-out`(`cubic-bezier(0, 0, 0.58, 1)`)은 빠르게 시작해 끝으로 갈수록 느려지고, `ease-in-out`은 천천히 시작해 빨라졌다 다시 느려진다고 정의한다. 다른 곡선은 제어점 두 개를 쓰는 `cubic-bezier()`, 여러 진행 지점을 잇는 `linear()`, 계단 모양의 `steps()`로 만든다. Material Components for Android [Motion 문서](https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md)(2025년 1월 7일 갱신, 이징·지속 시간 체계는 라이브러리 1.6.0 이상)는 Material 3 이징을 테마 속성으로 둔다. 화면 안에서 시작해 끝나는 움직임에는 `motionEasingStandardInterpolator`(`cubic-bezier(0.2, 0, 0, 1)`), 화면에 들어오는 움직임에는 `motionEasingStandardDecelerateInterpolator`(`cubic-bezier(0, 0, 0, 1)`), 나가는 움직임에는 `motionEasingStandardAccelerateInterpolator`(`cubic-bezier(0.3, 0, 1, 1)`)를 쓰고, 더 강조하는 M3 스타일 움직임에는 `Emphasized` 계열(들어올 때 `cubic-bezier(0.05, 0.7, 0.1, 1)`, 나갈 때 `cubic-bezier(0.3, 0, 0.8, 0.15)`)을 쓴다. web.dev [Choose the right easing](https://web.dev/articles/choosing-the-right-easing)(Paul Lewis, 2026년 12월 9일 확인)는 UI 요소에는 대체로 ease-out이 알맞은 기본값이라고 하고, ease-in은 끝에서 덜컥 멈추는 느낌을 시간 조절로 없앨 수 없다고 설명하며, 튀어 오르거나 탄성 있는 효과는 프로젝트에 맞을 때만 아껴 쓰라고 한다.
+
+### Duration & Motion Token (지속 시간 · 모션 토큰)
+#### 정의
+움직임이 시작해서 끝날 때까지 걸리는 시간(지속 시간)과, 그 시간과 이징 값을 `짧게`·`보통`·`길게` 같은 이름으로 묶어 화면 전체에서 같은 값을 쓰게 하는 모션 토큰.
+
+#### 중요도
+핵심
+
+#### 상황 문장
+- 애니메이션을 얼마나 길게 해야 할지 모르겠어
+- 메뉴가 열리는 애니메이션이 느려서 답답해
+- 화면마다 전환 속도가 제각각이라 어수선해
+
+#### 별칭
+- 애니메이션 시간
+- motion duration
+- 모션 토큰
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 애니메이션을 전부 1초로 천천히 부드럽게 해줘.
+  - 결과: 자주 누르는 토글과 메뉴까지 1초씩 기다려야 해 앱 전체가 느리게 느껴진다.
+- 부족한 지시 (구성 예문): 애니메이션을 좀 빠르게 해줘.
+  - 결과: 컴포넌트마다 다른 숫자로 줄여 화면마다 속도가 또 달라진다.
+- 좋은 지시 (구성 예문): 지속 시간을 짧게(100ms)·보통(250ms)·길게(400ms) 토큰으로 정하고 이징도 함께 묶어줘. 토글 같은 작은 피드백은 짧게, 모달처럼 화면이 크게 바뀌는 전환은 보통, 화면을 가로지르는 이동만 길게 쓰고, 닫힐 때는 열릴 때보다 조금 짧게 해줘.
+
+#### 헷갈리는 말
+- Easing / Timing Function | 움직이는 동안 속도가 어떻게 바뀌는지 정하는 곡선 | 얼마나 오래 움직일지 정할 땐 Duration & Motion Token, 그 시간 안에서 어떻게 빨라지고 느려질지 정할 땐 Easing / Timing Function을 쓴다.
+- Reduced Motion (`prefers-reduced-motion`) | 동작 줄이기 설정을 켠 사용자에게 비필수 움직임을 줄이거나 다른 전환으로 바꾸는 접근성 대응 | 기본 움직임의 길이와 토큰 체계를 정할 땐 Duration & Motion Token, 동작 줄이기 설정에서 어떤 움직임을 멈추거나 페이드로 바꿀지 정할 땐 Reduced Motion을 쓴다.
+
+#### 함께 살필 상황
+- Easing / Timing Function | 같은 길이라도 곡선에 따라 느리게도 빠르게도 느껴지므로 토큰에 이징을 함께 묶는다.
+- Design Token (디자인 토큰) | 지속 시간과 이징을 색·간격 토큰과 같은 방식으로 이름 붙여 관리한다.
+- Micro-interaction (마이크로 인터랙션) | 자주 반복되는 작은 피드백일수록 짧은 토큰을 쓴다.
+- Reduced Motion (`prefers-reduced-motion`) | 동작 줄이기 설정에서는 큰 이동의 길이를 줄이거나 페이드로 바꾼다.
+
+#### 실무 기준
+NN/g [Executing UX Animations: Duration and Motion Characteristics](https://www.nngroup.com/articles/animation-duration/)(Page Laubheimer, 2020년 2월 9일)는 대부분의 UI 애니메이션 길이를 100~500ms 안에서 잡고, 어색하지 않은 범위에서 가장 짧은 시간을 찾으라고 권한다. 애니메이션은 짧은 경우보다 긴 경우가 훨씬 흔하다고 적는다. 체크박스나 토글 같은 단순 피드백은 약 100ms, 모달이 들어오는 것처럼 화면이 크게 바뀌면 200~300ms가 알맞을 수 있고, 400ms는 큰 화면을 가로지르는 큰 이동에만 쓰는 매우 느린 값이며, 500ms부터는 사용자가 늘어진다고 느끼기 시작한다고 설명한다. 사례로 팝업 창이 나타날 때 300ms, 사라질 때 200~250ms를 들어 들어오는 움직임을 나가는 움직임보다 조금 길게 잡으라고 하고, 자주 보는 애니메이션일수록 짧고 은은하게 하라고 한다. Material Components for Android [Motion 문서](https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md)(2025년 1월 7일 갱신, 라이브러리 1.6.0 이상)는 Material 3 지속 시간을 `motionDurationShort1`(50ms)부터 `motionDurationExtraLong4`(1000ms)까지 16개 테마 속성으로, 이징을 기본 곡선 `motionEasingStandardInterpolator`(`cubic-bezier(0.2, 0, 0, 1)`), 화면에 들어올 때 쓰는 `...Decelerate`, 나갈 때 쓰는 `...Accelerate` 등 7개 속성으로 둔다. 같은 문서는 움직이는 면적과 거리가 클수록 지속 시간을 늘리라고 적는다. Apple HIG [Motion](https://developer.apple.com/design/human-interface-guidelines/motion)(2025년 9월 9일 변경 기록 기준)은 숫자를 정하지 않는 대신 피드백 애니메이션을 짧고 정확하게 하고, 자주 일어나는 UI 조작에는 움직임을 되도록 넣지 말며, 애니메이션이 끝날 때까지 사람을 기다리게 하지 말라고 권한다.
 
 ### Spring Physics (스프링 물리)
 #### 정의
@@ -2239,11 +2321,32 @@ Material Design 3 컬러 역할 체계에서 배경 면(`Surface` / `Surface Con
 
 #### 상황 문장
 - 끌어 놓은 카드가 손을 뗀 속도에 이어 자연스럽게 멈췄으면 좋겠어
+- 끌다 놓은 카드가 손을 뗀 속도와 상관없이 똑같이 돌아가서 어색해
+- 애니메이션 도중에 다시 누르면 처음 자리로 튀었다가 다시 시작해
+
+#### 별칭
+- 스프링 애니메이션
+- 물리 기반 애니메이션
+- spring animation
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 놓는 순간부터 항상 같은 속도로 원위치로 보내줘.
   - 결과: 드래그와 복귀 움직임이 끊겨 보인다.
+- 부족한 지시 (구성 예문): 스프링으로 통통 튀게 해줘.
+  - 결과: 위치뿐 아니라 색과 투명도까지 출렁여 깜빡이는 듯 보이고, 작은 버튼도 오래 흔들린다.
 - 좋은 지시 (구성 예문): 손을 뗀 속도에서 스프링 복귀를 시작하고 감쇠를 높여 카드가 크게 튀지 않게 해줘.
+
+#### 헷갈리는 말
+- Easing / Timing Function | 정해진 시간 안에서 속도가 어떻게 바뀌는지 정하는 곡선 | 손을 뗀 속도를 이어받거나 도중에 목표가 바뀌는 움직임을 만들 땐 Spring Physics, 시간이 정해진 전환의 속도 변화를 정할 땐 Easing / Timing Function을 쓴다.
+
+#### 함께 살필 상황
+- Gesture (제스처) | 끌기·밀기를 놓는 순간의 속도를 스프링의 시작 속도로 넘긴다.
+- Easing / Timing Function | 손의 속도를 이어받을 필요가 없는 단순 전환은 곡선과 길이로 충분한지 먼저 본다.
+- Duration & Motion Token (지속 시간 · 모션 토큰) | 스프링도 빠름·기본·느림 같은 이름으로 묶어 화면마다 같은 느낌을 낸다.
+- Reduced Motion (`prefers-reduced-motion`) | 동작 줄이기 설정에서는 튀어 오름을 없애고 짧은 이동이나 페이드로 바꾼다.
+
+#### 실무 기준
+Material Components for Android [Motion 문서](https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md)(2025년 1월 7일 갱신, 스프링 체계는 라이브러리 1.13.0 이상)는 감쇠비(damping ratio)를 흔들림이 얼마나 빨리 잦아드는지로, 강성(stiffness)을 스프링의 힘으로 설명하고 스프링 테마 속성 6개를 둔다. 움직이는 컴포넌트의 크기나 거리에 따라 스위치 같은 작은 컴포넌트에는 빠른(fast) 스프링, 전체 화면 전환에는 느린(slow) 스프링, 그 사이에는 기본(default) 스프링을 쓴다. 위치를 옮기는 공간(spatial) 스프링(`motionSpringFastSpatial` 감쇠 0.9·강성 1400, `motionSpringDefaultSpatial` 0.9·700, `motionSpringSlowSpatial` 0.9·300)과, 색·투명도처럼 목표값을 넘어 출렁이면 안 되는 효과(effects) 스프링(감쇠 1, 강성 3800·1600·800)을 나눈다. 사례로 눌린 버튼의 모양·크기는 `motionSpringFastSpatial`, 색은 `motionSpringFastEffects`로 따로 움직인다. Android Developers [Animate movement using spring physics](https://developer.android.com/develop/ui/views/animations/spring-animation)(2026년 10월 23일 갱신)는 물리 기반 움직임이 힘으로 움직이며 매 프레임 값과 속도를 갱신한다고 설명한다. 시작 속도는 터치 제스처의 속도로 줄 수 있고, `animateToFinalPosition()`으로 언제든 목표 위치를 바꿔 진행 방향을 바꿀 수 있으며, 감쇠비를 0으로 두면 스프링이 멈추지 않는다. Apple SwiftUI [`spring(duration:bounce:blendDuration:)`](https://developer.apple.com/documentation/swiftui/animation/spring%28duration:bounce:blendduration:%29)(Apple 문서 표기 기준 iOS 13.0·macOS 10.15 이상)은 같은 속성에 이어지는 스프링 애니메이션이 앞선 것의 속도를 이어받는다고 설명하고, `bounce` 0을 튀지 않는 임계 감쇠로, 1에 가까울수록 더 튀는 값으로, 음수를 과감쇠로 정의하며 `duration`을 체감 지속 시간으로 둔다.
 
 ### Choreography & Stagger
 #### 정의
@@ -2254,11 +2357,105 @@ Material Design 3 컬러 역할 체계에서 배경 면(`Surface` / `Surface Con
 
 #### 상황 문장
 - 새 목록의 카드가 순서대로 보이되 마지막 항목도 빨리 읽고 싶어
+- 카드가 하나씩 나타나는데 마지막 카드까지 너무 오래 기다려
+- 여러 요소가 한꺼번에 움직여서 어디를 봐야 할지 모르겠어
+
+#### 별칭
+- 스태거
+- 순차 등장
+- 모션 안무
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 카드마다 1초씩 기다렸다가 나타나게 해줘.
   - 결과: 뒤쪽 카드일수록 읽기 전에 오래 기다려야 한다.
+- 부족한 지시 (구성 예문): 목록 항목을 하나씩 차례로 나타나게 해줘.
+  - 결과: 항목이 백 개인 목록에서는 마지막 항목이 몇 초 뒤에야 보이고, 스크롤할 때마다 다시 기다린다.
 - 좋은 지시 (구성 예문): 첫 화면 카드만 짧은 간격으로 순차 표시하고 마지막 카드까지 기다리는 전체 시간을 제한해줘.
+
+#### 헷갈리는 말
+- View Transition (화면 전환) | 화면의 이전 상태와 다음 상태를 한 움직임으로 잇는 전환 | 화면 상태 사이를 이을 땐 View Transition, 여러 요소가 등장하는 순서와 간격을 정할 땐 Choreography & Stagger를 쓴다.
+
+#### 함께 살필 상황
+- View Transition (화면 전환) | 화면 전환 안에서 여러 요소가 따로 움직일 때 순서와 간격을 정한다.
+- Duration & Motion Token (지속 시간 · 모션 토큰) | 요소 하나의 길이에 시차를 더한 전체 시간이 길어지지 않게 토큰으로 맞춘다.
+- Skeleton UI (스켈레톤) | 데이터가 늦게 오면 차례 등장보다 자리 표시를 먼저 보여 줄지 정한다.
+- Perceived Performance (체감 성능) | 시차 연출이 마지막 항목을 늦게 보여 줘 오히려 느리게 느껴지지 않는지 본다.
+- Reduced Motion (`prefers-reduced-motion`) | 동작 줄이기 설정에서는 시차 등장을 빼고 한 번에 보여 준다.
+
+#### 실무 기준
+NN/g [The Role of Animation and Motion in UX](https://www.nngroup.com/articles/animation-purpose-ux/)(Page Laubheimer, 2020년 1월 12일)는 UX의 애니메이션이 방해가 되지 않고 짧고 은은해야 한다고 하고, 사례로 동시에 도는 애니메이션이 너무 많아 서로 주의를 다투는 화면을 든다. 같은 저자의 [Executing UX Animations: Duration and Motion Characteristics](https://www.nngroup.com/articles/animation-duration/)(2020년 2월 9일)는 여러 요소가 함께 또는 조금씩 시차를 두고 움직이는 애니메이션은 타임라인으로 그려 개발 팀과 공유하라고 권한다. MDN [`sibling-index()`](https://developer.mozilla.org/en-US/docs/Web/CSS/sibling-index)(2026년 4월 18일 수정본, 2026년 8월부터 Baseline 새로 사용 가능)는 요소가 형제 중 몇 번째인지를 1부터 세는 정수를 돌려주고, 사례로 `animation-delay: calc(1s * sibling-index())`처럼 순서에 비례하는 지연을 든다. 이 방식은 지연이 항목 수에 비례해 늘어나므로 항목이 많으면 마지막 항목이 그만큼 늦게 보인다. Material Components for Android [Motion 문서](https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md)(2025년 1월 7일 갱신)는 Material 전환 패턴 네 가지(컨테이너 변환, 공유 축, 페이드 스루, 페이드)를 제공하고, 컨테이너 변환은 들어올 때 `motionDurationLong1`(300ms), 나갈 때 `motionDurationMedium2`(250ms)를 기본값으로 둔다. Apple HIG [Motion](https://developer.apple.com/design/human-interface-guidelines/motion)(2025년 9월 9일 변경 기록 기준)은 사람들이 애니메이션이 끝날 때까지 기다리지 않게 하고, 되도록 움직임을 취소할 수 있게 하라고 권한다.
+
+### View Transition (화면 전환)
+#### 정의
+화면의 한 상태에서 다음 상태로 바뀔 때 브라우저가 이전 화면과 새 화면을 스냅숏으로 찍어 그 사이를 애니메이션으로 잇는 기능(View Transition API). 같은 문서 안에서는 `document.startViewTransition()`으로, 같은 출처의 다른 페이지로 이동할 때는 양쪽 CSS의 `@view-transition { navigation: auto; }`로 켠다.
+
+#### 중요도
+알면 좋음
+
+#### 상황 문장
+- 화면을 넘길 때 요소가 끊기지 않고 이어졌으면 좋겠어
+- 목록에서 누른 사진이 상세 화면의 큰 사진으로 커지듯 넘어가게 하고 싶어
+- 페이지를 옮길 때마다 화면이 하얗게 번쩍하고 바뀌어
+
+#### 별칭
+- 뷰 트랜지션
+- 페이지 전환 애니메이션
+- 공유 요소 전환
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 페이지를 이동할 때마다 화면 전체가 옆으로 날아가게 해줘.
+  - 결과: 모든 이동마다 큰 움직임이 생기고, 동작 줄이기를 켠 사용자도 같은 움직임을 겪는다.
+- 좋은 지시 (구성 예문): 목록 썸네일과 상세 화면의 대표 이미지에 같은 view-transition-name을 붙여 그 이미지만 이어지게 하고 나머지는 기본 크로스페이드로 둬. prefers-reduced-motion: reduce일 때는 이동을 빼고 짧은 페이드만 남기고, 지원하지 않는 브라우저에서는 전환 없이 바로 바뀌게 해줘.
+
+#### 헷갈리는 말
+- Choreography & Stagger | 여러 요소가 시차를 두고 차례로 움직이는 연출 | 여러 요소가 등장하는 순서와 간격을 정할 땐 Choreography & Stagger, 화면의 이전 상태와 다음 상태를 한 움직임으로 이을 땐 View Transition을 쓴다.
+- Scroll-driven Animation (스크롤 연동 애니메이션) | 스크롤 위치를 따라 앞뒤로 진행하는 애니메이션 | 화면 상태가 바뀔 때 한 번 재생할 땐 View Transition, 스크롤하는 만큼 진행할 땐 Scroll-driven Animation을 쓴다.
+
+#### 함께 살필 상황
+- Reduced Motion (`prefers-reduced-motion`) | 동작 줄이기 설정에서는 전환의 큰 이동을 끄고 짧은 페이드만 남긴다.
+- INP (Interaction to Next Paint) | 전환을 시작하는 DOM 갱신 동안 페이지가 멈추므로, 누른 뒤 다음 화면이 그려지기까지의 지연을 함께 잰다.
+- Jank / Frame Drop | 큰 이미지를 이어 붙이는 전환이 프레임을 놓쳐 끊겨 보이지 않는지 확인한다.
+- Duration & Motion Token (지속 시간 · 모션 토큰) | 전환 길이를 다른 애니메이션과 같은 토큰으로 맞춘다.
+- Choreography & Stagger | 전환 안에서 여러 요소가 함께 움직일 때 순서와 간격을 정한다.
+
+#### 실무 기준
+MDN [View Transition API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API)(2026년 9월 28일 수정본 기준)는 이 API가 단일 페이지 앱(SPA)의 DOM 상태 사이 전환과 다중 페이지 앱(MPA)의 문서 사이 이동을 애니메이션으로 잇는다고 설명한다. 같은 문서 전환은 DOM을 바꾸는 함수를 `document.startViewTransition()`에 넘겨 시작한다. 문서 간 전환은 따로 호출하지 않고 이동을 시작하면 일어나며, 현재 문서와 목적지 문서가 같은 출처여야 하고 양쪽 CSS에 `@view-transition { navigation: auto; }`가 있어야 한다. 기본 애니메이션은 이전 스냅숏의 불투명도가 1에서 0으로, 새 스냅숏이 0에서 1로 바뀌는 크로스페이드다. 이전 화면 스냅숏은 정지 이미지라 전환 중에는 조작할 수 없다. MDN [`view-transition-name`](https://developer.mozilla.org/en-US/docs/Web/CSS/view-transition-name)(2026년 11월 10일 수정본, 2025년 10월부터 Baseline)은 이름을 붙인 요소를 페이지의 나머지와 따로 애니메이션하게 하고, 이 이름은 전환에 참여하는 요소마다 고유해야 하며 같은 이름이 둘이면 전환을 건너뛴다고 적는다. Chrome for Developers [Same-document view transitions](https://developer.chrome.com/docs/web-platform/view-transitions/same-document)(2024년 9월 25일 갱신)는 Chrome 111부터 같은 문서 전환을 지원하고, 콜백의 프로미스가 끝날 때까지 페이지가 멈춰 있으니 이 지연을 최소로 하라고 한다. 같은 글은 동작 줄이기 선호에서 `::view-transition-group(*)`·`::view-transition-old(*)`·`::view-transition-new(*)`의 애니메이션을 끄는 예를 들면서도, 동작 줄이기가 움직임을 전혀 원하지 않는다는 뜻은 아니므로 더 은은한 애니메이션을 고려하라고 한다. [Cross-document view transitions](https://developer.chrome.com/docs/web-platform/view-transitions/cross-document)는 Chrome 126부터 문서 간 전환을 지원하고, Chrome에서는 이동이 4초를 넘으면 전환을 건너뛴다고 적는다. W3C [Understanding SC 2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)(WCAG 2.2, AAA, 2025년 9월 16일 갱신)은 `prefers-reduced-motion`을 따르는 페이지 전환을 충족 사례로 든다.
+
+### Scroll-driven Animation (스크롤 연동 애니메이션)
+#### 정의
+시간 대신 스크롤 위치를 진행 기준(타임라인)으로 삼아 재생되는 CSS 애니메이션. 스크롤 컨테이너가 얼마나 스크롤됐는지를 따르는 스크롤 진행 타임라인(`scroll()`)과, 한 요소가 스크롤 영역에 들어와 나가기까지를 따르는 뷰 진행 타임라인(`view()`)이 있고, `animation-timeline`과 `animation-range`로 연결한다.
+
+#### 중요도
+알면 좋음
+
+#### 상황 문장
+- 스크롤하면 따라 움직이는 효과를 넣고 싶어
+- 글을 얼마나 읽었는지 화면 위에 진행 막대로 보여주고 싶어
+- 스크롤할 때 배경이 따라 움직이는 효과 때문에 화면이 버벅거려
+
+#### 별칭
+- 스크롤 애니메이션
+- scroll timeline
+- view timeline
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): scroll 이벤트마다 요소 위치를 계산해서 top 값을 바꿔줘.
+  - 결과: 메인 스레드에서 매번 배치를 다시 계산해 효과가 스크롤보다 늦게 따라오고 끊겨 보인다.
+- 좋은 지시 (구성 예문): 읽기 진행 막대는 animation-timeline: scroll(root)로 transform: scaleX만 바꿔줘. animation 단축 속성 뒤에 animation-timeline을 적고, prefers-reduced-motion: reduce일 때는 장식용 패럴랙스에 animation-timeline: none을 줘서 꺼줘.
+
+#### 헷갈리는 말
+- Sticky / Fixed Positioning | 스크롤해도 특정 위치에 붙거나 고정되는 배치 | 요소를 스크롤 중 한 자리에 붙여 둘 땐 Sticky / Fixed Positioning, 스크롤 위치에 따라 요소의 모양이나 위치를 바꿀 땐 Scroll-driven Animation을 쓴다.
+- View Transition (화면 전환) | 화면 상태가 바뀔 때 이전 화면과 새 화면을 잇는 전환 | 스크롤하는 만큼 진행할 땐 Scroll-driven Animation, 화면 상태가 바뀔 때 한 번 재생할 땐 View Transition을 쓴다.
+
+#### 함께 살필 상황
+- Overflow / Scroll Container (넘침 · 스크롤 컨테이너) | 타임라인은 가장 가까운 스크롤 컨테이너를 따르므로, 효과가 움직이지 않으면 어느 상자가 스크롤되는지 먼저 본다.
+- Jank / Frame Drop | scroll 이벤트로 위치를 계산하던 효과를 옮긴 뒤 프레임이 끊기지 않는지 확인한다.
+- INP (Interaction to Next Paint) | 스크롤 이벤트 처리기가 메인 스레드를 붙잡아 클릭 반응이 늦어지지 않는지 함께 본다.
+- Reduced Motion (`prefers-reduced-motion`) | 스크롤에 덧붙인 장식 움직임은 동작 줄이기 설정에서 끈다.
+- Sticky / Fixed Positioning | 붙어 있는 머리글에 스크롤 효과를 더할 때 붙는 기준 상자를 함께 확인한다.
+
+#### 실무 기준
+MDN [Scroll-driven animation timelines](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations/Timelines)(2026년 10월 7일 수정본 기준)는 스크롤 진행 타임라인이 스크롤 가능한 요소(스크롤러)의 스크롤에 따라 진행하고, 뷰 진행 타임라인은 주제 요소가 가장 가까운 조상 스크롤러 안에서 차지하는 상대 위치를 따른다고 설명한다. 스크롤이 없으면 스크롤 타임라인도 없다. `animation` 단축 속성은 `animation-timeline`을 `auto`로 되돌리므로 `animation-timeline`은 그 뒤에 적는다. 지속 시간은 결과에 영향을 주지 않지만 Firefox는 0이 아닌 `animation-duration`을 요구해 흔히 `1ms`를 준다. 같은 문서는 모든 애니메이션처럼 사용자의 `prefers-reduced-motion` 선호를 반영하라고 하고, `@media (prefers-reduced-motion: reduce)` 안에서 `animation-timeline: none`으로 선택적 애니메이션을 타임라인에서 떼어 내는 예를 든다. JavaScript로 만든 같은 효과는 메인 스레드에서 `scroll` 이벤트 리스너와 `IntersectionObserver`를 써야 해 메인 스레드를 막을 위험이 있다고도 비교한다. MDN [`animation-timeline`](https://developer.mozilla.org/en-US/docs/Web/CSS/animation-timeline)(2026년 9월 16일 수정본)과 [`animation-range`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-range)는 2026년 10월부터 Baseline(새로 사용 가능)이다. Chrome for Developers [Scroll-driven animations](https://developer.chrome.com/docs/css-ui/scroll-driven-animations)(2023년 5월 5일)는 Chrome 115부터 이 API를 지원하고, 메인 스레드에서 도는 애니메이션은 끊김을 겪지만 스크롤 연동 애니메이션은 메인 스레드 밖에서 돌 수 있다고 설명한다. 사례로 그 글의 데모는 합성 애니메이션을 쓰려고 `width` 대신 `transform`을 애니메이션한다. W3C [Understanding SC 2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)(WCAG 2.2, AAA)는 새 내용을 화면으로 옮기는 스크롤 자체는 필수지만, 세로 스크롤에 맞춰 장식 요소가 가로로 드나드는 패럴랙스 같은 비필수 움직임은 끌 수 있어야 한다고 설명한다.
 
 ### Affordance & Signifier
 #### 정의
@@ -2269,11 +2466,75 @@ Material Design 3 컬러 역할 체계에서 배경 면(`Surface` / `Surface Con
 
 #### 상황 문장
 - 어느 부분을 끌면 카드 순서를 바꿀 수 있는지 모르겠어
+- 버튼인지 그냥 글자인지 구분이 안 돼서 못 누르겠대
+- 누를 수 있는 카드인데 아무 표시가 없어서 다들 지나쳐
+
+#### 보이는 모습
+편집 버튼이나 링크가 본문 글자와 같은 색·같은 모양으로 놓여 있어 사용자가 화면을 훑다가 눌러 볼 생각을 하지 못하고, 반대로 누를 수 없는 장식 배지가 버튼처럼 보여 여러 번 눌러 본다. 순서를 바꿀 수 있는 카드 목록에서는 잡을 손잡이가 없어 끌 수 있다는 사실 자체를 알아채지 못한다.
+
+#### 별칭
+- 어포던스
+- 시그니파이어
+- 행동 단서
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 드래그는 가능하게 하고 잡는 표시는 빼줘.
   - 결과: 사용자가 재정렬할 수 있다는 사실을 알아채기 어렵다.
-- 좋은 지시 (구성 예문): 카드 옆에 잡는 손잡이와 재정렬 설명을 보여주고 키보드용 이동 버튼을 제공해줘.
+- 부족한 지시 (구성 예문): 버튼인지 알게 배경색만 살짝 넣어줘.
+  - 결과: 호버나 포커스 상태가 없고 일반 태그와 비슷해 여전히 무엇이 눌리는지 헷갈린다.
+- 좋은 지시 (구성 예문): 카드 옆에 잡는 손잡이와 재정렬 설명을 보여주고 키보드용 이동 버튼을 제공해줘. 누를 수 있는 버튼과 링크는 본문과 구분되는 테두리·밑줄·상태 변화를 두고, 누를 수 없는 배지에는 버튼 모양을 쓰지 마.
+
+#### 헷갈리는 말
+- Hover vs Touch Input (호버와 터치 입력) | 포인터를 올려 둘 수 있는 입력과 없는 입력의 차이 | 그 단서가 호버할 수 없는 입력에서도 보이는지 따질 땐 Hover vs Touch Input, 눌러도 되는지 알리는 단서 자체를 정할 땐 Affordance & Signifier를 쓴다.
+
+#### 함께 살필 상황
+- Hover vs Touch Input (호버와 터치 입력) | 마우스를 올렸을 때만 드러나는 단서는 터치 화면에서 보이지 않으므로 처음부터 보이는 표시를 남긴다.
+- Drag and Drop (끌어 놓기) | 끌 수 있다는 손잡이 표시와 놓을 자리 표시를 함께 설계한다.
+- Focus Ring & `:focus-visible` | 시각적 단서뿐 아니라 키보드 포커스가 옮겨갔을 때도 조작 가능한 요소가 분명히 드러나야 한다.
+- Micro-interaction (마이크로 인터랙션) | 누르기 전의 단서(시그니파이어)와 누른 직후의 반응(피드백)이 짝을 이뤄야 조작이 확신으로 이어진다.
+
+#### 실무 기준
+NN/g [Flat UI Elements Attract Less Attention and Cause Uncertainty](https://www.nngroup.com/articles/flat-ui-less-attention-cause-uncertainty/)(Kate Moran, 2017년 9월 3일)는 시선 추적 실험에서 입체감·테두리·그림자 같은 강한 시그니파이어가 빠진 평면(약한 시그니파이어) 화면을 쓸 때 사용자가 과업을 마치는 데 평균 22% 더 오래 걸리고 시선 고정이 25% 더 많았다고 보고한다. 이 실험은 클릭을 재지 않았고, NN/g는 이 결과를 참가자가 원하는 요소를 찾기 어려워했거나 처음 봤을 때 확신하지 못했다는 뜻으로 해석하며, 이런 불확실성이 때로 잘못된 곳을 누르게 만들 가능성이 있다고 적는다. NN/g [Flat Design: Its Origins, Its Problems, and Why Flat 2.0 Is Better for Users](https://www.nngroup.com/articles/flat-design/)(Kate Moran, 2015년 9월 6일)는 Don Norman의 구분에 따라 실제 가능한 동작(어포던스)과 그것을 알리는 표시(시그니파이어)를 나누고, 평면 스타일을 쓰더라도 링크 밑줄·버튼 경계·미세한 그림자처럼 상호작용 가능성을 알리는 단서를 남기는 절충(Flat 2.0)을 권한다. 구성 예문으로 이 사전의 카드 목록은 클릭 가능한 카드에 테두리와 호버·포커스 강조를 두고, 비클릭 분류 뱃지와 모양을 나눈다.
+
+### Hover vs Touch Input (호버와 터치 입력)
+#### 정의
+마우스처럼 요소 위에 포인터를 올려 둘 수 있는(호버) 입력과, 손가락처럼 올려 둘 수 없고 누르는 순간 바로 동작하는 터치 입력의 차이. CSS 미디어 기능 `hover`·`pointer`는 주 입력 장치가 호버할 수 있는지와 얼마나 정확한지를, `any-hover`·`any-pointer`는 연결된 입력 장치 중 하나라도 그런지를 알려 준다.
+
+#### 중요도
+핵심
+
+#### 상황 문장
+- 호버 메뉴가 휴대폰에서 안 열려
+- 마우스를 올려야만 버튼이 보여서 휴대폰에서는 누를 수가 없어
+- 태블릿에서 링크를 한 번 누르면 설명만 뜨고 두 번 눌러야 이동해
+
+#### 보이는 모습
+데스크톱에서는 목록 행에 마우스를 올리면 편집·삭제 버튼이나 하위 메뉴가 나타나는데, 휴대폰에서는 그 버튼이 아예 보이지 않거나 행을 길게 눌러야 잠깐 보였다 사라진다. 태블릿에서는 첫 탭에 호버 상태만 켜지고 두 번째 탭에서야 이동하며, 키보드 Tab으로 같은 행에 가도 버튼이 나타나지 않는다.
+
+#### 별칭
+- 호버 전용 UI
+- hover media query
+- 마우스 오버
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 행에 마우스를 올렸을 때만 편집·삭제 버튼을 보여줘.
+  - 결과: 터치 화면과 키보드 사용자는 버튼이 있는지조차 모른다.
+- 부족한 지시 (구성 예문): 모바일에서는 호버 효과를 꺼줘.
+  - 결과: 효과는 사라지지만 호버로만 열리던 메뉴를 열 방법도 함께 사라진다.
+- 좋은 지시 (구성 예문): 행의 편집·삭제는 항상 보이는 더보기 버튼으로도 열 수 있게 해줘. 버튼을 행 위에 올렸을 때만 드러내는 효과는 @media (hover: hover) and (pointer: fine) 안에만 두고, :focus-visible일 때도 같은 버튼이 보이게 해줘. 호버로 뜨는 툴팁은 Esc로 닫히고 포인터를 그 위로 옮겨도 사라지지 않게 해줘.
+
+#### 헷갈리는 말
+- Affordance & Signifier | 무엇을 할 수 있는지와 그걸 알아채게 하는 단서 | 눌러도 되는지 알리는 단서를 정할 땐 Affordance & Signifier, 그 단서가 호버할 수 없는 입력에서도 보이는지 따질 땐 Hover vs Touch Input을 쓴다.
+- Gesture (제스처) | 터치 화면에서 밀기·끌기·집기 같은 손동작으로 하는 조작 | 손가락 움직임으로 동작을 일으킬 땐 Gesture, 포인터를 올려 둘 수 있는지에 따라 화면을 달리할 땐 Hover vs Touch Input을 쓴다.
+
+#### 함께 살필 상황
+- Focus Ring & `:focus-visible` | 호버로 드러나는 버튼과 메뉴는 키보드 포커스가 갔을 때도 같이 드러나고 포커스 위치가 보여야 한다.
+- Touch Target Size | 호버 대신 누르게 바꾼 버튼은 손가락으로 누를 만큼 크게 잡는다.
+- Affordance & Signifier | 호버하기 전에는 보이지 않던 동작이 있다는 단서를 처음부터 남긴다.
+- Gesture (제스처) | 호버 대신 길게 누르기로 메뉴를 열게 할 때 같은 동작을 버튼으로도 할 수 있게 한다.
+
+#### 실무 기준
+MDN [`hover`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover)(2026년 4월 20일 수정본, 2018년 12월부터 Baseline 널리 사용 가능)는 이 미디어 기능이 사용자의 주 입력 장치가 요소 위에 호버할 수 있는지 검사한다고 설명한다. 값 `none`은 주 입력 장치가 호버를 못 하거나 편하게 하지 못하는 경우로, 많은 휴대기기가 불편한 길게 누르기로 호버를 흉내 내는 경우가 여기에 든다. `hover`는 편하게 호버할 수 있는 경우다. MDN [`pointer`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/pointer)(2026년 4월 20일 수정본)는 주 포인팅 장치가 있는지와 그 정확도를 `none`·`coarse`(손가락처럼 정확도가 낮음)·`fine`(마우스처럼 정확함)으로 나누고, 어느 장치든 하나의 정확도를 보려면 `any-pointer`를 쓰라고 한다. 사례로 그 문서는 체크박스를 `(pointer: fine)`에서 15px, `(pointer: coarse)`에서 30px로 키운다. MDN [`any-hover`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/any-hover)는 사용 가능한 입력 장치 중 하나라도 편하게 호버할 수 있으면 `hover`가 된다. 그래서 마우스를 꽂은 태블릿처럼 입력이 섞인 기기에서는 호버 여부로 기능을 숨기지 말고, 호버를 효과를 더하는 조건으로만 쓰는 편이 안전하다. W3C [Understanding SC 1.4.13 Content on Hover or Focus](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html)(WCAG 2.2, AA, 2026년 7월 12일 갱신)는 호버나 포커스로 나타나는 추가 내용이 포인터나 포커스를 옮기지 않고 닫을 수 있고(예: Esc), 포인터를 그 내용 위로 옮겨도 사라지지 않으며, 사용자가 닫거나 더 이상 유효하지 않을 때까지 남아 있어야 한다고 요구한다. 직접 만든 툴팁, 하위 메뉴, 모달이 아닌 팝업이 대상이고 브라우저가 그리는 `title` 툴팁은 대상이 아니다. Apple HIG [Gestures](https://developer.apple.com/design/human-interface-guidelines/gestures)(2026년 10월 28일 변경 기록 기준)는 macOS에서 터치를 기능에 닿는 유일한 방법으로 두지 말고, 반대로 포인터가 요소 위로 올라갈 때 메뉴를 보여주는 것처럼 포인터로만 하던 동작에는 터치로 할 방법을 주라고 한다. 같은 날 갱신된 [Pointing devices](https://developer.apple.com/design/human-interface-guidelines/pointing-devices)는 포인터를 올렸을 때만 나타나는 Mac 컨트롤을 터치로 쓰면 그 자리를 탭했을 때 드러내고, 꼭 필요한 숨은 컨트롤은 길게 눌러 여는 컨텍스트 메뉴에도 넣으라고 권한다. 툴팁처럼 정적 정보만 보여주는 기능에는 터치 지원을 따로 넣지 않아도 된다고 적는다.
 
 ### Gesture (제스처)
 #### 정의
@@ -2284,11 +2545,115 @@ Material Design 3 컬러 역할 체계에서 배경 면(`Surface` / `Surface Con
 
 #### 상황 문장
 - 휴대폰에서 행을 옆으로 밀어서 보관하고 싶어
+- 두 손가락으로 벌려야만 확대돼서 한 손으로는 못 써
+- 길게 눌러야만 나오는 메뉴가 있는데 사용자가 있는지 몰라
+
+#### 보이는 모습
+지도를 확대하거나 슬라이드를 넘길 때 두 손가락 핀치나 가로 스와이프만 동작하고 `+`/`-`나 이전·다음 버튼이 없어 한 손이나 마우스로 조작할 수 없다. 또 목록 행을 길게 눌러야만 삭제 메뉴가 열리지만 화면에 아무 표시가 없어 사용자가 기능을 찾지 못하거나, 스크롤하다 실수로 제스처가 발동한다.
+
+#### 별칭
+- 터치 제스처
+- 멀티터치 제스처
+- 손동작 조작
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 스와이프하면 즉시 영구 삭제하고 메뉴는 빼줘.
   - 결과: 스크롤하다 잘못 밀면 데이터가 사라지고 대체 조작도 없다.
-- 좋은 지시 (구성 예문): 가로 스와이프로 보관 버튼을 드러내고 같은 동작을 행 메뉴에서도 할 수 있게 해줘.
+- 부족한 지시 (구성 예문): 지도에 핀치 줌을 넣고 안내 문구만 띄워줘.
+  - 결과: 안내를 읽더라도 한 손가락이나 마우스만 쓰는 사용자는 여전히 확대·축소를 할 수 없다.
+- 좋은 지시 (구성 예문): 가로 스와이프로 보관 버튼을 드러내고 같은 동작을 행 메뉴에서도 할 수 있게 해줘. 지도 핀치 줌에는 `+`/`-` 버튼을, 삭제 제스처에는 실행 취소와 취소 가능 지점을 함께 둬줘.
+
+#### 헷갈리는 말
+- Hover vs Touch Input (호버와 터치 입력) | 포인터를 올려 둘 수 있는 입력과 없는 입력의 차이 | 포인터를 올려 둘 수 있는지에 따라 화면을 달리할 땐 Hover vs Touch Input, 손가락 움직임으로 동작을 일으킬 땐 Gesture를 쓴다.
+- Drag and Drop (끌어 놓기) | 항목을 끌어 다른 자리에 놓는 조작 | 항목을 끌어 다른 자리에 놓는 조작을 설계할 땐 Drag and Drop, 손동작 전반의 대체 수단을 따질 땐 Gesture를 쓴다.
+- Swipe Action / Pull-to-Refresh (스와이프 동작 · 당겨서 새로고침) | 행 밀기와 당겨서 새로고침처럼 영역과 충돌을 정해야 하는 특정 손동작 | 특정 손동작의 영역과 시스템 제스처 충돌을 정할 땐 Swipe Action / Pull-to-Refresh, 손동작 전반의 대체 수단과 일관성을 정할 땐 Gesture를 쓴다.
+
+#### 함께 살필 상황
+- Swipe Action / Pull-to-Refresh (스와이프 동작 · 당겨서 새로고침) | 행 밀기나 당겨서 새로고침이 시스템 뒤로 가기·스크롤과 겹치지 않는지 확인한다.
+- Drag and Drop (끌어 놓기) | 끌어서 옮기는 조작에 버튼·메뉴 대체 수단과 놓을 자리 표시를 넣는다.
+- Touch Target Size | 제스처를 대신하는 버튼과 행 메뉴의 터치 영역이 손가락으로 누를 만큼 충분한지 확인한다.
+- Spring Physics (스프링 물리) | 제스처를 놓는 순간의 속도를 이어받아 자연스럽게 되돌리거나 자리 잡게 한다.
+
+#### 실무 기준
+W3C [WCAG 2.2 이해 문서 2.5.1 Pointer Gestures](https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html)(레벨 A, 2023년 10월 5일 권고안 기준)는 두 손가락 핀치 같은 다중 포인터 제스처나 특정 경로를 따라야 하는 스와이프·슬라이더 제스처로 동작하는 모든 기능을, 경로 없는 단일 포인터(탭·클릭)로도 수행할 수 있게 요구한다. 예외는 서명 그리기처럼 제스처 경로 자체가 본질적(essential)인 경우뿐이며, 지도 확대·축소나 캐러셀 넘기기는 본질적 예외가 아니므로 `+`/`-` 버튼이나 이전·다음 버튼을 함께 둬야 한다. W3C [WCAG 2.2 이해 문서 2.5.2 Pointer Cancellation](https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html)(레벨 A)은 단일 포인터 동작을 누르는 순간(down-event)에 확정하지 말고, 떼는 순간(up-event)에 완료하며 바깥으로 빼서 취소하거나 되돌릴 수 있게 하라고 정한다. Apple HIG [Gestures](https://developer.apple.com/design/human-interface-guidelines/gestures)(2026년 12월 9일 확인)는 표준 제스처의 뜻을 바꾸지 말고, 화면 가장자리 시스템 제스처와 겹치지 않게 하라고 권한다. Apple HIG [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)(2025년 6월 9일 변경 기록 기준)는 밀어서 화면을 닫는 제스처를 쓴다면 같은 일을 하는 버튼도 두라고 한다.
+
+### Drag and Drop (끌어 놓기)
+#### 정의
+항목을 누른 채 끌어 다른 자리(놓을 곳)에 놓아 순서를 바꾸거나 옮기는 조작. 끄는 동안 끌리는 항목의 모습과 놓을 수 있는 자리를 계속 보여주고, 끌기를 할 수 없는 사람을 위해 같은 결과를 버튼이나 메뉴로도 낼 수 있게 한다.
+
+#### 중요도
+핵심
+
+#### 상황 문장
+- 목록 순서를 끌어서 바꾸고 싶어
+- 카드를 끌어다 놓는데 어디에 놓일지 모르겠어
+- 칸반 카드를 다른 열로 옮기려면 끌기밖에 방법이 없어
+
+#### 별칭
+- 드래그 앤 드롭
+- 끌어서 순서 바꾸기
+- 재정렬
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 목록 순서는 끌어서만 바꿀 수 있게 해줘.
+  - 결과: 손이 떨리거나 키보드·스위치로 조작하는 사람은 순서를 바꿀 수 없다.
+- 부족한 지시 (구성 예문): 항목을 끌어서 옮길 수 있게 해줘.
+  - 결과: 끄는 동안 어디에 놓일지 표시가 없어 엉뚱한 자리에 떨어뜨리고 되돌릴 수도 없다.
+- 좋은 지시 (구성 예문): 각 행에 끌기 손잡이를 두고, 끄는 동안 반투명한 행과 들어갈 자리의 삽입선을 보여줘. 행을 고르면 위로·아래로 이동 버튼과 '다른 목록으로 이동' 메뉴도 쓸 수 있게 하고, 놓은 뒤에는 실행 취소를 제공해줘.
+
+#### 헷갈리는 말
+- Gesture (제스처) | 터치 화면에서 밀기·집기·길게 누르기 같은 손동작 전반 | 손동작 전반의 대체 수단을 따질 땐 Gesture, 항목을 끌어 다른 자리에 놓는 조작과 그 놓을 자리를 설계할 땐 Drag and Drop을 쓴다.
+- Swipe Action / Pull-to-Refresh (스와이프 동작 · 당겨서 새로고침) | 행을 옆으로 밀어 동작을 드러내거나 목록을 당겨 새로 고치는 손동작 | 항목을 다른 자리로 옮길 땐 Drag and Drop, 그 자리에서 밀어 삭제·보관 같은 동작을 부를 땐 Swipe Action을 쓴다.
+
+#### 함께 살필 상황
+- Affordance & Signifier | 끌 수 있는 항목이라는 걸 손잡이 같은 단서로 먼저 보여준다.
+- Touch Target Size | 끌기 손잡이와 위로·아래로 이동 버튼을 손가락으로 누를 만큼 크게 잡는다.
+- Gesture (제스처) | 끌기도 경로를 따라 움직이는 제스처이므로 다른 손동작과 같은 대체 수단 기준을 따른다.
+- Jank / Frame Drop | 끄는 동안 항목이 손가락을 늦게 따라오지 않도록 이동은 transform으로 표시한다.
+
+#### 실무 기준
+W3C [Understanding SC 2.5.7 Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)(WCAG 2.2, AA, 2026년 8월 10일 갱신)는 끄는 움직임으로 하는 모든 기능을 끌지 않고 한 번의 포인터 조작으로도 할 수 있어야 한다고 요구한다. 끌기가 꼭 필요한 경우와 사용자 에이전트가 정하고 작성자가 바꾸지 않은 기능은 예외이고, 브라우저 스크롤 막대를 끄는 것은 대상이 아니다. 사례로 그 문서는 항목을 탭하거나 클릭한 뒤 옆에 나타나는 위로·아래로 이동 버튼을 주는 정렬 가능 목록, 카드를 한 번 눌러 고른 뒤 화살표 버튼으로 다른 열에 옮기는 칸반, 끌기 외에 상하좌우 버튼이 있는 지도, 트랙의 아무 지점을 눌러 값을 바꾸는 범위 슬라이더를 든다. Apple HIG [Drag and drop](https://developer.apple.com/design/human-interface-guidelines/drag-and-drop)(2023년 10월 24일 변경 기록 기준)은 끌어 놓기가 불편하거나 불가능한 사람도 있으니 메뉴 명령처럼 같은 일을 하는 다른 방법을 주라고 하고, 잘못 놓은 것을 되돌릴 수 있게 하라고 권한다. 같은 글은 선택한 내용을 약 3포인트 끌면 바로 반투명한 끌기 이미지를 보여주고, 놓을 수 있는 곳에서만 삽입 지점이나 강조를 보이며, 놓을 수 없는 곳에서는 표시를 하지 않거나 '허용 안 됨' 이미지를 보이라고 한다. 놓기에 실패하면 항목이 원래 자리로 돌아가는 식의 피드백을 주고, 내용이 많은 스크롤 영역 안에서 끌 때는 자동으로 스크롤해 놓을 자리를 찾게 하라고 적는다.
+
+### Swipe Action / Pull-to-Refresh (스와이프 동작 · 당겨서 새로고침)
+#### 정의
+목록의 행을 옆으로 밀어 삭제·보관 같은 동작 버튼을 드러내는 스와이프 동작과, 목록 맨 위에서 아래로 당겨 내용을 새로 불러오는 당겨서 새로고침. 둘 다 경로를 따라 움직이는 손동작이라 같은 일을 버튼으로도 할 수 있어야 하고, 화면 가장자리의 시스템 뒤로 가기나 브라우저 새로고침 같은 운영체제·브라우저 제스처와 부딪히지 않게 영역과 방향을 정한다.
+
+#### 중요도
+핵심
+
+#### 상황 문장
+- 스크롤하려다 새로고침돼
+- 행을 밀어서 지우려는데 자꾸 뒤로 가기가 돼
+- 밀어서 삭제하는 기능이 있는 걸 사람들이 몰라
+
+#### 보이는 모습
+목록을 위로 올려 보려고 살짝 아래로 끌었는데 맨 위에서 로딩 원이 내려오며 목록 전체가 다시 불러와진다. 행을 화면 왼쪽 끝에서부터 밀면 삭제 버튼 대신 이전 화면으로 돌아가고, 스크롤하다 손가락이 조금 비스듬하면 행이 옆으로 밀려 삭제 버튼이 튀어나온다.
+
+#### 별칭
+- 밀어서 삭제
+- 스와이프 투 리프레시
+- 당겨서 새로고침
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 행을 왼쪽 끝에서부터 밀면 바로 삭제되게 하고 다른 삭제 버튼은 빼줘.
+  - 결과: 뒤로 가기 제스처와 겹쳐 둘 중 하나가 엉뚱하게 실행되고, 손동작이 어려운 사람은 지울 방법이 없다.
+- 부족한 지시 (구성 예문): 목록에 당겨서 새로고침을 넣어줘.
+  - 결과: 안쪽 스크롤 영역과 브라우저 기본 새로고침이 함께 걸려 스크롤하다 페이지 전체가 다시 불러와진다.
+- 좋은 지시 (구성 예문): 행을 밀면 보관·삭제 버튼이 드러나게 하되 화면 가장자리에서 시작한 밀기는 시스템 뒤로 가기에 맡기고, 같은 동작을 행 메뉴에도 넣어줘. 삭제는 실행 취소를 띄워줘. 목록 스크롤 영역에는 overscroll-behavior-y: contain을 줘서 브라우저 새로고침과 겹치지 않게 하고, 머리글에 새로고침 버튼도 둬줘.
+
+#### 헷갈리는 말
+- Gesture (제스처) | 터치 화면에서 밀기·집기·길게 누르기 같은 손동작 전반 | 손동작 전반의 대체 수단과 일관성을 정할 땐 Gesture, 목록 행 밀기나 당겨서 새로고침처럼 특정 손동작의 영역과 충돌을 정할 땐 Swipe Action / Pull-to-Refresh를 쓴다.
+- Drag and Drop (끌어 놓기) | 항목을 끌어 다른 자리에 놓는 조작 | 그 자리에서 밀어 삭제·보관 같은 동작을 부를 땐 Swipe Action, 항목을 다른 자리로 옮길 땐 Drag and Drop을 쓴다.
+
+#### 함께 살필 상황
+- Touch Target Size | 밀어서 드러난 동작 버튼과 그 대신 쓰는 행 메뉴 버튼을 손가락으로 누를 만큼 크게 잡는다.
+- Gesture (제스처) | 밀기도 다른 손동작처럼 버튼 대체 수단과 화면 안의 일관성 기준을 따른다.
+- Overflow / Scroll Container (넘침 · 스크롤 컨테이너) | 당겨서 새로고침은 스크롤 영역 경계에서 일어나므로 어느 상자가 스크롤되는지와 overscroll-behavior를 함께 정한다.
+- Haptic Feedback (햅틱 피드백) | 밀기가 동작을 실행하는 지점을 넘었을 때 짧은 진동으로 알려 줄지 정한다.
+- Safe Area (안전 영역) | 화면 가장자리의 시스템 제스처 영역에는 밀기를 시작하는 요소를 두지 않는다.
+
+#### 실무 기준
+W3C [Understanding SC 2.5.1 Pointer Gestures](https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html)(WCAG 2.2, A, 2026년 8월 10일 갱신)는 여러 손가락이나 경로를 따라가는 제스처로 하는 모든 기능을 경로 없는 한 번의 포인터 조작으로도 할 수 있어야 한다고 요구한다. 경로 기반 제스처는 포인터가 움직인 경로가 결과를 바꾸는 조작이고, 그 문서는 대체로 직선으로 움직일 때만 인식되는 밀기(스와이프·플릭)를 예로 든다. 대체 수단으로 탭, 클릭, 두 번 탭, 길게 누르기를 들고, 사례로 밀어서 넘기는 캐러셀에 앞·뒤 버튼을 주는 경우를 든다. 이 기준은 알림을 내리는 아래로 밀기나 브라우저의 가로 플릭 뒤로 가기 같은 운영체제·브라우저 제스처는 다루지 않는다. Apple HIG [Gestures](https://developer.apple.com/design/human-interface-guidelines/gestures)(2026년 10월 28일 변경 기록 기준)는 스와이프를 동작과 컨트롤을 드러내고, 화면을 닫고, 스크롤하는 표준 제스처로 두면서, 사람마다 특정 제스처를 못 쓸 수 있으니 한 가지 이상의 조작 방법을 주라고 한다. 지름길 제스처는 표준 조작을 대신하지 말고 보태야 한다며, 가장자리에서 밀어 돌아가는 제스처를 주더라도 위쪽 툴바의 뒤로 버튼을 남기는 예를 든다. 시스템 UI를 여는 제스처와 겹치는 사용자 제스처는 만들지 말라고 적는다. Android 개발자 문서 [Gesture navigation](https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav)은 시스템 뒤로 가기가 화면 왼쪽이나 오른쪽 가장자리에서 안쪽으로 미는 제스처라고 설명한다. Android 10부터 `View.setSystemGestureExclusionRects()`로 뒤로 가기 제스처를 뺄 영역을 정할 수 있지만, 홈과 앱 전환 제스처는 뺄 수 없다. MDN [`overscroll-behavior`](https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior)(2026년 10월 13일 수정본, 일부 주요 브라우저에서 동작하지 않아 Baseline 아님)는 이 속성으로 원치 않는 스크롤 연쇄와 브라우저의 당겨서 새로고침류 동작을 없앨 수 있다고 설명한다. `contain`은 스크롤이 바깥 컨테이너로 이어지지 않게 막고, `none`은 끝에서 튕기는 효과까지 막는다. Android 개발자 문서 [Pull to refresh](https://developer.android.com/develop/ui/compose/components/pull-to-refresh)는 Material 3 Compose의 `PullToRefreshBox`가 스크롤 콘텐츠를 감싸고 `isRefreshing`과 `onRefresh`를 받는다고 설명한다.
 
 ### Haptic Feedback (햅틱 피드백)
 #### 정의
@@ -2299,11 +2664,32 @@ Material Design 3 컬러 역할 체계에서 배경 면(`Surface` / `Surface Con
 
 #### 상황 문장
 - 스위치가 켜진 순간에 진동으로도 확인하고 싶어
+- 진동이 너무 자주 울려서 오히려 거슬려
+- 웹에서 진동을 넣었는데 아이폰에서는 아무 느낌이 없어
+
+#### 별칭
+- 햅틱
+- 진동 피드백
+- haptics
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 손가락을 옮기는 동안 계속 진동시켜줘.
   - 결과: 진동이 잦고 실제 상태 변경 시점을 구분하기 어렵다.
+- 부족한 지시 (구성 예문): 버튼을 누를 때마다 진동을 넣어줘.
+  - 결과: 모든 조작이 같은 진동을 내 성공과 실패를 손끝으로 구분할 수 없고, 진동을 지원하지 않는 브라우저에서는 피드백이 아예 사라진다.
 - 좋은 지시 (구성 예문): 설정을 존중하면서 스위치 값이 바뀐 순간에만 짧은 햅틱을 주고 화면에도 상태를 표시해줘.
+
+#### 헷갈리는 말
+- Micro-interaction (마이크로 인터랙션) | 작은 행동 하나에 돌아오는 짧은 반응 전체 | 그 반응을 진동으로도 전할지 정할 땐 Haptic Feedback, 계기부터 화면 피드백까지 반응 하나를 설계할 땐 Micro-interaction을 쓴다.
+
+#### 함께 살필 상황
+- Micro-interaction (마이크로 인터랙션) | 진동은 화면 피드백과 같은 순간에 맞춰 함께 설계한다.
+- Checkbox / Radio / Switch(Toggle) | 값이 바뀌는 순간에만 짧은 진동을 주고 바뀐 상태는 화면에도 보인다.
+- Gesture (제스처) | 끌던 항목이 자리에 맞물리는 순간처럼 손동작의 결과에 진동을 맞춘다.
+- Reduced Motion (`prefers-reduced-motion`) | 움직임을 줄인 사용자에게 진동을 보조 수단으로 쓰되, 진동도 끌 수 있게 한다.
+
+#### 실무 기준
+Apple HIG [Playing haptics](https://developer.apple.com/design/human-interface-guidelines/playing-haptics)(2024년 5월 7일 변경 기록 기준)는 시스템 햅틱 패턴을 문서에 적힌 뜻대로 쓰고, 각 햅틱과 그것을 일으킨 행동 사이의 인과를 앱 전체에서 일관되게 지키라고 한다. 햅틱은 시각·청각 피드백을 보완하도록 쓰고 진동의 세기와 날카로움을 함께 나오는 애니메이션에 맞추며, 가끔은 알맞아도 자주 울리면 성가시니 남용하지 말라고 한다. 앱에서는 떨어진 사건 하나에 맞춘 짧은 햅틱을 쓰고, 사람들이 햅틱을 끄거나 줄일 수 있게 하며 햅틱 없이도 앱을 쓸 수 있어야 한다. iOS에서는 스위치·슬라이더·피커 같은 표준 컨트롤이 기본으로 시스템 햅틱을 내고, `UIFeedbackGenerator`로 알림(notification)·충격(impact)·선택(selection) 패턴을 쓸 수 있다. Android Developers [Haptics design principles](https://developer.android.com/develop/ui/views/haptics/haptics-principles)(2026년 10월 26일 갱신)는 햅틱은 적을수록 좋고 진동이 지나치면 손이 무뎌질 수 있다고 하며, 스크롤처럼 아주 잦은 사건의 햅틱은 매우 은은해야 한다고 적는다. 비슷한 조작에는 시스템과 같은 `HapticFeedbackConstants`를 쓰고, 윙윙거리는 진동과 진동 없음 가운데서는 진동 없음을 고르며, 시각·소리·햅틱을 함께 설계하라고 권한다. MDN [`Navigator.vibrate()`](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate)(2025년 11월 30일 수정본)는 이 기능이 Baseline이 아니고, 사용자가 페이지와 상호작용한 뒤에만 동작하며, 무음·방해 금지 모드에서는 진동하지 않을 수 있다고 적는다. 같은 문서의 브라우저 호환성 표 기준으로 Safari와 iOS Safari는 이 기능을 지원하지 않는다.
 
 ### Debounce / Throttle
 #### 정의
@@ -2314,11 +2700,33 @@ Material Design 3 컬러 역할 체계에서 배경 면(`Surface` / `Surface Con
 
 #### 상황 문장
 - 검색창에 한 글자씩 입력할 때마다 요청이 나가
+- 두 번 눌렀더니 두 번 저장돼
+- 스크롤할 때마다 화면이 버벅거리고 계산이 수십 번씩 돌아
+
+#### 보이는 모습
+저장이나 결제 버튼을 빠르게 두 번 누르면 같은 항목이 두 개 생기거나 요청이 두 번 날아가고, 검색창에 글자를 칠 때마다 결과 목록이 깜빡이다가 먼저 보낸 느린 응답이 나중에 도착해 최신 검색 결과를 덮어쓴다. 스크롤이나 창 크기 조절 중에는 초당 수십 번 호출되는 처리기 때문에 입력 반응이 밀리고 화면이 끊긴다.
+
+#### 별칭
+- 디바운스
+- 스로틀
+- 연타 방지
+- 중복 클릭 방지
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 키를 누를 때마다 서버를 불러줘.
   - 결과: 연속 요청이 늘고 오래된 응답이 최신 결과를 덮을 수 있다.
-- 좋은 지시 (구성 예문): 검색은 마지막 입력 뒤 짧게 기다렸다 요청하고 오래된 응답은 버려줘. 스크롤 수치는 최대 갱신 빈도를 제한해줘.
+- 부족한 지시 (구성 예문): 저장 버튼에 디바운스만 300ms 걸어줘.
+  - 결과: 300ms 뒤에 다시 누르거나 네트워크가 재시도하면 여전히 중복 저장이 생기고, 눌렀을 때 바로 반응이 없어 사용자가 고장 난 줄 안다.
+- 좋은 지시 (구성 예문): 검색은 마지막 입력 뒤 짧게 기다렸다 요청하고 오래된 응답은 취소해줘. 저장 버튼은 첫 클릭 직후 진행 상태로 잠그고 서버 API도 멱등성 키로 중복 요청을 막아줘. 스크롤 위치 계산은 일정 주기(스로틀)로만 갱신해줘.
+
+#### 함께 살필 상황
+- 개발 사전 > 멱등성 (Idempotency) | 버튼 잠금·디바운스는 화면 쪽 대책이고, 네트워크 재시도나 중복 요청까지 막으려면 서버 쪽 멱등성이 함께 필요하다.
+- INP (Interaction to Next Paint) | 입력·클릭마다 무거운 처리를 바로 돌리면 다음 프레임 반응이 늦어지므로 호출 빈도와 작업 분할을 함께 본다.
+- Jank / Frame Drop | 스크롤·리사이즈 처리기가 매 프레임 과도하게 실행되면 프레임이 끊기므로 스로틀이나 CSS 전환으로 옮긴다.
+- Micro-interaction (마이크로 인터랙션) | 저장 버튼을 잠그거나 디바운스로 대기하는 동안에도 눌림·처리 중 피드백을 즉시 보여 줘야 사용자가 다시 누르지 않는다.
+
+#### 실무 기준
+MDN [Debounce](https://developer.mozilla.org/en-US/docs/Glossary/Debounce)(2026년 12월 9일 확인)는 연이어 들어오는 이벤트 중 마지막 호출 뒤 지정한 대기 시간이 지나 추가 호출이 없을 때 한 번만 실행하는 방식으로 정의하며, 검색창 입력이나 창 크기 조절 완료 뒤 처리에 쓴다고 설명한다. MDN [Throttle](https://developer.mozilla.org/en-US/docs/Glossary/Throttle)(2026년 12월 9일 확인)은 이벤트가 계속 일어나도 정해진 시간 간격마다 최대 한 번만 실행되게 제한하는 방식으로, 스크롤 위치 추적이나 포인터 이동처럼 진행 중에도 주기적인 갱신이 필요할 때 쓴다. web.dev [Optimize input delay](https://web.dev/articles/optimize-input-delay)(Jeremy Wagner, 2026년 12월 9일 확인)는 상호작용이 겹칠 때 일정 시간 동안 이벤트 콜백이 실행되는 횟수를 줄이도록 입력에 디바운스를 고려하라고 권한다. web.dev [Optimize Interaction to Next Paint](https://web.dev/articles/optimize-inp)(Jeremy Wagner·Philip Walton·Barry Pollard, 2025년 9월 2일 갱신)는 INP를 200ms 이하로 두라고 하고, 이벤트 콜백의 작업을 별도 태스크로 나눠 메인 스레드에 자주 양보하며 화면을 갱신하는 콜백 바로 뒤에 양보해 렌더링이 더 일찍 일어나게 하라고 권한다.
 
 ### Reduced Motion (`prefers-reduced-motion`)
 #### 정의
@@ -2329,11 +2737,36 @@ Material Design 3 컬러 역할 체계에서 배경 면(`Surface` / `Surface Con
 
 #### 상황 문장
 - 움직임을 줄인 기기 설정에서도 카드가 크게 날아와
+- 움직임 때문에 어지러워
+- 동작 줄이기를 켰을 때 어떤 애니메이션은 없애고 어떤 건 남겨야 할지 모르겠어
+
+#### 보이는 모습
+OS에서 '동작 줄이기'를 켜 두었는데도 스크롤할 때 배경과 앞면이 다른 속도로 밀리는 패럴랙스나 화면을 가로지르는 큰 슬라이드·확대 전환이 그대로 재생돼 어지럼증이나 피로를 유발한다. 반대로 모든 전환을 한꺼번에 꺼 버려 로딩 진행 표시나 상태 변화까지 멈춰 버리기도 한다.
+
+#### 별칭
+- 동작 줄이기
+- 모션 축소
+- 전정기관 접근성
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 모션 줄이기 설정과 관계없이 같은 전환을 사용해줘.
   - 결과: 큰 이동에 민감한 사용자도 같은 움직임을 겪는다.
-- 좋은 지시 (구성 예문): 모션 줄이기에서는 큰 이동과 장식 반복을 없애줘. 오버레이에는 짧은 페이드를 적용하고 포커스 테두리와 상태 표시는 유지해줘.
+- 부족한 지시 (구성 예문): prefers-reduced-motion이면 모든 transition과 animation을 0ms로 꺼줘.
+  - 결과: 진행률 표시나 토스트 알림까지 예고 없이 사라지거나 바뀌어 상태 변화를 알아채기 어렵다.
+- 좋은 지시 (구성 예문): 모션 줄이기에서는 큰 이동·확대·패럴랙스·장식 반복을 없애고 짧은 페이드나 즉각 전환으로 바꿔줘. 포커스 테두리, 상태 변화 표시, 필수 진행 안내는 유지해줘.
+
+#### 헷갈리는 말
+- Duration & Motion Token (지속 시간 · 모션 토큰) | 움직임이 얼마나 오래 걸리는지와 그 값을 묶은 토큰 | 기본 움직임의 길이와 토큰 체계를 정할 땐 Duration & Motion Token, 동작 줄이기 설정에서 어떤 움직임을 멈추거나 페이드로 바꿀지 정할 땐 Reduced Motion을 쓴다.
+
+#### 함께 살필 상황
+- A11y (Accessibility, 접근성) | 전정기관 민감성 대응을 포함한 전체 접근성 점검 범위 안에 모션 축소 확인을 넣는다.
+- WCAG (A / AA / AAA) | 자동 재생 모션 제어(2.2.2 레벨 A)와 상호작용 모션 끄기(2.3.3 레벨 AAA) 기준을 프로젝트 목표 수준에 맞춰 정한다.
+- Duration & Motion Token (지속 시간 · 모션 토큰) | 동작 줄이기 조건에서 전환 길이를 짧게 줄이거나 이동 토큰을 0으로 덮어쓰는 규칙을 토큰 층에서 관리한다.
+- View Transition (화면 전환) | 화면 간 큰 이동 전환은 동작 줄이기 설정에서 짧은 페이드나 즉각 전환으로 낮춘다.
+- Scroll-driven Animation (스크롤 연동 애니메이션) | 스크롤에 따라 크게 움직이거나 확대되는 효과는 동작 줄이기 설정에서 비활성화한다.
+
+#### 실무 기준
+W3C [WCAG 2.2 이해 문서 2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)(레벨 AAA, 2023년 10월 5일 권고안 기준)는 상호작용으로 촉발되는 모션 애니메이션이 기능이나 정보 전달에 본질적(essential)이지 않다면 끌 수 있어야 한다고 정한다. 패럴랙스 스크롤이나 장식적인 날아오기 효과는 비필수 움직임에 해당한다. 자동으로 시작해 5초 이상 이어지는 움직임·스크롤·깜빡임은 더 낮은 등급인 W3C [WCAG 2.2 이해 문서 2.2.2 Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)(레벨 A)에서 일시 정지·정지·숨기기 수단을 요구한다. MDN [`prefers-reduced-motion`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)(2020년 1월부터 Baseline 널리 사용 가능)은 OS의 동작 줄이기 설정을 `reduce`와 `no-preference` 값으로 감지하며, 큰 물체를 확대하거나 옮기는(panning) 애니메이션이 전정기관을 자극할 수 있다고 적는다. 예제에서는 상자를 확대·축소하는 `pulse` 애니메이션을 `reduce`일 때 투명도만 바꾸는 `dissolve` 애니메이션으로 바꿔, 움직임을 모두 지우지 않고 전정기관을 자극하지 않는 차분한 효과로 낮춘다. Apple HIG [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)(2025년 6월 9일 변경 기록 기준)는 동작 줄이기(Reduce Motion) 설정이 켜져 있으면 자동·반복 애니메이션을 줄이라고 하고, 그 방법으로 x·y·z축 방향 전환을 페이드로 바꾸고 애니메이션 스프링을 조여 튀는 효과를 줄이는 것을 든다. Apple HIG [Motion](https://developer.apple.com/design/human-interface-guidelines/motion)(2025년 9월 9일 변경 기록 기준)은 움직임을 선택 사항으로 두고, 중요한 정보를 전하는 유일한 수단으로 쓰지 말라고 권한다.
 
 ---
 
@@ -2509,6 +2942,9 @@ UI 컴포넌트를 앱 전체와 분리해 모든 상태(Loading, Empty, Error �
   - 결과: 키보드와 보조기기를 쓰는 사용자가 주문을 완료하지 못할 수 있다.
 - 좋은 지시 (구성 예문): 상품 선택부터 결제까지 키보드와 스크린 리더로 완료해 보고 작동하지 않는 입력과 안내를 고쳐줘.
 
+#### 함께 살필 상황
+- Reduced Motion (`prefers-reduced-motion`) | 움직임에 민감한 사용자가 어지럼증을 겪지 않도록 OS 동작 줄이기 설정 대응을 접근성 점검에 넣는다.
+
 ### WCAG (A / AA / AAA)
 #### 정의
 웹 콘텐츠 접근성 국제 표준 가이드라인(실무 표준은 보통 **WCAG 2.1/2.2 AA**).
@@ -2523,6 +2959,9 @@ UI 컴포넌트를 앱 전체와 분리해 모든 상태(Loading, Empty, Error �
 - 나쁜 지시 (구성 예문): 모든 접근성 점수가 높으면 통과라고 해줘.
   - 결과: 판정 기준과 어떤 사용자 흐름을 검증했는지 알기 어렵다.
 - 좋은 지시 (구성 예문): 팀이 정한 WCAG 2.2 AA 범위를 적고 핵심 주문 흐름에서 자동 검사와 수동 키보드 확인 결과를 기록해줘.
+
+#### 함께 살필 상황
+- Reduced Motion (`prefers-reduced-motion`) | 자동 재생 모션 제어(2.2.2 레벨 A)와 상호작용 애니메이션 비활성화(2.3.3 레벨 AAA) 기준을 확인한다.
 
 ### Contrast Ratio (명도 대비)
 #### 정의
@@ -2584,6 +3023,9 @@ HTML만으로 전달되지 않는 위젯 역할·상태·실시간 알림을 스
   - 결과: 키보드만 쓰면 현재 조작할 항목을 찾기 어렵다.
 - 좋은 지시 (구성 예문): 포커스 테두리를 충분한 대비의 focus-visible 스타일로 표시하고 카드와 헤더에서도 잘리지 않게 해줘.
 
+#### 함께 살필 상황
+- Hover vs Touch Input (호버와 터치 입력) | 마우스를 올려야 나타나는 버튼과 메뉴는 키보드 포커스가 갔을 때도 함께 드러나야 한다.
+
 ### Focus Trap (포커스 트랩)
 #### 정의
 모달이나 드로어가 열렸을 때 `Tab` 포커스가 배경으로 빠져나가지 않고 내부에서만 순환하며 `Esc`로 닫히게 하는 처리.
@@ -2628,6 +3070,10 @@ HTML만으로 전달되지 않는 위젯 역할·상태·실시간 알림을 스
 - 나쁜 지시 (구성 예문): 아이콘 크기 그대로 터치 영역도 줄여줘.
   - 결과: 버튼 사이를 정확히 누르기 어렵다.
 - 좋은 지시 (구성 예문): 아이콘은 작게 두고 닫기 버튼의 터치 영역과 인접 버튼 사이 간격을 확보해줘.
+
+#### 함께 살필 상황
+- Swipe Action / Pull-to-Refresh (스와이프 동작 · 당겨서 새로고침) | 밀어서 드러난 동작 버튼과 그 대신 쓰는 행 메뉴 버튼도 같은 최소 크기를 지킨다.
+- Gesture (제스처) | 핀치나 스와이프를 대신하는 단일 포인터 버튼도 손가락으로 누르기 쉬운 최소 크기를 확보한다.
 
 ### i18n / l10n (국제화 / 현지화)
 #### 정의
@@ -2951,6 +3397,11 @@ George Miller(1956)가 제시한 단기 기억 용량 `7±2`개 개념과, 정�
   - 결과: 긴 작업 때문에 다음 화면 갱신까지 반응이 늦어진다.
 - 좋은 지시 (구성 예문): 느린 필터 조작을 기록하고 긴 계산을 분할해 첫 피드백을 빨리 보여줘. INP를 전후 비교해줘.
 
+#### 함께 살필 상황
+- View Transition (화면 전환) | 전환을 시작하는 DOM 갱신 동안 페이지가 멈추므로, 화면 전환을 넣은 조작의 지연을 따로 잰다.
+- Scroll-driven Animation (스크롤 연동 애니메이션) | scroll 이벤트 처리기를 CSS 스크롤 타임라인으로 옮겨 메인 스레드를 비우면 입력 반응이 빨라지는지 본다.
+- Debounce / Throttle | 입력·클릭마다 반복 호출되는 무거운 처리기를 줄여 다음 프레임까지의 반응을 앞당긴다.
+
 ### CLS (Cumulative Layout Shift)
 #### 정의
 이미지·광고·웹폰트가 뒤늦게 로드되면서 화면 요소가 갑자기 밀리는 누적 이동량 (`0.1` 이하 권장).
@@ -3033,6 +3484,11 @@ George Miller(1956)가 제시한 단기 기억 용량 `7±2`개 개념과, 정�
 - 나쁜 지시 (구성 예문): 움직일 때마다 위치와 크기를 모두 계산해 다시 배치해줘.
   - 결과: 한 프레임에서 작업을 다 못 끝내 드래그가 끊겨 보인다.
 - 좋은 지시 (구성 예문): 드래그 중 이동은 transform으로 표시하고 프레임 기록에서 메인 스레드를 막는 작업을 찾아 줄여줘.
+
+#### 함께 살필 상황
+- View Transition (화면 전환) | 큰 요소를 이어 붙이는 화면 전환이 프레임을 놓치지 않는지 확인한다.
+- Scroll-driven Animation (스크롤 연동 애니메이션) | 스크롤 효과를 scroll 이벤트 대신 스크롤 타임라인과 transform으로 옮겨 끊김을 줄인다.
+- Debounce / Throttle | 스크롤·리사이즈 중 과도하게 불리는 처리기의 실행 간격을 제한해 프레임 끊김을 줄인다.
 
 ---
 

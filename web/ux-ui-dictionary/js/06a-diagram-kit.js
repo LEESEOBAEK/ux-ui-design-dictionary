@@ -1,4 +1,5 @@
-/* Shared drawing kit for card diagrams in the developer (06c) and research (06d) dictionaries. */
+/* Shared drawing kit for card diagrams: class-styled helpers for the developer (06c) and research (06d)
+   dictionaries, and inline-styled helpers for UX chapter diagrams (07–09). */
 (function () {
   "use strict";
 
@@ -109,6 +110,40 @@
     return label(x == null ? 140 : x, y == null ? 136 : y, "예시 · " + kind, "research-diagram-source");
   }
 
+  /* UX chapter diagrams (07–09) style with inline attributes and theme variables instead of classes. */
+
+  /* Grey 4px text placeholder line; fill defaults to the muted text color. */
+  function placeholderLine(x, y, width, opacity, fill) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + width + '" height="4" rx="2" fill="' +
+      (fill || "var(--on-surface-muted)") + '" opacity="' + opacity + '"/>';
+  }
+
+  /* Surface-filled list row outline (rx 4, 1.5px stroke). */
+  function listRow(x, y, width, height, stroke) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + width + '" height="' + height +
+      '" rx="4" fill="var(--surface)" stroke="' + stroke + '" stroke-width="1.5"/>';
+  }
+
+  /* 2×2 dot grip handle with its top-left dot at (x, y). */
+  function gripHandle(x, y) {
+    var out = "";
+    for (var row = 0; row < 2; row++) {
+      for (var col = 0; col < 2; col++) {
+        out += '<circle cx="' + (x + col * 4) + '" cy="' + (y + row * 4) + '" r="1.3" fill="var(--on-surface-muted)"/>';
+      }
+    }
+    return out;
+  }
+
+  /* Labeled horizontal bar: mono name at labelX, accent bar from barX, value text after the bar. */
+  function labeledBar(labelX, barX, y, width, name, value, opacity) {
+    return '<text x="' + labelX + '" y="' + (y + 11) +
+      '" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface-muted)">' + name + "</text>" +
+      '<rect x="' + barX + '" y="' + y + '" width="' + width + '" height="14" rx="4" fill="var(--cat-accent)" opacity="' + opacity + '"/>' +
+      '<text x="' + (barX + 6 + width) + '" y="' + (y + 11) +
+      '" font-family="var(--font-mono)" font-size="8.5" fill="var(--cat-accent)">' + value + "</text>";
+  }
+
   /* Registers a 280×142 diagram for the card "<dictionaryId>:<term>". */
   function register(dictionaryId, term, description, draw, svgClass) {
     visuals.registerCardVisual(dictionaryId + ":" + term, function () {
@@ -131,6 +166,10 @@
     grid: grid,
     tradeoff: tradeoff,
     sourceMark: sourceMark,
-    register: register
+    register: register,
+    placeholderLine: placeholderLine,
+    listRow: listRow,
+    gripHandle: gripHandle,
+    labeledBar: labeledBar
   };
 })();
