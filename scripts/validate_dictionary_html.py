@@ -9,13 +9,16 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
 try:
+    from card_source import RELATED
     from extract_dictionary_manifest import DEFAULT_MANIFEST_REL, WORKFLOW_GUIDE_ID
     from build_dictionary_html import DEFAULT_OUTPUT_HTML_REL
 except ImportError:  # pragma: no cover
+    from scripts.card_source import RELATED
     from scripts.extract_dictionary_manifest import DEFAULT_MANIFEST_REL, WORKFLOW_GUIDE_ID
     from scripts.build_dictionary_html import DEFAULT_OUTPUT_HTML_REL
 
@@ -105,7 +108,7 @@ HARDCODED_WHITE_COLOR_RE = re.compile(
 MIN_LIVE_DEMO_COUNT = 75
 REQUIRE_ZERO_FALLBACK = True
 ENFORCE_POLISH_CONTRACTS = True
-MAX_HTML_BYTES = 1_572_864  # 1.5 MiB upper bound per ADR-0001
+MAX_HTML_BYTES = 3_145_728  # 3 MiB upper bound per ADR-0001
 CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
 FORBIDDEN_VH_RE = re.compile(r"(?<![a-zA-Z0-9_-])\d+(?:\.\d+)?d?vh\b", re.IGNORECASE)
 FORBIDDEN_TRANSITION_ALL_RE = re.compile(
@@ -213,6 +216,56 @@ def _check_inline_js_syntax(html_text: str, html_label: str) -> list[str]:
     return errors
 
 
+def check_research_data(dictionaries: list[dict[str, Any]], html_label: str) -> list[str]:
+    research = dictionaries[2]
+    chapters = research.get("chapters")
+    entries = research.get("entries")
+    invalid_data = f"[{html_label}] Invalid research dictionary data"
+    if (
+        research.get("stages") != []
+        or not isinstance(chapters, list) or not chapters
+        or not isinstance(entries, list) or not entries
+        or any(not isinstance(ch, dict) or type(ch.get("id")) is not int for ch in chapters)
+        or any(not isinstance(entry, dict) or type(entry.get("chapter")) is not int
+               or not _is_non_empty_str(entry.get("id")) or entry.get("dictionary") != "research" for entry in entries)
+    ):
+        return [invalid_data]
+    counts = Counter(entry["chapter"] for entry in entries)
+    chapter_ids = [ch["id"] for ch in chapters]
+    if (
+        len(set(chapter_ids)) != len(chapter_ids)
+        or counts.keys() - set(chapter_ids)
+        or any(ch["id"] not in counts or ch.get("count") != counts[ch["id"]] for ch in chapters)
+    ):
+        return [invalid_data]
+
+    entries_by_id = {
+        entry["id"]: (dictionary["name"], entry["term"])
+        for dictionary in dictionaries if isinstance(dictionary.get("entries"), list)
+        for entry in dictionary["entries"]
+        if isinstance(entry, dict) and _is_non_empty_str(entry.get("id"))
+        and _is_non_empty_str(entry.get("term")) and _is_non_empty_str(dictionary.get("name"))
+    }
+    errors = []
+    for entry in entries:
+        fields = entry.get("fields")
+        related = fields.get(RELATED) if isinstance(fields, dict) else None
+        term = entry.get("term")
+        if not isinstance(related, list) or not 3 <= len(related) <= 5:
+            errors.append(f"[{html_label}] '{term}' must have 3–5 '{RELATED}' links")
+            continue
+        for item in related:
+            target_id = item.get("targetId") if isinstance(item, dict) else None
+            if (
+                not _is_non_empty_str(target_id)
+                or target_id == entry["id"]
+                or entries_by_id.get(target_id) != (item.get("dictionary") or research.get("name"), item.get("term"))
+                or not _is_non_empty_str(item.get("reason"))
+            ):
+                errors.append(f"[{html_label}] '{term}' has an invalid '{RELATED}' link")
+    return errors
+
+
 def validate_data_mode(repo_root: Path) -> tuple[list[str], dict[str, Any] | None, str]:
     errors: list[str] = []
     html_label = DEFAULT_OUTPUT_HTML_REL.as_posix()
@@ -253,13 +306,14 @@ def validate_data_mode(repo_root: Path) -> tuple[list[str], dict[str, Any] | Non
     if (
         not isinstance(dictionaries, list)
         or any(not isinstance(item, dict) for item in dictionaries)
-        or [item.get("id") for item in dictionaries] != ["ux", "dev"]
+        or [item.get("id") for item in dictionaries] != ["ux", "dev", "research"]
     ):
-        errors.append(f"[{html_label}] Expected UX/UI and developer dictionaries")
+        errors.append(f"[{html_label}] Expected UX/UI, developer, and research dictionaries")
         return errors, None, html_text
-    ux, dev = dictionaries
+    ux, dev, _ = dictionaries
     if dev.get("stages") != [] or not dev.get("chapters") or not dev.get("entries"):
         errors.append(f"[{html_label}] Invalid developer dictionary data")
+    errors.extend(check_research_data(dictionaries, html_label))
     payload.update({key: ux.get(key) for key in ("entries", "chapters", "stages")})
 
     # 1. Validate chapters (1..12)
@@ -781,7 +835,7 @@ def validate_all_mode(
     html_size_bytes = len(html_text.encode("utf-8"))
     if html_size_bytes > MAX_HTML_BYTES:
         errors.append(
-            f"[{html_label}] HTML bundle size {html_size_bytes:,} bytes exceeds {MAX_HTML_BYTES:,} byte (1.5 MiB) budget"
+            f"[{html_label}] HTML bundle size {html_size_bytes:,} bytes exceeds {MAX_HTML_BYTES:,} byte (3 MiB) budget"
         )
 
     errors.extend(

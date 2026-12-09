@@ -36,8 +36,13 @@ PRACTICE_RULE = "실무 기준"
 RELATED_STAGES = "연관 개발 단계"
 FIELDS_OF_WORK = "분야"
 AUDIENCES = "대상"
+# ADR-0004: cards point at situations to check together, and may describe what one sees.
+RELATED = "함께 살필 상황"
+VISIBLE_SIGN = "보이는 모습"
 
-TEXT_FIELDS = (DEFINITION, CAVEAT, SIGNPOST, IMPORTANCE, CONTEXT_EXCEPTION, PROMPT_PREVIEW, PRACTICE_RULE)
+TEXT_FIELDS = (
+    DEFINITION, CAVEAT, SIGNPOST, IMPORTANCE, VISIBLE_SIGN, CONTEXT_EXCEPTION, PROMPT_PREVIEW, PRACTICE_RULE
+)
 LIST_FIELDS = (SITUATIONS, ALIASES, RELATED_STAGES, FIELDS_OF_WORK, AUDIENCES)
 FIELD_NAMES = (
     DEFINITION,
@@ -45,9 +50,11 @@ FIELD_NAMES = (
     SIGNPOST,
     IMPORTANCE,
     SITUATIONS,
+    VISIBLE_SIGN,
     ALIASES,
     INSTRUCTIONS,
     CONFUSABLES,
+    RELATED,
     CONTEXT_EXCEPTION,
     PROMPT_PREVIEW,
     PRACTICE_RULE,
@@ -70,6 +77,8 @@ LIST_ITEM_RE = re.compile(r"^-\s+(.+)$")
 INSTRUCTION_RE = re.compile(
     r"^-\s+(나쁜 지시|부족한 지시|좋은 지시)(?:\s+\((사례|구성 예문)\))?\s*:\s*(.+)$"
 )
+# "- 표제어 | 왜 함께 보나" or, for a card in another dictionary, "- 개발 사전 > 표제어 | 왜 함께 보나".
+RELATED_RE = re.compile(r"^(?:(?P<dictionary>[^|>]+?\s사전)\s*>\s*)?(?P<term>[^|>]+?)\s*\|\s*(?P<reason>.+)$")
 INSTRUCTION_RESULT_RE = re.compile(r"^\s+-\s+결과\s*:\s*(.+)$")
 MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\((https://[^)\s]+)\)")
 
@@ -84,6 +93,8 @@ class DictionaryConfig:
     deferred_fields: tuple[str, ...] = ()
     require_instruction_sources: bool = False
     numbered_chapters_only: bool = False
+    # Inclusive (min, max) count of 함께 살필 상황 per card when the field is required.
+    related_range: tuple[int, int] | None = None
 
 
 UX_UI_DICTIONARY = DictionaryConfig(
@@ -98,6 +109,14 @@ DEV_DICTIONARY = DictionaryConfig(
     required_fields=(DEFINITION, IMPORTANCE, SITUATIONS, INSTRUCTIONS),
     require_instruction_sources=True,
     numbered_chapters_only=True,
+)
+
+RESEARCH_DICTIONARY = DictionaryConfig(
+    label="리서치",
+    required_fields=(DEFINITION, IMPORTANCE, SITUATIONS, INSTRUCTIONS, RELATED),
+    require_instruction_sources=True,
+    numbered_chapters_only=True,
+    related_range=(3, 5),
 )
 
 
@@ -289,6 +308,26 @@ def _parse_confusables(lines: list[str], where: str, errors: list[str]) -> list[
     return items
 
 
+def _parse_related(lines: list[str], where: str, errors: list[str]) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    for raw in _parse_list(lines, where, errors):
+        match = RELATED_RE.match(raw)
+        if match is None or not match.group("reason").strip():
+            errors.append(
+                f"{where}: '- 표제어 | 왜 함께 보나' (다른 사전이면 '- 개발 사전 > 표제어 | …') 형식이 아닙니다: {raw!r}"
+            )
+            continue
+        dictionary = match.group("dictionary")
+        items.append(
+            {
+                "dictionary": dictionary.strip() if dictionary else None,
+                "term": match.group("term").strip(),
+                "reason": match.group("reason").strip(),
+            }
+        )
+    return items
+
+
 def _is_empty(value: Any) -> bool:
     return value is None or value == "" or value == []
 
@@ -315,6 +354,8 @@ def _build_card(raw: _RawCard, config: DictionaryConfig, errors: list[str]) -> C
             value = _parse_list(body, where, errors)
         elif heading == INSTRUCTIONS:
             value = _parse_instructions(body, where, errors)
+        elif heading == RELATED:
+            value = _parse_related(body, where, errors)
         else:
             value = _parse_confusables(body, where, errors)
         card.fields[heading] = value
@@ -339,7 +380,25 @@ def _build_card(raw: _RawCard, config: DictionaryConfig, errors: list[str]) -> C
             for example in examples:
                 if not example["source"]:
                     errors.append(f"{name}: '{INSTRUCTIONS}' 예문의 출처 표시(사례 / 구성 예문)가 필요합니다")
+    related = card.get(RELATED)
+    if config.related_range and not _is_empty(related):
+        low, high = config.related_range
+        if not low <= len(related) <= high:
+            errors.append(f"{name}: '{RELATED}'은(는) {low}~{high}개여야 합니다 (지금: {len(related)}개)")
     return card
+
+
+def _check_related_targets(cards: list[Card], config: DictionaryConfig, errors: list[str]) -> None:
+    """Same-dictionary 함께 살필 상황 must name a card that exists. Other dictionaries are checked at build."""
+    terms = {card.term for card in cards}
+    for card in cards:
+        for item in card.get(RELATED, []) or []:
+            if item["dictionary"] is None and item["term"] not in terms:
+                errors.append(
+                    f"[{config.label}] '{card.term}' 카드의 '{RELATED}': 이 사전에 '{item['term']}' 카드가 없습니다"
+                )
+            if item["dictionary"] is None and item["term"] == card.term:
+                errors.append(f"[{config.label}] '{card.term}' 카드의 '{RELATED}'이(가) 자기 자신을 가리킵니다")
 
 
 def parse_dictionary(markdown_text: str, config: DictionaryConfig) -> ParsedDictionary:
@@ -347,6 +406,7 @@ def parse_dictionary(markdown_text: str, config: DictionaryConfig) -> ParsedDict
     errors: list[str] = []
     chapters, raw_cards = _split_structure(markdown_text, config, errors)
     cards = [_build_card(raw, config, errors) for raw in raw_cards]
+    _check_related_targets(cards, config, errors)
     if errors:
         raise CardSourceError(errors)
 

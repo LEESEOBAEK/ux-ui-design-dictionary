@@ -12,4 +12,4 @@ UX/UI 용어 사전 앱을 150/150 고유 카드 도식과 80개+ 인터랙티�
 ## Consequences
 
 - 갤러리 카드의 모션 프리뷰는 `.term-card:hover` / `:focus-within`에 한정된 순수 CSS `@keyframes`로 구현해 60fps 스크롤과 `prefers-reduced-motion`을 보장한다.
-- Inspector 내부의 인터랙티브 랩(스프링 물리, `1x`/`0.25x` 슬로모션, 타임라인, 뷰포트 드래그)은 공통 `UXDictLab` 툴킷과 Vanilla JS로 작성하며, 최종 단일 HTML 크기 상한을 약 1.5MB 이내로 관리한다.
+- Inspector 내부의 인터랙티브 랩(스프링 물리, `1x`/`0.25x` 슬로모션, 타임라인, 뷰포트 드래그)은 공통 `UXDictLab` 툴킷과 Vanilla JS로 작성하며, 최종 단일 HTML 크기 상한을 3 MiB(3,145,728바이트) 이내로 관리한다. 처음 상한은 1.5 MiB였다. 두 사전을 합친 번들이 상한에 닿아 3 MiB로 올렸다. 압축 전송 크기(gzip 약 337KB, brotli 약 257KB, 1.56MB 시점)가 정적 배포(Cloudflare)에 무리가 없고, 상한의 목적은 숫자가 아니라 외부 요청 없이 파일 하나로 열리는 것이기 때문이다.

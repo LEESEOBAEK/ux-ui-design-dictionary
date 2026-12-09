@@ -507,7 +507,7 @@
       var shortLabel = meta && meta.label ? chapterId + "장 · " + meta.label : chapterId + "장";
       var chapter = app.getActiveDictionary().chapters.find(function (item) { return item.id === chapterId; });
       var fullTitle = chapter ? chapter.title : shortLabel;
-      if (app.state.dictionaryId === "dev") shortLabel = fullTitle;
+      if (app.state.dictionaryId !== "ux") shortLabel = fullTitle;
       var cls = extraClass ? "chapter-pill " + extraClass : "chapter-pill";
       return (
         '<span class="' + cls + '"' + catAttr + ' title="' + escapeHtml(fullTitle) + '">' +

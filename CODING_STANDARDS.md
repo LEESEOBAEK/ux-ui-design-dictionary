@@ -5,7 +5,7 @@ Review-time judgement calls for this multi-context repository (`/` dictionary ap
 ## Context boundaries
 
 - **Dictionary app (`/`)**: Zero-dependency Python build (`CONTRIBUTING.md`). Keep all runtime assets self-contained in the single output HTML.
-- **Showcase (`showcase/`)**: Static Vite + TypeScript shell with iframe-isolated entries (`showcase/docs/adr/0001-iframe-isolated-entries-static-shell.md`, `0002-entry-motion-and-theme-protocol.md`). Apply shared accessibility/motion discipline (no `transition: all`, honor `prefers-reduced-motion`), while scoping dictionary-only bundle budgets (`<= 1.50 MiB`) to `/`.
+- **Showcase (`showcase/`)**: Static Vite + TypeScript shell with iframe-isolated entries (`showcase/docs/adr/0001-iframe-isolated-entries-static-shell.md`, `0002-entry-motion-and-theme-protocol.md`). Apply shared accessibility/motion discipline (no `transition: all`, honor `prefers-reduced-motion`). The dictionary bundle budget in ADR-0001 applies to `/`.
 
 ## Domain vocabulary
 

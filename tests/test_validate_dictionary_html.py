@@ -14,6 +14,7 @@ VALIDATOR_SCRIPT = SCRIPTS_DIR / "validate_dictionary_html.py"
 
 DICT_REL = Path("docs/references/ux-ui-design-dictionary.md")
 DEV_REL = Path("docs/references/developer-dictionary.md")
+RESEARCH_REL = Path("docs/references/research-dictionary.md")
 MANIFEST_REL = Path("data/audit/manifest.json")
 OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
 WEB_ROOT_REL = Path("web/ux-ui-dictionary")
@@ -81,6 +82,22 @@ def write_sample_dictionary_6stages(root: Path, card_extra_lines: dict[str, list
         "#### 상황 문장\n- 배포했더니 오류가 늘었어\n\n#### 지시 비교\n"
         "- 나쁜 지시 (구성 예문): 어떻게든 고쳐줘.\n  - 결과: 추가 수정이 생긴다.\n"
         "- 좋은 지시 (구성 예문): 직전 배포 버전으로 돌아가줘.\n",
+        encoding="utf-8",
+    )
+    research_terms = ["연구 질문", "출처", "검색식", "검색 기록"]
+    research_cards = []
+    for term in research_terms:
+        related = [f"- {target} | 검색 과정을 확인한다" for target in research_terms if target != term]
+        related.append("- UX/UI 사전 > Term 1A (용어 1A) | 화면에서 확인한다")
+        research_cards.append(
+            f"### {term}\n\n#### 정의\n조사할 내용을 기록한다.\n\n#### 중요도\n핵심\n\n"
+            "#### 상황 문장\n- 뭘 먼저 물어봐야 할지 모르겠어\n\n#### 지시 비교\n"
+            "- 나쁜 지시 (구성 예문): 조사해 줘.\n  - 결과: 범위가 정해지지 않는다.\n"
+            "- 좋은 지시 (구성 예문): 질문을 정리해 줘.\n\n"
+            "#### 함께 살필 상황\n" + "\n".join(related)
+        )
+    (root / RESEARCH_REL).write_text(
+        "# 리서치 사전\n\n## 1. 질문 세우기\n\n" + "\n\n".join(research_cards),
         encoding="utf-8",
     )
     return dict_path
@@ -617,7 +634,7 @@ class TestDictionaryHtmlValidator(unittest.TestCase):
             build_valid_fixture(root, include_full_contracts=True)
             self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
             html_path = root / OUTPUT_HTML_REL
-            oversized = html_path.read_text(encoding="utf-8") + ("<!--" + ("x" * 1_600_000) + "-->")
+            oversized = html_path.read_text(encoding="utf-8") + ("<!--" + ("x" * 3_200_000) + "-->")
             html_path.write_text(oversized, encoding="utf-8")
 
             res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")
@@ -909,7 +926,7 @@ class TestCardSourceChecks(unittest.TestCase):
             result = run_cli(BUILD_SCRIPT, root)
             self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
 
-    def test_generated_html_contains_both_dictionaries_and_card_detail_hooks(self) -> None:
+    def test_generated_html_contains_three_dictionaries_and_resolved_related_links(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             build_valid_fixture(root)
@@ -925,11 +942,16 @@ class TestCardSourceChecks(unittest.TestCase):
             self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
             html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
             payload_text = html.split('<script id="ux-dictionary-data" type="application/json">', 1)[1].split("</script>", 1)[0]
-            ux, dev = json.loads(payload_text)["dictionaries"]
-            self.assertEqual([ux["name"], dev["name"]], ["UX/UI 사전", "개발 사전"])
+            ux, dev, research = json.loads(payload_text)["dictionaries"]
+            self.assertEqual([ux["name"], dev["name"], research["name"]], ["UX/UI 사전", "개발 사전", "리서치 사전"])
             self.assertEqual(len(ux["stages"]), 6)
             self.assertEqual(dev["stages"], [])
             self.assertEqual(dev["entries"][0]["fields"]["상황 문장"], ["배포했더니 오류가 늘었어"])
+            related = research["entries"][0]["fields"]["함께 살필 상황"]
+            self.assertEqual(related[0]["targetId"], research["entries"][1]["id"])
+            ux_target = next(entry for entry in ux["entries"] if entry["term"] == "Term 1A (용어 1A)")
+            self.assertEqual(related[-1]["targetId"], ux_target["id"])
+            self.assertIn('data-dictionary="research"', html)
             for hook in ("data-dictionary-tabs", "data-card-detail", "data-copy-card-prompt", 'id="situation-results"'):
                 self.assertIn(hook, html)
 
@@ -951,6 +973,22 @@ class TestCardSourceChecks(unittest.TestCase):
             self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
             html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
             self.assertIn(f'"targetId":"dev:{shared}"', html)
+
+    def test_build_rejects_unresolved_related_link_to_another_dictionary(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root)
+            path = root / RESEARCH_REL
+            path.write_text(
+                path.read_text(encoding="utf-8").replace(
+                    "UX/UI 사전 > Term 1A (용어 1A)", "개발 사전 > 없는 표제어", 1
+                ),
+                encoding="utf-8",
+            )
+            result = run_cli(BUILD_SCRIPT, root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("연구 질문", result.stderr)
+            self.assertIn("없는 표제어", result.stderr)
 
     def test_situation_search_ranker(self) -> None:
         ranker = REPO_ROOT / WEB_ROOT_REL / "js/02b-situation-search.js"
@@ -984,6 +1022,78 @@ assert.deepEqual(rank("바나나", entries, "ux").results, []);
 
 
 class TestSearchResults(unittest.TestCase):
+    def test_built_research_card_links_open_the_destination_dictionary(self) -> None:
+        result = subprocess.run(
+            ["node", "-e", r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const html = fs.readFileSync(process.argv[1], "utf8");
+const payload = html.match(/<script id="ux-dictionary-data" type="application\/json">([\s\S]*?)<\/script>/)[1];
+const nodes = new Map();
+function node(id) {
+  if (!nodes.has(id)) {
+    nodes.set(id, {
+      innerHTML: "", listeners: {},
+      addEventListener(name, listener) { this.listeners[name] = listener; },
+      setAttribute() {}, focus() {},
+      querySelector(selector) { return selector === ".inspector-panel" ? node("panel") : null; }
+    });
+  }
+  return nodes.get(id);
+}
+node("ux-dictionary-data").textContent = payload;
+const location = { hash: "" };
+const context = vm.createContext({
+  window: { location, history: { pushState(_state, _title, hash) { location.hash = hash; } } },
+  URL, URLSearchParams,
+  document: {
+    readyState: "loading",
+    body: { classList: { add() {}, remove() {} } },
+    getElementById: id => id === "inspector-visual-slot" ? null : node(id),
+    addEventListener() {}
+  }
+});
+vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], context);
+const app = context.window.UXDictApp;
+app.loadData();
+const inspector = app.getModules().inspector;
+inspector(app);
+const research = app.getDictionary("research");
+assert.equal(research.entries.length, 65);
+assert.equal(research.chapters.length, 9);
+app.selectDictionary("research");
+app.setState({ selectedChapter: 9 });
+const entries = app.getFilteredEntries();
+assert.equal(entries.length, 6);
+assert.ok(entries.every(entry => entry.chapter === 9));
+
+const examples = [
+  ["리서치 퀘스천 (Research Question)", "JTBD (Jobs To Be Done)", "ux"],
+  ["주제 좁히기 (Narrowing a Topic)", "스코프 (Scope)", "dev"]
+];
+for (const [source, term, dictionaryId] of examples) {
+  app.openCard(research.entries.find(entry => entry.term === source));
+  const detail = node("inspector-body").innerHTML;
+  const target = app.getDictionary(dictionaryId).entries.find(entry => entry.term === term);
+  assert.match(detail, /함께 살필 상황/);
+  assert.match(detail, /href="https?:\/\//);
+  assert.ok(detail.includes('data-linked-card="' + target.id + '"'));
+  const link = { dataset: { linkedCard: target.id } };
+  node("inspector-root").listeners.click({
+    target: { closest: selector => selector === "[data-linked-card]" ? link : null },
+    preventDefault() {}
+  });
+  assert.equal(app.state.dictionaryId, dictionaryId);
+  assert.equal(app.state.activeTermId, target.id);
+  assert.deepEqual({ ...app.readRoute() }, { dictionaryId, activeTermId: target.id });
+  assert.ok(node("inspector-header").innerHTML.includes(term));
+}
+""", str(REPO_ROOT / OUTPUT_HTML_REL)],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
     def test_exact_heading_beats_partial_situation_and_inline_respects_chapter(self) -> None:
         result = subprocess.run(
             ["node", "-e", r"""
@@ -1005,9 +1115,14 @@ nodes.get("ux-dictionary-data").textContent = JSON.stringify({ dictionaries: [{
       fields: { "상황 문장": ["툴팁을 패널 뒤에 가리지 않게 하고 싶어"] } },
     { id: "tooltip", dictionary: "ux", chapter: 3, term: "Tooltip (툴팁)", fields: {} }
   ]
+}, {
+  id: "research", name: "리서치 사전", chapters: [], stages: [], entries: [
+    { id: "research-question", dictionary: "research", chapter: 1, term: "리서치 퀘스천",
+      fields: { "상황 문장": ["조사할 주제는 있는데 뭘 물어봐야 할지 모르겠어"] } }
+  ]
 }] });
 const context = vm.createContext({
-  window: {}, URL,
+  window: { location: { hash: "" }, history: { pushState() {}, replaceState() {} } }, URL, URLSearchParams,
   document: { getElementById: id => nodes.get(id), addEventListener() {} }
 });
 for (const name of ["01-state.js", "02b-situation-search.js", "03-filters-and-palette.js"]) {
@@ -1026,6 +1141,11 @@ const palette = nodes.get("cmdk-listbox");
 assert.equal(palette.innerHTML.match(/class="cmdk-option-title">(.*?)<\/span>/)[1], "Tooltip (툴팁)");
 app.setState({ selectedChapter: 1 });
 assert.equal(inline.hidden, true);
+app.setState({ searchQuery: "조사할 주제는 있는데 뭘 물어봐야 할지 모르겠어" });
+assert.match(inline.innerHTML, /data-situation-card="research-question".*리서치 사전/);
+inline.listeners.click({ target: { closest: () => ({ dataset: { situationCard: "research-question" } }) } });
+assert.equal(app.state.dictionaryId, "research");
+assert.equal(app.state.activeTermId, "research-question");
 """, str(REPO_ROOT / WEB_ROOT_REL / "js")],
             capture_output=True, text=True, encoding="utf-8",
         )
