@@ -1,6 +1,10 @@
 /* Shared styles for Practice Mode, Guide Modal, and Dev Mini-Labs */
-.dm-backdrop{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.58);backdrop-filter:blur(4px)}
-.dm-panel{width:100%;max-width:610px;max-height:calc(100% - 32px);overflow-y:auto;border-radius:16px;padding:20px;background:var(--surface,#fff);color:var(--on-surface,#0f172a);border:1px solid var(--border,#cbd5e1);box-shadow:0 20px 50px rgba(0,0,0,.28)}
+body.is-modal-open{overflow:hidden}
+.dm-backdrop{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.58);backdrop-filter:blur(4px);opacity:1;transition:opacity var(--dur-enter,180ms) ease}
+.dm-panel{width:100%;max-width:610px;max-height:calc(100% - 32px);overflow-y:auto;border-radius:16px;padding:20px;background:var(--surface,#fff);color:var(--on-surface,#0f172a);border:1px solid var(--border,#cbd5e1);box-shadow:0 20px 50px rgba(0,0,0,.28);transform:translateY(0) scale(1);opacity:1;transition:transform var(--dur-enter,200ms) var(--ease-out-expo,cubic-bezier(0.16,1,0.3,1)),opacity var(--dur-enter,180ms) ease}
+@starting-style{.dm-backdrop:not([hidden]){opacity:0}.dm-backdrop:not([hidden]) .dm-panel{opacity:0;transform:translateY(10px) scale(.985)}}
+@media (prefers-reduced-motion:reduce){.dm-backdrop,.dm-panel{transition:opacity var(--dur-reduced-fade,140ms) ease !important;transform:none !important}}
+.dm-choice:focus-visible,.dm-ex:focus-visible,.uxlab-btn:focus-visible,.dm-panel .icon-btn:focus-visible{outline:2px solid var(--primary,#2563eb);outline-offset:2px}
 .dm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px}
 .dm-title{margin:0;font-size:17px}
 .dm-sub{margin:2px 0 0;font-size:12px;opacity:.75}

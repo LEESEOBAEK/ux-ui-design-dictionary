@@ -463,6 +463,32 @@
   word-break: keep-all;
 }
 
+.toast-action {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--primary-border, var(--border));
+  border-radius: var(--radius-xs);
+  background: var(--primary-soft, transparent);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.toast-action:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary, #fff);
+}
+
+.toast-action:focus-visible,
+.toast-close:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .toast-close {
   display: inline-flex;
   align-items: center;

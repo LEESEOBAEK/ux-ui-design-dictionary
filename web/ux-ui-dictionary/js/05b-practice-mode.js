@@ -131,9 +131,15 @@
       render();
     }
 
+    function syncBodyScrollLock() {
+      var anyOpen = Boolean(document.querySelector(".dm-backdrop:not([hidden])"));
+      document.body.classList.toggle("is-modal-open", anyOpen);
+    }
+
     function close() {
       modal.hidden = true;
       modal.style.display = "none";
+      syncBodyScrollLock();
       trigger.focus();
     }
 
@@ -142,7 +148,10 @@
       dictMode = st.dictionaryId || "dev";
       modal.hidden = false;
       modal.style.display = "flex";
+      syncBodyScrollLock();
       nextQuestion();
+      var closeBtn = panel.querySelector("[data-p-close]");
+      if (closeBtn) closeBtn.focus();
     }
 
     function render() {
@@ -203,7 +212,7 @@
         var ok = q.pickedId === q.correct.id;
         var goodEx = ((q.correct.fields && q.correct.fields["지시 비교"]) || []).find(function (x) { return x.kind === "good"; });
         feedbackHtml =
-          '<div style="margin-top:14px;padding:12px;border-radius:10px;border:1px solid ' + (ok ? "#16a34a" : "#dc2626") + ';background:var(--surface-2,#f8fafc)">' +
+          '<div role="status" aria-live="polite" style="margin-top:14px;padding:12px;border-radius:10px;border:1px solid ' + (ok ? "#16a34a" : "#dc2626") + ';background:var(--surface-2,#f8fafc)">' +
           '<div style="font-weight:700;margin-bottom:4px;color:' + (ok ? "#16a34a" : "#dc2626") + '">' +
           (ok ? "정답입니다!" : "아쉬워요 — 정답은 「" + esc(q.correct.term) + "」") + "</div>" +
           '<p style="margin:4px 0 8px;font-size:13px">' + esc(q.correct.description || "") + "</p>" +
@@ -290,6 +299,10 @@
     });
     document.addEventListener("keydown", function (e) {
       if (modal.hidden) return;
+      if (e.key === "Tab" && typeof appInstance.trapFocus === "function") {
+        appInstance.trapFocus(panel, e);
+        return;
+      }
       if (e.key === "Escape") {
         e.preventDefault();
         close();
