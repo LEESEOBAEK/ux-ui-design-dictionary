@@ -44,7 +44,12 @@
     var recentIds = [];
 
     function getPool() {
-      var dicts = (appInstance.data && appInstance.data.dictionaries) || [];
+      var dictOrder = ["research", "dev", "ux", "test"];
+      var dicts = ((appInstance.data && appInstance.data.dictionaries) || []).slice().sort(function (a, b) {
+        var ia = dictOrder.indexOf(a.id);
+        var ib = dictOrder.indexOf(b.id);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
       var target = dicts.find(function (d) { return d.id === dictMode; }) || dicts[0];
       var entries = (target && target.entries) || [];
       return entries.filter(function (e) {
@@ -143,7 +148,12 @@
     function render() {
       var esc = appInstance.escapeHtml;
       var q = currentQ;
-      var dicts = (appInstance.data && appInstance.data.dictionaries) || [];
+      var dictOrder = ["research", "dev", "ux", "test"];
+      var dicts = ((appInstance.data && appInstance.data.dictionaries) || []).slice().sort(function (a, b) {
+        var ia = dictOrder.indexOf(a.id);
+        var ib = dictOrder.indexOf(b.id);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
       var dictBtnsHtml = dicts.map(function (d) {
         var active = dictMode === d.id;
         return '<button type="button" data-p-dict="' + esc(d.id) + '" aria-pressed="' + (active ? "true" : "false") + '" class="uxlab-btn' + (active ? " is-active" : "") + '">' + esc(d.name) + "</button>";

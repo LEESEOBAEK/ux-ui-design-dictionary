@@ -15,31 +15,11 @@
     function render() {
       var st = appInstance.state;
       var dictId = st.dictionaryId;
-      var wfGroup = appInstance.getWorkflowGroup ? appInstance.getWorkflowGroup(dictId) : null;
       var isDev = dictId === "dev";
-      wfEl.hidden = !wfGroup;
+      /* Top workflow pill bar is unified into the left 2-level situational tree SNB (Variant B). */
+      wfEl.hidden = true;
       domEl.hidden = !isDev;
-
-      if (wfGroup) {
-        var dict = appInstance.getDictionary(dictId);
-        var entries = (dict && dict.entries) || [];
-        wfEl.setAttribute("aria-label", wfGroup.ariaLabel || "상황 순서 단계 필터");
-        var wfHtml = wfGroup.steps.map(function (wf) {
-          var count = entries.filter(function (e) { return wf.chapters.indexOf(e.chapter) !== -1; }).length;
-          var active = st.selectedWorkflow === wf.id;
-          var tooltip = wf.summary ? wf.num + " " + wf.title + " — " + wf.summary : wf.num + " " + wf.title;
-          return '<button type="button" class="stage-pill' + (active ? " is-active" : "") +
-            '" data-dev-wf="' + wf.id + '" data-workflow-step="' + wf.id +
-            '" aria-pressed="' + (active ? "true" : "false") +
-            '" title="' + appInstance.escapeHtml(tooltip) + '">' +
-            '<span class="stage-pill-num">' + wf.num + "</span>" +
-            '<span class="stage-pill-title">' + appInstance.escapeHtml(wf.title) + "</span>" +
-            '<span class="filter-pill-count tabular-nums">' + count + "</span></button>";
-        }).join("");
-        wfEl.innerHTML = wfHtml;
-      } else {
-        wfEl.innerHTML = "";
-      }
+      wfEl.innerHTML = "";
 
       if (!isDev) return;
 

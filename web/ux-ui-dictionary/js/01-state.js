@@ -50,13 +50,43 @@
   var WORKFLOW_GROUPS = {
     dev: {
       ariaLabel: "개발 상황 순서 5단계",
-      showBrief: false,
+      showBrief: true,
       steps: [
-        { id: 1, num: "01", title: "요청·설계", chapters: [1, 6] },
-        { id: 2, num: "02", title: "구현·수정", chapters: [2, 3] },
-        { id: 3, num: "03", title: "검증·리뷰", chapters: [4] },
-        { id: 4, num: "04", title: "배포·복구", chapters: [5] },
-        { id: 5, num: "05", title: "지시 규칙·뜻이 갈리는 말", chapters: [7, 8] }
+        {
+          id: 1,
+          num: "01",
+          title: "요청·설계",
+          chapters: [1, 6],
+          summary: "막히는 순간: \"무엇을 만들지, 어디까지가 범위인지 말이 엇갈린다.\" 작업 범위·설계 기준과 AI에게 줄 맥락·제약을 먼저 못박는 단계입니다."
+        },
+        {
+          id: 2,
+          num: "02",
+          title: "구현·수정",
+          chapters: [2, 3],
+          summary: "막히는 순간: \"AI가 코드를 고쳤는데 엉뚱한 곳까지 건드리거나 구조가 꼬인다.\" 최소 변경·브랜치·데이터 흐름을 정확히 지시하는 단계입니다."
+        },
+        {
+          id: 3,
+          num: "03",
+          title: "검증·리뷰",
+          chapters: [4],
+          summary: "막히는 순간: \"돌아는 가는데 정말 안전한지, 놓친 예외는 없는지 불안하다.\" 테스트·리뷰·경계 조건으로 변경 사항을 확인하는 단계입니다."
+        },
+        {
+          id: 4,
+          num: "04",
+          title: "배포·복구",
+          chapters: [5],
+          summary: "막히는 순간: \"배포 뒤에 오류가 늘었거나 장애가 났는데 빨리 되돌려야 한다.\" 단계적 배포·모니터링·롤백으로 안전하게 운영하는 단계입니다."
+        },
+        {
+          id: 5,
+          num: "05",
+          title: "지시 규칙·뜻이 갈리는 말",
+          chapters: [7, 8],
+          summary: "막히는 순간: \"같은 단어인데 AI나 개발자가 다른 뜻으로 알아들었다.\" 협업 지시 규칙과 맥락에 따라 뜻이 갈리는 말을 맞추는 단계입니다."
+        }
       ]
     },
     research: {
@@ -247,7 +277,7 @@
         throw new Error("Missing #ux-dictionary-data payload element");
       }
       var parsed = JSON.parse(el.textContent || "{}");
-      var ux = parsed.dictionaries[0];
+      var ux = parsed.dictionaries.find(function (d) { return d.id === "ux"; }) || parsed.dictionaries[0];
       this.data = Object.assign({}, parsed, ux);
       return parsed;
     },
