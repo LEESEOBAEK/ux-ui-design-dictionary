@@ -371,10 +371,18 @@
 
     applyTheme: function (theme) {
       var root = document.documentElement;
+      if (root && root.classList) {
+        root.classList.add("theme-switching");
+      }
       if (theme === "light" || theme === "dark") {
         root.setAttribute("data-theme", theme);
       } else {
         root.removeAttribute("data-theme");
+      }
+      /* Force synchronous style flush so all buttons/surfaces switch in one atomic frame */
+      if (root && root.classList) {
+        void root.offsetHeight;
+        root.classList.remove("theme-switching");
       }
     },
 

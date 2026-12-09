@@ -213,6 +213,12 @@ html {
   scrollbar-gutter: stable;
 }
 
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+  transition: none !important;
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);
