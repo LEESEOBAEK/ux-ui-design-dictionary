@@ -281,9 +281,15 @@
       }
     }
 
+    function syncBodyScrollLock() {
+      var anyOpen = Boolean(document.querySelector(".dm-backdrop:not([hidden])"));
+      document.body.classList.toggle("is-modal-open", anyOpen);
+    }
+
     function close() {
       modal.hidden = true;
       modal.style.display = "none";
+      syncBodyScrollLock();
       trigger.focus();
     }
 
@@ -291,6 +297,7 @@
       renderGuide();
       modal.hidden = false;
       modal.style.display = "flex";
+      syncBodyScrollLock();
       var firstBtn = panel.querySelector("[data-g-close]");
       if (firstBtn) firstBtn.focus();
     }
@@ -305,7 +312,12 @@
       if (e.target === modal) close();
     });
     document.addEventListener("keydown", function (e) {
-      if (!modal.hidden && e.key === "Escape") {
+      if (modal.hidden) return;
+      if (e.key === "Tab" && typeof appInstance.trapFocus === "function") {
+        appInstance.trapFocus(panel, e);
+        return;
+      }
+      if (e.key === "Escape") {
         e.preventDefault();
         close();
       }

@@ -56,7 +56,10 @@
     var metaResetBtn = document.getElementById("meta-reset-btn");
     var termListEl = document.getElementById("term-list");
     var emptyStateEl = document.getElementById("empty-state");
+    var emptyStateDescEl = document.getElementById("empty-state-desc");
     var emptyResetBtn = document.getElementById("empty-reset-btn");
+    var emptyClearSearchBtn = document.getElementById("empty-clear-search-btn");
+    var emptyCmdkBtn = document.getElementById("empty-cmdk-btn");
     var scrollHudProgress = document.getElementById("scroll-hud-progress");
     var floatingHud = document.getElementById("floating-hud");
     var floatingHudLabel = document.getElementById("floating-hud-label");
@@ -719,38 +722,38 @@
         resultsCountEl.innerHTML = parts.join(" · ");
       }
 
+      var activeChips = [];
       if (activeFilterChipsEl) {
-        var chips = [];
         var st = app.state;
         var dict = app.getActiveDictionary();
         if (st.selectedWorkflow !== null && app.getActiveWorkflowStep) {
           var wfStep = app.getActiveWorkflowStep();
-          if (wfStep) chips.push({ key: "workflow", label: wfStep.num + " " + wfStep.title });
+          if (wfStep) activeChips.push({ key: "workflow", label: wfStep.num + " " + wfStep.title });
         }
         if (st.selectedStage !== null) {
-          chips.push({ key: "stage", label: st.selectedStage + "단계" });
+          activeChips.push({ key: "stage", label: st.selectedStage + "단계" });
         }
         if (st.selectedChapter !== null && dict) {
           var chObj = dict.chapters.find(function (ch) { return ch.id === st.selectedChapter; });
-          if (chObj) chips.push({ key: "chapter", label: chObj.id + "장 " + chObj.title });
+          if (chObj) activeChips.push({ key: "chapter", label: chObj.id + "장 " + chObj.title });
         }
         if (st.selectedDomain && st.selectedDomain !== "all") {
-          chips.push({ key: "domain", label: "분야: " + st.selectedDomain });
+          activeChips.push({ key: "domain", label: "분야: " + st.selectedDomain });
         }
         if (st.onlyCore) {
-          chips.push({ key: "core", label: "핵심만" });
+          activeChips.push({ key: "core", label: "핵심만" });
         }
         if (st.selectedStatus !== "all") {
-          chips.push({ key: "status", label: st.selectedStatus });
+          activeChips.push({ key: "status", label: st.selectedStatus });
         }
         if (st.onlyLabs) {
-          chips.push({ key: "labs", label: "랩만 보기" });
+          activeChips.push({ key: "labs", label: "랩만 보기" });
         }
         if ((st.searchQuery || "").trim()) {
-          chips.push({ key: "search", label: "검색: " + st.searchQuery.trim() });
+          activeChips.push({ key: "search", label: "검색: " + st.searchQuery.trim() });
         }
-        activeFilterChipsEl.hidden = chips.length === 0;
-        activeFilterChipsEl.innerHTML = chips
+        activeFilterChipsEl.hidden = activeChips.length === 0;
+        activeFilterChipsEl.innerHTML = activeChips
           .map(function (chip) {
             return (
               '<button type="button" class="active-filter-chip" data-remove-filter="' +
@@ -776,6 +779,17 @@
       if (entries.length === 0) {
         termListEl.innerHTML = "";
         termListEl.hidden = true;
+        if (emptyStateDescEl) {
+          if (activeChips.length > 0) {
+            var condLabels = activeChips.map(function (c) { return c.label; }).join(" · ");
+            emptyStateDescEl.textContent = "적용된 조건(" + condLabels + ")에 일치하는 용어가 없습니다. 조건을 일부 해제하거나 전체 사전에서 찾아보세요.";
+          } else {
+            emptyStateDescEl.textContent = "상황을 다르게 적거나 검색 필터를 줄여 보세요.";
+          }
+        }
+        if (emptyClearSearchBtn) {
+          emptyClearSearchBtn.hidden = !(app.state.searchQuery || "").trim();
+        }
         if (emptyStateEl) emptyStateEl.hidden = false;
         return;
       }
@@ -914,7 +928,27 @@
     });
 
     function handleReset() {
+      var prevFilterSnapshot = isFiltered()
+        ? {
+            selectedChapter: app.state.selectedChapter,
+            selectedStage: app.state.selectedStage,
+            selectedWorkflow: app.state.selectedWorkflow,
+            selectedDomain: app.state.selectedDomain,
+            onlyCore: app.state.onlyCore,
+            selectedStatus: app.state.selectedStatus,
+            onlyLabs: app.state.onlyLabs,
+            searchQuery: app.state.searchQuery
+          }
+        : null;
       app.resetFilters();
+      if (prevFilterSnapshot && typeof app.showToast === "function") {
+        app.showToast("필터를 초기화했습니다", "info", {
+          actionLabel: "되돌리기",
+          onAction: function () {
+            app.setState(prevFilterSnapshot);
+          }
+        });
+      }
     }
 
     if (activeFilterChipsEl) {
@@ -935,6 +969,17 @@
 
     if (metaResetBtn) metaResetBtn.addEventListener("click", handleReset);
     if (emptyResetBtn) emptyResetBtn.addEventListener("click", handleReset);
+    if (emptyClearSearchBtn) {
+      emptyClearSearchBtn.addEventListener("click", function () {
+        app.setState({ searchQuery: "" });
+      });
+    }
+    if (emptyCmdkBtn) {
+      emptyCmdkBtn.addEventListener("click", function () {
+        var cmdkTrigger = document.getElementById("cmdk-trigger");
+        if (cmdkTrigger) cmdkTrigger.click();
+      });
+    }
 
     var tabs = document.querySelector("[data-dictionary-tabs]");
     tabs.addEventListener("click", function (event) {

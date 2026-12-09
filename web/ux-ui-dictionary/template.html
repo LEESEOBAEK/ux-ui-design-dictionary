@@ -262,8 +262,12 @@
             </svg>
           </div>
           <h2 class="empty-state-title">조건에 맞는 용어가 없습니다</h2>
-          <p class="empty-state-desc">상황을 다르게 적거나 검색 필터를 줄여 보세요.</p>
-          <button id="empty-reset-btn" class="primary-btn" type="button">필터 초기화</button>
+          <p id="empty-state-desc" class="empty-state-desc">상황을 다르게 적거나 검색 필터를 줄여 보세요.</p>
+          <div class="empty-state-actions">
+            <button id="empty-reset-btn" class="primary-btn" type="button">필터 초기화</button>
+            <button id="empty-clear-search-btn" class="secondary-btn" type="button" hidden>검색어만 지우기</button>
+            <button id="empty-cmdk-btn" class="secondary-btn" type="button">전체 사전 검색 (⌘K)</button>
+          </div>
         </section>
       </main>
 

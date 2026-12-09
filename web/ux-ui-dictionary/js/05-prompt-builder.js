@@ -107,11 +107,14 @@
     }, 160);
   }
 
-  function showToast(message, tone) {
+  function showToast(message, tone, options) {
     var toastRoot = document.getElementById("toast-root");
     if (!toastRoot || !message) return null;
 
     var resolvedTone = normalizeTone(tone);
+    var opts = options && typeof options === "object" ? options : null;
+    var hasAction = Boolean(opts && opts.actionLabel && typeof opts.onAction === "function");
+    var durationMs = hasAction ? Math.max(TOAST_DURATION_MS, 4800) : TOAST_DURATION_MS;
 
     while (toastRoot.children.length >= MAX_TOASTS) {
       dismissToastElement(toastRoot.firstElementChild);
@@ -126,7 +129,18 @@
     item.innerHTML =
       '<span class="toast-icon">' + getToneIcon(resolvedTone) + "</span>" +
       '<span class="toast-message">' + escapeHtml(message) + "</span>" +
+      (hasAction
+        ? '<button type="button" class="toast-action">' + escapeHtml(opts.actionLabel) + "</button>"
+        : "") +
       '<button type="button" class="toast-close" aria-label="알림 닫기">' + ICON_CLOSE + "</button>";
+
+    var actionBtn = item.querySelector(".toast-action");
+    if (actionBtn && hasAction) {
+      actionBtn.addEventListener("click", function () {
+        opts.onAction();
+        dismissToastElement(item);
+      });
+    }
 
     var closeBtn = item.querySelector(".toast-close");
     if (closeBtn) {
@@ -139,7 +153,7 @@
       if (item._dismissTimer) window.clearTimeout(item._dismissTimer);
       item._dismissTimer = window.setTimeout(function () {
         dismissToastElement(item);
-      }, TOAST_DURATION_MS);
+      }, durationMs);
     }
 
     function cancelDismiss() {
@@ -433,6 +447,9 @@
       }
 
       if (action === "clear-basket") {
+        var prevBasket = (app.state.promptBasket || []).slice();
+        var prevSpecs = Object.assign({}, app.state.promptSpecs || {});
+        app._lastClearedBasket = prevBasket.length ? { basket: prevBasket, specs: prevSpecs } : null;
         app.clearBasket();
         return;
       }
@@ -468,7 +485,21 @@
     });
 
     app.on("basket:clear", function () {
-      showToast("트레이를 비웠습니다", "info");
+      var snapshot = app._lastClearedBasket;
+      app._lastClearedBasket = null;
+      if (snapshot && snapshot.basket.length > 0) {
+        showToast("트레이를 비웠습니다 (" + snapshot.basket.length + "개)", "info", {
+          actionLabel: "되돌리기",
+          onAction: function () {
+            app.setState({
+              promptBasket: snapshot.basket,
+              promptSpecs: snapshot.specs
+            });
+          }
+        });
+      } else {
+        showToast("트레이를 비웠습니다", "info");
+      }
     });
 
     app.on("prompt:spec", function (detail) {
