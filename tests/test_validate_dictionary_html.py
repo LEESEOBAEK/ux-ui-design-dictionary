@@ -1176,6 +1176,10 @@ for (const [sourceDictionary, query, source, term, dictionaryId] of examples) {
   assert.deepEqual({ ...app.readRoute() }, { dictionaryId, activeTermId: target.id });
   assert.ok(node("inspector-header").innerHTML.includes(term));
 }
+app.selectDictionary("test");
+assert.ok(app.getFilteredEntries("lamport.azurewebsites.net").some(entry => entry.term === "불변 조건 (Invariant)"));
+app.openCard(testing.entries[0]);
+assert.match(node("inspector-body").innerHTML, /href="https:\/\/lamport\.azurewebsites\.net\/tla\/tutorial\/session6\.html"/);
 app.openCard(research.entries.find(entry => entry.term === "식 ([sic])"));
 assert.match(node("inspector-body").innerHTML, /href="https:\/\/m\.blog\.naver\.com\/zaza_u\/222760685585"/);
 """, str(REPO_ROOT / OUTPUT_HTML_REL)],
