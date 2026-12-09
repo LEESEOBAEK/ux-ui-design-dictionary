@@ -1511,95 +1511,117 @@ for (const [devTerm, testTerm] of [
   followLinkedCard(findCard("test", testTerm));
 }
 // UX chapter 6 (레이아웃 · 그리드 · 반응형): one row per card. Later cards add a row.
+// `devLinks` lists developer symptom cards whose 함께 살필 상황 must open this card.
 const uxLayoutCases = [
-  { term: "Flexbox vs Grid (플렉스박스 vs 그리드)", after: "Grid System (Column / Gutter / Margin)", from: "dev",
+  { term: "Flexbox vs Grid (플렉스박스 vs 그리드)", from: "dev",
     query: "버튼을 가로로 늘어놓을지 격자로 놓을지 모르겠어",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Relationship_of_grid_layout_with_other_layout_methods",
     host: "developer.mozilla.org", diagram: true },
-  { term: "Auto-fit Grid (자동 맞춤 그리드)", after: "Flexbox vs Grid (플렉스박스 vs 그리드)", from: "research",
+  { term: "Auto-fit Grid (자동 맞춤 그리드)", from: "research",
     query: "카드 칸 수를 화면 너비에 맞춰 알아서 바꾸고 싶어",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/repeat",
     host: "developer.mozilla.org", diagram: true },
-  { term: "Container Query (컨테이너 쿼리)", after: "Breakpoint (브레이크포인트)", from: "test",
+  { term: "Container Query (컨테이너 쿼리)", from: "test",
     query: "같은 카드 컴포넌트가 본문과 사이드바에서 다르게 보여야 해",
     symptom: "사이드바 안에서만 카드가 좁아져서 글자가 넘쳐",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries",
-    host: "developer.mozilla.org", diagram: true },
-  // Grid System opens the chapter, so it has no `after`.
+    host: "developer.mozilla.org", diagram: true,
+    devLinks: ["레이아웃 깨짐 (Layout Breakage)", "반응형 깨짐 (Responsive Breakage)"] },
   { term: "Grid System (Column / Gutter / Margin)", from: "dev",
     query: "섹션마다 왼쪽 시작선이 조금씩 어긋나 보여",
     href: "https://m3.material.io/foundations/layout/grids-spacing/grids",
     host: "m3.material.io" },
-  { term: "4px / 8px Spacing Scale", after: "Auto-fit Grid (자동 맞춤 그리드)", from: "research",
+  { term: "4px / 8px Spacing Scale", from: "research",
     query: "버튼 안 여백과 카드 사이 간격이 화면마다 달라",
     href: "https://m3.material.io/styles/spacing/overview",
     host: "m3.material.io" },
-  { term: "Mobile-First (모바일 우선)", after: "Container Query (컨테이너 쿼리)", from: "test",
+  { term: "Mobile-First (모바일 우선)", from: "test",
     query: "데스크톱 시안부터 만들었더니 모바일에서 버튼이 잘려",
     href: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
     host: "developer.mozilla.org" },
-  { term: "Bento Grid (벤토 그리드)", after: "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)", from: "ux",
+  { term: "Bento Grid (벤토 그리드)", from: "ux",
     query: "기능 소개 타일이 전부 같은 크기라 뭐가 중요한지 안 보여",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Grid_layout_using_line-based_placement",
     host: "developer.mozilla.org" },
-  { term: "Masonry Grid (메이슨리 그리드)", after: "Bento Grid (벤토 그리드)", from: "dev",
+  { term: "Masonry Grid (메이슨리 그리드)", from: "dev",
     query: "사진 카드 아래마다 빈 공간이 뚫려 보여",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Grid_lanes",
     host: "developer.mozilla.org" },
-  { term: "Aspect Ratio (종횡비)", after: "Masonry Grid (메이슨리 그리드)", from: "research",
+  { term: "Aspect Ratio (종횡비)", from: "research",
     query: "이미지가 늦게 뜨면서 읽던 글이 아래로 밀려",
     href: "https://web.dev/articles/optimize-cls",
     host: "web.dev" },
-  { term: "Responsive vs Adaptive Design", after: "4px / 8px Spacing Scale", from: "dev",
+  { term: "Responsive vs Adaptive Design", from: "dev",
     query: "태블릿용으로 따로 만든 화면이 그 사이 폭에서 어색해",
     href: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
     host: "developer.mozilla.org" },
-  { term: "Breakpoint (브레이크포인트)", after: "Fluid Size (유동 크기)", from: "test",
+  { term: "Breakpoint (브레이크포인트)", from: "test",
     query: "어느 폭에서 레이아웃을 바꿀지 기준을 못 정하겠어",
     symptom: "창을 줄이면 두 열의 제목이 겹치는 지점이 있어",
     href: "https://web.dev/learn/design/media-queries",
     host: "web.dev" },
-  { term: "Safe Area (안전 영역)", after: "Mobile-First (모바일 우선)", from: "research",
+  { term: "Safe Area (안전 영역)", from: "research",
     query: "휴대폰을 가로로 돌리면 노치 쪽 글자가 잘려",
     symptom: "아이폰 아래 고정 버튼이 홈 표시줄에 가려져",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/env",
     host: "developer.mozilla.org" },
-  { term: "Full-bleed", after: "Viewport Units (뷰포트 단위)", from: "dev",
+  { term: "Full-bleed", from: "dev",
     query: "배경색 띠는 화면 끝까지 채우고 글은 본문 폭에 맞추고 싶어",
     href: "https://developer.apple.com/design/human-interface-guidelines/layout",
     host: "developer.apple.com" },
-  { term: "Sticky / Fixed Positioning", after: "Full-bleed", from: "test",
+  { term: "Sticky / Fixed Positioning", from: "test",
     query: "표를 아래로 내려도 열 제목은 보이고 표가 끝나면 사라졌으면 좋겠어",
     symptom: "목차 링크로 이동하면 상단 고정 헤더가 제목을 가려",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/position",
     host: "developer.mozilla.org" },
-  { term: "Z-index / Stacking Context", after: "Aspect Ratio (종횡비)", from: "research",
+  { term: "Z-index / Stacking Context", from: "research",
     query: "모달, 토스트, 드롭다운 중 무엇이 위에 와야 할지 정하고 싶어",
     symptom: "드롭다운이 옆 패널 뒤로 숨어",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_positioned_layout/Stacking_context",
     host: "developer.mozilla.org" },
-  { term: "Fluid Size (유동 크기)", after: "Responsive vs Adaptive Design", from: "dev",
+  { term: "Fluid Size (유동 크기)", from: "dev",
     query: "제목 크기를 화면에 따라 부드럽게 바꾸고 싶어",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/clamp",
     host: "developer.mozilla.org", diagram: true },
-  { term: "Viewport Units (뷰포트 단위)", after: "Safe Area (안전 영역)", from: "research",
+  { term: "Viewport Units (뷰포트 단위)", from: "research",
     query: "꽉 찬 화면 높이를 vh, svh, dvh 중 뭘로 잡을지 모르겠어",
     symptom: "모바일 주소창 때문에 아래 버튼이 가려져",
     href: "https://web.dev/blog/viewport-units",
-    host: "web.dev", diagram: true },
-  { term: "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)", after: "Sticky / Fixed Positioning", from: "test",
+    host: "web.dev", diagram: true,
+    devLinks: ["레이아웃 깨짐 (Layout Breakage)", "반응형 깨짐 (Responsive Breakage)"] },
+  { term: "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)", from: "test",
     query: "모달 안 목록만 스크롤되게 하고 싶어",
     symptom: "휴대폰에서 가로 스크롤바가 생겨",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/overflow",
-    host: "developer.mozilla.org", diagram: true }
+    host: "developer.mozilla.org", diagram: true,
+    devLinks: ["레이아웃 깨짐 (Layout Breakage)", "반응형 깨짐 (Responsive Breakage)"] }
 ];
 const ux = app.getDictionary("ux");
 const uxChapter6 = ux.entries.filter(entry => entry.chapter === 6);
-for (const { term, after, from, query, symptom, href, host, diagram } of uxLayoutCases) {
+// The table of contents order: each new card sits right after its closest concept.
+assert.deepEqual(Array.from(uxChapter6, entry => entry.term), [
+  "Grid System (Column / Gutter / Margin)",
+  "Flexbox vs Grid (플렉스박스 vs 그리드)",
+  "Auto-fit Grid (자동 맞춤 그리드)",
+  "4px / 8px Spacing Scale",
+  "Responsive vs Adaptive Design",
+  "Fluid Size (유동 크기)",
+  "Breakpoint (브레이크포인트)",
+  "Container Query (컨테이너 쿼리)",
+  "Mobile-First (모바일 우선)",
+  "Safe Area (안전 영역)",
+  "Viewport Units (뷰포트 단위)",
+  "Full-bleed",
+  "Sticky / Fixed Positioning",
+  "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)",
+  "Bento Grid (벤토 그리드)",
+  "Masonry Grid (메이슨리 그리드)",
+  "Aspect Ratio (종횡비)",
+  "Z-index / Stacking Context"
+]);
+for (const { term, from, query, symptom, href, host, diagram, devLinks = [] } of uxLayoutCases) {
   const card = findCard("ux", term);
   assert.equal(card.chapter, 6, term + " is not in UX chapter 6");
-  const position = uxChapter6.findIndex(entry => entry.id === card.id);
-  assert.equal(uxChapter6[position - 1] && uxChapter6[position - 1].term, after, term + " is not placed after " + after);
   for (const situation of symptom ? [query, symptom] : [query]) openFromSituation(from, situation, card);
   assertRelatedRendered(card);
   assert.ok(node("inspector-body").innerHTML.includes('href="' + escapeHtmlText(href) + '"'), term + " does not show " + href);
@@ -1618,26 +1640,10 @@ for (const { term, after, from, query, symptom, href, host, diagram } of uxLayou
     const cardMarkup = node("term-list").innerHTML.split('data-term-id="' + escapeAmpersand(card.id) + '"')[1];
     assert.ok(cardMarkup && cardMarkup.includes(svg), term + " card list does not render its diagram");
   }
-}
-// Symptom cards and layout concept cards point at each other across the dev and UX dictionaries.
-for (const [fromId, fromTerm, toId, toTerm] of [
-  ["dev", "레이아웃 깨짐 (Layout Breakage)", "ux", "Container Query (컨테이너 쿼리)"],
-  ["dev", "반응형 깨짐 (Responsive Breakage)", "ux", "Container Query (컨테이너 쿼리)"],
-  ["ux", "Responsive vs Adaptive Design", "dev", "반응형 깨짐 (Responsive Breakage)"],
-  ["ux", "Breakpoint (브레이크포인트)", "dev", "반응형 깨짐 (Responsive Breakage)"],
-  ["ux", "Safe Area (안전 영역)", "dev", "레이아웃 깨짐 (Layout Breakage)"],
-  ["ux", "Full-bleed", "dev", "레이아웃 깨짐 (Layout Breakage)"],
-  ["ux", "Sticky / Fixed Positioning", "dev", "레이아웃 깨짐 (Layout Breakage)"],
-  ["ux", "Z-index / Stacking Context", "dev", "레이아웃 깨짐 (Layout Breakage)"],
-  ["dev", "레이아웃 깨짐 (Layout Breakage)", "ux", "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)"],
-  ["dev", "반응형 깨짐 (Responsive Breakage)", "ux", "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)"],
-  ["dev", "반응형 깨짐 (Responsive Breakage)", "ux", "Viewport Units (뷰포트 단위)"]
-]) {
-  const from = findCard(fromId, fromTerm);
-  const to = findCard(toId, toTerm);
-  assert.ok((from.fields["함께 살필 상황"] || []).some(link => link.targetId === to.id), fromTerm + " does not link " + toTerm);
-  app.openCard(from);
-  followLinkedCard(to);
+  for (const devTerm of devLinks) {
+    app.openCard(findCard("dev", devTerm));
+    followLinkedCard(card);
+  }
 }
 app.openCard(research.entries.find(entry => entry.term === "식 ([sic])"));
 assert.match(node("inspector-body").innerHTML, /href="https:\/\/m\.blog\.naver\.com\/zaza_u\/222760685585"/);

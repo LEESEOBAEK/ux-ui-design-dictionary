@@ -1368,7 +1368,7 @@ UI 요소의 핵심 상호작용 상태: `Default(Enabled)`, `Hover`, `Focus`, `
 ## 6. 레이아웃 · 그리드 · 반응형
 
 **주요 1차 출처**
-- [Material Design 3 — Understanding Layout & Spacing](https://m3.material.io/foundations/layout/understanding-layout/spacing)
+- [Material Design 3 — Grids & spacing: Spacing](https://m3.material.io/foundations/layout/grids-spacing/spacing)
 - [Apple HIG — Layout & Safe Area](https://developer.apple.com/design/human-interface-guidelines/layout)
 - [MDN — CSS Grid Layout & Stacking Context](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_positioned_layout/Stacking_context)
 - [MDN — CSS env() & aspect-ratio](https://developer.mozilla.org/en-US/docs/Web/CSS/env)
@@ -1440,7 +1440,7 @@ Material Design 3 [Grids](https://m3.material.io/foundations/layout/grids-spacin
 - 개발 사전 > 레이아웃 깨짐 (Layout Breakage) | 줄바꿈된 항목이 어긋나거나 넘치는 증상이 배치 방식 선택에서 왔는지 확인한다.
 
 #### 실무 기준
-MDN은 [그리드와 다른 배치 방식의 관계](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Relationship_of_grid_layout_with_other_layout_methods)에서 플렉스박스는 행 또는 열 한 방향의 배치를 위해, 그리드는 행과 열을 동시에 다루는 두 방향의 배치를 위해 설계됐다고 설명한다. 같은 문서는 고르는 질문을 둘로 정리한다. 행이나 열 하나만 다루면 플렉스박스, 행과 열을 함께 다루면 그리드다. 플렉스박스는 내용에서 바깥으로(content out), 그리드는 배치에서 안으로(layout in) 크기를 정한다. 사례로 MDN은 `flex-wrap`으로 줄바꿈한 항목은 줄마다 독립된 플렉스 줄이 되어 윗줄 항목과 세로로 맞지 않는다고 보여 준다. 플렉스박스를 쓰면서 유연함을 일부러 꺼야 한다면 그리드가 필요할 가능성이 크다는 것이 MDN의 기준이다. 두 방식은 섞어 쓸 수 있다. 카드 목록은 그리드로, 카드 안 버튼 줄은 플렉스박스로 만드는 식이다.
+MDN은 [그리드와 다른 배치 방식의 관계](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Relationship_of_grid_layout_with_other_layout_methods)(2026년 4월 수정본 기준)에서 플렉스박스는 행 또는 열 한 방향의 배치를 위해, 그리드는 행과 열을 동시에 다루는 두 방향의 배치를 위해 설계됐다고 설명한다. 같은 문서는 고르는 질문을 둘로 정리한다. 행이나 열 하나만 다루면 플렉스박스, 행과 열을 함께 다루면 그리드다. 플렉스박스는 내용에서 바깥으로(content out), 그리드는 배치에서 안으로(layout in) 크기를 정한다. 사례로 MDN은 `flex-wrap`으로 줄바꿈한 항목은 줄마다 독립된 플렉스 줄이 되어 윗줄 항목과 세로로 맞지 않는다고 보여 준다. 플렉스박스를 쓰면서 유연함을 일부러 꺼야 한다면 그리드가 필요할 가능성이 크다는 것이 MDN의 기준이다. 두 방식은 섞어 쓸 수 있다. 카드 목록은 그리드로, 카드 안 버튼 줄은 플렉스박스로 만드는 식이다.
 
 ### Auto-fit Grid (자동 맞춤 그리드)
 #### 정의
@@ -1475,7 +1475,7 @@ MDN은 [그리드와 다른 배치 방식의 관계](https://developer.mozilla.o
 - Container Query (컨테이너 쿼리) | 칸 수가 아니라 카드 안 배치를 바꿔야 한다면 부모 너비를 기준으로 하는 쿼리를 쓴다.
 
 #### 실무 기준
-MDN [`repeat()`](https://developer.mozilla.org/en-US/docs/Web/CSS/repeat)은 `auto-fill`을 넘치지 않는 선에서 가장 많이 반복하는 값으로, `auto-fit`을 같은 방식으로 칸을 만든 뒤 항목이 없는 빈 칸을 0으로 접는 값으로 정의한다. 빈 칸 양옆의 간격도 함께 접힌다. 반복 횟수는 컨테이너에 정해진 너비나 최대 너비가 있을 때 그 너비로 계산되고, 둘 다 없으면 한 번만 반복된다. [`minmax()`](https://developer.mozilla.org/en-US/docs/Web/CSS/minmax)는 최소와 최대 사이의 크기 범위를 정하며, `fr` 단위는 최대값에만 쓸 수 있다. web.dev [Learn CSS: Grid](https://web.dev/learn/css/grid)는 `minmax()`와 함께 쓰면 미디어 쿼리 없이 두 방향 반응형 배치가 된다고 설명하고, `auto-fill`은 다음 칸이 들어갈 공간이 생길 때까지 끝에 빈자리가 남으며 첫 줄이 다 차면 두 값의 차이가 없다고 정리한다. 최소 폭이 컨테이너보다 넓으면 카드가 넘치므로 `minmax(min(100%, 16rem), 1fr)`처럼 최소 폭을 컨테이너 너비로 묶는다. 구성 예문으로 이 앱의 카드 상세 안 일부 목록도 `repeat(auto-fit, minmax(min(100%, 10rem), 1fr))`로 칸 수를 정한다.
+MDN [`repeat()`](https://developer.mozilla.org/en-US/docs/Web/CSS/repeat)(2026년 9월 수정본 기준)은 `auto-fill`을 넘치지 않는 선에서 가장 많이 반복하는 값으로, `auto-fit`을 같은 방식으로 칸을 만든 뒤 항목이 없는 빈 칸을 0으로 접는 값으로 정의한다. 빈 칸 양옆의 간격도 함께 접힌다. 반복 횟수는 컨테이너에 최대 너비(정해진 너비 포함)가 있으면 넘치지 않는 가장 많은 횟수로, 최소 너비만 있으면 그 최소 너비를 채우는 가장 적은 횟수로 계산되고, 둘 다 없으면 한 번만 반복된다. W3C [CSS Grid Layout Module Level 2](https://www.w3.org/TR/css-grid-2/#auto-repeat)(2025년 3월 26일 후보 권고안 초안)도 `auto-fit`을 `auto-fill`과 같되 항목을 배치한 뒤 빈 반복 트랙을 접는 값으로 정의하고, 자동 반복은 반복 횟수를 계산할 수 있도록 확정된 트랙 크기가 있어야 한다고 적는다. [`minmax()`](https://developer.mozilla.org/en-US/docs/Web/CSS/minmax)는 최소와 최대 사이의 크기 범위를 정하며, `fr` 단위는 최대값에만 쓸 수 있다. web.dev [Learn CSS: Grid](https://web.dev/learn/css/grid)는 `minmax()`와 함께 쓰면 미디어 쿼리 없이 두 방향 반응형 배치가 된다고 설명하고, `auto-fill`은 다음 칸이 들어갈 공간이 생길 때까지 끝에 빈자리가 남으며 첫 줄이 다 차면 두 값의 차이가 없다고 정리한다. 최소 폭이 컨테이너보다 넓으면 카드가 넘치므로 `minmax(min(100%, 16rem), 1fr)`처럼 최소 폭을 컨테이너 너비로 묶는다. 구성 예문으로 이 앱의 카드 상세 안 일부 목록도 `repeat(auto-fit, minmax(min(100%, 10rem), 1fr))`로 칸 수를 정한다.
 
 ### 4px / 8px Spacing Scale
 #### 정의
@@ -1542,7 +1542,7 @@ Material Design 3 [Spacing](https://m3.material.io/styles/spacing/overview)은 �
 - 개발 사전 > 반응형 깨짐 (Responsive Breakage) | 폭 전환 사이에서 잘리거나 가로 스크롤이 생기는 증상을 버그로 고칠 때 재현 폭을 함께 적는다.
 
 #### 실무 기준
-MDN [반응형 웹 디자인](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design)은 반응형 웹 디자인을 모든 화면 크기와 해상도에서 페이지가 잘 보이고 쓰기 좋게 만드는 접근 방식으로 정의하고, 별도의 기술이 아니라 접근 방식이라고 강조한다. 같은 문서는 고정 폭 페이지가 좁은 기기에서는 스크롤바를, 넓은 화면에서는 지나친 빈 공간을 만든다고 지적한다. 반응형 사이트는 유연한 그리드 위에 세우므로 모든 기기 크기를 픽셀 단위로 겨냥할 필요가 없고, 미디어 쿼리는 도움이 되지만 필수는 아니다. 넓은 모니터에서 전체 폭으로 늘어난 긴 줄은 읽기 어렵다는 점도 짚는다. 모바일 브라우저가 기기 너비를 뷰포트 너비로 쓰도록 `<meta name="viewport" content="width=device-width">`는 항상 넣으라고 권한다. web.dev [Learn Design 소개](https://web.dev/learn/design/intro)는 정해진 너비마다 고정 폭 레이아웃 몇 개를 갈아 끼우는 기법을 적응형 디자인이라 부르기도 한다고 소개하고, 이 방식은 몇몇 크기에서는 좋아 보였지만 그 사이 크기에서는 딱 맞아 보이지 않았다고 설명한다. 같은 글은 적응형이 미디어 쿼리와 고정 폭 레이아웃의 조합이라면 반응형은 미디어 쿼리와 유동(liquid) 레이아웃의 조합이라고 정리한다. 반응형이라는 말은 2010년 이선 마콧(Ethan Marcotte)이 만들었고, 유동 그리드·유동 미디어·미디어 쿼리 세 가지를 기준으로 삼았다.
+MDN [반응형 웹 디자인](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design)(2026년 11월 수정본 기준)은 반응형 웹 디자인을 모든 화면 크기와 해상도에서 페이지가 잘 보이고 쓰기 좋게 만드는 접근 방식으로 정의하고, 별도의 기술이 아니라 접근 방식이라고 강조한다. 같은 문서는 고정 폭 페이지가 좁은 기기에서는 스크롤바를, 넓은 화면에서는 지나친 빈 공간을 만든다고 지적한다. 반응형 사이트는 유연한 그리드 위에 세우므로 모든 기기 크기를 픽셀 단위로 겨냥할 필요가 없고, 미디어 쿼리는 도움이 되지만 필수는 아니다. 넓은 모니터에서 전체 폭으로 늘어난 긴 줄은 읽기 어렵다는 점도 짚는다. 모바일 브라우저가 기기 너비를 뷰포트 너비로 쓰도록 `<meta name="viewport" content="width=device-width">`는 항상 넣으라고 권한다. web.dev [Learn Design 소개](https://web.dev/learn/design/intro)(2021년 11월 갱신)는 정해진 너비마다 고정 폭 레이아웃 몇 개를 갈아 끼우는 기법을 적응형 디자인이라 부르기도 한다고 소개하고, 이 방식은 몇몇 크기에서는 좋아 보였지만 그 사이 크기에서는 딱 맞아 보이지 않았다고 설명한다. 같은 글은 적응형이 미디어 쿼리와 고정 폭 레이아웃의 조합이라면 반응형은 미디어 쿼리와 유동(liquid) 레이아웃의 조합이라고 정리한다. 반응형이라는 말은 2010년 이선 마콧(Ethan Marcotte)이 만들었고, 유동 그리드·유동 미디어·미디어 쿼리 세 가지를 기준으로 삼았다.
 
 ### Fluid Size (유동 크기)
 #### 정의
@@ -1576,11 +1576,11 @@ MDN [반응형 웹 디자인](https://developer.mozilla.org/en-US/docs/Learn_web
 - Container Query (컨테이너 쿼리) | 화면이 아니라 놓인 영역 너비에 따라 커져야 하면 vw 대신 cqi 같은 컨테이너 단위를 쓴다.
 
 #### 실무 기준
-MDN [`clamp()`](https://developer.mozilla.org/en-US/docs/Web/CSS/clamp)는 최소값, 선호값, 최대값 세 값을 받아 선호값이 두 경계 사이에 있는 동안 그 값을 쓰고, 벗어나면 가까운 경계를 쓰는 함수로 정의한다. 계산은 `max(최소, min(선호, 최대))`와 같고, 미디어 쿼리 없이 한 줄로 유동 글자 크기를 만든다. 같은 문서의 접근성 항목은 `clamp()`로 글자 크기를 정할 때 최대값을 최소값의 두 배 이상인 상대 단위로 두라고 한다(예: `clamp(1rem, 2.5vw, 2rem)`). 그래야 페이지를 확대했을 때 글자가 200%까지 커질 수 있다. 이 200%는 W3C [WCAG 2.2 이해 문서 1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)의 기준으로, 자막과 글자 이미지를 빼면 보조 기술 없이 글자를 200%까지 키워도 내용과 기능을 잃지 않아야 한다. 이 문서는 실패 사례로 뷰포트 단위를 잘못 써 글자 크기를 정하는 경우(F94)를 따로 든다. web.dev [Learn Design: Typography](https://web.dev/learn/design/typography)는 `font-size`에 `vw`만 쓰면 사용자가 글자 크기를 바꿀 수 없으니 `rem` 같은 상대 단위를 섞으라고 하고, `clamp(1rem, 0.75rem + 1.5vw, 2rem)`처럼 최소값을 `1rem`으로 두어 사용자가 고른 기본 글꼴 크기 아래로 내려가지 않게 하는 예를 든다.
+MDN [`clamp()`](https://developer.mozilla.org/en-US/docs/Web/CSS/clamp)(2026년 11월 수정본 기준, 2020년 7월부터 주요 브라우저 지원)는 최소값, 선호값, 최대값 세 값을 받아 선호값이 두 경계 사이에 있는 동안 그 값을 쓰고, 벗어나면 가까운 경계를 쓰는 함수로 정의한다. 계산은 `max(최소, min(선호, 최대))`와 같고, 미디어 쿼리 없이 한 줄로 유동 글자 크기를 만든다. 같은 문서의 접근성 항목은 `clamp()`로 글자 크기를 정할 때 최대값을 최소값의 두 배 이상인 상대 단위로 두라고 한다(예: `clamp(1rem, 2.5vw, 2rem)`). 그래야 페이지를 확대했을 때 글자가 200%까지 커질 수 있다. 두 배라는 비율은 MDN의 권장이고, WCAG가 정한 것은 비율이 아니라 확대 결과다. 이 200%는 W3C [WCAG 2.2 이해 문서 1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)의 기준으로, 자막과 글자 이미지를 빼면 보조 기술 없이 글자를 200%까지 키워도 내용과 기능을 잃지 않아야 한다. 이 문서는 실패 사례로 뷰포트 단위를 잘못 써 글자 크기를 정하는 경우(F94)를 따로 든다. web.dev [Learn Design: Typography](https://web.dev/learn/design/typography)(2021년 12월 갱신)는 `font-size`에 `vw`만 쓰면 사용자가 글자 크기를 바꿀 수 없으니 `rem` 같은 상대 단위를 섞으라고 하고, `clamp(1rem, 0.75rem + 1.5vw, 2rem)`처럼 최소값을 `1rem`으로 두어 사용자가 고른 기본 글꼴 크기 아래로 내려가지 않게 하는 예를 든다.
 
 ### Breakpoint (브레이크포인트)
 #### 정의
-레이아웃이 전환되는 화면 너비 기준점(예: 모바일 `<640px`, 태블릿 `768px`, 데스크톱 `1024px+`).
+레이아웃이 전환되는 화면 너비 기준점. 기준 폭은 기기 크기가 아니라 콘텐츠가 깨지기 시작하는 폭에서 고른다(흔히 보는 값의 예: `640px`, `768px`, `1024px`).
 
 #### 중요도
 핵심
@@ -1615,7 +1615,7 @@ MDN [`clamp()`](https://developer.mozilla.org/en-US/docs/Web/CSS/clamp)는 최�
 - 개발 사전 > 반응형 깨짐 (Responsive Breakage) | 전환점 근처 폭에서 겹치거나 잘리는 증상을 버그로 남길 때 재현 폭을 적는다.
 
 #### 실무 기준
-web.dev [미디어 쿼리](https://web.dev/learn/design/media-queries)는 브레이크포인트를 인기 있는 기기 크기가 아니라 콘텐츠를 기준으로 고르라고 권한다. 기기 크기는 기술이 나올 때마다 바뀌기 때문이다. 사례로 글줄이 불편할 만큼 길어지는 `50em`을 전환점으로 삼고, 글 위주의 콘텐츠라면 `em`이나 `ch`처럼 글자 크기에 따른 상대 단위가 더 맞다고 설명한다. 더 넓은 창에 스타일을 더할 땐 `min-width`를 쓴다. MDN [반응형 웹 디자인](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design)도 브레이크포인트를 개별 기기의 절대 크기보다 상대 단위로 정하는 것을 모범 사례로 든다. 팀이 공통 기준 폭을 원하면 Android 개발자 문서 [창 크기 등급](https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes)의 너비 구간을 참고할 수 있다. Compact는 600dp 미만, Medium은 600dp 이상 840dp 미만, Expanded는 840dp 이상 1200dp 미만, Large는 1200dp 이상 1600dp 미만, Extra-large는 1600dp 이상이다. 같은 문서는 앞의 세 구간이 Material Design 레이아웃 지침의 브레이크포인트에 대응하고, Large와 Extra-large는 데스크톱과 외부 디스플레이를 위해 더해졌다고 밝힌다. 기준 폭을 정한 뒤에도 실제 전환점은 콘텐츠가 깨지는 폭에서 확인한다.
+web.dev [미디어 쿼리](https://web.dev/learn/design/media-queries)(2025년 8월 갱신)는 브레이크포인트를 인기 있는 기기 크기가 아니라 콘텐츠를 기준으로 고르라고 권한다. 기기 크기는 기술이 나올 때마다 바뀌기 때문이다. 사례로 글줄이 불편할 만큼 길어지는 `50em`을 전환점으로 삼고, 글 위주의 콘텐츠라면 `em`이나 `ch`처럼 글자 크기에 따른 상대 단위가 더 맞다고 설명한다. 더 넓은 창에 스타일을 더할 땐 `min-width`를 쓴다. MDN [반응형 웹 디자인](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design)도 브레이크포인트를 개별 기기의 절대 크기보다 상대 단위로 정하는 것을 모범 사례로 든다. 팀이 공통 기준 폭을 원하면 Android 개발자 문서 [창 크기 등급](https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes)의 너비 구간을 참고할 수 있다. Compact는 600dp 미만, Medium은 600dp 이상 840dp 미만, Expanded는 840dp 이상 1200dp 미만, Large는 1200dp 이상 1600dp 미만, Extra-large는 1600dp 이상이다. 같은 문서는 앞의 세 구간이 Material Design 레이아웃 지침의 브레이크포인트에 대응하고, Large와 Extra-large는 데스크톱과 외부 디스플레이를 위해 더해졌다고 밝힌다. 기준 폭을 정한 뒤에도 실제 전환점은 콘텐츠가 깨지는 폭에서 확인한다.
 
 ### Container Query (컨테이너 쿼리)
 #### 정의
@@ -1651,7 +1651,7 @@ web.dev [미디어 쿼리](https://web.dev/learn/design/media-queries)는 브레
 - 개발 사전 > 반응형 깨짐 (Responsive Breakage) | 패널 안에서만 깨지는 증상을 버그로 고칠 때 재현 폭과 함께 기록한다.
 
 #### 실무 기준
-MDN [컨테이너 쿼리](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries)는 컨테이너 쿼리를 요소를 감싼 컨테이너의 속성에 따라 스타일을 적용하는 방법으로, 뷰포트 크기나 기기 특성에 따르는 미디어 쿼리의 대안으로 설명한다. 기준 컨테이너는 `container-type`으로 만든다. `inline-size`는 컨테이너의 인라인 방향(가로 쓰기에서는 너비)만, `size`는 두 방향을 모두 기준으로 삼는다. 쿼리는 그 요소 자신이 아니라 가장 가까운 컨테이너 조상을 기준으로 하므로, 바꾸려는 카드의 부모에 `container-type`을 준다. `container-name`으로 이름을 붙이면 가장 가까운 조상이 아닌 특정 컨테이너를 고를 수 있다. 컨테이너 단위 `cqw`·`cqh`·`cqi`·`cqb`·`cqmin`·`cqmax`는 컨테이너 크기의 1%이고, 쓸 수 있는 컨테이너가 없으면 작은 뷰포트 단위(`sv*`)로 계산된다. web.dev [Learn CSS: 컨테이너 쿼리](https://web.dev/learn/css/container-queries)는 미디어 쿼리가 뷰포트 크기나 기기 종류에 맞춰 배치를 바꾸는 데 비해, 컨테이너 쿼리는 뷰포트와 상관없이 가장 가까운 컨테이너의 크기에 맞춰 요소를 바꾼다고 설명한다. 그 사례는 가입 페이지에서는 전체 폭을 쓰고 다른 페이지에서는 본문 옆 분할 열에 놓이는 뉴스레터 가입 양식이다. 구성 예문으로 이 앱은 카드 목록 영역에 `container-name: canvas`를 붙여, 화면 폭이 아니라 목록 영역 너비가 680px 이하일 때와 1220px 이상일 때 카드 배치를 바꾼다.
+MDN [컨테이너 쿼리](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries)(2026년 7월 수정본 기준)는 컨테이너 쿼리를 요소를 감싼 컨테이너의 속성에 따라 스타일을 적용하는 방법으로, 뷰포트 크기나 기기 특성에 따르는 미디어 쿼리의 대안으로 설명한다. 기준 컨테이너는 `container-type`으로 만든다. `inline-size`는 컨테이너의 인라인 방향(가로 쓰기에서는 너비)만, `size`는 두 방향을 모두 기준으로 삼는다. 쿼리는 그 요소 자신이 아니라 가장 가까운 컨테이너 조상을 기준으로 하므로, 바꾸려는 카드의 부모에 `container-type`을 준다. `container-name`으로 이름을 붙이면 가장 가까운 조상이 아닌 특정 컨테이너를 고를 수 있다. 컨테이너 단위 `cqw`·`cqh`·`cqi`·`cqb`·`cqmin`·`cqmax`는 컨테이너 크기의 1%이고, 쓸 수 있는 컨테이너가 없으면 작은 뷰포트 단위(`sv*`)로 계산된다. W3C [CSS Containment Module Level 3](https://www.w3.org/TR/css-contain-3/#container-queries)(2022년 8월 18일 작업 초안)는 본문 영역과 사이드바를 각각 쿼리 컨테이너로 정하고 그 안의 요소를 놓인 영역의 크기에 따라 바꾸는 예를 든다. web.dev [Learn CSS: 컨테이너 쿼리](https://web.dev/learn/css/container-queries)(2025년 8월 갱신)는 미디어 쿼리가 뷰포트 크기나 기기 종류에 맞춰 배치를 바꾸는 데 비해, 컨테이너 쿼리는 뷰포트와 상관없이 가장 가까운 컨테이너의 크기에 맞춰 요소를 바꾼다고 설명한다. 그 사례는 가입 페이지에서는 전체 폭을 쓰고 다른 페이지에서는 본문 옆 분할 열에 놓이는 뉴스레터 가입 양식이다. 구성 예문으로 이 앱은 카드 목록 영역에 `container-name: canvas`를 붙여, 화면 폭이 아니라 목록 영역 너비가 680px 이하일 때와 1220px 이상일 때 카드 배치를 바꾼다.
 
 ### Mobile-First (모바일 우선)
 #### 정의
@@ -1680,7 +1680,7 @@ MDN [컨테이너 쿼리](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_c
 - 개발 사전 > 반응형 깨짐 (Responsive Breakage) | 좁은 폭에서 실제로 밀리거나 잘린 결함을 버그로 기록하고 고친다.
 
 #### 실무 기준
-MDN [반응형 디자인](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design)은 좁은 화면 기기용 한 열 배치를 먼저 만들고, 미디어 쿼리로 화면이 넓을 때 여러 열 배치를 더하는 방식을 흔한 접근으로 소개하며 이를 모바일 우선 디자인이라 부른다. 같은 문서는 모바일 브라우저가 실제와 다른 뷰포트 너비를 보고할 수 있으므로 `<meta name="viewport" content="width=device-width">`를 항상 넣으라고 하고, 브레이크포인트는 특정 기기 크기가 아닌 상대 단위로 정하라고 권한다. web.dev [Learn Design: 미디어 쿼리](https://web.dev/learn/design/media-queries)는 창이 특정 너비보다 넓을 때 스타일을 더하려면 `min-width`를 쓰고, 브레이크포인트는 기기 크기가 아니라 내용(예: 글줄이 불편하게 길어지는 지점)을 기준으로 고르라고 한다. 좁은 폭의 확인 기준으로 W3C [WCAG 2.2 이해 문서 SC 1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)(AA)는 세로로 스크롤하는 콘텐츠를 너비 320 CSS 픽셀에서 정보·기능 손실 없이, 두 방향 스크롤 없이 보여 주도록 요구한다. 320 CSS 픽셀은 1280 CSS 픽셀 너비를 400%로 확대한 것과 같다. 지도·도표·데이터 표처럼 두 방향 배치가 뜻에 필요한 부분은 예외다.
+MDN [반응형 디자인](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design)(2026년 11월 수정본 기준)은 좁은 화면 기기용 한 열 배치를 먼저 만들고, 미디어 쿼리로 화면이 넓을 때 여러 열 배치를 더하는 방식을 흔한 접근으로 소개하며 이를 모바일 우선 디자인이라 부른다. 같은 문서는 모바일 브라우저가 실제와 다른 뷰포트 너비를 보고할 수 있으므로 `<meta name="viewport" content="width=device-width">`를 항상 넣으라고 하고, 브레이크포인트는 특정 기기 크기가 아닌 상대 단위로 정하라고 권한다. web.dev [Learn Design: 미디어 쿼리](https://web.dev/learn/design/media-queries)(2025년 8월 갱신)는 창이 특정 너비보다 넓을 때 스타일을 더하려면 `min-width`를 쓰고, 브레이크포인트는 기기 크기가 아니라 내용(예: 글줄이 불편하게 길어지는 지점)을 기준으로 고르라고 한다. 좁은 폭의 확인 기준으로 W3C [WCAG 2.2 이해 문서 SC 1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)(AA)는 세로로 스크롤하는 콘텐츠를 너비 320 CSS 픽셀에서 정보·기능 손실 없이, 두 방향 스크롤 없이 보여 주도록 요구한다. 320 CSS 픽셀은 1280 CSS 픽셀 너비를 400%로 확대한 것과 같다. 지도·도표·데이터 표처럼 두 방향 배치가 뜻에 필요한 부분은 예외다.
 
 ### Safe Area (안전 영역)
 #### 정의
@@ -1717,7 +1717,7 @@ MDN [반응형 디자인](https://developer.mozilla.org/en-US/docs/Learn_web_dev
 - 개발 사전 > 레이아웃 깨짐 (Layout Breakage) | 특정 기기에서만 버튼이 가려지거나 글자가 잘리는 증상을 버그로 남길 때 기기와 방향을 적는다.
 
 #### 실무 기준
-MDN [`env()`](https://developer.mozilla.org/en-US/docs/Web/CSS/env)는 `safe-area-inset-top`·`-right`·`-bottom`·`-left`를 직사각형이 아닌 화면 모양에 잘릴 위험 없이 콘텐츠를 둘 수 있는, 뷰포트 가장자리로부터의 안전 거리로 정의한다. 네 값이 이루는 사각형 안의 콘텐츠는 모두 보인다. 뷰포트가 직사각형이면 값은 `0`이고, 아니면 `0`보다 큰 `px` 값이다. 두 번째 인자는 변수가 없을 때 대신 쓰는 값이다. 사례로 MDN은 하단 고정 푸터에 `padding: 1em 1em calc(1em + env(safe-area-inset-bottom))`을 줘 푸터 버튼이 가려지지 않게 한다. Apple HIG [레이아웃](https://developer.apple.com/design/human-interface-guidelines/layout)은 안전 영역을 창 가장자리에서 하드웨어 기능에 덮이지 않는 영역으로 정의하고, 시스템 UI와 Dynamic Island 같은 하드웨어 기능에 콘텐츠가 가리지 않게 하려면 안전 영역을 지키는 것이 필수라고 설명한다. 시스템이 정한 안전 영역·여백·가이드를 지키면 여러 기기에 맞는 인터페이스를 만드는 데 도움이 된다고도 적는다. 기본 여백 위에 안전 영역을 더하고, 세로·가로 두 방향에서 확인한다.
+MDN [`env()`](https://developer.mozilla.org/en-US/docs/Web/CSS/env)(2026년 11월 수정본 기준, 2020년 1월부터 주요 브라우저 지원)는 `safe-area-inset-top`·`-right`·`-bottom`·`-left`를 직사각형이 아닌 화면 모양에 잘릴 위험 없이 콘텐츠를 둘 수 있는, 뷰포트 가장자리로부터의 안전 거리로 정의한다. 네 값이 이루는 사각형 안의 콘텐츠는 모두 보인다. 뷰포트가 직사각형이면 값은 `0`이고, 아니면 `0`보다 큰 `px` 값이다. 두 번째 인자는 변수가 없을 때 대신 쓰는 값이다. 사례로 MDN은 하단 고정 푸터에 `padding: 1em 1em calc(1em + env(safe-area-inset-bottom))`을 줘 푸터 버튼이 가려지지 않게 한다. Apple HIG [레이아웃](https://developer.apple.com/design/human-interface-guidelines/layout)은 안전 영역을 창 가장자리에서 하드웨어 기능에 덮이지 않는 영역으로 정의하고, 시스템 UI와 Dynamic Island 같은 하드웨어 기능에 콘텐츠가 가리지 않게 하려면 안전 영역을 지키는 것이 필수라고 설명한다. 시스템이 정한 안전 영역·여백·가이드를 지키면 여러 기기에 맞는 인터페이스를 만드는 데 도움이 된다고도 적는다. 기본 여백 위에 안전 영역을 더하고, 세로·가로 두 방향에서 확인한다.
 
 ### Viewport Units (뷰포트 단위)
 #### 정의
@@ -1754,7 +1754,7 @@ MDN [`env()`](https://developer.mozilla.org/en-US/docs/Web/CSS/env)는 `safe-are
 - 개발 사전 > 반응형 깨짐 (Responsive Breakage) | 특정 기기에서만 아래가 잘리는 증상을 고칠 때 재현 기기와 주소창 상태를 함께 기록한다.
 
 #### 실무 기준
-MDN [`<length>`](https://developer.mozilla.org/en-US/docs/Web/CSS/length)는 `1vh`를 뷰포트 높이의 1%로 정의하고, 브라우저가 스크롤을 시작하면 주소창과 제목 표시줄을 숨기는 것처럼 브라우저 UI가 펼쳐지고 접히기 때문에 뷰포트 크기를 세 가지로 나눈다고 설명한다. 작은 뷰포트(`sv*`)는 브라우저 UI가 펼쳐져 있을 때도 내용이 화면을 채우게 하지만, UI가 접히면 빈 공간이 남을 수 있다. 큰 뷰포트(`lv*`)는 UI가 접혔을 때 화면을 채우지만, UI가 펼쳐지면 내용이 가려질 수 있다. 두 값은 뷰포트 자체가 바뀌지 않는 한 고정돼 안정적이다. 동적 뷰포트(`dv*`)는 UI 상태와 상관없이 화면에 정확히 맞추지만, 사용자가 스크롤하는 동안 내용 크기가 바뀌어 화면 품질이 떨어지고 성능 부담이 생길 수 있다. 같은 문서는 기본 단위 `vh`가 큰 뷰포트 단위 `lvh`와 같다고 적는다. 그래서 `100vh`는 주소창이 펼쳐진 동안 화면보다 길다. web.dev [Large, small, and dynamic viewport units](https://web.dev/blog/viewport-units)는 사례로 `100vh` 높이 요소가 툴바가 펼쳐진 상태에서 뷰포트 밖으로 넘치는 그림을 보여 준다. 이 글은 동적 뷰포트 값이 작은 값과 큰 값 사이에 놓이고, 초당 60번 갱신되지 않고 UI가 펼쳐지고 접히는 동안 갱신이 제한된다고 설명한다. 어떤 뷰포트 단위도 스크롤바 크기를 반영하지 않고, 화면 키보드는 브라우저 UI로 치지 않는다. 데스크톱 Chrome처럼 UI가 움직이지 않는 브라우저에서는 세 값이 같다. 글이 밝힌 지원 판본은 Chrome·Edge 108, Firefox 101, Safari 15.4다.
+MDN [`<length>`](https://developer.mozilla.org/en-US/docs/Web/CSS/length)(2026년 7월 수정본 기준)는 `1vh`를 뷰포트 높이의 1%로 정의하고, 브라우저가 스크롤을 시작하면 주소창과 제목 표시줄을 숨기는 것처럼 브라우저 UI가 펼쳐지고 접히기 때문에 뷰포트 크기를 세 가지로 나눈다고 설명한다. 작은 뷰포트(`sv*`)는 브라우저 UI가 펼쳐져 있을 때도 내용이 화면을 채우게 하지만, UI가 접히면 빈 공간이 남을 수 있다. 큰 뷰포트(`lv*`)는 UI가 접혔을 때 화면을 채우지만, UI가 펼쳐지면 내용이 가려질 수 있다. 두 값은 뷰포트 자체가 바뀌지 않는 한 고정돼 안정적이다. 동적 뷰포트(`dv*`)는 UI 상태와 상관없이 화면에 정확히 맞추지만, 사용자가 스크롤하는 동안 내용 크기가 바뀌어 화면 품질이 떨어지고 성능 부담이 생길 수 있다. 같은 문서는 기본 단위 `vh`가 어느 뷰포트 크기를 따를지는 브라우저가 정한다고 적는다. W3C [CSS Values and Units Module Level 4](https://www.w3.org/TR/css-values-4/#viewport-relative-lengths)(2024년 3월 12일 작업 초안)는 브라우저 사이에 이미 맞춰진 동작을 이유로 기본 단위(`v*`)를 큰 뷰포트에 고정했다. Chrome 블로그 [URL bar resizing](https://developer.chrome.com/blog/url-bar-resizing)은 Chrome 56부터 `vh`를 주소창이 숨은 가장 큰 뷰포트 기준으로 잡고, 이는 iOS Safari 동작에 맞춘 것이라고 설명한다. 그래서 모바일 Chrome과 Safari에서 `100vh`는 `100lvh`처럼 동작해 주소창이 펼쳐진 동안 화면보다 길다. web.dev [Large, small, and dynamic viewport units](https://web.dev/blog/viewport-units)(2022년 11월 글)는 사례로 `100vh` 높이 요소가 툴바가 펼쳐진 상태에서 뷰포트 밖으로 넘치는 그림을 보여 준다. 이 글은 동적 뷰포트 값이 작은 값과 큰 값 사이에 놓이고, 초당 60번 갱신되지 않고 UI가 펼쳐지고 접히는 동안 갱신이 제한된다고 설명한다. 어떤 뷰포트 단위도 스크롤바 크기를 반영하지 않고, 화면 키보드는 브라우저 UI로 치지 않는다. 데스크톱 Chrome처럼 UI가 움직이지 않는 브라우저에서는 세 값이 같다. 글이 밝힌 지원 판본은 Chrome·Edge 108, Firefox 101, Safari 15.4다.
 
 ### Full-bleed
 #### 정의
@@ -1766,6 +1766,7 @@ MDN [`<length>`](https://developer.mozilla.org/en-US/docs/Web/CSS/length)는 `1v
 #### 상황 문장
 - 기사 본문은 여백을 두고 사진만 화면 끝까지 펼치고 싶어
 - 배경색 띠는 화면 끝까지 채우고 글은 본문 폭에 맞추고 싶어
+- 화면 끝까지 펼친 사진 때문에 휴대폰에서 페이지가 옆으로 밀려
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 본문과 이미지를 모두 전체 폭으로 맞춰줘.
@@ -1818,7 +1819,7 @@ Apple HIG [레이아웃](https://developer.apple.com/design/human-interface-guid
 - 개발 사전 > 레이아웃 깨짐 (Layout Breakage) | 머리글이 안 붙거나 고정 헤더가 본문을 덮는 증상을 버그로 고칠 때 재현 위치를 적는다.
 
 #### 실무 기준
-MDN [`position`](https://developer.mozilla.org/en-US/docs/Web/CSS/position)은 `sticky` 요소가 문서의 평소 흐름대로 놓인 뒤 가장 가까운 스크롤 조상과 포함 블록을 기준으로 위치가 조정되고, 포함 블록이 지정한 임계점을 넘기 전까지는 `relative`처럼 동작한다고 설명한다. `top`·`right`·`bottom`·`left` 중 하나 이상으로 임계점을 주지 않으면 `relative`와 구별되지 않는다. 또 sticky 요소는 실제로 스크롤되는 조상이 아니더라도 `overflow`가 `hidden`·`scroll`·`auto`·`overlay`인 가장 가까운 조상에 붙는다. 그래서 머리글이 안 붙으면 사이에 있는 조상의 `overflow`부터 확인한다. `fixed` 요소는 초기 포함 블록, 화면에서는 뷰포트를 기준으로 놓인다. 단 조상 중 하나에 `transform`·`perspective`·`filter`가 `none`이 아닌 값으로 있으면 그 조상이 기준이 된다. MDN은 두 값 모두 항상 새 쌓임 맥락을 만든다고 적는다.
+MDN [`position`](https://developer.mozilla.org/en-US/docs/Web/CSS/position)(2026년 7월 수정본 기준)은 `sticky` 요소가 문서의 평소 흐름대로 놓인 뒤 가장 가까운 스크롤 조상과 포함 블록을 기준으로 위치가 조정되고, 포함 블록이 지정한 임계점을 넘기 전까지는 `relative`처럼 동작한다고 설명한다. `top`·`right`·`bottom`·`left` 중 하나 이상으로 임계점을 주지 않으면 `relative`와 구별되지 않는다. 또 sticky 요소는 실제로 스크롤되는 조상이 아니더라도 `overflow`가 `hidden`·`scroll`·`auto`·`overlay`인 가장 가까운 조상에 붙는다. 그래서 머리글이 안 붙으면 사이에 있는 조상의 `overflow`부터 확인한다. `fixed` 요소는 초기 포함 블록, 화면에서는 뷰포트를 기준으로 놓인다. 단 조상 중 하나에 `transform`·`perspective`·`filter`가 `none`이 아닌 값으로 있으면 그 조상이 기준이 된다. MDN은 두 값 모두 항상 새 쌓임 맥락을 만든다고 적는다.
 
 ### Overflow / Scroll Container (넘침 · 스크롤 컨테이너)
 #### 정의
@@ -1855,7 +1856,7 @@ MDN [`position`](https://developer.mozilla.org/en-US/docs/Web/CSS/position)은 `
 - 개발 사전 > 레이아웃 깨짐 (Layout Breakage) | 가로 스크롤이나 잘림을 버그로 고칠 때 넘친 요소와 재현 폭을 함께 기록한다.
 
 #### 실무 기준
-MDN [`overflow`](https://developer.mozilla.org/en-US/docs/Web/CSS/overflow)는 기본값 `visible`과 `clip`은 스크롤 컨테이너를 만들지 않고, `hidden`은 스크롤바 없는 스크롤 컨테이너(코드로는 스크롤할 수 있다), `scroll`은 넘치지 않아도 늘 스크롤바가 있는 스크롤 컨테이너, `auto`는 넘칠 때 스크롤바가 생기는 스크롤 컨테이너라고 정의한다. `clip`은 잘린 내용을 코드로도 스크롤할 수 없어, 잘린 영역 안 요소에 키보드 초점이 가도 화면에 보이지 않는다. 두 축 중 하나만 `visible`이고 다른 축이 `visible`이나 `clip`이 아니면 그 `visible` 축은 `auto`처럼 동작한다. 그래서 `overflow-x: hidden`만 줘도 세로 방향이 스크롤 컨테이너가 된다. MDN [스크롤 컨테이너 용어 설명](https://developer.mozilla.org/en-US/docs/Glossary/Scroll_container)은 스크롤 컨테이너가 `position: sticky` 자손의 기준 상자가 된다고 적는다. MDN [`position`](https://developer.mozilla.org/en-US/docs/Web/CSS/position)은 sticky 요소가 `overflow`가 `hidden`, `scroll`, `auto`인 가장 가까운 조상에 붙고, 그 조상이 실제로 스크롤되지 않아도 마찬가지라고 설명한다. 붙을 축에는 `top` 같은 위치 값을 `auto`가 아닌 값으로 줘야 하며, 그렇지 않으면 `relative`처럼 동작한다. 표 머리글이 페이지 스크롤에 붙지 않는다면 표를 감싼 상자의 `overflow`부터 본다. 구성 예문으로 이 앱은 모달이 열리면 `body`에 `overflow: hidden`을 줘 뒤 화면이 함께 스크롤되지 않게 하고, 모달 안 내용만 스크롤되게 한다.
+MDN [`overflow`](https://developer.mozilla.org/en-US/docs/Web/CSS/overflow)(2026년 11월 수정본 기준)는 기본값 `visible`과 `clip`은 스크롤 컨테이너를 만들지 않고, `hidden`은 스크롤바 없는 스크롤 컨테이너(코드로는 스크롤할 수 있다), `scroll`은 넘치지 않아도 늘 스크롤바가 있는 스크롤 컨테이너, `auto`는 넘칠 때 스크롤바가 생기는 스크롤 컨테이너라고 정의한다. `clip`은 잘린 내용을 코드로도 스크롤할 수 없어, 잘린 영역 안 요소에 키보드 초점이 가도 화면에 보이지 않는다. 두 축 중 하나만 `visible`이고 다른 축이 `visible`이나 `clip`이 아니면 그 `visible` 축은 `auto`처럼 동작한다. 그래서 `overflow-x: hidden`만 줘도 세로 방향이 스크롤 컨테이너가 된다. W3C [CSS Overflow Module Level 3](https://www.w3.org/TR/css-overflow-3/#overflow-properties)(2025년 10월 7일 작업 초안)도 `hidden`은 코드로 스크롤할 수 있지만 `clip`은 어떤 방법으로도 스크롤할 수 없어 스크롤 컨테이너가 아니라고 적는다. MDN [스크롤 컨테이너 용어 설명](https://developer.mozilla.org/en-US/docs/Glossary/Scroll_container)은 스크롤 컨테이너가 `position: sticky` 자손의 기준 상자가 된다고 적는다. MDN [`position`](https://developer.mozilla.org/en-US/docs/Web/CSS/position)은 sticky 요소가 `overflow`가 `hidden`, `scroll`, `auto`인 가장 가까운 조상에 붙고, 그 조상이 실제로 스크롤되지 않아도 마찬가지라고 설명한다. 붙을 축에는 `top` 같은 위치 값을 `auto`가 아닌 값으로 줘야 하며, 그렇지 않으면 `relative`처럼 동작한다. 표 머리글이 페이지 스크롤에 붙지 않는다면 표를 감싼 상자의 `overflow`부터 본다. 구성 예문으로 이 앱은 모달이 열리면 `body`에 `overflow: hidden`을 줘 뒤 화면이 함께 스크롤되지 않게 하고, 모달 안 내용만 스크롤되게 한다.
 
 ### Bento Grid (벤토 그리드)
 #### 정의
@@ -1884,7 +1885,7 @@ MDN [`overflow`](https://developer.mozilla.org/en-US/docs/Web/CSS/overflow)는 �
 - Hero Section (히어로 영역) | 첫 화면의 큰 메시지와 벤토 타일의 강조가 서로 겹치지 않게 나눈다.
 
 #### 실무 기준
-MDN [선 기반 배치](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Grid_layout_using_line-based_placement)는 시작 선과 `span` 키워드로 항목이 차지할 트랙 수를 정한다고 설명한다(예: `grid-column: 2 / span 2;`, `grid-row: 1 / span 3;`). MDN [그리드 템플릿 영역](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Grid_template_areas)은 영역 이름을 여러 번 반복해 칸을 넓힐 수 있지만, 그렇게 만든 영역은 직사각형이어야 하고 L자 영역은 만들 수 없다고 한다. 그래서 벤토 타일도 직사각형 칸의 조합으로 설계한다. MDN [그리드 레이아웃과 접근성](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Accessibility)은 그리드 배치나 `order`로 위치를 바꿔도 시각적 재배치일 뿐 음성 출력과 Tab 이동 순서는 문서 순서를 따르고, `grid-auto-flow: dense`도 항목을 문서 순서 밖으로 옮길 수 있다고 경고한다. 큰 타일을 앞에 보여 주고 싶다면 HTML 순서도 함께 바꾸고, Tab으로 이동해 순서가 자연스러운지 확인한다.
+MDN [선 기반 배치](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Grid_layout_using_line-based_placement)(2025년 11월 수정본 기준)는 시작 선과 `span` 키워드로 항목이 차지할 트랙 수를 정한다고 설명한다(예: `grid-column: 2 / span 2;`, `grid-row: 1 / span 3;`). MDN [그리드 템플릿 영역](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Grid_template_areas)은 영역 이름을 여러 번 반복해 칸을 넓힐 수 있지만, 그렇게 만든 영역은 직사각형이어야 하고 L자 영역은 만들 수 없다고 한다. 그래서 벤토 타일도 직사각형 칸의 조합으로 설계한다. MDN [그리드 레이아웃과 접근성](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Accessibility)은 그리드 배치나 `order`로 위치를 바꿔도 시각적 재배치일 뿐 음성 출력과 Tab 이동 순서는 문서 순서를 따르고, `grid-auto-flow: dense`도 항목을 문서 순서 밖으로 옮길 수 있다고 경고한다. 큰 타일을 앞에 보여 주고 싶다면 HTML 순서도 함께 바꾸고, Tab으로 이동해 순서가 자연스러운지 확인한다.
 
 ### Masonry Grid (메이슨리 그리드)
 #### 정의
@@ -1980,7 +1981,7 @@ web.dev [CLS 최적화](https://web.dev/articles/optimize-cls)(2025년 2월 갱�
 - 개발 사전 > 레이아웃 깨짐 (Layout Breakage) | 메뉴나 툴팁이 다른 요소 뒤로 숨는 증상을 버그로 고칠 때 가려진 화면과 부모 요소를 적는다.
 
 #### 실무 기준
-MDN [쌓임 맥락](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_positioned_layout/Stacking_context)은 쌓임 맥락을 사용자 쪽을 향한 가상의 z축을 따라 HTML 요소를 3차원으로 보는 개념으로 설명하고, 각 쌓임 맥락은 그 안에서 완결된다고 말한다. 자식 쌓임 맥락의 `z-index` 값은 부모 쌓임 맥락 안에서만 의미가 있고, 부모 쌓임 맥락에서는 한 덩어리로 취급된다. 그래서 툴팁의 숫자를 올려도 그 부모가 옆 패널보다 아래 층이면 패널 뒤에 남는다. MDN이 드는 쌓임 맥락 생성 조건에는 `z-index`가 `auto`가 아닌 `absolute`·`relative` 요소, `fixed`·`sticky` 요소, `opacity`가 `1`보다 작은 요소, `transform`·`filter`·`backdrop-filter` 등이 `none`이 아닌 요소, `isolation: isolate`, `contain: layout`·`paint`, `container-type: size`·`inline-size`, `z-index`가 `auto`가 아닌 플렉스·그리드 항목이 있다. MDN [`z-index`](https://developer.mozilla.org/en-US/docs/Web/CSS/z-index)는 이 속성이 위치 지정된 요소와 그 자손, 또는 플렉스·그리드 항목의 z 순서를 정한다고 설명한다. 숫자를 올리기 전에 가려지는 요소와 가리는 요소가 각각 어느 쌓임 맥락에 있는지부터 확인한다.
+MDN [쌓임 맥락](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_positioned_layout/Stacking_context)(2026년 9월 수정본 기준)은 쌓임 맥락을 사용자 쪽을 향한 가상의 z축을 따라 HTML 요소를 3차원으로 보는 개념으로 설명하고, 각 쌓임 맥락은 그 안에서 완결된다고 말한다. 자식 쌓임 맥락의 `z-index` 값은 부모 쌓임 맥락 안에서만 의미가 있고, 부모 쌓임 맥락에서는 한 덩어리로 취급된다. 그래서 툴팁의 숫자를 올려도 그 부모가 옆 패널보다 아래 층이면 패널 뒤에 남는다. MDN이 드는 쌓임 맥락 생성 조건에는 `z-index`가 `auto`가 아닌 `absolute`·`relative` 요소, `fixed`·`sticky` 요소, `opacity`가 `1`보다 작은 요소, `transform`·`filter`·`backdrop-filter` 등이 `none`이 아닌 요소, `isolation: isolate`, `contain: layout`·`paint`, `container-type: size`·`inline-size`, `z-index`가 `auto`가 아닌 플렉스·그리드 항목이 있다. MDN [`z-index`](https://developer.mozilla.org/en-US/docs/Web/CSS/z-index)는 이 속성이 위치 지정된 요소와 그 자손, 또는 플렉스·그리드 항목의 z 순서를 정한다고 설명한다. 숫자를 올리기 전에 가려지는 요소와 가리는 요소가 각각 어느 쌓임 맥락에 있는지부터 확인한다.
 
 ---
 ## 7. 타이포그래피 · 컬러 · 시각 스타일
