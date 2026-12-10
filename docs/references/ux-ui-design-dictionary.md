@@ -2122,6 +2122,12 @@ CSS `font-variant-numeric: tabular-nums`(OpenType `tnum`)로 모든 숫자(0~9)�
   - 결과: 역할이 다른 디자인 요소가 함께 바뀐다.
 - 좋은 지시 (구성 예문): 오류·주요 행동·강조에 역할별 색 토큰을 주고 라이트와 다크에서 각각 값을 지정해줘.
 
+#### 헷갈리는 말
+- Contrast Ratio (명도 대비) | 글자·컴포넌트와 배경 사이의 밝기 차이를 잰 비율 | 색의 글자와 배경이 읽힐 만큼 밝기 차이가 나는지 잴 땐 Contrast Ratio, 색에 어떤 역할을 맡길지 정할 땐 Semantic Color를 쓴다.
+
+#### 함께 살필 상황
+- Contrast Ratio (명도 대비) | 역할별 색 토큰마다 그 위에 놓일 글자와 아이콘의 대비를 라이트·다크 테마 모두에서 잰다.
+
 ### Surface / On-Surface
 #### 정의
 Material Design 3 컬러 역할 체계에서 배경 면(`Surface` / `Surface Container` 계층)과 그 위의 텍스트·아이콘(`On-Surface`)을 쌍으로 정의해 라이트·다크 모드 모두에서 접근성 명도 대비를 일관되게 보장하는 방식.
@@ -3015,11 +3021,36 @@ W3C [WCAG 2 Overview](https://www.w3.org/WAI/standards-guidelines/wcag/)(2026년
 
 #### 상황 문장
 - 연한 회색 본문 글씨가 흰 배경에서 거의 안 보여
+- 입력란 테두리가 너무 연해서 어디를 눌러야 할지 모르겠대
+- 다크 모드에서 보조 문구 대비가 기준을 넘는지 모르겠어
+
+#### 보이는 모습
+흰 배경 위의 연한 회색 본문과 안내 문구가 흐려서 눈을 가늘게 뜨거나 화면 밝기를 올려야 읽힌다. 입력란 테두리와 체크박스 윤곽이 배경과 거의 같은 색이라 입력란이 있는 줄 모르고, 선택된 탭이나 켜진 스위치가 꺼진 상태와 잘 구별되지 않는다. 사진 위에 얹은 흰 글자나 채도 높은 색 버튼 위의 글자는 배경색에 묻혀 사라진 것처럼 보인다.
+
+#### 별칭
+- 명도 대비
+- 색 대비
+- 대비비
+- contrast
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 더 흐린 회색으로 전체 톤을 맞춰줘.
   - 결과: 본문을 읽기 어려운데 색상 역할과 기준이 없다.
+- 부족한 지시 (구성 예문): 본문 글자 대비만 4.5:1 이상으로 맞춰줘.
+  - 결과: 입력란 테두리, 체크박스, 포커스 테두리, 아이콘 같은 글자가 아닌 요소는 여전히 흐려 컨트롤과 상태를 알아보지 못한다.
 - 좋은 지시 (구성 예문): 본문과 배경의 명도 대비를 재고 보통 크기 본문은 두 테마에서 최소 4.5:1을 맞춰줘.
+
+#### 헷갈리는 말
+- Semantic Color (의미론적 컬러) | 색을 이름이 아니라 성공·경고·오류 같은 역할로 정의한 토큰 | 색에 어떤 역할을 맡길지 정할 땐 Semantic Color, 그 색의 글자와 배경이 읽힐 만큼 밝기 차이가 나는지 잴 땐 Contrast Ratio를 쓴다.
+
+#### 함께 살필 상황
+- Semantic Color (의미론적 컬러) | 성공·경고·오류 색 토큰을 정할 때 그 위에 놓일 글자와 배경 조합마다 대비를 함께 확인한다.
+- Surface / On-Surface | 표면 색과 그 위 On 색 짝을 라이트·다크 테마 모두에서 기준 이상으로 맞춘다.
+- Focus Ring & `:focus-visible` | 포커스 테두리도 상태를 알리는 시각 정보라 인접 색과 3:1 이상인지 확인한다.
+- WCAG (A / AA / AAA) | 목표 수준이 AA인지 AAA인지에 따라 글자 대비 기준이 4.5:1과 7:1로 달라진다.
+
+#### 실무 기준
+W3C [WCAG 2.2 이해 문서 1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)(WCAG 2.2, AA, 2026년 11월 16일 갱신)는 글자와 글자 이미지의 대비를 4.5:1 이상, 큰 글자는 3:1 이상으로 요구한다. 비활성 컴포넌트의 글자, 순수한 장식, 아무에게도 보이지 않는 글자, 다른 시각 내용이 중요한 사진 속 글자, 로고와 브랜드 이름은 대비 요구가 없다. 큰 글자는 18포인트 이상 또는 14포인트 이상 굵은 글자로 보고, 기준 값은 문턱값이라 계산값을 반올림하지 않는다(4.499:1은 4.5:1을 충족하지 못한다). 4.5:1은 약 20/40 시력에 해당하는 시력 손실에서 흔히 겪는 대비 감도 저하를 보정하는 값으로 정했다고 설명한다. W3C [WCAG 2.2 이해 문서 1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)(WCAG 2.2, AA, 2026년 11월 16일 갱신)는 사용자 인터페이스 컴포넌트와 그 상태를 알아보는 데 필요한 시각 정보, 내용을 이해하는 데 필요한 그래픽 부분이 인접 색과 3:1 이상이어야 한다고 요구한다. 비활성 컴포넌트와 작성자가 바꾸지 않은 브라우저 기본 모양은 예외이고, 선택·포커스 같은 상태를 알리는 시각 정보도 3:1을 지켜야 한다. 다만 방문한 링크나 마우스 호버 표시처럼 나란히 나타나지 않는 상태끼리의 색 차이에는 3:1을 요구하지 않는다. W3C [WCAG 2.2 이해 문서 1.4.6 Contrast (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html)(WCAG 2.2, AAA, 2026년 11월 16일 갱신)는 글자에 7:1 이상, 큰 글자에 4.5:1 이상을 요구한다.
 
 ### Reflow & Zoom (리플로 · 확대)
 #### 정의
@@ -3071,11 +3102,33 @@ W3C [WCAG 2.2 이해 문서 1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Underst
 
 #### 상황 문장
 - 버튼처럼 보이는 요소를 키보드로 누를 수 없어
+- 스크린 리더로 들으면 페이지 전체가 제목 없이 한 덩어리로 읽혀
+- 제목을 글자 크기만 키운 span으로 만들어도 되는지 모르겠어
+
+#### 별칭
+- 시맨틱 마크업
+- 의미 있는 HTML
+- POSH
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 클릭되는 div에 버튼 디자인만 적용해줘.
   - 결과: Tab으로 접근하거나 Enter로 작동시키기 어렵다.
+- 부족한 지시 (구성 예문): 클릭되는 div에 role="button"을 붙여줘.
+  - 결과: 보조기기는 버튼이라고 읽지만 Tab으로 가거나 Enter·Space로 누르는 동작은 스크립트로 따로 만들지 않는 한 생기지 않는다.
 - 좋은 지시 (구성 예문): 제출 동작은 기본 button 요소로 구현하고 다른 페이지로 이동하는 요소는 링크로 표시해줘.
+
+#### 헷갈리는 말
+- ARIA (`aria-label`, `role`, `aria-live`) | HTML만으로 전하지 못하는 역할·상태·알림을 보조기기에 알리는 속성 | 알맞은 HTML 요소가 있으면 Semantic HTML을 먼저 쓰고, HTML에 없는 위젯의 역할과 상태, 실시간 알림을 알릴 때만 ARIA를 쓴다.
+
+#### 함께 살필 상황
+- ARIA (`aria-label`, `role`, `aria-live`) | 같은 뜻의 HTML 요소가 없을 때만 role과 aria 속성을 더한다.
+- Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서) | button·a·input 같은 기본 요소를 쓰면 Tab 이동과 키보드 작동이 따라오는지 확인한다.
+- Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트) | label 요소, 버튼 안 글자, img의 alt처럼 HTML이 주는 이름 수단을 쓴다.
+- Skip Link | main 요소로 본문 영역을 표시해 건너뛰기 링크의 도착점으로 쓴다.
+- Visual Hierarchy (시각적 위계) | 화면에서 크게 보이는 제목은 h1~h6 제목 요소로도 같은 위계를 갖게 한다.
+
+#### 실무 기준
+MDN [HTML: A good basis for accessibility](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/HTML)(2026년 10월 7일 수정본)는 브라우저가 기본 접근성 장치를 많이 주므로 목적에 맞는 HTML 요소를 쓰라고 한다. `<button>`에는 Tab으로 버튼 사이를 옮기고 Space·Return·Enter로 작동하는 키보드 접근성이 기본으로 들어 있다. 제목·문단·목록으로 구조를 잡으면 많은 스크린 리더에서 제목 사이를 건너뛰거나 제목 목록을 목차처럼 쓸 수 있지만, 글자 크기만 키운 `span`과 줄바꿈으로 만든 페이지는 이정표가 없어 한 덩어리로 한꺼번에 읽힌다고 설명한다. `nav`·`footer`·`article` 같은 구획 요소로 구조를 알리고, 화면 위치는 CSS로 옮기더라도 소스 순서를 논리적으로 두라고 권한다. W3C [WCAG 2.2 이해 문서 1.3.1 Info and Relationships](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html)(WCAG 2.2, A, 2026년 3월 9일 갱신)는 표현으로 전하는 정보·구조·관계를 프로그램이 알아낼 수 있거나 글로 제공하라고 요구하고, 큰 굵은 제목, 글머리 기호 목록, 표의 행과 열, 라벨을 공유하는 입력란 묶음을 시각적 단서의 예로 든다. W3C WAI-ARIA APG [Landmark Regions](https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/)(2026년 12월 10일 확인)는 `nav`·`main`·`aside`·`search`와 `body` 맥락의 `header`·`footer` 같은 HTML 구획 요소가 랜드마크 영역을 만들고, 스크린 리더가 랜드마크로 페이지의 중요한 구역 사이를 키보드로 이동하게 하며, 랜드마크가 건너뛰기 링크의 도착점으로도 쓰일 수 있다고 설명한다.
 
 ### ARIA (`aria-label`, `role`, `aria-live`)
 #### 정의
@@ -3094,6 +3147,7 @@ HTML만으로 전달되지 않는 위젯 역할·상태·실시간 알림을 스
 
 #### 헷갈리는 말
 - Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트) | 보조기기가 요소를 부르는 이름과 이미지 대체 텍스트 | 보조기기가 이 요소를 무엇이라 부를지 정할 땐 Accessible Name & Alt Text, 역할과 상태, 실시간 알림을 다룰 땐 ARIA를 쓴다.
+- Semantic HTML | 의미와 기본 키보드 동작이 들어 있는 HTML 요소를 목적에 맞게 쓰는 것 | HTML에 없는 위젯의 역할과 상태, 실시간 알림을 알릴 땐 ARIA, 알맞은 HTML 요소가 있으면 먼저 Semantic HTML을 쓴다.
 
 ### Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트)
 #### 정의

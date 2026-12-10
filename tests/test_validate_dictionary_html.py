@@ -1717,7 +1717,19 @@ const uxChapterCases = [
     query: "고객사가 WCAG 2.1 AA를 요구하는데 2.2로 맞춰도 되는지 모르겠어",
     href: "https://www.w3.org/WAI/standards-guidelines/wcag/",
     host: "w3.org", diagram: true,
-    linkedFrom: [["ux", "A11y (Accessibility, 접근성)"], ["ux", "Reduced Motion (`prefers-reduced-motion`)"]] }
+    linkedFrom: [["ux", "A11y (Accessibility, 접근성)"], ["ux", "Reduced Motion (`prefers-reduced-motion`)"]] },
+  { chapter: 10, term: "Contrast Ratio (명도 대비)", from: "test",
+    query: "다크 모드에서 보조 문구 대비가 기준을 넘는지 모르겠어",
+    symptom: "입력란 테두리가 너무 연해서 어디를 눌러야 할지 모르겠대",
+    href: "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html",
+    host: "w3.org", diagram: true,
+    linkedFrom: [["ux", "WCAG (A / AA / AAA)"], ["ux", "Semantic Color (의미론적 컬러)"]] },
+  { chapter: 10, term: "Semantic HTML", from: "ux",
+    query: "스크린 리더로 들으면 페이지 전체가 제목 없이 한 덩어리로 읽혀",
+    href: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/HTML",
+    host: "developer.mozilla.org", diagram: true,
+    linkedFrom: [["ux", "ARIA (`aria-label`, `role`, `aria-live`)"],
+      ["ux", "Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
