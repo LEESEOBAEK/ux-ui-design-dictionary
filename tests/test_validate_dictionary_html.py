@@ -1745,7 +1745,19 @@ const uxChapterCases = [
     query: "번역을 넣으려니 문구가 코드 곳곳에 박혀 있어",
     href: "https://www.w3.org/International/questions/qa-i18n",
     host: "w3.org", diagram: true,
-    linkedFrom: [["ux", "Locale Formatting (지역 형식)"], ["ux", "Pluralization & Message Format (복수형 · 메시지 형식)"]] }
+    linkedFrom: [["ux", "Locale Formatting (지역 형식)"], ["ux", "Pluralization & Message Format (복수형 · 메시지 형식)"]] },
+  { chapter: 10, term: "RTL (Right-to-Left)", from: "research",
+    query: "아랍어로 바꿨는데 뒤로 가기 화살표가 여전히 왼쪽을 가리켜",
+    symptom: "히브리어 화면에서 전화번호 숫자 순서까지 뒤집혀 보여",
+    href: "https://www.w3.org/International/questions/qa-html-dir",
+    host: "w3.org", diagram: true,
+    linkedFrom: [["ux", "Logical Properties (논리 속성)"], ["ux", "i18n / l10n (국제화 / 현지화)"]] },
+  { chapter: 10, term: "Text Expansion", from: "test",
+    query: "번역하니 글자가 넘쳐",
+    symptom: "독일어 탭 이름이 한 단어로 길어서 줄이 안 바뀌어",
+    href: "https://www.w3.org/International/articles/article-text-size",
+    host: "w3.org", diagram: true,
+    linkedFrom: [["ux", "Locale Formatting (지역 형식)"], ["ux", "Pluralization & Message Format (복수형 · 메시지 형식)"], ["ux", "i18n / l10n (국제화 / 현지화)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
