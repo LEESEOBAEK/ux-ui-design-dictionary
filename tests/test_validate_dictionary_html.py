@@ -1706,7 +1706,18 @@ const uxChapterCases = [
     symptom: "브라우저를 200%로 키우니 버튼 글자가 잘려",
     href: "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
     host: "w3.org", diagram: true,
-    linkedFrom: [["ux", "Fluid Size (유동 크기)"], ["ux", "Viewport Units (뷰포트 단위)"]] }
+    linkedFrom: [["ux", "Fluid Size (유동 크기)"], ["ux", "Viewport Units (뷰포트 단위)"]] },
+  { chapter: 10, term: "A11y (Accessibility, 접근성)", from: "dev",
+    query: "스크린 리더 사용자가 결제 단계에서 막힌다는 문의가 왔어",
+    href: "https://www.w3.org/WAI/fundamentals/accessibility-intro/",
+    host: "w3.org", diagram: true,
+    linkedFrom: [["dev", "비기능 요구사항 (Non-functional Requirements)"], ["ux", "WCAG (A / AA / AAA)"],
+      ["ux", "Reduced Motion (`prefers-reduced-motion`)"]] },
+  { chapter: 10, term: "WCAG (A / AA / AAA)", from: "research",
+    query: "고객사가 WCAG 2.1 AA를 요구하는데 2.2로 맞춰도 되는지 모르겠어",
+    href: "https://www.w3.org/WAI/standards-guidelines/wcag/",
+    host: "w3.org", diagram: true,
+    linkedFrom: [["ux", "A11y (Accessibility, 접근성)"], ["ux", "Reduced Motion (`prefers-reduced-motion`)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
