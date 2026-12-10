@@ -1722,7 +1722,19 @@ const uxChapterCases = [
     query: "아랍어에서 여백이 반대로 붙어",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Logical_properties_and_values",
     host: "developer.mozilla.org", diagram: true,
-    linkedFrom: [["ux", "RTL (Right-to-Left)"], ["ux", "Safe Area (안전 영역)"]] }
+    linkedFrom: [["ux", "RTL (Right-to-Left)"], ["ux", "Safe Area (안전 영역)"]] },
+  { chapter: 10, term: "Focus Ring & `:focus-visible`", from: "test",
+    query: "포커스가 어디 있는지 안 보여",
+    symptom: "Tab으로 내려가면 포커스된 버튼이 고정 헤더 뒤에 가려져",
+    href: "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
+    host: "w3.org", diagram: true,
+    linkedFrom: [["ux", "Hover vs Touch Input (호버와 터치 입력)"], ["ux", "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)"]] },
+  { chapter: 10, term: "Focus Trap (포커스 트랩)", from: "dev",
+    query: "모달을 열었는데 포커스가 대화 상자 밖으로 새",
+    symptom: "모달을 닫았더니 포커스가 페이지 맨 위로 돌아가 버려",
+    href: "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    host: "w3.org", diagram: true,
+    linkedFrom: [["ux", "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
