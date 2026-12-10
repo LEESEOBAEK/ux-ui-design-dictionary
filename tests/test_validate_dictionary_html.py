@@ -1729,7 +1729,17 @@ const uxChapterCases = [
     href: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/HTML",
     host: "developer.mozilla.org", diagram: true,
     linkedFrom: [["ux", "ARIA (`aria-label`, `role`, `aria-live`)"],
-      ["ux", "Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트)"]] }
+      ["ux", "Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트)"]] },
+  { chapter: 10, term: "ARIA (`aria-label`, `role`, `aria-live`)", from: "dev",
+    query: "음소거 버튼이 켜졌는지 꺼졌는지 스크린 리더로는 알 수 없어",
+    href: "https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/",
+    host: "w3.org", diagram: true,
+    linkedFrom: [["ux", "Semantic HTML"], ["ux", "Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트)"]] },
+  { chapter: 10, term: "Skip Link", from: "research",
+    query: "본문 바로가기 링크를 눌렀는데 다음 Tab이 다시 메뉴로 가",
+    href: "https://www.w3.org/WAI/WCAG22/Techniques/general/G1",
+    host: "w3.org", diagram: true,
+    linkedFrom: [["ux", "Semantic HTML"], ["ux", "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
