@@ -223,14 +223,13 @@
         kit.placeholderLine(22, 24, 96, 0.5) + kit.placeholderLine(22, 34, 96, 0.5) + kit.placeholderLine(22, 44, 96, 0.5) +
         kit.placeholderLine(22, 54, 96, 0.5) +
         '<rect x="20" y="78" width="40" height="4" rx="2" fill="var(--danger)"/>' +
-        '<text x="54" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--danger)">↔ 2D scroll</text>' +
         '<rect x="146" y="14" width="56" height="72" rx="6" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
         kit.placeholderLine(152, 22, 40, 0.5) + kit.placeholderLine(152, 30, 40, 0.5) + kit.placeholderLine(152, 38, 28, 0.5) +
         '<rect x="152" y="48" width="40" height="12" rx="3" fill="var(--cat-accent)"/>' +
         kit.placeholderLine(152, 66, 40, 0.5) + kit.placeholderLine(152, 74, 32, 0.5) +
         '<rect x="196" y="22" width="3" height="40" rx="1.5" fill="var(--cat-accent)"/>' +
         '<path d="M122 70h18M135 66l5 4-5 4" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<text x="174" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">320px ↕</text>'
+        kit.uxCaption("2D SCROLL → ONE COLUMN AT 320px")
     );
   });
 
