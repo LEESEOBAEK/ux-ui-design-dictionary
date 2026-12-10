@@ -19,7 +19,7 @@
         "https://www.w3.org/WAI/fundamentals/accessibility-intro/",
         "https://developer.mozilla.org/en-US/docs/Web/Accessibility"
       ],
-      "notes": "W3C WAI 및 MDN 정의와 일치. 시각·청각·운동(신체)·인지(및 언어·신경) 장애를 포함한 동등한 접근 보장 개념 및 numeronym(A+11+y) 표기가 정확함."
+      "notes": "W3C WAI 및 MDN 정의와 일치. 시각·청각·운동(신체)·인지(및 언어·신경) 장애를 포함한 동등한 접근 보장 개념 및 numeronym(A+11+y) 표기가 정확함. 실무 기준의 웹 접근성 정의, 포함하는 장애 범위와 함께 혜택을 받는 사람, 처음부터 넣고 내내 평가하라는 권고, 도구만으로는 판단할 수 없어 사람의 평가가 필요하다는 설명, 대체 텍스트·키보드 예가 W3C WAI Introduction to Web Accessibility와 일치한다."
     },
     {
       "id": "ch10-02-wcag-a-aa-aaa",
@@ -28,16 +28,17 @@
         "https://www.w3.org/TR/WCAG22/",
         "https://www.w3.org/WAI/standards-guidelines/wcag/"
       ],
-      "notes": "W3C WCAG 2.2(2023년 10월 W3C 권고안)의 3단계 적합성 등급(A/AA/AAA) 및 실무·법적 표준으로 AA가 주로 채택되는 맥락과 일치."
+      "notes": "W3C WCAG 2.2(2023년 10월 W3C 권고안)의 3단계 적합성 등급(A/AA/AAA) 및 실무·법적 표준으로 AA가 주로 채택되는 맥락과 일치. 실무 기준의 4원칙·13지침·세 수준, 2.2 발행·갱신일과 새 성공 기준 9개, 하위 호환과 4.1.1 폐기, ISO/IEC 40500:2025와 EN 301 549 2026년판 설명이 WCAG 2 Overview와, 2.2를 새 적합성 목표로 삼으라는 권고와 새 AA 기준(2.4.11·2.5.8), 5.2 적합성 요구사항(AA 정의, 전체 페이지·반응형 변형, 전체 과정, AAA 일반 정책 비권고)이 WCAG 2.2 권고안과 일치한다."
     },
     {
       "id": "ch10-03-contrast-ratio",
       "status": "Corrected",
       "sources": [
         "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
-        "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"
+        "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html",
+        "https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html"
       ],
-      "notes": "수정 전: 'AA 기준 일반 텍스트 4.5:1, 큰 텍스트 및 UI 아이콘 3:1 이상'으로 큰 텍스트의 크기 기준이 누락되고 비텍스트 대비 대상이 'UI 아이콘'으로만 축소됨. 수정 후: WCAG 2.2 SC 1.4.3의 큰 텍스트 정의(18pt/24px 이상 일반 또는 14pt/약 18.67px 이상 볼드)와 SC 1.4.11 비텍스트 대비 대상(UI 컴포넌트 경계·상태 및 의미 전달 그래픽·아이콘 3:1 이상)을 정확히 보완함.",
+      "notes": "수정 전: 'AA 기준 일반 텍스트 4.5:1, 큰 텍스트 및 UI 아이콘 3:1 이상'으로 큰 텍스트의 크기 기준이 누락되고 비텍스트 대비 대상이 'UI 아이콘'으로만 축소됨. 수정 후: WCAG 2.2 SC 1.4.3의 큰 텍스트 정의(18pt/24px 이상 일반 또는 14pt/약 18.67px 이상 볼드)와 SC 1.4.11 비텍스트 대비 대상(UI 컴포넌트 경계·상태 및 의미 전달 그래픽·아이콘 3:1 이상)을 정확히 보완함. 실무 기준의 4.5:1·3:1 요구와 예외(비활성·장식·보이지 않는 글자·사진 속 글자·로고), 18포인트·14포인트 굵은 글자, 반올림하지 않는 문턱값(4.499:1), 20/40 시력 근거는 SC 1.4.3(AA), 컴포넌트·상태·그래픽 3:1과 비활성·브라우저 기본 모양 예외, 나란히 나타나지 않는 상태 간 색 차이 제외는 SC 1.4.11(AA), 7:1·큰 글자 4.5:1은 SC 1.4.6(AAA) Understanding 문서(모두 2026년 11월 16일 갱신)와 일치한다.",
       "proposed_description": "전경 요소와 배경(또는 인접 색상)의 상대 휘도(밝기) 비율. WCAG 2.2 AA 기준 일반 텍스트 `4.5:1` 이상(SC 1.4.3), 큰 텍스트(`18pt/24px` 이상 또는 `14pt/약 18.67px` 볼드 이상) `3:1` 이상, UI 컴포넌트 경계·상태 및 의미 전달 그래픽·아이콘 `3:1` 이상(SC 1.4.11)."
     },
     {
@@ -55,18 +56,22 @@
       "status": "Verified",
       "sources": [
         "https://developer.mozilla.org/en-US/docs/Glossary/Semantics",
-        "https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/"
+        "https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/",
+        "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/HTML",
+        "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html"
       ],
-      "notes": "MDN Semantics 및 WAI-ARIA APG 랜드마크/네이티브 요소 우선 원칙과 일치. <button>, <nav>, <main>, <label> 등 시맨틱 요소가 역할과 기본 키보드 동작을 내장한다는 설명이 정확함."
+      "notes": "MDN Semantics 및 WAI-ARIA APG 랜드마크/네이티브 요소 우선 원칙과 일치. <button>, <nav>, <main>, <label> 등 시맨틱 요소가 역할과 기본 키보드 동작을 내장한다는 설명이 정확함. 실무 기준의 button 기본 키보드 접근성(Tab, Space·Return·Enter), 제목 구조와 span·줄바꿈으로 만든 페이지 비교, 구획 요소와 논리적인 소스 순서 권고는 MDN HTML: A good basis for accessibility(2026년 10월 7일 수정본), 표현으로 전하는 정보·구조·관계를 프로그램이 알아내게 하라는 요구는 WCAG 2.2 SC 1.3.1(A, 2026년 3월 9일 갱신), HTML 구획 요소가 만드는 랜드마크와 키보드 이동·건너뛰기 링크 도착점 설명은 APG Landmark Regions와 일치한다."
     },
     {
       "id": "ch10-05-aria-aria-label-role-aria-live",
       "status": "Verified",
       "sources": [
         "https://www.w3.org/TR/wai-aria-1.2/",
-        "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA"
+        "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA",
+        "https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/",
+        "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html"
       ],
-      "notes": "W3C WAI-ARIA 1.2 및 MDN ARIA 문서와 일치. 네이티브 HTML로 표현되지 않는 역할·상태·실시간 변경 알림(aria-live)을 보조기기에 전달하는 목적이 정확히 기술됨."
+      "notes": "W3C WAI-ARIA 1.2 및 MDN ARIA 문서와 일치. 네이티브 HTML로 표현되지 않는 역할·상태·실시간 변경 알림(aria-live)을 보조기기에 전달하는 목적이 정확히 기술됨. 실무 기준의 No ARIA is better than Bad ARIA, 역할은 약속(div role=button은 키보드 동작을 스크립트로 넣는다는 약속이고 ARIA 역할은 키보드 동작·스타일을 주지 않는다), ARIA가 뜻을 덮거나 보탠다는 예(aria-label 링크, role=navigation을 붙인 ul, aria-pressed Mute 버튼)는 WAI-ARIA APG Read Me First와, 알맞은 HTML 요소 우선과 ARIA 사용의 첫 규칙, 기본 동작을 스크립트로 흉내 낼 책임, progress 요소 예는 MDN ARIA(2025년 10월 2일 수정본)와, 이름·역할과 상태·속성·값 변경 알림 요구는 WCAG 2.2 SC 4.1.2(A, 2026년 11월 2일 갱신)와 일치한다."
     },
     {
       "id": "ch10-13-accessible-name-alt-text",
@@ -118,7 +123,7 @@
         "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html",
         "https://www.w3.org/WAI/WCAG22/Techniques/general/G1"
       ],
-      "notes": "WCAG 2.2 SC 2.4.1(Bypass Blocks) 및 기법 G1(페이지 상단에 본문 이동 링크 제공)과 일치."
+      "notes": "WCAG 2.2 SC 2.4.1(Bypass Blocks) 및 기법 G1(페이지 상단에 본문 이동 링크 제공)과 일치. 실무 기준의 반복 블록 건너뛰기 요구와 블록 예·작은 반복 제외, 브라우저 맨 위 이동 단축키로 아래쪽 내비게이션엔 건너뛰기 링크가 필요 없을 수 있다는 설명, 1.3.1 구조 마크업 권고는 SC 2.4.1(A, 2026년 11월 16일 갱신) Understanding 문서와, 첫 상호작용 항목을 본문 링크로 두고 포커스를 본문으로 옮기는 방법, 본문이 하나일 때 가장 유용하다는 점, 늘 보이는 편이 낫지만 포커스 때만 보여도 충족한다는 주석과 검사 절차는 G1(2026년 3월 9일 갱신)과 일치한다."
     },
     {
       "id": "ch10-09-touch-target-size",
