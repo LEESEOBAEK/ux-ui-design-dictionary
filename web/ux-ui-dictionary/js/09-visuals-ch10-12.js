@@ -234,6 +234,68 @@
     );
   });
 
+  /* ch10-16: Locale Formatting — one instant shown on different days by locale and time zone */
+  V.registerCardVisual("ch10-16-locale-formatting", function () {
+    return kit.uxSvg(
+      "Locale Formatting: 같은 시각 하나가 서울에서는 3월 1일, 로스앤젤레스에서는 2월 28일, 베를린에서는 1.3.2026으로 로케일과 시간대에 맞춰 표시됨",
+      '<rect x="14" y="30" width="72" height="40" rx="7" fill="var(--cat-accent)"/>' +
+        '<text x="50" y="47" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-on-accent)">1 instant</text>' +
+        '<text x="50" y="60" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-on-accent)">Intl</text>' +
+        '<path d="M88 50h16M104 26v48M104 26h14M104 50h14M104 74h14" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<rect x="120" y="16" width="106" height="20" rx="5" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="173" y="29" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">ko-KR · 3월 1일</text>' +
+        '<rect x="120" y="40" width="106" height="20" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.5"/>' +
+        '<text x="173" y="53" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--danger)">en-US LA · Feb 28</text>' +
+        '<rect x="120" y="64" width="106" height="20" rx="5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<text x="173" y="77" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">de-DE · 1.3.2026</text>' +
+        kit.uxCaption("LOCALE + TIME ZONE")
+    );
+  });
+
+  /* ch10-17: Pluralization & Message Format — "1 items" vs CLDR plural categories */
+  V.registerCardVisual("ch10-17-pluralization-message-format", function () {
+    return kit.uxSvg(
+      "Pluralization: '1 items'처럼 s를 붙인 문구 대신 CLDR 복수 범주 zero·one·two·few·many·other 중 언어에 맞는 범주로 문장을 고름. 영어는 one과 other",
+      '<rect x="20" y="16" width="70" height="22" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.5"/>' +
+        '<text x="55" y="31" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--danger)">1 items</text>' +
+        '<path d="M96 27h24M115 23l5 4-5 4" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="126" y="16" width="94" height="22" rx="5" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="173" y="31" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-accent)">1 item · 2 items</text>' +
+        '<rect x="20" y="56" width="30" height="20" rx="4" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<text x="35" y="69" text-anchor="middle" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--on-surface-muted)">zero</text>' +
+        '<rect x="54" y="56" width="30" height="20" rx="4" fill="var(--cat-accent)"/>' +
+        '<text x="69" y="69" text-anchor="middle" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--cat-on-accent)">one</text>' +
+        '<rect x="88" y="56" width="30" height="20" rx="4" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<text x="103" y="69" text-anchor="middle" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--on-surface-muted)">two</text>' +
+        '<rect x="122" y="56" width="30" height="20" rx="4" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<text x="137" y="69" text-anchor="middle" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--on-surface-muted)">few</text>' +
+        '<rect x="156" y="56" width="30" height="20" rx="4" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<text x="171" y="69" text-anchor="middle" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--on-surface-muted)">many</text>' +
+        '<rect x="190" y="56" width="30" height="20" rx="4" fill="var(--cat-accent)"/>' +
+        '<text x="205" y="69" text-anchor="middle" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--cat-on-accent)">other</text>' +
+        kit.uxCaption("CLDR PLURAL CATEGORIES · EN = one / other")
+    );
+  });
+
+  /* ch10-18: Logical Properties — margin-inline-start follows the text start in LTR and RTL */
+  V.registerCardVisual("ch10-18-logical-properties", function () {
+    return kit.uxSvg(
+      "Logical Properties: margin-inline-start 여백이 LTR 화면에서는 아이콘 왼쪽, RTL 화면에서는 아이콘 오른쪽, 곧 글이 시작하는 쪽에 붙음",
+      '<rect x="14" y="18" width="98" height="52" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<text x="63" y="31" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface-muted)">LTR →</text>' +
+        '<rect x="20" y="40" width="12" height="20" rx="2" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-dasharray="2 2"/>' +
+        '<rect x="34" y="42" width="16" height="16" rx="3" fill="var(--cat-accent)"/>' +
+        kit.placeholderLine(56, 46, 48, 0.5) + kit.placeholderLine(56, 54, 34, 0.5) +
+        '<rect x="128" y="18" width="98" height="52" rx="7" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="177" y="31" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">← RTL</text>' +
+        '<rect x="208" y="40" width="12" height="20" rx="2" fill="var(--surface)" stroke="var(--cat-accent)" stroke-dasharray="2 2"/>' +
+        '<rect x="190" y="42" width="16" height="16" rx="3" fill="var(--cat-accent)"/>' +
+        kit.placeholderLine(136, 46, 48, 0.5) + kit.placeholderLine(150, 54, 34, 0.5) +
+        '<text x="120" y="86" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">margin-inline-start</text>' +
+        kit.uxCaption("INLINE START = WHERE TEXT BEGINS")
+    );
+  });
+
   /* ========================================================================
      CHAPTER 11: UX Psychology & Behavioral Principles
      ======================================================================== */

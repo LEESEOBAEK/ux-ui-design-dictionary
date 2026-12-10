@@ -1719,6 +1719,7 @@ MDN [반응형 디자인](https://developer.mozilla.org/en-US/docs/Learn_web_dev
 - Full-bleed | 배경은 화면 끝까지 펼치고 글과 버튼만 안전 영역 안에 남겼는지 확인한다.
 - Sticky / Fixed Positioning | 화면 아래에 고정한 바나 버튼은 안전 영역만큼 안쪽 여백을 더한다.
 - Tab Bar / Bottom Navigation | 하단 탭이 홈 표시줄과 겹치지 않고 누를 영역을 지키는지 본다.
+- Logical Properties (논리 속성) | 안전 영역 값은 왼쪽·오른쪽 물리 방향이므로, 논리 속성으로 쓴 여백에 더할 때 RTL 화면에서도 맞는 쪽에 더해지는지 확인한다.
 - 개발 사전 > 레이아웃 깨짐 (Layout Breakage) | 특정 기기에서만 버튼이 가려지거나 글자가 잘리는 증상을 버그로 남길 때 기기와 방향을 적는다.
 
 #### 실무 기준
@@ -3223,6 +3224,88 @@ W3C [WCAG 2.2 이해 문서 2.1.1 Keyboard](https://www.w3.org/WAI/WCAG22/Unders
   - 결과: 사용자 지역과 다른 날짜·통화 표현이 나온다.
 - 좋은 지시 (구성 예문): 화면 문구를 번역 키로 관리하고 날짜와 통화는 선택한 언어·지역에 맞춰 포맷해줘.
 
+#### 헷갈리는 말
+- Locale Formatting (지역 형식) | 날짜·숫자·통화를 지역 관례대로 표시하는 것 | 날짜·숫자·통화를 지역 관례대로 표시하는 일만 말할 땐 Locale Formatting, 번역과 지역 대응 구조 전체를 말할 땐 i18n / l10n을 쓴다.
+
+#### 함께 살필 상황
+- Locale Formatting (지역 형식) | 언어를 바꿀 때 날짜·숫자·통화 표기와 시간대도 같은 지역 값으로 바뀌는지 확인한다.
+- Pluralization & Message Format (복수형 · 메시지 형식) | 숫자가 들어간 문구는 언어별 복수 규칙을 따르는 메시지 하나로 번역 파일에 둔다.
+
+### Locale Formatting (지역 형식)
+#### 정의
+날짜·시간·숫자·통화를 사용자의 언어와 지역(로케일) 관례에 맞춰 표시하는 것. 같은 값이라도 로케일마다 순서·구분 기호·통화 기호 위치가 다르고(독일어 `123.456,79 €`), 같은 시각도 시간대에 따라 다른 날짜가 된다. 웹에서는 JavaScript `Intl.DateTimeFormat`·`Intl.NumberFormat`에 로케일과 옵션(시간대·통화 코드)을 넘겨 만든다.
+
+#### 중요도
+핵심
+
+#### 상황 문장
+- 해외에서 날짜가 다른 날로 보여
+- 독일 사용자에게 가격 소수점이 쉼표 대신 점으로 나와
+- 03/04를 어떤 사람은 3월 4일로, 어떤 사람은 4월 3일로 읽어
+
+#### 보이는 모습
+서울에서 3월 1일 오전 8시로 잡은 일정이 미국 서부 사용자의 화면에는 2월 28일로 나온다. 독일어로 바꾼 화면에서도 가격이 `€1,234.50`처럼 영어식 쉼표·점과 기호 위치로 나오고, `03/04/2026` 같은 숫자 날짜를 나라마다 다른 날로 읽는다.
+
+#### 별칭
+- 로케일 형식
+- 지역별 날짜 · 숫자 · 통화 표기
+- `Intl` 포맷
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 날짜는 모든 나라에서 YYYY.MM.DD로, 가격은 "$" 뒤에 숫자를 이어 붙여 보여줘.
+  - 결과: 통화 기호 위치와 소수점 기호가 지역 관례와 어긋나고, 엔화처럼 소수 단위가 없는 통화에도 소수 두 자리가 붙는다.
+- 부족한 지시 (구성 예문): 날짜를 사용자 지역에 맞게 보여줘.
+  - 결과: 서버의 기본 시간대로 날짜만 잘라 보낸 값이 그대로 쓰여 자정 근처 일정이 하루 어긋난다.
+- 좋은 지시 (구성 예문): 일정 시각은 시간대가 담긴 시각 값으로 받아, 화면에서는 선택한 로케일과 사용자 시간대를 넘긴 `Intl.DateTimeFormat`(`dateStyle`)으로 보여줘. 가격은 `Intl.NumberFormat`에 `style: "currency"`와 통화 코드를 넘겨 포맷하고, 직접 쓴 날짜 패턴이나 기호 이어 붙이기는 쓰지 마.
+
+#### 헷갈리는 말
+- i18n / l10n (국제화 / 현지화) | 여러 언어·지역을 지원하도록 만들고 옮기는 작업 전체 | 번역과 지역 대응 구조 전체를 말할 땐 i18n / l10n, 날짜·숫자·통화를 지역 관례대로 표시하는 일만 말할 땐 Locale Formatting을 쓴다.
+- Pluralization & Message Format (복수형 · 메시지 형식) | 수에 따라 낱말과 문장을 바꾸는 방법 | 숫자 자체의 구분 기호·통화 표기를 정할 땐 Locale Formatting, 숫자에 붙는 낱말과 문장이 수에 따라 바뀌어야 할 땐 Pluralization & Message Format을 쓴다.
+
+#### 함께 살필 상황
+- i18n / l10n (국제화 / 현지화) | 사용자가 고른 언어·지역 값을 번역과 형식 함수가 함께 쓰도록 한 곳에서 관리한다.
+- Pluralization & Message Format (복수형 · 메시지 형식) | 포맷한 숫자를 문장에 넣을 땐 수에 맞는 복수형 문장도 함께 고른다.
+- Text Expansion | dateStyle을 full로 둔 긴 날짜와 긴 통화 표기가 들어갈 자리에 폭 여유를 둔다.
+
+#### 실무 기준
+MDN [`Intl`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl)(2026년 11월 13일 수정본)은 국제화 생성자들이 `locales`·`options` 인자를 받아, 요청한 로케일 목록을 실행 환경이 지원하는 로케일과 맞춰 가장 가까운 것을 고르고, 지정하지 않거나 맞는 것이 없으면 실행 환경의 기본 로케일을 쓴다고 설명한다. 로케일 식별자는 언어(`de`)·문자(`Hans`)·지역(`AT`) 하위 태그를 하이픈으로 잇는 BCP 47 형식이고, `u` 확장으로 숫자 체계나 달력을 고른다(예: `ja-JP-u-ca-japanese`는 일본 달력). MDN [`Intl.DateTimeFormat()` 생성자](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat)(2026년 11월 13일 수정본)는 `timeZone`의 기본값이 실행 환경의 시간대라고 적고, 사례로 UTC 2012년 12월 20일 03:00을 로케일·시간대 없이 포맷하면 en-US 로케일·America/Los_Angeles 시간대 환경에서 `12/19/2012`가 나온다고 보인다. `dateStyle`·`timeStyle`(`full`·`long`·`medium`·`short`)은 연·월·일 같은 구성 요소를 로케일에 맞게 한 번에 정하는 지름길이다. MDN [`Intl.NumberFormat()` 생성자](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat)(2026년 11월 13일 수정본)는 `style: "currency"`이면 ISO 4217 통화 코드를 반드시 넘겨야 한다고 정하고, 사례로 123456.789를 `de-DE`·EUR로 포맷하면 `123.456,79 €`, `ja-JP`·JPY로 포맷하면 소수 단위 없는 `￥123,457`이 된다고 보인다. 같은 시각도 시간대에 따라 다른 날로 보이므로, 날짜를 보여 줄 때는 로케일과 시간대를 함께 넘겨 포맷하고 자정 근처 값으로 확인한다.
+
+### Pluralization & Message Format (복수형 · 메시지 형식)
+#### 정의
+수에 따라 달라지는 낱말·문장(복수형)을 언어마다의 규칙에 맞게 고르고, 숫자·이름 같은 값이 들어갈 자리를 문장 하나에 담아 통째로 번역하게 하는 방법. Unicode CLDR은 복수 범주를 `zero`·`one`·`two`·`few`·`many`·`other` 여섯 태그로 나누고, ICU MessageFormat은 `{count, plural, one {# item} other {# items}}`처럼 범주별 문장을 메시지 하나에 둔다.
+
+#### 중요도
+핵심
+
+#### 상황 문장
+- 1 items라고 나와
+- 개수와 "개의 상품이 담겼습니다"를 따로 이어 붙였더니 번역이 어색해
+- 아랍어로 옮기니 숫자에 따라 문장이 여섯 가지나 필요하대
+
+#### 별칭
+- 복수형 처리
+- 플루럴 규칙
+- ICU 메시지 형식
+- ICU MessageFormat
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 개수가 1이 아니면 단어 끝에 s를 붙여줘.
+  - 결과: "sheep"처럼 모양이 같은 낱말이나, 복수 형태가 여섯 가지인 아랍어에서 틀린 문장이 나온다.
+- 부족한 지시 (구성 예문): "{count} item(s)"처럼 한 문구로 다 처리해줘.
+  - 결과: "1 hour(s)" 같은 어색한 표기가 그대로 남고, 다른 언어로 옮길 때 고칠 자리도 없다.
+- 좋은 지시 (구성 예문): 문구를 `{count, plural, one {# item} other {# items}}`처럼 수에 따라 바뀌는 부분까지 담은 완전한 문장 하나로 두고, 번역할 언어마다 그 언어의 복수 범주(`one`·`few`·`many` 등)를 채우게 해줘. 문장 조각을 코드에서 이어 붙이지 마.
+
+#### 헷갈리는 말
+- Locale Formatting (지역 형식) | 날짜·숫자·통화를 지역 관례대로 표시하는 것 | 숫자에 붙는 낱말과 문장이 수에 따라 바뀌어야 할 땐 Pluralization & Message Format, 숫자 자체의 구분 기호·통화 표기를 정할 땐 Locale Formatting을 쓴다.
+
+#### 함께 살필 상황
+- Locale Formatting (지역 형식) | 메시지에 넣을 숫자·날짜는 먼저 로케일에 맞게 포맷한 뒤 넣는다.
+- i18n / l10n (국제화 / 현지화) | 번역 파일에 복수 범주별 문장을 둘 자리를 마련해 번역가가 언어에 맞게 채우게 한다.
+- Text Expansion | 범주마다 문장 길이가 달라지므로 가장 긴 형태로 자리를 확인한다.
+
+#### 실무 기준
+Unicode CLDR [Plural Rules](https://cldr.unicode.org/index/cldr-spec/plural-rules)(2026년 12월 10일 확인)는 언어마다 복수 처리가 달라 영어처럼 두 형태인 언어, 한 형태뿐인 언어, 여러 형태인 언어가 있다고 하고, 복수 범주를 `zero`·`one`(단수)·`two`(쌍수)·`few`(적은 수)·`many`·`other`로 나눈다. `other`는 반드시 있어야 하는 일반 복수형이며 형태가 하나뿐인 언어도 이것을 쓴다. 범주는 전통 문법 범주와 꼭 같지 않고 숫자 자리 표시자의 값이 바뀔 때 문장에 필요한 변화로 정하며, "1 hour(s)" 같은 표기보다 자연스러운 문장을 쓰게 해 준다고 설명한다. MDN [`Intl.PluralRules`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules)(2026년 11월 13일 수정본)는 영어 기수가 `one`과 `other` 두 형태, 중국어는 한 형태, 아랍어는 여섯 형태라고 하고, 사례로 아랍어 규칙의 `select()`가 0·1·2·6·18에 `zero`·`one`·`two`·`few`·`many`를 돌려준다고 보인다. 복수형은 명사뿐 아니라 동사·대명사에도 영향을 주어 영어에서도 단어 끝에 "s"를 붙이는 것만으로 끝나지 않는다고 적는다. ICU 사용자 안내서 [Formatting Messages](https://unicode-org.github.io/icu/userguide/format_parse/messages/)(2026년 12월 10일 확인)는 메시지를 조각으로 이어 붙이면 번역가가 순서를 바꿀 수 없으므로 자리 표시자를 담은 문장 하나로 쓰고 번역해야 한다고 한다. 숫자 값으로 하위 메시지를 고르는 `plural`, 정해진 키워드로 고르는 `select` 인수를 쓰고 낡은 `choice`는 피하라고 하며, 복잡한 인수를 메시지의 가장 바깥 구조로 두고 하위 메시지에 완전한 문장을 쓰라고 권한다. `plural`에는 언제나 `other`가 필요하고, `one`·`few` 같은 범주는 번역 시스템과 번역가가 대상 언어에 맞춰 더해야 한다.
+
 ### RTL (Right-to-Left)
 #### 정의
 아랍어·히브리어처럼 오른쪽에서 왼쪽으로 읽는 언어를 위해 레이아웃과 아이콘 방향을 반전 지원하는 설계.
@@ -3237,6 +3320,47 @@ W3C [WCAG 2.2 이해 문서 2.1.1 Keyboard](https://www.w3.org/WAI/WCAG22/Unders
 - 나쁜 지시 (구성 예문): 아랍어 글자만 번역하고 왼쪽·오른쪽 배치는 그대로 둬.
   - 결과: 탐색 흐름과 방향 표시가 읽는 방향과 어긋난다.
 - 좋은 지시 (구성 예문): 아랍어에 오른쪽에서 왼쪽 방향을 적용하고 여백을 논리 속성으로 지정해. 뒤로 가기처럼 방향성이 있는 아이콘도 확인해줘.
+
+#### 헷갈리는 말
+- Logical Properties (논리 속성) | 여백·크기·위치를 글 흐름 기준으로 정하는 CSS 속성 | 반전이 CSS에서 저절로 따라오도록 여백·크기·위치를 글 흐름 기준으로 쓰는 방법을 말할 땐 Logical Properties, 읽는 방향에 따른 배치와 아이콘 반전 전체를 말할 땐 RTL을 쓴다.
+
+#### 함께 살필 상황
+- Logical Properties (논리 속성) | left·right로 정한 여백과 위치를 inline 방향 논리 속성으로 바꿔 방향 전환에 따라오게 한다.
+
+### Logical Properties (논리 속성)
+#### 정의
+`margin-left`·`width`처럼 화면의 물리 방향(위·오른쪽·아래·왼쪽)으로 정하는 대신, 글이 흐르는 방향을 기준으로 한 `inline`(글줄이 나아가는 방향)·`block`(문단이 쌓이는 방향)과 `start`·`end`로 크기·여백·위치를 정하는 CSS 속성과 값. `margin-inline-start`는 왼쪽에서 오른쪽으로 쓰는 영어 화면에서는 왼쪽, `dir="rtl"`인 아랍어 화면에서는 오른쪽 여백이 된다.
+
+#### 중요도
+알면 좋음
+
+#### 상황 문장
+- 아랍어에서 여백이 반대로 붙어
+- RTL 화면에서 아이콘과 글자 사이 간격이 글자 바깥쪽에 생겨
+- 세로쓰기로 바꾸니 width로 정한 폭이 엉뚱한 방향에 걸려
+
+#### 별칭
+- 논리적 속성
+- 흐름 기준 속성
+- `margin-inline` · `inline-size`
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): RTL일 때만 margin-left와 margin-right 값을 바꿔 끼우는 CSS를 따로 만들어줘.
+  - 결과: 방향마다 덮어쓰는 규칙이 늘어나고, 하나를 빠뜨리면 여백이 다시 반대쪽에 붙는다.
+- 부족한 지시 (구성 예문): 아랍어 화면도 대응해줘.
+  - 결과: 문서 방향만 바뀌고 left·right로 정한 여백과 위치는 그대로 남는다.
+- 좋은 지시 (구성 예문): 글과 같이 뒤집혀야 하는 여백·안쪽 여백·위치는 `margin-inline-start`·`padding-inline`·`inset-inline-end` 같은 논리 속성으로, 폭은 `inline-size`로 바꿔줘. 문서에 `dir="rtl"`을 주고 영어·아랍어 화면에서 아이콘과 글자 사이 간격을 비교해줘.
+
+#### 헷갈리는 말
+- RTL (Right-to-Left) | 오른쪽에서 왼쪽으로 읽는 언어에 맞춘 배치·아이콘 반전 | 읽는 방향에 따른 배치와 아이콘 반전 전체를 말할 땐 RTL, 그 반전이 CSS에서 저절로 따라오도록 여백·크기·위치를 글 흐름 기준으로 쓰는 방법을 말할 땐 Logical Properties를 쓴다.
+
+#### 함께 살필 상황
+- RTL (Right-to-Left) | 여백을 논리 속성으로 바꾼 뒤에도 뒤로 가기 화살표처럼 방향이 있는 아이콘은 따로 뒤집어야 하는지 확인한다.
+- Safe Area (안전 영역) | safe-area-inset-left·right는 물리 방향 값이므로, 논리 속성 여백에 더할 때 RTL에서 어느 쪽 값을 써야 하는지 확인한다.
+- Text Expansion | 폭을 inline-size로 정해도 번역한 글이 길어질 여유를 함께 둔다.
+
+#### 실무 기준
+W3C [CSS Logical Properties and Values Module Level 1](https://www.w3.org/TR/css-logical-1/)(W3C Working Draft, 2025년 12월 4일)은 물리 방향·크기 대신 논리 방향·크기로 배치를 제어하는 속성과 값을 정의하고, 이 속성들이 대응하는 물리 속성의 쓰기 모드 기준 짝이라고 설명한다. 흐름 기준 값 `block-start`·`block-end`·`inline-start`·`inline-end`와 `margin-inline-start`·`padding-block`·`inset-inline` 같은 속성을 정의하며, 흐름 기준과 물리 방향 사이의 대응은 `writing-mode`·`direction`·`text-orientation` 값에 따라 정해진다. 사례로 `text-align: start`에 라틴 문자에서는 왼쪽, 아랍 문자에서는 오른쪽이라는 주석을 단다. MDN [CSS logical properties and values](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Logical_properties_and_values)(2025년 11월 18일 수정본)는 줄의 시작이 늘 왼쪽은 아니라고(히브리어·아랍어는 오른쪽에서 왼쪽, 중국어·베트남어·한국어·일본어는 전통적으로 위에서 아래 세로쓰기) 설명하고, 논리 속성을 쓰면 쓰기 모드가 다른 언어로 번역한 콘텐츠도 의도대로 그려진다고 한다. `inline` 방향은 한 줄 안에서 글이 흐르는 방향, `block` 방향은 그에 수직인 방향이다. MDN [Basic concepts of logical properties and values](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Logical_properties_and_values/Basic_concepts)(2025년 11월 7일 수정본)는 `width` 대신 논리 속성 `inline-size`를 쓰면 어떤 쓰기 모드로 표시해도 컴포넌트가 같은 방식으로 동작한다는 예를 보인다.
 
 ### Text Expansion
 #### 정의
