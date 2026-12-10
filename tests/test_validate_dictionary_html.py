@@ -1734,7 +1734,18 @@ const uxChapterCases = [
     symptom: "모달을 닫았더니 포커스가 페이지 맨 위로 돌아가 버려",
     href: "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
     host: "w3.org", diagram: true,
-    linkedFrom: [["ux", "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)"]] }
+    linkedFrom: [["ux", "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)"]] },
+  { chapter: 10, term: "Touch Target Size", from: "research",
+    query: "버튼을 자꾸 잘못 눌러",
+    symptom: "아이콘 버튼이 너무 작아서 손가락으로 몇 번씩 눌러야 해",
+    href: "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+    host: "w3.org", diagram: true,
+    linkedFrom: [["ux", "Gesture (제스처)"], ["ux", "Swipe Action / Pull-to-Refresh (스와이프 동작 · 당겨서 새로고침)"], ["ux", "Hover vs Touch Input (호버와 터치 입력)"]] },
+  { chapter: 10, term: "i18n / l10n (국제화 / 현지화)", from: "dev",
+    query: "번역을 넣으려니 문구가 코드 곳곳에 박혀 있어",
+    href: "https://www.w3.org/International/questions/qa-i18n",
+    host: "w3.org", diagram: true,
+    linkedFrom: [["ux", "Locale Formatting (지역 형식)"], ["ux", "Pluralization & Message Format (복수형 · 메시지 형식)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
