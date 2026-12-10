@@ -1040,11 +1040,32 @@
       "original_description": "다국어·날짜·통화·복수형을 코드 구조상 지원하게 만드는 작업(`i18n`)과 특정 지역 언어·문화에 맞게 번역·적응하는 작업(`l10n`)."
     },
     {
+      "id": "ch10-16-locale-formatting",
+      "chapter": 10,
+      "domain_id": "a11y-i18n-performance",
+      "term": "Locale Formatting (지역 형식)",
+      "original_description": "날짜·시간·숫자·통화를 사용자의 언어와 지역(로케일) 관례에 맞춰 표시하는 것. 같은 값이라도 로케일마다 순서·구분 기호·통화 기호 위치가 다르고(독일어 `123.456,79 €`), 같은 시각도 시간대에 따라 다른 날짜가 된다. 웹에서는 JavaScript `Intl.DateTimeFormat`·`Intl.NumberFormat`에 로케일과 옵션(시간대·통화 코드)을 넘겨 만든다."
+    },
+    {
+      "id": "ch10-17-pluralization-message-format",
+      "chapter": 10,
+      "domain_id": "a11y-i18n-performance",
+      "term": "Pluralization & Message Format (복수형 · 메시지 형식)",
+      "original_description": "수에 따라 달라지는 낱말·문장(복수형)을 언어마다의 규칙에 맞게 고르고, 숫자·이름 같은 값이 들어갈 자리를 문장 하나에 담아 통째로 번역하게 하는 방법. Unicode CLDR은 복수 범주를 `zero`·`one`·`two`·`few`·`many`·`other` 여섯 태그로 나누고, ICU MessageFormat은 `{count, plural, one {# item} other {# items}}`처럼 범주별 문장을 메시지 하나에 둔다."
+    },
+    {
       "id": "ch10-11-rtl-right-to-left",
       "chapter": 10,
       "domain_id": "a11y-i18n-performance",
       "term": "RTL (Right-to-Left)",
       "original_description": "아랍어·히브리어처럼 오른쪽에서 왼쪽으로 읽는 언어를 위해 레이아웃과 아이콘 방향을 반전 지원하는 설계."
+    },
+    {
+      "id": "ch10-18-logical-properties",
+      "chapter": 10,
+      "domain_id": "a11y-i18n-performance",
+      "term": "Logical Properties (논리 속성)",
+      "original_description": "`margin-left`·`width`처럼 화면의 물리 방향(위·오른쪽·아래·왼쪽)으로 정하는 대신, 글이 흐르는 방향을 기준으로 한 `inline`(글줄이 나아가는 방향)·`block`(문단이 쌓이는 방향)과 `start`·`end`로 크기·여백·위치를 정하는 CSS 속성과 값. `margin-inline-start`는 왼쪽에서 오른쪽으로 쓰는 영어 화면에서는 왼쪽, `dir=\"rtl\"`인 아랍어 화면에서는 오른쪽 여백이 된다."
     },
     {
       "id": "ch10-12-text-expansion",

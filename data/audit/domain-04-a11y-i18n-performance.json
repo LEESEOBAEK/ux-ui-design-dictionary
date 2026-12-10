@@ -146,6 +146,26 @@
       "notes": "W3C Internationalization의 i18n(제품·코드 구조의 다국어·지역 적응 가능성 설계)과 l10n(특정 로케일에 맞춘 번역·문화 적응) 구분과 정확히 일치."
     },
     {
+      "id": "ch10-16-locale-formatting",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl",
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat",
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat"
+      ],
+      "notes": "국제화 생성자가 locales·options를 받아 로케일을 협상하고 맞는 것이 없으면 기본 로케일을 쓴다는 설명, BCP 47 하위 태그 구성과 u 확장(ja-JP-u-ca-japanese)은 MDN Intl(2026년 11월 13일 수정본)과 일치한다. timeZone 기본값이 실행 환경의 시간대라는 정의, UTC 2012-12-20 03:00이 en-US·America/Los_Angeles에서 12/19/2012로 나온다는 예, dateStyle·timeStyle 지름길은 MDN Intl.DateTimeFormat() 생성자(2026년 11월 13일 수정본), currency 스타일에 ISO 4217 코드가 필수라는 점과 de-DE EUR 123.456,79 €·ja-JP JPY ￥123,457 예는 MDN Intl.NumberFormat() 생성자(2026년 11월 13일 수정본)와 일치한다."
+    },
+    {
+      "id": "ch10-17-pluralization-message-format",
+      "status": "Verified",
+      "sources": [
+        "https://cldr.unicode.org/index/cldr-spec/plural-rules",
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules",
+        "https://unicode-org.github.io/icu/userguide/format_parse/messages/"
+      ],
+      "notes": "zero·one·two·few·many·other 여섯 범주, other가 필수 일반 복수형이라는 점, 범주가 전통 문법 범주가 아니라 숫자 자리 표시자의 값 변화로 정해진다는 점, '1 hour(s)'보다 자연스러운 문장을 위한 것이라는 설명은 Unicode CLDR Plural Rules(날짜 표기 없음, 2026년 12월 10일 확인)와 일치한다. 영어 one/other 두 형태·중국어 한 형태·아랍어 여섯 형태, 아랍어 select() 0·1·2·6·18 → zero·one·two·few·many 예, 명사·동사·대명사가 함께 바뀌어 s만 붙여서는 안 된다는 설명은 MDN Intl.PluralRules(2026년 11월 13일 수정본)와 일치한다. 메시지를 조각으로 잇지 말고 한 단위로 번역한다는 점, plural·select 사용과 choice 비권장, 복잡한 인수를 바깥 구조로 두고 완전한 문장을 쓰라는 권고, plural에 other가 늘 필요하고 대상 언어 범주는 번역 시스템과 번역가가 더한다는 노트는 ICU User Guide Formatting Messages(날짜 표기 없음, 2026년 12월 10일 확인)와 일치한다."
+    },
+    {
       "id": "ch10-11-rtl-right-to-left",
       "status": "Verified",
       "sources": [
@@ -153,6 +173,16 @@
         "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_logical_properties_and_values"
       ],
       "notes": "W3C i18n RTL 마크업 가이드(dir=\"rtl\") 및 MDN CSS 논리 속성(margin-inline-start 등) 기준과 일치. 방향성 아이콘은 반전하되 시계·미디어 재생 등 보편 기호는 유지하는 실무 맥락과 부합."
+    },
+    {
+      "id": "ch10-18-logical-properties",
+      "status": "Verified",
+      "sources": [
+        "https://www.w3.org/TR/css-logical-1/",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Logical_properties_and_values",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Logical_properties_and_values/Basic_concepts"
+      ],
+      "notes": "물리 대신 논리 방향·크기로 배치를 제어하고 대응 물리 속성의 쓰기 모드 기준 짝이라는 정의, block-start·block-end·inline-start·inline-end 값과 margin-inline-start·padding-block·inset-inline 속성, 대응이 writing-mode·direction·text-orientation에 달렸다는 점, text-align: start가 라틴 문자에서 왼쪽·아랍 문자에서 오른쪽이라는 주석은 W3C CSS Logical Properties and Values Level 1(Working Draft, 2025년 12월 4일)과 일치한다. 줄의 시작이 늘 왼쪽이 아니라는 설명과 언어별 쓰기 방향, 번역 콘텐츠가 의도대로 그려진다는 점, inline·block 방향 정의는 MDN CSS logical properties and values(2025년 11월 18일 수정본), width 대신 inline-size를 쓰면 쓰기 모드와 무관하게 같은 방식으로 동작한다는 예는 MDN Basic concepts of logical properties and values(2025년 11월 7일 수정본)와 일치한다."
     },
     {
       "id": "ch10-12-text-expansion",

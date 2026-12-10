@@ -1739,7 +1739,23 @@ const uxChapterCases = [
     query: "본문 바로가기 링크를 눌렀는데 다음 Tab이 다시 메뉴로 가",
     href: "https://www.w3.org/WAI/WCAG22/Techniques/general/G1",
     host: "w3.org", diagram: true,
-    linkedFrom: [["ux", "Semantic HTML"], ["ux", "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)"]] }
+    linkedFrom: [["ux", "Semantic HTML"], ["ux", "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)"]] },
+  { chapter: 10, term: "Locale Formatting (지역 형식)", from: "dev",
+    query: "해외에서 날짜가 다른 날로 보여",
+    symptom: "독일 사용자에게 가격 소수점이 쉼표 대신 점으로 나와",
+    href: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat",
+    host: "developer.mozilla.org", diagram: true,
+    linkedFrom: [["ux", "i18n / l10n (국제화 / 현지화)"]] },
+  { chapter: 10, term: "Pluralization & Message Format (복수형 · 메시지 형식)", from: "test",
+    query: "1 items라고 나와",
+    href: "https://cldr.unicode.org/index/cldr-spec/plural-rules",
+    host: "cldr.unicode.org", diagram: true,
+    linkedFrom: [["ux", "i18n / l10n (국제화 / 현지화)"], ["ux", "Locale Formatting (지역 형식)"]] },
+  { chapter: 10, term: "Logical Properties (논리 속성)", from: "research",
+    query: "아랍어에서 여백이 반대로 붙어",
+    href: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Logical_properties_and_values",
+    host: "developer.mozilla.org", diagram: true,
+    linkedFrom: [["ux", "RTL (Right-to-Left)"], ["ux", "Safe Area (안전 영역)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
@@ -1795,7 +1811,10 @@ const uxChapterOrder = {
     "Skip Link",
     "Touch Target Size",
     "i18n / l10n (국제화 / 현지화)",
+    "Locale Formatting (지역 형식)",
+    "Pluralization & Message Format (복수형 · 메시지 형식)",
     "RTL (Right-to-Left)",
+    "Logical Properties (논리 속성)",
     "Text Expansion"
   ]
 };
