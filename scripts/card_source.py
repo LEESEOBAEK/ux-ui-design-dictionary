@@ -102,6 +102,7 @@ UX_UI_DICTIONARY = DictionaryConfig(
     required_fields=(DEFINITION, IMPORTANCE, SITUATIONS, INSTRUCTIONS),
     deferred_fields=(SITUATIONS, INSTRUCTIONS),
     require_instruction_sources=True,
+    related_range=(3, 5),
 )
 
 DEV_DICTIONARY = DictionaryConfig(
