@@ -48,6 +48,18 @@ class DiagramKitRuleTest(unittest.TestCase):
             f"{offenders}",
         )
 
+    def test_chapter_10_to_12_card_visuals_end_with_the_kit_caption(self) -> None:
+        # Captions sit on the kit's fixed baseline; a hand-drawn label near y=98 drifts from its siblings.
+        source = (JS_DIR / "09-visuals-ch10-12.js").read_text(encoding="utf-8")
+        blocks = re.split(r"V\.registerCardVisual\(", source)[1:]
+        self.assertTrue(blocks, msg="No card visuals found in 09-visuals-ch10-12.js")
+        missing = [
+            block.split('"')[1]
+            for block in blocks
+            if not re.search(r"kit\.uxCaption\([^\n]*\)\s*\);\s*\}\);", block)
+        ]
+        self.assertEqual(missing, [], msg=f"End these diagrams with kit.uxCaption(...): {missing}")
+
 
 if __name__ == "__main__":
     unittest.main()
