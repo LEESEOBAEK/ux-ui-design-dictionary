@@ -1538,7 +1538,7 @@ const testChapters = [
   { chapter: 2, title: "깨질 곳 찾기", terms: ["리스크 기반 테스트 (Risk-Based Testing)", "경계값 분석 (Boundary Value Analysis)", "동등 분할 (Equivalence Partitioning)", "상태 전이 테스트 (State Transition Testing)", "부정 경로 (Negative Testing)"] },
   { chapter: 3, title: "시험 설계", terms: ["테스트 케이스 (Test Case)"] },
   { chapter: 4, title: "시험하기", terms: ["실행 기록 (Test Log)"] },
-  { chapter: 5, title: "판정·보고", terms: ["판정 보류 (Inconclusive)"] },
+  { chapter: 5, title: "판정·보고", terms: ["판정 보류 (Inconclusive)", "거짓 양성·음성 (False Positive / False Negative)"] },
   { chapter: 6, title: "고친 뒤 다시 확인", terms: ["수정 확인 테스트 (Confirmation Testing)"] }
 ];
 // One row per card, so a chapter may have several rows. `query` may be words the card does not contain verbatim.
@@ -1603,6 +1603,12 @@ const chapterCases = [
     host: "etsi.org", href: "https://www.etsi.org/deliver/etsi_es/201800_201899/20187301/04.16.01_60/es_20187301v041601p.pdf",
     links: [["dev", "패스/페일 기준·체크 (Pass/Fail)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]],
     linkedFrom: [["dev", "재현 안 됨 (Cannot Reproduce)"]] },
+  { chapter: 5, term: "거짓 양성·음성 (False Positive / False Negative)", from: "ux",
+    query: "다 초록불이라 안심하고 올렸는데 손님 화면에선 안 되고 있었어",
+    practice: ["거짓 양성", "거짓 음성", "비용", "incomplete", "고치기 전"],
+    host: "w3.org", href: "https://www.w3.org/TR/act-rules-format-1.1/",
+    links: [["test", "기대 결과 (Expected Result)"], ["dev", "회귀 테스트 (Regression Test)"]],
+    linkedFrom: [["test", "판정 보류 (Inconclusive)"]] },
   { chapter: 6, term: "수정 확인 테스트 (Confirmation Testing)", from: "ux",
     query: "중복 저장을 고쳤대. 전에는 실패했던 경우가 이제 되고, 정상 저장도 계속 되는지 확인하고 싶어.",
     practice: ["실행한 범위", "남은 범위", "Visual Studio Test 작업 v2", ".NET Core는 지원하지 않는다"],
