@@ -2062,7 +2062,13 @@ const uxChapterCases = [
     href: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Performance/Perceived_performance",
     host: "developer.mozilla.org", diagram: true,
     linkedFrom: [["ux", "Prefetching / Optimistic Navigation"], ["ux", "Stale-While-Revalidate"],
-      ["ux", "Progressive Rendering / Streaming (점진 렌더링)"]] }
+      ["ux", "Progressive Rendering / Streaming (점진 렌더링)"]] },
+  { chapter: 12, term: "Prefetching / Optimistic Navigation", from: "test",
+    query: "링크에 마우스만 올려도 요청이 나가는데, 끄는 설정을 넣었는데도 계속 나가",
+    symptom: "누르지도 않은 페이지까지 미리 받아서 데이터가 많이 나가",
+    href: "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Speculative_loading",
+    host: "developer.mozilla.org", diagram: true,
+    linkedFrom: [["ux", "Lazy Loading (지연 로딩 · 코드 분할)"], ["ux", "Stale-While-Revalidate"], ["ux", "Perceived Performance (체감 성능)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.

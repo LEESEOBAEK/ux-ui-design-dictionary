@@ -1301,6 +1301,7 @@ Scott Hurff의 UI 5대 상태 모델에서 데이터가 1~2건만 채워져 아�
 - Toast / Snackbar | 변경 결과와 짧은 후속 행동을 알리는 표시 | 먼저 반영한 변경이 실패했음을 보여줄 때는 스낵바를 함께 쓸 수 있다. | 위
 - 오프라인 입력·동기화 (Offline Entry & Sync) | 네트워크 단절 중 기기에 저장하고 재연결 시 중복 병합 전송 | 오프라인 환경에서도 입력 데이터를 잃지 않게 설계할 때 쓴다. | 위
 - Stale-While-Revalidate | 저장된 옛 응답을 먼저 쓰고 뒤에서 새로 받는 캐시 방식 | 내가 바꾼 값을 응답 전에 먼저 보일 땐 Optimistic UI, 전에 읽어 둔 값을 먼저 보일 땐 Stale-While-Revalidate를 쓴다.
+- Prefetching / Optimistic Navigation | 다음에 열 화면의 자료를 미리 받아 두는 기법 | 저장 결과를 응답 전에 먼저 보일 땐 Optimistic UI, 다음 화면의 자료를 미리 받아 이동을 빠르게 할 땐 Prefetching / Optimistic Navigation을 쓴다.
 
 #### 함께 살필 상황
 - Stale-While-Revalidate | 먼저 반영한 변경이 뒤에서 받아 온 옛 응답에 덮여 되돌아가 보이지 않는지 확인한다.
@@ -4290,21 +4291,35 @@ MDN [Perceived performance](https://developer.mozilla.org/en-US/docs/Learn_web_d
 
 #### 상황 문장
 - 목록에서 상세로 이동할 때 자주 고르는 항목이 늦게 열려
+- 링크에 마우스만 올려도 요청이 나가는데, 끄는 설정을 넣었는데도 계속 나가
+- 긴 목록을 열기만 했는데 누르지도 않은 페이지까지 받아서 데이터가 많이 나가
+
+#### 별칭
+- 프리페치
+- 미리 불러오기
+- 사전 로딩
+- 링크 미리 받기
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 목록의 모든 상세 데이터를 미리 받아줘.
   - 결과: 사용하지 않는 요청이 현재 로드와 네트워크를 경쟁한다.
+- 부족한 지시 (구성 예문): 링크를 미리 받지 않게 꺼줘.
+  - 결과: 도구에 따라 화면에 들어올 때 받는 것만 꺼지고, 마우스를 올릴 때 받는 요청은 그대로 남는다.
 - 좋은 지시 (구성 예문): 이동 가능성이 높은 상세만 여유가 있을 때 미리 가져오고 화면을 전환하면 진행 상태와 실패 복구를 표시해줘.
 
 #### 헷갈리는 말
 - Lazy Loading (지연 로딩 · 코드 분할) | 첫 화면에 필요 없는 것을 필요해질 때까지 받지 않는 기법 | 다음에 쓸 것을 앞당겨 받을 땐 Prefetching, 지금 필요 없는 것을 나중으로 미룰 땐 Lazy Loading을 쓴다.
 - Stale-While-Revalidate | 저장된 옛 응답을 먼저 쓰고 뒤에서 새로 받는 캐시 방식 | 아직 열지 않은 화면을 미리 받을 땐 Prefetching, 전에 받은 것을 먼저 보이고 갱신할 땐 Stale-While-Revalidate를 쓴다.
+- Optimistic UI (낙관적 업데이트) | 서버 응답 전에 방금 한 변경이 성공한 것처럼 먼저 보여 주는 패턴 | 다음 화면의 자료를 미리 받아 이동을 빠르게 할 땐 Prefetching / Optimistic Navigation, 저장 결과를 응답 전에 먼저 보일 땐 Optimistic UI를 쓴다.
 
 #### 함께 살필 상황
 - Lazy Loading (지연 로딩 · 코드 분할) | 화면마다 나눠 둔 코드 중 곧 열 가능성이 높은 것만 골라 미리 받는다.
 - LCP (Largest Contentful Paint) | 미리 받는 요청이 지금 보고 있는 페이지의 가장 큰 콘텐츠를 늦추지 않는지 잰다.
 - Perceived Performance (체감 성능) | 미리 받지 못한 화면으로 이동할 때도 누른 즉시 반응이 보이는지 확인한다.
 - Stale-While-Revalidate | 미리 받아 둔 자료가 열 때쯤 오래됐으면 그대로 보이고 뒤에서 갱신할지 정한다.
+
+#### 실무 기준
+MDN [Speculative loading](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Speculative_loading)(2025년 9월 9일 수정본)은 다음 문서에 필요한 자료를 미리 받는 프리페치와, 화면까지 미리 그려 두는 프리렌더를 구분한다. 문서를 미리 받을 때는 지원하는 브라우저에서 `<link rel="prefetch">`보다 Speculation Rules API를 쓰라고 한다. 미리 받아도 되는 주소인지부터 본다. MDN [Speculation Rules API](https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API)(2026년 11월 13일 수정본)는 로그아웃, 장바구니 담기, 언어 바꾸기처럼 요청만으로 서버의 상태가 바뀌는 주소는 미리 받으면 문제가 생길 수 있다고 한다. 언제 받을지는 낭비와 맞바꾼다. Chrome [Prerender pages in Chrome for instant page navigations](https://developer.chrome.com/docs/web-platform/prerender-pages)(Barry Pollard, 2026년 11월 13일 갱신)에서 `moderate`는 데스크톱에서 링크에 200ms 동안 포인터를 올려 두거나 누르기 시작할 때, `conservative`는 누르거나 터치하기 시작할 때 받는다. 너무 많이 미리 받으면 사용자의 데이터·메모리·CPU와 사이트에 부담이 된다. 라이브러리를 쓴다면 끄는 설정이 어디까지 끄는지 문서에서 확인한다. Next.js Pages Router의 [Link](https://nextjs.org/docs/pages/api-reference/components/link)(2025년 4월 15일 갱신)는 `prefetch={false}`로 두면 화면에 들어올 때는 받지 않지만 마우스를 올리면 받는다. 마우스를 올릴 때도 끄려면 `<a>` 태그를 쓰거나 App Router로 옮기라고 안내한다.
 
 ### Stale-While-Revalidate
 #### 정의

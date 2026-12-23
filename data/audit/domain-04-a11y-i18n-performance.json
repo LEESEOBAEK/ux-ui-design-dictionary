@@ -262,9 +262,12 @@
       "status": "Verified",
       "sources": [
         "https://developer.mozilla.org/en-US/docs/Web/Performance/Speculative_loading",
-        "https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API"
+        "https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API",
+        "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Speculative_loading",
+        "https://developer.chrome.com/docs/web-platform/prerender-pages",
+        "https://nextjs.org/docs/pages/api-reference/components/link"
       ],
-      "notes": "MDN Speculative loading 및 Speculation Rules API 문서와 일치. 링크 호버·뷰포트 진입 시 다음 문서/데이터를 선행 로드(prefetch/prerender)해 탐색 지연을 줄이는 기법."
+      "notes": "MDN Speculative loading 및 Speculation Rules API 문서와 일치. 링크 호버·뷰포트 진입 시 다음 문서/데이터를 선행 로드(prefetch/prerender)해 탐색 지연을 줄이는 기법. 원문 문장. MDN Speculative loading(2025년 9월 9일 수정본): \"Prefetching involves fetching some or all of the resources required to render a document (or part of a document) before they are needed\" / \"Prerendering goes a step further, and actually renders the content ready to be shown when required.\" / \"Use the Speculation Rules API for document prefetches instead, where it is supported.\". MDN Speculation Rules API(2026년 11월 13일 수정본): \"Problems can arise specifically when the URL of the request performs a server-initiated side effect that you don't want to happen until the URL is navigated to.\" / \"Sign-out URLs.\" / \"Language switching URLs.\" / \"\"Add to cart\" URLs.\". Chrome Prerender pages in Chrome for instant page navigations(2026년 11월 13일 갱신): \"conservative: This speculates on pointer or touch down.\" / \"moderate: On desktop, this performs speculations if you hold the pointer over a link for 200 milliseconds (or on the pointerdown event if that is sooner, and on mobile where there is no hover event).\" / \"Over-speculation has a clear cost to users for bandwidth, memory, and CPU costs, but also for sites themselves.\". Next.js Pages Router Link(2025년 4월 15일 갱신): \"false: Prefetching will not happen when entering the viewport, but will happen on hover. If you want to completely remove fetching on hover as well, consider using an <a> tag or incrementally adopting the App Router, which enables disabling prefetching on hover too.\"."
     },
     {
       "id": "ch12-10-stale-while-revalidate",
