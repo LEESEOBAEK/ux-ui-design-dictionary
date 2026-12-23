@@ -1184,6 +1184,7 @@ const location = { hash: "" };
 const documentEvents = {};
 let pendingSearch;
 let inspectorVisualSlotMounted = false;
+let cardButtons = [];
 const context = vm.createContext({
   window: {
     location,
@@ -1206,6 +1207,8 @@ const context = vm.createContext({
       return null;
     },
     querySelector: selector => selector === "[data-dictionary-tabs]" ? node("dictionary-tabs") : null,
+    querySelectorAll: selector => selector.includes("[data-situation-card]") ? cardButtons : [],
+    contains: () => false,
     addEventListener(name, listener) { documentEvents[name] = listener; }
   }
 });
@@ -2260,6 +2263,15 @@ for (const { chapter, term, from, query, symptom, href, host, diagram, linkedFro
     followLinkedCard(card);
   }
 }
+// Closing a card returns focus to its button in the redrawn list, not to the replaced element.
+app.setState({ activeTermId: null });
+let returnedTo = "";
+const cardButton = id => ({ dataset: { situationCard: id }, offsetParent: {}, focus() { returnedTo = id; } });
+cardButtons = [cardButton(research.entries[0].id), cardButton(research.entries[1].id)];
+app.openCard(research.entries[1]);
+app.setState({ activeTermId: null });
+assert.equal(returnedTo, research.entries[1].id);
+cardButtons = [];
 app.openCard(research.entries.find(entry => entry.term === "식 ([sic])"));
 assert.match(node("inspector-body").innerHTML, /href="https:\/\/m\.blog\.naver\.com\/zaza_u\/222760685585"/);
 """,
@@ -2369,6 +2381,55 @@ nodes.get("ask-ai-copy-btn").listeners.click();
 assert.deepEqual(toasts, ["success", "info"]);
 app.setState({ searchQuery: " " });
 assert.equal(panel.hidden, true);
+""", str(REPO_ROOT / WEB_ROOT_REL / "js")],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
+    def test_practice_hint_shows_once_and_receives_focus(self) -> None:
+        result = subprocess.run(
+            ["node", "-e", r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+let focused = "";
+function element() {
+  const found = new Map();
+  return {
+    innerHTML: "", hidden: false, style: {}, listeners: {}, children: [],
+    addEventListener(name, listener) { this.listeners[name] = listener; },
+    setAttribute() {}, appendChild(child) { this.children.push(child); }, focus() {},
+    querySelectorAll() { return []; },
+    querySelector(selector) {
+      const name = selector.slice(1, -1);
+      if (!new RegExp(name + "[ =>]").test(this.innerHTML)) return null;
+      if (!found.has(name)) found.set(name, Object.assign(element(), { focus() { focused = name; } }));
+      return found.get(name);
+    }
+  };
+}
+const trigger = element();
+const body = Object.assign(element(), { classList: { toggle() {} } });
+let init;
+const context = vm.createContext({
+  window: { UXDictApp: { registerModule(_name, run) { init = run; } } },
+  document: { body, getElementById: () => trigger, createElement: element, querySelector: () => null, addEventListener() {} }
+});
+vm.runInContext(fs.readFileSync(path.join(process.argv[1], "05b-practice-mode.js"), "utf8"), context);
+const entries = [1, 2, 3, 4].map(n => ({
+  id: "t" + n, chapter: 1, term: "`용어` " + n, description: "`뜻` " + n, fields: { "상황 문장": ["상황 " + n] }
+}));
+init({ escapeHtml: String, state: { dictionaryId: "test" }, data: { dictionaries: [{ id: "test", name: "테스트 사전", entries }] } });
+trigger.listeners.click();
+const panel = body.children[0].children[0];
+const hintButton = () => panel.innerHTML.match(/<button[^>]*data-p-hint[ >][^<]*/)[0];
+assert.match(hintButton(), /힌트 보기/);
+assert.doesNotMatch(hintButton(), /disabled/);
+panel.querySelector("[data-p-hint]").listeners.click();
+assert.match(hintButton(), /disabled.*힌트 표시됨/);
+assert.equal(focused, "data-p-hint-text");
+assert.doesNotMatch(panel.innerHTML, /`/);
 """, str(REPO_ROOT / WEB_ROOT_REL / "js")],
             capture_output=True, text=True, encoding="utf-8",
         )

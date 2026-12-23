@@ -706,7 +706,7 @@
         '<label class="sr-only" for="cmdk-input">용어, 한글 설명, 출처 또는 빠른 작업 검색</label>' +
         '<input id="cmdk-input" class="cmdk-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="cmdk-listbox" placeholder="영문 용어, 한글 설명, 출처(WCAG, HIG, MDN) 또는 빠른 작업 검색…" autocomplete="off" spellcheck="false">' +
         '<button id="cmdk-clear" class="cmdk-clear-btn" type="button" aria-label="검색어 지우기" hidden>지우기</button>' +
-        '<button id="cmdk-close" class="cmdk-close-btn" type="button" aria-label="빠른 검색 닫기"><kbd aria-hidden="true">Esc</kbd></button>' +
+        '<button id="cmdk-close" class="cmdk-close-btn" type="button" aria-label="Esc 빠른 검색 닫기"><kbd aria-hidden="true">Esc</kbd></button>' +
         "</div>" +
         '<div id="cmdk-listbox" class="cmdk-results" role="listbox" aria-label="검색 결과 및 빠른 작업"></div>' +
         '<div id="cmdk-live-status" class="sr-only" aria-live="polite"></div>' +

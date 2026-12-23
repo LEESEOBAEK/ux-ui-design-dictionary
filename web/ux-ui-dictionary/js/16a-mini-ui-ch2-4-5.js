@@ -64,7 +64,7 @@
       '<div class="mui-frame">' +
       '<div class="mui-gnb-bar">' +
       '<span class="mui-gnb-brand"><span class="mui-gnb-dot"></span>ACME</span>' +
-      '<div class="mui-gnb-tabs" role="tablist">' +
+      '<div class="mui-gnb-tabs" role="group" aria-label="GNB 메뉴 예시">' +
       '<button type="button" class="mui-gnb-tab is-active" data-mini-act="gnb-tab" data-idx="0">홈</button>' +
       '<button type="button" class="mui-gnb-tab" data-mini-act="gnb-tab" data-idx="1">제품</button>' +
       '<button type="button" class="mui-gnb-tab" data-mini-act="gnb-tab" data-idx="2">문서</button>' +

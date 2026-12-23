@@ -114,6 +114,7 @@
     var isExpanded = readStoredExpanded();
     var renderedTermId = null;
     var previouslyFocusedEl = null;
+    var openedCardId = null;
 
     /* Mount static shell inside #inspector-root so ARIA contract tokens are always present */
     rootEl.setAttribute("data-open", "false");
@@ -568,10 +569,20 @@
         "</button>";
     }
 
+    /* With reduced motion, the global transition rule keeps new buttons hidden for a few frames, and hidden elements refuse focus. */
+    function focusWhenVisible(target, framesLeft = 10) {
+      target.focus();
+      if (document.activeElement === target || !framesLeft || typeof window.requestAnimationFrame !== "function") return;
+      window.requestAnimationFrame(function () {
+        if (isOpen && document.contains(target)) focusWhenVisible(target, framesLeft - 1);
+      });
+    }
+
     function openInspector(entry, preserveFocusAction) {
       var wasOpen = isOpen;
       var changedCard = renderedTermId !== entry.id;
       if (!wasOpen) {
+        openedCardId = entry.id;
         var active = document.activeElement;
         if (active && active !== document.body && !rootEl.contains(active)) {
           previouslyFocusedEl = active;
@@ -590,11 +601,7 @@
 
       if (!wasOpen || (changedCard && !preserveFocusAction)) {
         var closeBtn = headerEl.querySelector("[data-inspector-close]");
-        if (closeBtn) {
-          closeBtn.focus();
-        } else {
-          panelEl.focus();
-        }
+        focusWhenVisible(closeBtn || panelEl);
       } else if (preserveFocusAction === "prev" || preserveFocusAction === "next") {
         var targetNav = footerEl.querySelector(".inspector-nav-btn--" + preserveFocusAction);
         if (targetNav && !targetNav.disabled) {
@@ -606,19 +613,31 @@
       }
     }
 
+    /* The list is redrawn on every state change, so the button that opened the card is usually a new element by now. */
+    function findCardButton(cardId) {
+      var buttons = document.querySelectorAll('#situation-results [data-situation-card], #term-list button[data-action="open-inspector"]');
+      return Array.prototype.find.call(buttons, function (button) {
+        return (button.dataset.situationCard || button.dataset.termId) === cardId && button.offsetParent !== null;
+      });
+    }
+
     function closeInspector(restoreFocus) {
       unmountVisualDemo();
       if (!isOpen) return;
       isOpen = false;
+      var lastCardId = renderedTermId;
       renderedTermId = null;
 
       rootEl.setAttribute("data-open", "false");
       panelEl.setAttribute("aria-hidden", "true");
       document.body.classList.remove("inspector-open");
 
-      if (restoreFocus && previouslyFocusedEl && document.contains(previouslyFocusedEl)) {
+      var returnTarget = previouslyFocusedEl && document.contains(previouslyFocusedEl)
+        ? previouslyFocusedEl
+        : findCardButton(openedCardId) || findCardButton(lastCardId) || document.getElementById("inline-search");
+      if (restoreFocus && returnTarget) {
         try {
-          previouslyFocusedEl.focus();
+          returnTarget.focus();
         } catch (_err) {
           /* Ignore if target is no longer focusable */
         }

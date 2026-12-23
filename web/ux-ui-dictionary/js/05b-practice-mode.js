@@ -108,11 +108,18 @@
       };
     }
 
+    /* render() replaces the panel, so move focus to the new part instead of losing it. */
+    function focusPart(selector) {
+      var part = panel.querySelector(selector);
+      if (part) part.focus();
+    }
+
     function nextQuestion() {
       currentQ = pickQuestion();
       answered = false;
       showHint = false;
       render();
+      focusPart("[data-p-question]");
     }
 
     function answer(idx) {
@@ -129,6 +136,7 @@
       }
       currentQ.pickedId = picked.id;
       render();
+      focusPart("[data-p-feedback]");
     }
 
     function syncBodyScrollLock() {
@@ -191,9 +199,9 @@
       var hintHtml = "";
       if (showHint && !answered) {
         var domain = (q.correct.fields && q.correct.fields["분야"]) || [];
-        hintHtml = '<div style="margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12px;background:var(--surface-2,#f1f5f9)">' +
+        hintHtml = '<div data-p-hint-text tabindex="-1" style="margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12px;background:var(--surface-container)">' +
           (domain.length ? "<strong>분야:</strong> " + esc(domain.join(", ")) + " · " : "") +
-          "<strong>힌트:</strong> " + esc((q.correct.description || "").slice(0, 72)) + "</div>";
+          "<strong>힌트:</strong> " + esc((q.correct.description || "").replace(/`/g, "").slice(0, 72)) + "</div>";
       }
 
       var choicesHtml = q.choices.map(function (ch, idx) {
@@ -204,7 +212,7 @@
           else cls += " is-dim";
         }
         return '<button type="button" data-p-choice="' + idx + '" class="' + cls + '"' + (answered ? " disabled" : "") + ">" +
-          '<span style="opacity:.6;margin-right:8px">' + (idx + 1) + ".</span>" + esc(ch.term) + "</button>";
+          '<span style="opacity:.6;margin-right:8px">' + (idx + 1) + ".</span>" + esc(ch.term.replace(/`/g, "")) + "</button>";
       }).join("");
 
       var feedbackHtml = "";
@@ -212,10 +220,10 @@
         var ok = q.pickedId === q.correct.id;
         var goodEx = ((q.correct.fields && q.correct.fields["지시 비교"]) || []).find(function (x) { return x.kind === "good"; });
         feedbackHtml =
-          '<div role="status" aria-live="polite" style="margin-top:14px;padding:12px;border-radius:10px;border:1px solid ' + (ok ? "#16a34a" : "#dc2626") + ';background:var(--surface-2,#f8fafc)">' +
-          '<div style="font-weight:700;margin-bottom:4px;color:' + (ok ? "#16a34a" : "#dc2626") + '">' +
-          (ok ? "정답입니다!" : "아쉬워요 — 정답은 「" + esc(q.correct.term) + "」") + "</div>" +
-          '<p style="margin:4px 0 8px;font-size:13px">' + esc(q.correct.description || "") + "</p>" +
+          '<div data-p-feedback tabindex="-1" style="margin-top:14px;padding:12px;border-radius:10px;border:1px solid ' + (ok ? "var(--success)" : "var(--danger)") + ';background:var(--surface-container)">' +
+          '<div style="font-weight:700;margin-bottom:4px;color:' + (ok ? "var(--success)" : "var(--danger)") + '">' +
+          (ok ? "정답입니다!" : "아쉬워요 — 정답은 「" + esc(q.correct.term.replace(/`/g, "")) + "」") + "</div>" +
+          '<p style="margin:4px 0 8px;font-size:13px">' + esc((q.correct.description || "").replace(/`/g, "")) + "</p>" +
           (goodEx ? '<div style="font-size:12px;padding:8px;border-radius:8px;background:var(--surface,#fff);border:1px solid var(--border,#cbd5e1)"><strong>이렇게 말해보세요:</strong> ' + esc(goodEx.text) + "</div>" : "") +
           '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">' +
           '<button type="button" data-p-open-card class="uxlab-btn">카드 상세 보기</button>' +
@@ -231,7 +239,7 @@
 
       panel.innerHTML =
         headerHtml +
-        '<div class="dm-box">' +
+        '<div class="dm-box" data-p-question tabindex="-1">' +
         '<div style="font-size:12px;font-weight:600;opacity:.75;margin-bottom:6px">이런 상황이라면 어떤 용어로 말할까요?</div>' +
         '<ul style="margin:0;padding-left:18px;font-size:14px">' + sitHtml + "</ul>" +
         hintHtml + "</div>" +
@@ -273,6 +281,7 @@
         hintBtn.addEventListener("click", function () {
           showHint = true;
           render();
+          focusPart("[data-p-hint-text]");
         });
       }
 
@@ -309,7 +318,7 @@
       } else if (!answered && e.key >= "1" && e.key <= "4") {
         e.preventDefault();
         answer(Number(e.key) - 1);
-      } else if (answered && e.key === "Enter") {
+      } else if (answered && e.key === "Enter" && !e.target.closest("button")) {
         e.preventDefault();
         nextQuestion();
       }

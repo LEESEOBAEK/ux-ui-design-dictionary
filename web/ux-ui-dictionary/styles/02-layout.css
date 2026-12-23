@@ -650,6 +650,11 @@
   display: none;
 }
 
+/* The app draws its own clear button */
+#inline-search::-webkit-search-cancel-button {
+  display: none;
+}
+
 .search-clear-btn {
   position: absolute;
   right: 4px;
@@ -1459,6 +1464,23 @@
 
 .stage-pills-row[hidden], .status-filters[hidden], .header-stats[hidden], .term-list[hidden], .floating-hud[hidden], .active-filter-chips[hidden] {
   display: none;
+}
+
+/* 400% zoom (320px): four tabs do not fit in one row */
+@media (max-width: 359px) {
+  .dictionary-tabs button {
+    padding: 4px 2px;
+    font-size: 12px;
+    letter-spacing: -0.03em;
+  }
+
+  .status-filters {
+    flex-wrap: wrap;
+  }
+
+  .status-filters .filter-pill {
+    white-space: nowrap;
+  }
 }
 
 /* Removable Active Filter Chips & Unified Focus-Visible Rings */

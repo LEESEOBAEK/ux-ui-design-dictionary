@@ -59,7 +59,7 @@ body.inspector-open {
   transition:
     transform var(--dur-enter, 200ms) var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
     opacity var(--dur-enter, 200ms) var(--ease-out-expo, ease-out),
-    visibility var(--dur-enter, 200ms) allow-discrete;
+    visibility 0s; /* must be visible at once or it cannot take focus */
 }
 
 @starting-style {
@@ -75,6 +75,11 @@ body.inspector-open {
   .inspector-root[data-open="true"][data-expanded="true"] .inspector-panel {
     transform: none !important;
     transition: opacity var(--dur-reduced-fade, 140ms) ease, visibility var(--dur-reduced-fade, 140ms) allow-discrete !important;
+  }
+
+  .inspector-root[data-open="true"] .inspector-panel,
+  .inspector-root[data-open="true"][data-expanded="true"] .inspector-panel {
+    transition: opacity var(--dur-reduced-fade, 140ms) ease, visibility 0s !important;
   }
 }
 
@@ -776,6 +781,7 @@ body.inspector-open {
 
 .card-detail-tag {
   display: inline-block;
+  word-break: keep-all;
   margin-inline-start: 0.4em;
   padding: 2px 7px;
   border: 1px solid var(--border-subtle);

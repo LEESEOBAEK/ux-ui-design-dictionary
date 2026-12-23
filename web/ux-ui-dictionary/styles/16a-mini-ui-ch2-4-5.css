@@ -83,7 +83,7 @@
 }
 
 .mui-pill--danger {
-  background: var(--danger-soft);
+  background: linear-gradient(var(--danger-soft), var(--danger-soft)), var(--surface);
   border-color: var(--danger-border);
   color: var(--danger);
 }
@@ -395,6 +395,8 @@
 }
 
 .mui-fnb-link {
+  min-width: 24px;
+  min-height: 24px;
   display: block;
   padding: 1px 0;
   border: none;
@@ -926,11 +928,13 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xs);
   padding: 2px;
-  max-height: 70px;
+  max-height: 102px;
   overflow: hidden;
 }
 
 .mui-combo-opt {
+  min-width: 24px;
+  min-height: 24px;
   border: none;
   background: transparent;
   color: var(--on-surface);
@@ -968,6 +972,8 @@
 }
 
 .mui-chk-btn {
+  min-width: 24px;
+  min-height: 24px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1005,6 +1011,8 @@
 }
 
 .mui-radio-btn {
+  min-width: 24px;
+  min-height: 24px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -1285,8 +1293,8 @@
 }
 
 .mui-vlist-btn {
-  width: 20px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xs);
@@ -1497,13 +1505,14 @@
 .mui-car-dots {
   display: flex;
   justify-content: center;
-  gap: 5px;
 }
 
+/* 24px press area around a 7px dot */
 .mui-car-dot {
-  width: 7px;
-  height: 7px;
-  padding: 0;
+  width: 24px;
+  height: 24px;
+  padding: 8.5px;
+  background-clip: content-box !important;
   border: none;
   border-radius: var(--radius-full);
   background: var(--border);
@@ -1511,7 +1520,7 @@
 }
 
 .mui-car-dot.is-active {
-  width: 18px;
+  width: 35px;
   background: var(--cat-accent);
 }
 
