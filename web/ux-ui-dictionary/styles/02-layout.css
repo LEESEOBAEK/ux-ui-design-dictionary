@@ -1616,6 +1616,42 @@
   margin-block-start: 3px;
 }
 
+.ask-ai-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-container);
+}
+
+.ask-ai-panel[hidden] {
+  display: none;
+}
+
+.ask-ai-panel > div {
+  flex: 1 1 280px;
+}
+
+.ask-ai-title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--on-surface);
+  word-break: keep-all;
+}
+
+.ask-ai-desc {
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  word-break: keep-all;
+}
+
 .situation-neighbors {
   padding: 4px 12px;
   margin: 0;

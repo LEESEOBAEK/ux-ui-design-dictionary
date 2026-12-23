@@ -2146,6 +2146,56 @@ assert.equal(app.state.activeTermId, "research-question");
         )
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
 
+    def test_term_request_copies_the_situation_and_every_term(self) -> None:
+        result = subprocess.run(
+            ["node", "-e", r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const nodes = new Map();
+for (const id of ["ux-dictionary-data", "ask-ai-panel", "ask-ai-copy-btn"]) {
+  nodes.set(id, { listeners: {}, addEventListener(name, listener) { this.listeners[name] = listener; } });
+}
+nodes.get("ux-dictionary-data").textContent = JSON.stringify({ dictionaries: [
+  { id: "ux", name: "UX/UI 사전", chapters: [], stages: [], entries: [
+    { id: "modal", dictionary: "ux", chapter: 1, term: "Modal (모달)", fields: {} }] },
+  { id: "test", name: "테스트 사전", chapters: [], stages: [], entries: [
+    { id: "flaky", dictionary: "test", chapter: 1, term: "플레이키 테스트 (Flaky Test)", fields: {} }] }
+] });
+const context = vm.createContext({
+  window: { location: { hash: "" }, history: { pushState() {}, replaceState() {} } }, URL, URLSearchParams,
+  document: { getElementById: id => nodes.get(id), addEventListener() {} }
+});
+for (const name of ["01-state.js", "02c-ask-ai-for-term.js"]) {
+  vm.runInContext(fs.readFileSync(path.join(process.argv[1], name), "utf8"), context);
+}
+const app = context.window.UXDictApp;
+let copied = "";
+let clipboardWorks = true;
+const toasts = [];
+app.copyToClipboard = (text, done) => { copied = text; done(clipboardWorks); };
+app.showToast = (message, tone) => toasts.push(tone);
+app.loadData();
+app.getModules().askAiForTerm(app);
+const panel = nodes.get("ask-ai-panel");
+assert.equal(panel.hidden, true);
+app.setState({ searchQuery: "  Tests <b>가끔</b> 실패해  " });
+assert.equal(panel.hidden, false);
+nodes.get("ask-ai-copy-btn").listeners.click();
+assert.ok(copied.includes("내 상황:\nTests <b>가끔</b> 실패해\n"));
+assert.ok(copied.includes("[UX/UI 사전]\nModal (모달)\n\n[테스트 사전]\n플레이키 테스트 (Flaky Test)\n"));
+assert.ok(copied.includes("맞는 용어 없음"));
+clipboardWorks = false;
+nodes.get("ask-ai-copy-btn").listeners.click();
+assert.deepEqual(toasts, ["success", "info"]);
+app.setState({ searchQuery: " " });
+assert.equal(panel.hidden, true);
+""", str(REPO_ROOT / WEB_ROOT_REL / "js")],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
     def test_developer_dictionary_has_1_to_1_svg_visuals(self) -> None:
         dev_md = (REPO_ROOT / "docs/references/developer-dictionary.md").read_text(encoding="utf-8")
         terms = re.findall(r"^### (.+)$", dev_md, re.M)
