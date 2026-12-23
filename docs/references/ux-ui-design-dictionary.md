@@ -3947,6 +3947,7 @@ George Miller(1956)가 제시한 단기 기억 용량 `7±2`개 개념과, 정�
 #### 헷갈리는 말
 - Prefetching / Optimistic Navigation | 곧 쓸 것 같은 자료를 필요해지기 전에 미리 받는 기법 | 지금 필요 없는 것을 나중으로 미룰 땐 Lazy Loading, 다음에 쓸 것을 앞당겨 받을 땐 Prefetching을 쓴다.
 - Virtualized List (가상화 리스트) | 긴 목록에서 보이는 항목만 화면에 그리는 기법 | 이미지나 코드를 받는 때를 미룰 땐 Lazy Loading, 이미 가진 데이터에서 그릴 행 수를 줄일 땐 Virtualized List를 쓴다.
+- Progressive Rendering / Streaming (점진 렌더링) | 화면을 준비된 부분부터 보내고 그리는 방식 | 첫 화면에 필요 없는 것을 나중으로 미룰 땐 Lazy Loading, 어차피 보여 줄 화면을 준비된 부분부터 내보낼 땐 Progressive Rendering을 쓴다.
 
 #### 함께 살필 상황
 - LCP (Largest Contentful Paint) | 첫 화면에서 가장 큰 이미지는 지연 로딩에서 빼고 LCP가 늦어지지 않았는지 잰다.
@@ -4065,6 +4066,11 @@ web.dev [Optimize long tasks](https://web.dev/articles/optimize-long-tasks)(Jere
   - 결과: 실제 처리 시간 내내 화면이 멈춘 듯 보인다.
 - 좋은 지시 (구성 예문): 이미 있는 헤더와 조작 가능한 항목을 먼저 표시하고 나머지 영역에만 진행 상태를 알려줘.
 
+#### 함께 살필 상황
+- Progressive Rendering / Streaming (점진 렌더링) | 전부 기다리지 않고 준비된 부분부터 보여 줄 수 있는지 나눠 본다.
+- Skeleton UI (스켈레톤) | 아직 오지 않은 내용의 자리를 먼저 보여 준다.
+- Stale-While-Revalidate | 전에 받은 내용이 있으면 먼저 보이고 뒤에서 갱신한다.
+
 ### Prefetching / Optimistic Navigation
 #### 정의
 사용자가 링크에 마우스를 올리거나 뷰포트에 들어올 때 다음 페이지 데이터를 미리 불러와 전환 지연을 없애는 기법.
@@ -4124,9 +4130,48 @@ web.dev [Optimize long tasks](https://web.dev/articles/optimize-long-tasks)(Jere
 - Optimistic UI (낙관적 업데이트) | 방금 저장한 변경이 뒤늦게 온 옛 응답에 덮여 되돌아가 보이지 않는지 확인한다.
 - Perceived Performance (체감 성능) | 기다리는 시간은 줄어도 보던 값이 갑자기 바뀌면 불안하므로 갱신 중임을 알린다.
 - Skeleton UI (스켈레톤) | 저장된 응답이 하나도 없는 첫 방문에서는 자리 표시를 보여 준다.
+- Progressive Rendering / Streaming (점진 렌더링) | 저장된 응답이 없는 부분은 준비되는 대로 먼저 보여 줄지 정한다.
 
 #### 실무 기준
 HTTP에서는 IETF 문서 [RFC 5861](https://www.rfc-editor.org/rfc/rfc5861.txt)(2010년 5월, 표준이 아닌 참고용 문서)이 뜻을 정한다. `Cache-Control: max-age=600, stale-while-revalidate=30`이면 600초 동안은 새것으로 보고, 그 뒤 30초까지는 옛 응답을 내주면서 뒤에서 다시 확인할 수 있다. 그 시간이 지나면 다음 요청은 새 응답을 기다린다. 이 문서는 두 시간을 더한 만큼 오래된 응답이 나가도 감당할 수 있어야 한다고 설명한다. 둘 다 600이면 최대 20분이다. 그래서 틀린 값이 잠깐이라도 보이면 안 되는 자료에는 쓰지 않는다. web.dev [Keeping things fresh with stale-while-revalidate](https://web.dev/articles/stale-while-revalidate)(Jeff Posnick, 2019년 7월 18일 갱신)는 갱신이 필요하지만 조금 오래돼도 괜찮은 정보에 알맞다고 하며 현재 날씨나 최근 한 시간의 주요 뉴스를 예로 든다. 새 응답은 저장된 것을 바꿔 다음에 쓰인다. 다시 확인하는 일은 요청이 있어야 일어난다. MDN [Cache-Control](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control)(2026년 12월 16일 수정본)도 그 기간에 요청이 없었다면 다음 요청이 보통 방식으로 다시 확인한다고 설명한다. 데이터 라이브러리에서는 기본값을 먼저 확인한다. TanStack Query [Important Defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults)(2026년 12월 23일 확인)는 저장된 데이터를 기본으로 오래된 것으로 보고, 새 화면이 붙거나 창으로 돌아오거나 네트워크가 다시 연결되면 뒤에서 새로 받는다. 너무 자주 받으면 `staleTime`을 늘린다. 같은 라이브러리의 [Background Fetching Indicators](https://tanstack.com/query/latest/docs/framework/react/guides/background-fetching-indicators)(2026년 12월 23일 확인)는 첫 로딩과 뒤에서 갱신 중인 상태를 구분해 표시하는 방법으로 `isFetching`을 든다.
+
+### Progressive Rendering / Streaming (점진 렌더링)
+#### 정의
+페이지가 다 준비될 때까지 기다리지 않고 먼저 준비된 부분부터 보내고 그리는 방식. 서버가 HTML을 조각으로 나눠 보내면(스트리밍) 브라우저는 받은 만큼 먼저 그리고, 느린 부분은 자리 표시를 두었다가 도착하는 대로 채운다.
+
+#### 중요도
+알면 좋음
+
+#### 상황 문장
+- 느린 추천 목록 하나 때문에 제목이랑 메뉴까지 몇 초 동안 빈 화면이야
+- 준비된 부분부터 보이게 만들었는데 실제로는 몇 초 뒤에 전부 한꺼번에 떠
+- 응답이 빠를 때는 로딩 표시가 번쩍하고 사라져서 오히려 더 거슬려
+
+#### 별칭
+- 점진적 렌더링
+- 스트리밍 렌더링
+- 스트리밍 SSR
+- 준비된 것부터 보여주기
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 모든 데이터를 다 받은 다음에 페이지를 한 번에 보여줘.
+  - 결과: 가장 느린 요청 하나가 끝날 때까지 이미 준비된 제목과 메뉴도 보이지 않는다.
+- 부족한 지시 (구성 예문): 컴포넌트마다 로딩 표시를 넣고 스트리밍으로 바꿔줘.
+  - 결과: 작은 조각이 제각각 튀어나와 화면이 어수선하고, 자리 크기가 달라 내용이 올 때마다 아래가 밀린다.
+- 좋은 지시 (구성 예문): 상품 이름·가격·구매 버튼은 처음 보내는 화면에 넣고, 느린 후기와 추천은 각각 따로 기다리게 해줘. 자리 표시는 실제 내용과 같은 높이로 만들어줘. 배포한 주소에서 응답 조각이 언제 도착하는지 시간을 찍어 한꺼번에 몰려오지 않는지 확인하고, 중간에 실패한 영역에는 다시 시도 버튼을 보여줘.
+
+#### 헷갈리는 말
+- Lazy Loading (지연 로딩 · 코드 분할) | 첫 화면에 필요 없는 이미지와 코드를 나중에 받는 기법 | 필요해질 때까지 받기를 미룰 땐 Lazy Loading, 어차피 보여 줄 화면을 준비된 부분부터 내보낼 땐 Progressive Rendering을 쓴다.
+
+#### 함께 살필 상황
+- Perceived Performance (체감 성능) | 먼저 보인 부분이 읽거나 누를 수 있는 내용인지, 빈 틀만 빨리 뜬 것은 아닌지 본다.
+- Skeleton UI (스켈레톤) | 느린 부분의 자리 표시를 실제 내용과 같은 크기로 만든다.
+- CLS (Cumulative Layout Shift) | 자리 표시가 실제 내용으로 바뀔 때 주변이 밀리지 않는지 잰다.
+- LCP (Largest Contentful Paint) | 가장 큰 콘텐츠가 느린 조각 안에 들어가 늦게 보이지 않는지 확인한다.
+- Stale-While-Revalidate | 전에 받은 내용이 있으면 자리 표시 대신 그것을 먼저 보여 줄지 정한다.
+
+#### 실무 기준
+MDN [How browsers work](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work)(2026년 11월 16일 수정본)는 브라우저가 첫 데이터 조각을 받으면 분석을 시작하고, HTML이 다 오지 않아도 가진 데이터로 그리려 한다고 설명한다. 서버가 전체를 만들 때까지 보내지 않으면 이 장점을 쓰지 못한다. web.dev [Rendering on the Web](https://web.dev/articles/rendering-on-the-web)(Addy Osmani·Jason Miller, 2026년 1월 5일 갱신)은 스트리밍 서버 렌더링으로 HTML을 조각으로 보내면 내용이 더 빨리 전달돼 FCP를 앞당길 수 있다고 한다. React에서는 `<Suspense>`로 나눈다. React [`<Suspense>`](https://react.dev/reference/react/Suspense)(2026년 12월 23일 확인) 문서에 따르면 한 경계 안의 내용은 기본적으로 모두 준비된 뒤 함께 나타난다. 그래서 따로 보여도 되는 영역끼리만 경계를 나눈다. React는 마지막으로 내용을 드러낸 때부터 300ms 안에 준비된 경계를 하나씩이 아니라 함께 드러낸다. 여러 조각이 연달아 번쩍이면 경계 수부터 줄인다. 한꺼번에 뜨는 문제는 화면 코드 밖에서도 생긴다. Next.js [Streaming](https://nextjs.org/docs/app/guides/streaming)(2026년 12월 15일 갱신) 안내서는 서버와 사용자 사이의 프록시, CDN, 압축, 브라우저가 응답을 모아 두면 스트리밍의 이점이 줄어든다고 한다. Nginx 같은 리버스 프록시는 기본으로 응답을 모으므로 `X-Accel-Buffering: no`로 끄고, 실제 환경에서 조각이 도착하는 시각을 찍어 확인한다. 같은 문서는 자리 표시를 실제 내용과 같은 크기로 만들어 밀림을 줄이라고 한다. 보내기 시작한 뒤에는 HTTP 상태 코드를 바꿀 수 없으므로, 404처럼 상태가 중요한 확인은 첫 조각을 보내기 전에 끝낸다.
 
 ### FOUC / FOUT
 #### 정의

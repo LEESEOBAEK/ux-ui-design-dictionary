@@ -1236,6 +1236,13 @@
       "original_description": "저장해 둔 옛 응답을 먼저 쓰고, 그동안 뒤에서 새 응답을 받아 저장된 것을 바꾸는 캐시 방식. HTTP의 `stale-while-revalidate`에서는 새 응답이 다음 요청부터 쓰이고, 이 방식을 따른 데이터 라이브러리는 보고 있는 화면도 새 값으로 바꾼다."
     },
     {
+      "id": "ch12-11-progressive-rendering-streaming",
+      "chapter": 12,
+      "domain_id": "a11y-i18n-performance",
+      "term": "Progressive Rendering / Streaming (점진 렌더링)",
+      "original_description": "페이지가 다 준비될 때까지 기다리지 않고 먼저 준비된 부분부터 보내고 그리는 방식. 서버가 HTML을 조각으로 나눠 보내면(스트리밍) 브라우저는 받은 만큼 먼저 그리고, 느린 부분은 자리 표시를 두었다가 도착하는 대로 채운다."
+    },
+    {
       "id": "ch12-06-fouc-fout",
       "chapter": 12,
       "domain_id": "a11y-i18n-performance",

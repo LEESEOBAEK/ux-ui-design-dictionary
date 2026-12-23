@@ -613,6 +613,29 @@
     );
   });
 
+  /* ch12-11: Progressive Rendering / Streaming — ready parts paint first, the slow part fills in later */
+  V.registerCardVisual("ch12-11-progressive-rendering-streaming", function () {
+    return kit.uxSvg(
+      "제목과 본문이 먼저 보이고 느린 추천 영역은 자리 표시 뒤에 채워지는 점진 렌더링",
+      '<rect x="20" y="14" width="56" height="72" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<rect x="26" y="20" width="44" height="12" rx="3" fill="var(--cat-accent)"/>' +
+        '<rect x="26" y="36" width="44" height="18" rx="3" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.2" stroke-dasharray="3 2"/>' +
+        '<rect x="26" y="58" width="44" height="22" rx="3" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.2" stroke-dasharray="3 2"/>' +
+        '<path d="M80 50h8M85 46l4 4-4 4" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="92" y="14" width="56" height="72" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<rect x="98" y="20" width="44" height="12" rx="3" fill="var(--cat-accent)"/>' +
+        '<rect x="98" y="36" width="44" height="18" rx="3" fill="var(--cat-accent)"/>' +
+        '<rect x="98" y="58" width="44" height="22" rx="3" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.2" stroke-dasharray="3 2"/>' +
+        '<text x="120" y="72" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">대기</text>' +
+        '<path d="M152 50h8M157 46l4 4-4 4" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="164" y="14" width="56" height="72" rx="6" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<rect x="170" y="20" width="44" height="12" rx="3" fill="var(--cat-accent)"/>' +
+        '<rect x="170" y="36" width="44" height="18" rx="3" fill="var(--cat-accent)"/>' +
+        '<rect x="170" y="58" width="44" height="22" rx="3" fill="var(--cat-accent)"/>' +
+        kit.uxCaption("준비된 부분부터 보이기")
+    );
+  });
+
   /* ch12-06: FOUC / FOUT */
   V.registerCardVisual("ch12-06-fouc-fout", function () {
     return kit.uxSvg(

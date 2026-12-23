@@ -2006,7 +2006,13 @@ const uxChapterCases = [
     symptom: "최신 값을 달라고 불렀는데 저장된 옛날 값이 먼저 와",
     href: "https://www.rfc-editor.org/rfc/rfc5861.txt",
     host: "rfc-editor.org", diagram: true,
-    linkedFrom: [["ux", "Prefetching / Optimistic Navigation"], ["ux", "Optimistic UI (낙관적 업데이트)"]] }
+    linkedFrom: [["ux", "Prefetching / Optimistic Navigation"], ["ux", "Optimistic UI (낙관적 업데이트)"]] },
+  { chapter: 12, term: "Progressive Rendering / Streaming (점진 렌더링)", from: "dev",
+    query: "느린 추천 목록 하나 때문에 제목이랑 메뉴까지 몇 초 동안 빈 화면이야",
+    symptom: "긴 페이지가 다 받아질 때까지 빈 화면이야",
+    href: "https://nextjs.org/docs/app/guides/streaming",
+    host: "nextjs.org", diagram: true,
+    linkedFrom: [["ux", "Stale-While-Revalidate"], ["ux", "Perceived Performance (체감 성능)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
@@ -2077,6 +2083,7 @@ const uxChapterOrder = {
     "Perceived Performance (체감 성능)",
     "Prefetching / Optimistic Navigation",
     "Stale-While-Revalidate",
+    "Progressive Rendering / Streaming (점진 렌더링)",
     "FOUC / FOUT",
     "Jank / Frame Drop"
   ]
