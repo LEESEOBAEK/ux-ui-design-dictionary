@@ -252,9 +252,10 @@
       "id": "ch12-04-perceived-performance",
       "status": "Verified",
       "sources": [
-        "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Performance/Perceived_performance"
+        "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Performance/Perceived_performance",
+        "https://www.nngroup.com/articles/response-times-3-important-limits/"
       ],
-      "notes": "MDN Perceived Performance 가이드와 일치. 객관적 로드 시간과 별개로 사용자가 느끼는 반응 속도를 스켈레톤·낙관적 UI·즉각적 피드백 등으로 개선하는 개념이 정확함."
+      "notes": "MDN Perceived Performance 가이드와 일치. 객관적 로드 시간과 별개로 사용자가 느끼는 반응 속도를 스켈레톤·낙관적 UI·즉각적 피드백 등으로 개선하는 개념이 정확함. 원문 문장. MDN Perceived performance(2026년 9월 4일 수정본): \"Perceived performance is a subjective measure of website performance, responsiveness, and reliability. In other words, how fast a website seems to the user.\" / \"it is usually better to provide a quick response and regular status updates than make the user wait until an operation fully completes (before providing any information).\" / \"it is better to display the text when it arrives rather than wait for all the images and other resources.\" / \"it is better to display a \"loading animation\" as soon as a user clicks a link to perform a long-running operation.\" / \"Make sure visible interactive elements are always interactive and responsive.\" / \"plan ahead and leave space in the layout for them so that content doesn't jump or resize\" / \"There is no single metric or test that can be run on a site to evaluate how a user \"feels\".\". NN/g Response Times: The 3 Important Limits(1993년 1월 1일): \"0.1 second is about the limit for having the user feel that the system is reacting instantaneously\" / \"1.0 second is about the limit for the user's flow of thought to stay uninterrupted, even though the user will notice the delay.\" / \"10 seconds is about the limit for keeping the user's attention focused on the dialogue.\" / \"percent-done progress indicators should be used for operations taking more than about 10 seconds.\" / \"For reasonably fast operations, taking between 2 and 10 seconds, a true percent-done indicator may be overkill\" / \"One could still give less conspicuous progress feedback.\"."
     },
     {
       "id": "ch12-05-prefetching-optimistic-navigation",

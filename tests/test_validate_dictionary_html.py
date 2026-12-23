@@ -2055,7 +2055,14 @@ const uxChapterCases = [
     symptom: "읽던 글이 갑자기 밀려 내려가",
     href: "https://web.dev/articles/cls",
     host: "web.dev", diagram: true,
-    linkedFrom: [["ux", "LCP (Largest Contentful Paint)"], ["ux", "Lazy Loading (지연 로딩 · 코드 분할)"], ["ux", "Aspect Ratio (종횡비)"]] }
+    linkedFrom: [["ux", "LCP (Largest Contentful Paint)"], ["ux", "Lazy Loading (지연 로딩 · 코드 분할)"], ["ux", "Aspect Ratio (종횡비)"]] },
+  { chapter: 12, term: "Perceived Performance (체감 성능)", from: "research",
+    query: "메뉴를 누르면 2~3초 동안 아무 표시도 없어서 눌린 건지 모르겠어",
+    symptom: "기다리는 동안 화면이 멈춘 것 같아서 답답해",
+    href: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Performance/Perceived_performance",
+    host: "developer.mozilla.org", diagram: true,
+    linkedFrom: [["ux", "Prefetching / Optimistic Navigation"], ["ux", "Stale-While-Revalidate"],
+      ["ux", "Progressive Rendering / Streaming (점진 렌더링)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
