@@ -1537,7 +1537,7 @@ const testChapters = [
   { chapter: 1, title: "지킬 기준", terms: ["불변 조건 (Invariant)", "기대 결과 (Expected Result)", "기준선 (Baseline)", "계약 테스트 (Contract Testing)"] },
   { chapter: 2, title: "깨질 곳 찾기", terms: ["리스크 기반 테스트 (Risk-Based Testing)", "경계값 분석 (Boundary Value Analysis)", "동등 분할 (Equivalence Partitioning)", "상태 전이 테스트 (State Transition Testing)", "부정 경로 (Negative Testing)"] },
   { chapter: 3, title: "시험 설계", terms: ["테스트 케이스 (Test Case)", "테스트 피라미드 (Test Pyramid)", "테스트 더블 (Test Double)", "픽스처 (Fixture)"] },
-  { chapter: 4, title: "시험하기", terms: ["실행 기록 (Test Log)"] },
+  { chapter: 4, title: "시험하기", terms: ["실행 기록 (Test Log)", "스모크/새니티 테스트 (Smoke/Sanity Testing)"] },
   { chapter: 5, title: "판정·보고", terms: ["판정 보류 (Inconclusive)"] },
   { chapter: 6, title: "고친 뒤 다시 확인", terms: ["수정 확인 테스트 (Confirmation Testing)"] }
 ];
@@ -1615,6 +1615,12 @@ const chapterCases = [
     host: "playwright.dev", href: "https://playwright.dev/docs/api/class-browsercontext#browser-context-set-offline",
     links: [["dev", "재현 절차 (Steps to Reproduce)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]],
     linkedFrom: [["dev", "검증 내역 (Validation) / 테스트 방법"]] },
+  { chapter: 4, term: "스모크/새니티 테스트 (Smoke/Sanity Testing)", from: "dev",
+    query: "서버에 새로 올렸는데 제일 기본적인 것만 후딱 확인하려면 뭐 봐야 돼?",
+    practice: ["앱이 열린다", "하나라도 실패하면", "새니티", "아직 보지 않은 범위"],
+    host: "sre.google", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=49",
+    links: [["test", "리스크 기반 테스트 (Risk-Based Testing)"], ["dev", "회귀 테스트 (Regression Test)"]],
+    linkedFrom: [["test", "수정 확인 테스트 (Confirmation Testing)"]] },
   { chapter: 5, term: "판정 보류 (Inconclusive)", from: "ux",
     query: "서버 응답을 못 받았고 화면에도 기록이 안 보여. 실패로 적어도 될까?",
     practice: ["적용 조건", "기대 결과", "아직 확인하지 못한", "사용자 영향", "실행 불가", "제품의 시험 기준"],
