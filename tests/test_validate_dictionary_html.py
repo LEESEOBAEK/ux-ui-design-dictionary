@@ -1383,7 +1383,8 @@ for (const label of ["지킬 기준", "깨질 곳 찾기", "시험 설계", "시
 }
 clickSnb("data-snb-workflow", 1);
 assert.equal(app.state.selectedWorkflow, 1);
-assert.equal(app.getFilteredEntries().length, 2);
+assert.equal(app.getFilteredEntries().length, testing.chapters[0].count);
+assert.ok(app.getFilteredEntries().every(entry => entry.chapter === 1));
 assert.equal(brief.hidden, false);
 assert.ok(brief.innerHTML.includes("01 · 지킬 기준"));
 app.resetFilters();
@@ -1533,7 +1534,7 @@ const assertRelatedRendered = card => {
 };
 // Test dictionary: every chapter with its cards in reading order. A new card is added here and gets a row in chapterCases.
 const testChapters = [
-  { chapter: 1, title: "지킬 기준", terms: ["불변 조건 (Invariant)", "기대 결과 (Expected Result)"] },
+  { chapter: 1, title: "지킬 기준", terms: ["불변 조건 (Invariant)", "기대 결과 (Expected Result)", "기준선 (Baseline)"] },
   { chapter: 2, title: "깨질 곳 찾기", terms: ["리스크 기반 테스트 (Risk-Based Testing)"] },
   { chapter: 3, title: "시험 설계", terms: ["테스트 케이스 (Test Case)"] },
   { chapter: 4, title: "시험하기", terms: ["실행 기록 (Test Log)"] },
@@ -1543,6 +1544,12 @@ const testChapters = [
 // One row per card, so a chapter may have several rows. `query` may be words the card does not contain verbatim.
 // `linkedFrom` lists [dictionary, term] cards that must link back to this card.
 const chapterCases = [
+  { chapter: 1, term: "기준선 (Baseline)", from: "dev",
+    query: "업데이트하고 나서 느려진 건지 원래 이랬는지 비교할 값이 없어",
+    practice: ["잰 조건", "비교 규칙", "바꾸는 절차", "중앙값"],
+    host: "playwright.dev", href: "https://playwright.dev/docs/test-snapshots",
+    links: [["test", "기대 결과 (Expected Result)"], ["dev", "리그레션 (Regression)"]],
+    linkedFrom: [["test", "기대 결과 (Expected Result)"]] },
   { chapter: 2, term: "리스크 기반 테스트 (Risk-Based Testing)", from: "ux",
     query: "한 번 누르면 되는데, 두 번 누르거나 저장 중에 화면을 나가면 어디부터 봐야 할까?",
     practice: ["중복 저장", "저장 중 화면 이탈", "연결 끊김의 시점"],
