@@ -2852,7 +2852,7 @@ W3C [WCAG 2.2 이해 문서 2.3.3 Animation from Interactions](https://www.w3.or
 
 ### Design Token (디자인 토큰)
 #### 정의
-색상·여백·폰트·모서리 반경 등 디자인 결정을 플랫폼 중립적 변수(W3C DTCG JSON 표준 등)로 정의한 최소 단위. 실무에서는 보통 `Primitive(Reference)` → `Semantic(System/Alias)` → `Component` 3계층으로 구조화한다.
+색상·여백·폰트·모서리 반경 등 디자인 결정을 플랫폼 중립적 변수(예: DTCG 형식의 JSON)로 정의한 최소 단위. 실무에서는 보통 `Primitive(Reference)` → `Semantic(System/Alias)` → `Component` 3계층으로 구조화한다.
 
 #### 중요도
 핵심
@@ -4391,7 +4391,7 @@ web.dev [Optimize long tasks](https://web.dev/articles/optimize-long-tasks)(Jere
 
 ### CLS (Cumulative Layout Shift)
 #### 정의
-이미지·광고·웹폰트가 뒤늦게 로드되면서 화면 요소가 갑자기 밀리는 누적 이동량 (`0.1` 이하 권장).
+이미지·광고·웹폰트가 뒤늦게 로드되면서 화면 요소가 갑자기 밀리는 정도를 재는 점수. 짧은 간격으로 이어진 밀림을 한 묶음으로 더하고, 그중 가장 큰 묶음의 값을 쓴다 (`0.1` 이하 권장).
 
 #### 중요도
 핵심
