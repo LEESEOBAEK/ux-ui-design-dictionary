@@ -486,7 +486,7 @@
       "id": "ch09-02-design-token",
       "status": "Corrected",
       "sources": [
-        "https://tr.designtokens.org/format/",
+        "https://www.designtokens.org/TR/2025.10/format/",
         "https://m3.material.io/foundations/design-tokens/overview"
       ],
       "notes": "W3C Design Tokens Community Group(DTCG)은 플랫폼 중립적 JSON 포맷 표준을 정의하며, `Primitive(Reference) → Semantic(System/Alias) → Component` 3계층은 Material Design 3 등 실무에서 널리 쓰는 아키텍처 관례이다. 표준 포맷과 3계층 실무 관례를 구분해 정확도를 높였다.",

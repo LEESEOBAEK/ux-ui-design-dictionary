@@ -2804,7 +2804,7 @@ W3C [WCAG 2.2 이해 문서 2.3.3 Animation from Interactions](https://www.w3.or
 ## 9. 디자인 시스템 & 핸드오프(협업)
 
 **주요 1차 출처**
-- [W3C Design Tokens Community Group (DTCG) — Format Specification](https://tr.designtokens.org/format/)
+- [Design Tokens Community Group (DTCG) — Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)
 - [Material Design 3 — Design Tokens Overview](https://m3.material.io/foundations/design-tokens/overview)
 - [Brad Frost — Atomic Design (Chapter 2)](https://atomicdesign.bradfrost.com/chapter-2/)
 - [NN/g — Design Systems 101 & Developer Handoff](https://www.nngroup.com/articles/design-systems-101/)
