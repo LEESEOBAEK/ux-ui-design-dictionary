@@ -1531,47 +1531,67 @@ const assertRelatedRendered = card => {
     );
   }
 };
+// Test dictionary: every chapter with its cards in reading order. A new card is added here and gets a row in chapterCases.
+const testChapters = [
+  { chapter: 1, title: "지킬 기준", terms: ["불변 조건 (Invariant)", "기대 결과 (Expected Result)"] },
+  { chapter: 2, title: "깨질 곳 찾기", terms: ["리스크 기반 테스트 (Risk-Based Testing)"] },
+  { chapter: 3, title: "시험 설계", terms: ["테스트 케이스 (Test Case)"] },
+  { chapter: 4, title: "시험하기", terms: ["실행 기록 (Test Log)"] },
+  { chapter: 5, title: "판정·보고", terms: ["판정 보류 (Inconclusive)"] },
+  { chapter: 6, title: "고친 뒤 다시 확인", terms: ["수정 확인 테스트 (Confirmation Testing)"] }
+];
+// One row per card, so a chapter may have several rows. `query` may be words the card does not contain verbatim.
+// `linkedFrom` lists [dictionary, term] cards that must link back to this card.
 const chapterCases = [
-  { chapter: 2, title: "깨질 곳 찾기", term: "리스크 기반 테스트 (Risk-Based Testing)", from: "ux",
+  { chapter: 2, term: "리스크 기반 테스트 (Risk-Based Testing)", from: "ux",
     query: "한 번 누르면 되는데, 두 번 누르거나 저장 중에 화면을 나가면 어디부터 봐야 할까?",
     practice: ["중복 저장", "저장 중 화면 이탈", "연결 끊김의 시점"],
     host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=52",
     links: [["dev", "엣지 케이스 (Edge Case)"]] },
-  { chapter: 3, title: "시험 설계", term: "테스트 케이스 (Test Case)", from: "dev",
+  { chapter: 3, term: "테스트 케이스 (Test Case)", from: "dev",
     query: "저장 중 끊기는 경우와 저장됐는데 응답만 못 받은 경우를 어떻게 나눠서 확인하지?",
     practice: ["시작 상태", "조작 또는 사건", "기대 결과", "근거:", "반영 전 끊김", "반영 뒤 응답 유실"], avoid: ["판단 근거"],
     host: "docs.stripe.com", href: "https://docs.stripe.com/error-low-level#network-errors",
-    links: [["test", "불변 조건 (Invariant)"]] },
-  { chapter: 4, title: "시험하기", term: "실행 기록 (Test Log)", from: "ux",
+    links: [["test", "불변 조건 (Invariant)"]],
+    linkedFrom: [["dev", "재현 절차 (Steps to Reproduce)"]] },
+  { chapter: 4, term: "실행 기록 (Test Log)", from: "ux",
     query: "테스트 환경에서 연결을 끊었다가 다시 붙였어. 무엇을 기록해야 다른 사람도 확인하지?",
     practice: ["계획한 조건", "실제 환경", "수행한 조작", "관찰 결과", "실행 불가", "확인하지 못"],
     host: "playwright.dev", href: "https://playwright.dev/docs/api/class-browsercontext#browser-context-set-offline",
-    links: [["dev", "재현 절차 (Steps to Reproduce)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]] },
-  { chapter: 5, title: "판정·보고", term: "판정 보류 (Inconclusive)", from: "ux",
+    links: [["dev", "재현 절차 (Steps to Reproduce)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]],
+    linkedFrom: [["dev", "검증 내역 (Validation) / 테스트 방법"]] },
+  { chapter: 5, term: "판정 보류 (Inconclusive)", from: "ux",
     query: "서버 응답을 못 받았고 화면에도 기록이 안 보여. 실패로 적어도 될까?",
     practice: ["적용 조건", "기대 결과", "아직 확인하지 못한", "사용자 영향", "실행 불가", "제품의 시험 기준"],
     host: "etsi.org", href: "https://www.etsi.org/deliver/etsi_es/201800_201899/20187301/04.16.01_60/es_20187301v041601p.pdf",
-    links: [["dev", "패스/페일 기준·체크 (Pass/Fail)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]] },
-  { chapter: 6, title: "고친 뒤 다시 확인", term: "수정 확인 테스트 (Confirmation Testing)", from: "ux",
+    links: [["dev", "패스/페일 기준·체크 (Pass/Fail)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]],
+    linkedFrom: [["dev", "재현 안 됨 (Cannot Reproduce)"]] },
+  { chapter: 6, term: "수정 확인 테스트 (Confirmation Testing)", from: "ux",
     query: "중복 저장을 고쳤대. 전에는 실패했던 경우가 이제 되고, 정상 저장도 계속 되는지 확인하고 싶어.",
     practice: ["실행한 범위", "남은 범위", "Visual Studio Test 작업 v2", ".NET Core는 지원하지 않는다"],
     host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=30",
-    links: [["dev", "회귀 테스트 (Regression Test)"]] }
+    links: [["dev", "회귀 테스트 (Regression Test)"]],
+    linkedFrom: [["dev", "회귀 테스트 (Regression Test)"]] }
 ];
 app.selectDictionary("test");
 assert.deepEqual(
   Array.from(testing.chapters, chapter => [chapter.id, chapter.title]),
-  [[1, "지킬 기준"], ...chapterCases.map(({ chapter, title }) => [chapter, title])]
+  testChapters.map(({ chapter, title }) => [chapter, title])
 );
 for (const chapter of testing.chapters) {
   app.setState({ selectedChapter: chapter.id });
   const chapterEntries = app.getFilteredEntries();
-  assert.ok(chapterEntries.length > 0, "Chapter " + chapter.id + " has no cards");
-  assert.equal(chapterEntries.length, chapter.count);
-  assert.ok(chapterEntries.every(entry => entry.chapter === chapter.id));
+  const { terms } = testChapters.find(expected => expected.chapter === chapter.id);
+  assert.deepEqual(Array.from(chapterEntries, entry => entry.term), terms, "Chapter " + chapter.id + " cards or order differ");
+  assert.equal(chapter.count, terms.length);
 }
 app.setState({ selectedChapter: null });
-for (const { chapter, term, from, query, practice, avoid = [], host, href, links } of chapterCases) {
+// The two oldest cards are checked above; every other card needs its own row.
+assert.deepEqual(
+  testChapters.flatMap(({ terms }) => terms).filter(term => !chapterCases.some(row => row.term === term)),
+  ["불변 조건 (Invariant)", "기대 결과 (Expected Result)"]
+);
+for (const { chapter, term, from, query, practice, avoid = [], host, href, links, linkedFrom = [] } of chapterCases) {
   const card = findCard("test", term);
   assert.equal(card.chapter, chapter);
   openFromSituation(from, query, card);
@@ -1588,15 +1608,10 @@ for (const { chapter, term, from, query, practice, avoid = [], host, href, links
     app.openCard(card);
     followLinkedCard(target);
   }
-}
-for (const [devTerm, testTerm] of [
-  ["재현 절차 (Steps to Reproduce)", "테스트 케이스 (Test Case)"],
-  ["재현 안 됨 (Cannot Reproduce)", "판정 보류 (Inconclusive)"],
-  ["검증 내역 (Validation) / 테스트 방법", "실행 기록 (Test Log)"],
-  ["회귀 테스트 (Regression Test)", "수정 확인 테스트 (Confirmation Testing)"]
-]) {
-  app.openCard(findCard("dev", devTerm));
-  followLinkedCard(findCard("test", testTerm));
+  for (const [dictionaryId, sourceTerm] of linkedFrom) {
+    app.openCard(findCard(dictionaryId, sourceTerm));
+    followLinkedCard(card);
+  }
 }
 // UX dictionary: one row per enriched card, across chapters. A new card or chapter adds a row.
 // `linkedFrom` lists [dictionary, term] cards whose 함께 살필 상황 must open this card.
