@@ -198,9 +198,10 @@
       "status": "Verified",
       "sources": [
         "https://web.dev/articles/lcp",
-        "https://web.dev/articles/vitals"
+        "https://web.dev/articles/vitals",
+        "https://web.dev/articles/optimize-lcp"
       ],
-      "notes": "web.dev Core Web Vitals 공식 기준과 일치. 페이지 로드 75백분위 기준 2.5초 이하가 양호(Good), 4.0초 초과는 나쁨(Poor)."
+      "notes": "web.dev Core Web Vitals 공식 기준과 일치. 페이지 로드 75백분위 기준 2.5초 이하가 양호(Good), 4.0초 초과는 나쁨(Poor). 원문 문장. web.dev Largest Contentful Paint (LCP)(2025년 9월 4일 갱신): \"LCP reports the render time of the largest image, text block, or video visible in the viewport, relative to when the user first navigated to the page.\" / \"To ensure you're hitting this target for most of your users, a good threshold to measure is the 75th percentile of page loads, segmented across mobile and desktop devices.\" / \"But then, after rendering subsequent frames, it will dispatch another PerformanceEntry any time the largest contentful element changes.\" / \"Elements with an opacity of 0, that are invisible to the user\" / \"Elements that cover the full viewport, that are likely considered as background rather than content\" / \"Placeholder images or other images with a low entropy, that likely don't reflect the true content of the page\". web.dev Optimize Largest Contentful Paint(2025년 3월 31일 갱신): \"Every single page can have its LCP value broken down into these four subparts.\" / \"that would reduce the resource load duration, but it wouldn't actually improve LCP because the time would just shift to the element render delay subpart\" / \"the LCP element is hidden until the JavaScript code finishes loading, and then everything is revealed at once.\" / \"your LCP resource should be discoverable from the HTML source.\" / \"It's a good idea to set fetchpriority=\"high\" on an <img> element if you think it's likely to be your page's LCP element. However, setting a high priority on more than one or two images makes priority setting unhelpful in reducing LCP.\"."
     },
     {
       "id": "ch12-09-lazy-loading",

@@ -2037,7 +2037,13 @@ const uxChapterCases = [
     symptom: "빌드할 때 파일이 너무 크다는 경고가 떠",
     href: "https://web.dev/articles/performance-budgets-101",
     host: "web.dev", diagram: true,
-    linkedFrom: [["test", "릴리스 게이트 (Release Gate)"], ["ux", "LCP (Largest Contentful Paint)"]] }
+    linkedFrom: [["test", "릴리스 게이트 (Release Gate)"], ["ux", "LCP (Largest Contentful Paint)"]] },
+  { chapter: 12, term: "LCP (Largest Contentful Paint)", from: "test",
+    query: "흐릿한 사진을 먼저 띄워 뒀는데도 첫 화면이 늦게 뜬다는 점수가 나와",
+    symptom: "글은 먼저 나왔는데 맨 위 큰 사진 자리만 한참 비어 있어",
+    href: "https://web.dev/articles/lcp",
+    host: "web.dev", diagram: true,
+    linkedFrom: [["ux", "Lazy Loading (지연 로딩 · 코드 분할)"], ["ux", "Performance Budget (성능 예산)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
