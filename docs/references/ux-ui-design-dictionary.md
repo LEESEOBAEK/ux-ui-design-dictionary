@@ -1301,6 +1301,7 @@ Scott Hurff의 UI 5대 상태 모델에서 데이터가 1~2건만 채워져 아�
 - Toast / Snackbar | 변경 결과와 짧은 후속 행동을 알리는 표시 | 먼저 반영한 변경이 실패했음을 보여줄 때는 스낵바를 함께 쓸 수 있다. | 위
 - 오프라인 입력·동기화 (Offline Entry & Sync) | 네트워크 단절 중 기기에 저장하고 재연결 시 중복 병합 전송 | 오프라인 환경에서도 입력 데이터를 잃지 않게 설계할 때 쓴다. | 위
 - Stale-While-Revalidate | 저장된 옛 응답을 먼저 쓰고 뒤에서 새로 받는 캐시 방식 | 내가 바꾼 값을 응답 전에 먼저 보일 땐 Optimistic UI, 전에 읽어 둔 값을 먼저 보일 땐 Stale-While-Revalidate를 쓴다.
+- Prefetching / Optimistic Navigation | 다음에 열 화면의 자료를 미리 받아 두는 기법 | 저장 결과를 응답 전에 먼저 보일 땐 Optimistic UI, 다음 화면의 자료를 미리 받아 이동을 빠르게 할 땐 Prefetching / Optimistic Navigation을 쓴다.
 
 #### 함께 살필 상황
 - Stale-While-Revalidate | 먼저 반영한 변경이 뒤에서 받아 온 옛 응답에 덮여 되돌아가 보이지 않는지 확인한다.
@@ -4237,17 +4238,36 @@ George Miller(1956)가 제시한 단기 기억 용량 `7±2`개 개념과, 정�
 
 #### 상황 문장
 - 페이지의 대표 상품 이미지가 늦게 떠서 첫 화면이 비어 보여
+- 흐릿한 사진을 먼저 띄워 뒀는데도 첫 화면이 늦게 뜬다는 점수가 나와
+- 대표 사진을 숨겼다가 스크립트로 보이게 했더니 첫 화면이 뜨는 데 8초나 걸린대
+
+#### 보이는 모습
+제목과 메뉴는 먼저 나왔는데 맨 위 큰 사진 자리만 한참 비어 있거나, 흐린 사진이 오래 남아 있다가 선명한 사진으로 바뀐다. 큰 사진이 없는 페이지에서는 제목이나 본문 첫 덩어리가 늦게 나타나 화면이 비어 보인다. Chrome 개발자 도구의 성능 기록에서는 사진 파일이 다 도착한 때와 LCP 표시가 찍힌 때가 멀리 떨어져 있기도 하다.
+
+#### 별칭
+- 최대 콘텐츠풀 페인트
+- 가장 큰 콘텐츠가 뜨는 시간
+- 첫 화면 표시 시간
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 대표 이미지 로드를 뒤로 미뤄줘.
   - 결과: 첫 화면에서 가장 큰 콘텐츠가 늦게 보인다.
+- 부족한 지시 (구성 예문): 대표 이미지 용량을 줄여서 LCP를 낮춰줘.
+  - 결과: 파일은 빨리 받지만, 스크립트가 끝날 때까지 사진을 숨겨 둔 페이지라면 보이는 시각은 그대로다.
 - 좋은 지시 (구성 예문): 측정에서 LCP 요소를 확인하고 대표 이미지 요청을 앞당긴 뒤 첫 화면의 LCP를 전후 비교해줘.
+
+#### 헷갈리는 말
+- FCP (First Contentful Paint) | 글이나 이미지가 하나라도 처음 그려진 때 | 빈 화면이 언제 끝났는지 볼 땐 FCP, 가장 큰 내용이 언제 보였는지 볼 땐 LCP를 쓴다.
+- Perceived Performance (체감 성능) | 실제 걸린 시간과 별개로 사용자가 느끼는 빠르기 | 가장 큰 콘텐츠가 보인 시각을 재고 목표를 정할 땐 LCP, 기다리는 동안 덜 느리게 느끼도록 화면을 짤 땐 Perceived Performance를 쓴다.
 
 #### 함께 살필 상황
 - Lazy Loading (지연 로딩 · 코드 분할) | 첫 화면에서 가장 큰 이미지에 지연 로딩이 걸려 있지 않은지 본다.
 - Long Task (긴 작업 · 메인 스레드 막힘) | 이미지를 다 받았는데도 늦게 그려지면 메인 스레드를 막은 작업이 있는지 찾는다.
 - CLS (Cumulative Layout Shift) | 대표 이미지를 앞당겨 받으면서 자리도 미리 잡아 주변 글이 밀리지 않는지 함께 잰다.
 - Performance Budget (성능 예산) | 개선한 LCP가 다시 느려지지 않게 한도를 정하고 배포 전에 확인한다.
+
+#### 실무 기준
+web.dev [Largest Contentful Paint (LCP)](https://web.dev/articles/lcp)(Philip Walton·Barry Pollard, 2025년 9월 4일 갱신)는 사용자가 페이지로 이동한 때부터 화면 안의 가장 큰 이미지·글 덩어리·영상이 그려질 때까지를 잰다. 모바일과 데스크톱을 나눠 페이지 로드의 75백분위가 2.5초 이하인지 본다. 불러오는 동안 더 큰 요소가 그려지면 LCP 요소도 바뀐다. Chromium 계열 브라우저는 투명도가 0인 요소, 화면 전체를 덮는 요소, 담긴 정보가 적은 자리 표시 이미지를 후보에서 뺀다. 그래서 흐린 이미지를 먼저 띄웠다고 LCP가 빨라진다고 보지 말고, 어떤 요소가 잡혔는지부터 확인한다. 고칠 곳은 시간을 나눠서 찾는다. web.dev [Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp)(Philip Walton·Barry Pollard, 2025년 3월 31일 갱신)는 LCP를 첫 바이트까지의 시간, 이미지 요청이 늦어진 시간, 받는 시간, 받은 뒤 그리기까지의 시간으로 나눈다. 다른 코드가 이미지를 숨기고 있으면 파일을 줄여도 줄어든 시간이 그리기 대기로 옮겨 갈 뿐이다. LCP 이미지는 HTML만 읽어도 찾을 수 있게 넣고, LCP 요소일 것 같은 `<img>`에 `fetchpriority="high"`를 준다. 높은 우선순위를 한두 장보다 많은 이미지에 주면 LCP를 줄이는 데 도움이 되지 않는다.
 
 ### Lazy Loading (지연 로딩 · 코드 분할)
 #### 정의
@@ -4301,20 +4321,33 @@ web.dev [Browser-level image lazy loading for the web](https://web.dev/articles/
 
 #### 상황 문장
 - 필터 버튼을 눌러도 결과 화면이 한참 뒤에 바뀌어
+- 체크박스를 누르면 한 박자 늦게 표시돼서 안 눌린 줄 알고 또 누르게 돼
+- 버튼 반응이 느리다고 나오는데, 기록을 봐도 정작 내가 누른 버튼의 코드는 안 보여
+
+#### 별칭
+- 상호작용에서 다음 페인트까지
+- 클릭 반응 속도
+- 입력 반응 지연
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 클릭 때 모든 결과를 한 번에 계산하고 다시 그려줘.
   - 결과: 긴 작업 때문에 다음 화면 갱신까지 반응이 늦어진다.
+- 부족한 지시 (구성 예문): 필터를 누르면 바로 로딩 표시가 나오게 해줘.
+  - 결과: 로딩 표시를 켜는 코드와 무거운 계산이 한 작업에 묶여 있으면 계산이 끝난 뒤에야 표시가 나타난다.
 - 좋은 지시 (구성 예문): 느린 필터 조작을 기록하고 긴 계산을 분할해 첫 피드백을 빨리 보여줘. INP를 전후 비교해줘.
 
 #### 헷갈리는 말
 - Long Task (긴 작업 · 메인 스레드 막힘) | 메인 스레드를 50ms 넘게 붙잡는 작업 | 누른 뒤 화면이 바뀌기까지의 지연을 잴 땐 INP, 그 지연을 만든 작업을 찾아 쪼갤 땐 Long Task를 쓴다.
+- FID (First Input Delay) | 첫 조작에서 처리가 시작되기까지의 대기만 재던 옛 지표 | 지금 반응 속도를 재고 목표를 정할 땐 INP, 옛 보고서의 수치를 읽을 땐 FID로 구분한다.
 
 #### 함께 살필 상황
 - View Transition (화면 전환) | 전환을 시작하는 DOM 갱신 동안 페이지가 멈추므로, 화면 전환을 넣은 조작의 지연을 따로 잰다.
 - Scroll-driven Animation (스크롤 연동 애니메이션) | scroll 이벤트 처리기를 CSS 스크롤 타임라인으로 옮겨 메인 스레드를 비우면 입력 반응이 빨라지는지 본다.
 - Debounce / Throttle | 입력·클릭마다 반복 호출되는 무거운 처리기를 줄여 다음 프레임까지의 반응을 앞당긴다.
 - Long Task (긴 작업 · 메인 스레드 막힘) | 반응이 늦은 조작을 기록해 메인 스레드를 50ms 넘게 붙잡은 작업이 있는지 찾는다.
+
+#### 실무 기준
+web.dev [Interaction to Next Paint (INP)](https://web.dev/articles/inp)(Jeremy Wagner·Barry Pollard, 2025년 9월 2일 갱신)는 머무는 동안의 클릭·탭·키 입력을 모두 보고, 튀는 값을 뺀 가장 긴 반응 시간을 그 페이지의 값으로 삼는다. 조작이 많은 페이지에서는 50번마다 가장 느린 것 하나를 뺀다. 마우스를 올리거나 스크롤하는 동작은 재지 않는다. 75백분위가 200ms 이하이면 좋고 500ms를 넘으면 나쁘다. 네트워크 응답처럼 조작의 최종 결과가 나올 때까지를 재는 지표는 아니므로, 결과가 오래 걸리는 조작이라도 누른 표시부터 먼저 그린다. 실제 사용자 기록에서 어떤 조작이 느린지 찾은 뒤 같은 조작을 직접 재현한다. 로딩만 재는 도구의 TBT는 참고가 될 수 있어도 INP를 대신하지 못한다. web.dev [Optimize Interaction to Next Paint](https://web.dev/articles/optimize-inp)(Jeremy Wagner·Philip Walton·Barry Pollard, 2025년 9월 2일 갱신)는 지연을 입력 대기, 처리, 화면 표시의 세 부분으로 나눠 줄이라고 한다. 처리 부분에서는 다음 화면에 꼭 필요한 일만 먼저 하고 나머지는 뒤 작업으로 미룬다. 글자를 입력하면 글자부터 보이고, 글자 수 세기와 맞춤법 검사, 저장은 그다음에 하는 식이다.
 
 ### Long Task (긴 작업 · 메인 스레드 막힘)
 #### 정의
@@ -4365,24 +4398,37 @@ web.dev [Optimize long tasks](https://web.dev/articles/optimize-long-tasks)(Jere
 
 #### 상황 문장
 - 이미지 로딩 때문에 페이지가 밀려 다른 버튼이 눌려
+- 달력에서 다음 달로 넘기면 줄 수가 달라져서 화살표 버튼이 위아래로 움직여
+- 처음엔 화면보다 조금 좁게 보이다가 늦게 뜨는 부분이 들어오면 갑자기 꽉 차게 넓어져
+
+#### 보이는 모습
+읽던 글이 갑자기 아래로 밀려 내려가고, 누르려던 버튼 자리에 광고나 다른 버튼이 들어온다. 사진이 하나씩 도착할 때마다 그 아래 내용이 한 칸씩 내려가거나, 글꼴이 바뀌면서 줄 수가 달라져 문단 높이가 변한다. Chrome 개발자 도구의 성능 기록에서는 레이아웃 변경 줄에 보라색 막대로 표시된다.
 
 #### 별칭
 - 화면 덜컹거림
 - 레이아웃 밀림
+- 레이아웃 시프트
+- 누적 레이아웃 이동
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 이미지 높이는 로드가 끝나면 정해줘.
   - 결과: 레이아웃이 이동해 읽던 위치나 클릭 대상이 바뀐다.
+- 부족한 지시 (구성 예문): 영상에 너비와 높이를 넣어서 밀리지 않게 해줘.
+  - 결과: 미리 보이는 포스터와 실제 영상의 비율이 다르면 재생할 때 칸 높이가 바뀌어 아래 내용이 또 밀린다.
 - 좋은 지시 (구성 예문): 이미지와 삽입할 배너의 공간을 미리 확보하고 로드 전후 CLS와 버튼 위치를 확인해줘.
 
 #### 헷갈리는 말
 - 레이아웃 깨짐 (Layout Breakage) | 요소가 겹치거나 영역 밖으로 넘쳐 배치가 망가지는 FE 버그 | 긴 텍스트·영역 넘침으로 화면이 깨진 버그를 고칠 때 레이아웃 깨짐을 쓴다. | 위
 - Aspect Ratio (종횡비) | 이미지·영상 칸의 가로세로 비율을 고정하는 방법 | 밀림 정도를 재고 판정할 땐 CLS, 미디어 칸을 미리 확보해 밀림을 막을 땐 Aspect Ratio를 쓴다.
+- FOUC / FOUT | 스타일이나 글꼴이 늦게 와서 모양이 바뀌며 깜빡이는 현상 | 주변 내용이 밀린 정도를 재고 줄일 땐 CLS, 꾸밈 없는 화면이나 다른 글꼴이 잠깐 보이는 증상을 말할 땐 FOUC / FOUT를 쓴다.
 
 #### 함께 살필 상황
 - Lazy Loading (지연 로딩 · 코드 분할) | 스크롤할 때 늦게 도착하는 이미지마다 너비와 높이로 자리를 잡아 두었는지 본다.
 - Aspect Ratio (종횡비) | 이미지·영상 칸의 비율을 먼저 정해 내용이 오기 전부터 같은 높이를 차지하게 한다.
 - FOUC / FOUT | 글꼴이 바뀔 때 글자 폭과 줄 높이가 달라져 아래 내용이 밀리지 않는지 확인한다.
+
+#### 실무 기준
+web.dev [Cumulative Layout Shift (CLS)](https://web.dev/articles/cls)(Milica Mihajlija·Philip Walton, 2023년 4월 12일 갱신)는 CLS를 머무는 동안 생긴 모든 밀림의 합이 아니라, 짧은 시간에 몰린 밀림 묶음 중 점수가 가장 큰 것으로 정한다. 한 묶음은 밀림 사이 간격이 1초보다 짧고 전체가 5초를 넘지 않는다. 밀림 하나의 점수는 영향받은 화면 넓이의 비율에 움직인 거리의 비율을 곱한 값이다. 75백분위가 0.1 이하이면 좋고 0.25를 넘으면 나쁘다. 누르거나 입력한 뒤 500ms 안에 생긴 밀림은 계산에서 뺄 수 있게 표시된다. 스크롤과 끌기는 여기에 들지 않는다. 그래서 점수가 좋아도 누를 때마다 버튼이 움직이는 화면은 따로 눈으로 확인한다. 실험실 도구는 대개 로딩 중의 밀림만 재므로 실제 사용자 값보다 낮게 나올 수 있다. 고칠 때는 web.dev [Optimize Cumulative Layout Shift](https://web.dev/articles/optimize-cls)(Addy Osmani·Barry Pollard, 2025년 2월 갱신)를 따라 늦게 오는 내용의 자리를 먼저 잡는다. 이미지에 너비와 높이를 적으면 브라우저가 받기 전에 비율을 계산하지만, 적은 값과 실제 비율이 다르면 받은 뒤에 조금 밀린다. 높이를 정확히 알 수 없는 영역은 `min-height`로 최소 자리를 두고, 내용이 오지 않아도 그 자리를 접지 않는다. 움직이는 효과는 `top`·`left` 대신 `transform`으로 만든다.
 
 ### Perceived Performance (체감 성능)
 #### 정의
@@ -4393,16 +4439,36 @@ web.dev [Optimize long tasks](https://web.dev/articles/optimize-long-tasks)(Jere
 
 #### 상황 문장
 - 실제 데이터는 오래 걸리지만 로딩 중에도 먼저 할 일을 하고 싶어
+- 메뉴를 누르면 2~3초 동안 아무 표시도 없어서 눌린 건지 모르겠어
+- 서버는 더 빨라질 수 없다는데, 기다리는 동안 덜 답답하게 만들고 싶어
+
+#### 보이는 모습
+느리게 느껴지는 화면은 눌러도 색이나 모양이 그대로이고, 로딩 표시도 없이 멈춘 듯 있다가 몇 초 뒤 전부 한꺼번에 바뀐다. 사용자는 같은 버튼을 다시 누르거나 새로 고친다. 걸리는 시간이 같아도 빠르게 느껴지는 화면은 누르자마자 눌린 표시가 나오고, 제목과 메뉴가 먼저 보이며, 늦는 자리에만 뼈대나 진행 표시가 있다.
+
+#### 별칭
+- 체감 속도
+- 빠르게 느껴지게 하기
+- 인지된 성능
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 전부 불러올 때까지 빈 화면으로 기다리게 해줘.
   - 결과: 실제 처리 시간 내내 화면이 멈춘 듯 보인다.
+- 부족한 지시 (구성 예문): 로딩 표시를 넣어서 빨라 보이게 해줘.
+  - 결과: 표시가 누른 뒤 한참 지나서 나오거나 화면 전체를 덮으면, 답답함은 그대로이고 이미 볼 수 있던 내용까지 가려진다.
 - 좋은 지시 (구성 예문): 이미 있는 헤더와 조작 가능한 항목을 먼저 표시하고 나머지 영역에만 진행 상태를 알려줘.
+
+#### 헷갈리는 말
+- LCP (Largest Contentful Paint) | 화면에서 가장 큰 콘텐츠가 그려질 때까지의 시간 | 사용자가 느끼는 빠르기를 말할 땐 Perceived Performance, 가장 큰 콘텐츠가 보인 시각을 재서 비교할 땐 LCP를 쓴다.
 
 #### 함께 살필 상황
 - Progressive Rendering / Streaming (점진 렌더링) | 전부 기다리지 않고 준비된 부분부터 보여 줄 수 있는지 나눠 본다.
 - Skeleton UI (스켈레톤) | 아직 오지 않은 내용의 자리를 먼저 보여 준다.
 - Stale-While-Revalidate | 전에 받은 내용이 있으면 먼저 보이고 뒤에서 갱신한다.
+- Optimistic UI (낙관적 업데이트) | 좋아요처럼 실패가 드문 조작은 응답을 기다리지 않고 바뀐 모습을 먼저 보여 줄지 정한다.
+- Prefetching / Optimistic Navigation | 다음에 열 가능성이 높은 화면은 미리 받아 기다리는 시간 자체를 줄인다.
+
+#### 실무 기준
+MDN [Perceived performance](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Performance/Perceived_performance)(2026년 9월 4일 수정본)는 체감 성능을 웹사이트가 사용자에게 얼마나 빠르게 보이는지를 나타내는 주관적인 척도로 설명한다. 작업이 다 끝날 때까지 기다리게 하기보다 빨리 반응하고 진행 상황을 자주 알리는 편이 대체로 낫다고 한다. 글이 먼저 왔다면 이미지를 기다리지 말고 글부터 보여 주고, 오래 걸리는 링크는 누르자마자 로딩 표시를 띄운다. 보이는 버튼과 입력칸은 바로 쓸 수 있어야 하고, 늦게 오는 이미지의 자리를 비워 둬 내용이 튀지 않게 한다. 이 느낌을 하나로 재는 지표는 없으므로 LCP 같은 숫자는 참고로 보고, 실제로 어떻게 느꼈는지는 사용자에게 확인한다. 어떤 표시를 넣을지는 기다리는 길이로 정한다. NN/g [Response Times: The 3 Important Limits](https://www.nngroup.com/articles/response-times-3-important-limits/)(Jakob Nielsen, 1993년 1월 1일)는 0.1초까지는 바로 반응한다고 느끼고, 1초까지는 생각의 흐름이 끊기지 않으며, 10초쯤이 주의를 붙잡아 둘 수 있는 한계라고 한다. 대략 10초가 넘는 작업에는 얼마나 진행됐는지 퍼센트로 보여 준다. 2~10초 작업에는 퍼센트 표시가 지나칠 수 있어 덜 눈에 띄는 표시를 쓴다.
 
 ### Prefetching / Optimistic Navigation
 #### 정의
@@ -4413,21 +4479,35 @@ web.dev [Optimize long tasks](https://web.dev/articles/optimize-long-tasks)(Jere
 
 #### 상황 문장
 - 목록에서 상세로 이동할 때 자주 고르는 항목이 늦게 열려
+- 링크에 마우스만 올려도 요청이 나가는데, 끄는 설정을 넣었는데도 계속 나가
+- 긴 목록을 열기만 했는데 누르지도 않은 페이지까지 받아서 데이터가 많이 나가
+
+#### 별칭
+- 프리페치
+- 미리 불러오기
+- 사전 로딩
+- 링크 미리 받기
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 목록의 모든 상세 데이터를 미리 받아줘.
   - 결과: 사용하지 않는 요청이 현재 로드와 네트워크를 경쟁한다.
+- 부족한 지시 (구성 예문): 링크를 미리 받지 않게 꺼줘.
+  - 결과: 도구에 따라 화면에 들어올 때 받는 것만 꺼지고, 마우스를 올릴 때 받는 요청은 그대로 남는다.
 - 좋은 지시 (구성 예문): 이동 가능성이 높은 상세만 여유가 있을 때 미리 가져오고 화면을 전환하면 진행 상태와 실패 복구를 표시해줘.
 
 #### 헷갈리는 말
 - Lazy Loading (지연 로딩 · 코드 분할) | 첫 화면에 필요 없는 것을 필요해질 때까지 받지 않는 기법 | 다음에 쓸 것을 앞당겨 받을 땐 Prefetching, 지금 필요 없는 것을 나중으로 미룰 땐 Lazy Loading을 쓴다.
 - Stale-While-Revalidate | 저장된 옛 응답을 먼저 쓰고 뒤에서 새로 받는 캐시 방식 | 아직 열지 않은 화면을 미리 받을 땐 Prefetching, 전에 받은 것을 먼저 보이고 갱신할 땐 Stale-While-Revalidate를 쓴다.
+- Optimistic UI (낙관적 업데이트) | 서버 응답 전에 방금 한 변경이 성공한 것처럼 먼저 보여 주는 패턴 | 다음 화면의 자료를 미리 받아 이동을 빠르게 할 땐 Prefetching / Optimistic Navigation, 저장 결과를 응답 전에 먼저 보일 땐 Optimistic UI를 쓴다.
 
 #### 함께 살필 상황
 - Lazy Loading (지연 로딩 · 코드 분할) | 화면마다 나눠 둔 코드 중 곧 열 가능성이 높은 것만 골라 미리 받는다.
 - LCP (Largest Contentful Paint) | 미리 받는 요청이 지금 보고 있는 페이지의 가장 큰 콘텐츠를 늦추지 않는지 잰다.
 - Perceived Performance (체감 성능) | 미리 받지 못한 화면으로 이동할 때도 누른 즉시 반응이 보이는지 확인한다.
 - Stale-While-Revalidate | 미리 받아 둔 자료가 열 때쯤 오래됐으면 그대로 보이고 뒤에서 갱신할지 정한다.
+
+#### 실무 기준
+MDN [Speculative loading](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Speculative_loading)(2025년 9월 9일 수정본)은 다음 문서에 필요한 자료를 미리 받는 프리페치와, 화면까지 미리 그려 두는 프리렌더를 구분한다. 문서를 미리 받을 때는 지원하는 브라우저에서 `<link rel="prefetch">`보다 Speculation Rules API를 쓰라고 한다. 미리 받아도 되는 주소인지부터 본다. MDN [Speculation Rules API](https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API)(2026년 11월 13일 수정본)는 로그아웃, 장바구니 담기, 언어 바꾸기처럼 요청만으로 서버의 상태가 바뀌는 주소는 미리 받으면 문제가 생길 수 있다고 한다. 언제 받을지는 낭비와 맞바꾼다. Chrome [Prerender pages in Chrome for instant page navigations](https://developer.chrome.com/docs/web-platform/prerender-pages)(Barry Pollard, 2026년 11월 13일 갱신)에서 `moderate`는 데스크톱에서 링크에 200ms 동안 포인터를 올려 두거나 누르기 시작할 때, `conservative`는 누르거나 터치하기 시작할 때 받는다. 너무 많이 미리 받으면 사용자의 데이터·메모리·CPU와 사이트에 부담이 된다. 라이브러리를 쓴다면 끄는 설정이 어디까지 끄는지 문서에서 확인한다. Next.js Pages Router의 [Link](https://nextjs.org/docs/pages/api-reference/components/link)(2025년 4월 15일 갱신)는 `prefetch={false}`로 두면 화면에 들어올 때는 받지 않지만 마우스를 올리면 받는다. 마우스를 올릴 때도 끄려면 `<a>` 태그를 쓰거나 App Router로 옮기라고 안내한다.
 
 ### Stale-While-Revalidate
 #### 정의
@@ -4515,11 +4595,37 @@ MDN [How browsers work](https://developer.mozilla.org/en-US/docs/Web/Performance
 
 #### 상황 문장
 - 페이지가 잠깐 기본 글씨로 보이다가 글꼴이 바뀌어
+- 다른 페이지에서 처음 넘어올 때만 꾸밈 없는 화면이 번쩍하고, 두 번째부터는 괜찮아
+- 꼭 필요한 스타일만 받게 바꿨더니 사진과 글이 흐트러져 보이다가 뒤늦게 제자리를 찾아
+
+#### 보이는 모습
+FOUC는 파란 밑줄 링크와 기본 버튼이 세로로 늘어선 꾸밈 없는 화면이 잠깐 보였다가 제 모양으로 바뀐다. FOUT는 배치는 그대로인데 글자만 기본 글꼴로 보이다가 다른 글꼴로 바뀌고, 글자 폭이 달라 줄이 다시 나뉘기도 한다. 글 자리가 비어 있다가 글자가 한꺼번에 나타나면 FOIT다. 한 번 받은 파일은 저장되므로 새로 고칠 때는 안 보이고 첫 방문에서만 보이기 쉽다.
+
+#### 별칭
+- 스타일 없는 화면 깜빡임
+- 글꼴 깜빡임
+- 폰트 깜빡임
+- 웹폰트 깜빡임
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 다운로드 폰트가 올 때까지 본문을 전부 숨겨줘.
   - 결과: 첫 본문을 늦게 읽게 되고 글꼴 전환 때 줄도 달라질 수 있다.
+- 부족한 지시 (구성 예문): 웹폰트에 font-display: swap을 넣어서 깜빡임을 없애줘.
+  - 결과: 글은 바로 보이지만 글꼴이 도착하면 여전히 바뀌고, 폭이 다른 대체 글꼴이면 그때 줄도 밀린다.
 - 좋은 지시 (구성 예문): 본문 CSS를 초기에 로드하고 크기가 비슷한 대체 글꼴을 사용해 글꼴 전환 때 줄 이동을 줄여줘.
+
+#### 헷갈리는 말
+- CLS (Cumulative Layout Shift) | 화면 요소가 예상 없이 밀린 정도를 재는 지표 | 꾸밈 없는 화면이나 다른 글꼴이 잠깐 보이는 증상을 말할 땐 FOUC / FOUT, 그때 주변이 얼마나 밀렸는지 잴 땐 CLS를 쓴다.
+- FOIT (Flash of Invisible Text) | 글꼴이 올 때까지 글자가 아예 보이지 않는 현상 | 기본 글꼴로 보이다가 바뀌면 FOUT, 글 자리가 비어 있다가 나타나면 FOIT로 구분한다.
+
+#### 함께 살필 상황
+- CLS (Cumulative Layout Shift) | 스타일이나 글꼴이 바뀌는 순간 주변 내용이 얼마나 밀리는지 잰다.
+- LCP (Largest Contentful Paint) | 가장 큰 콘텐츠가 글이면 글꼴을 기다리느라 늦게 보이지 않는지 확인한다.
+- Line Height (행간 / Leading) | 대체 글꼴과 웹폰트의 줄 높이가 달라 문단 높이가 바뀌지 않는지 맞춘다.
+- Perceived Performance (체감 성능) | 글을 숨기고 기다릴지, 다른 글꼴로라도 먼저 읽게 할지 정한다.
+
+#### 실무 기준
+두 현상은 원인이 달라 따로 고친다. web.dev [Render-blocking CSS](https://web.dev/articles/critical-rendering-path/render-blocking-css)(Ilya Grigorik, 2014년 3월 31일 발행)에 따르면 브라우저는 기본적으로 CSS를 다 읽을 때까지 화면을 그리지 않는다. 그런데도 FOUC가 보이면 첫 화면 스타일이 본문 뒤쪽이나 스크립트에서 늦게 들어오는지 찾아 앞으로 옮긴다. FOUT는 글꼴이 늦을 때 무엇을 보일지의 문제다. web.dev [Best practices for fonts](https://web.dev/articles/font-best-practices)(Katie Hempenius·Barry Pollard, 2022년 10월 4일 갱신)에 따르면 `swap`은 글을 바로 보여 주지만 글꼴이 늦게 오면 바뀌는 것이 눈에 띈다. `block`은 2~3초까지 글을 보이지 않게 둔다. `optional`은 최대 100ms만 기다리고, 늦게 온 글꼴은 쓰지 않아 글꼴 교체로 생기는 밀림이 없다. 이 글은 브랜드처럼 눈에 띄는 글자에는 `swap`, 본문에는 `optional`을 함께 쓰는 방법을 든다. 웹폰트를 꼭 써야 하면 바뀔 때의 차이를 줄인다. web.dev [Optimize Cumulative Layout Shift](https://web.dev/articles/optimize-cls)(Addy Osmani·Barry Pollard, 2025년 2월 갱신)는 어울리는 대체 글꼴을 정하고, `size-adjust` 등으로 크기 차이를 줄이고, 중요한 글꼴은 `<link rel=preload>`로 일찍 받으라고 한다. 글을 숨겨도 대체 글꼴 크기로 자리를 잡으므로 밀림은 생길 수 있다.
 
 ### Jank / Frame Drop
 #### 정의
@@ -4530,10 +4636,23 @@ MDN [How browsers work](https://developer.mozilla.org/en-US/docs/Web/Performance
 
 #### 상황 문장
 - 카드를 끌면 화면이 툭툭 끊기고 손가락을 뒤따라와
+- 항목이 500개일 때는 괜찮은데 1000개가 되면 스크롤이 버벅거려
+- 예제를 그대로 따라 했는데 내 화면에서는 움직임이 뚝뚝 끊겨
+
+#### 보이는 모습
+스크롤이나 애니메이션이 매끄럽게 이어지지 않고 중간 자리를 건너뛰며 툭툭 끊긴다. 끌고 있는 카드가 손가락보다 늦게 따라오고, 잠깐 멈췄다가 한 번에 멀리 움직이기도 한다. Chrome 개발자 도구의 성능 기록에서는 프레임이 크게 떨어진 구간의 FPS 그래프 위에 빨간 막대가 나타난다.
+
+#### 별칭
+- 버벅임
+- 프레임 드랍
+- 화면 끊김
+- 쟁크
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 움직일 때마다 위치와 크기를 모두 계산해 다시 배치해줘.
   - 결과: 한 프레임에서 작업을 다 못 끝내 드래그가 끊겨 보인다.
+- 부족한 지시 (구성 예문): 애니메이션이 끊기니까 움직이는 요소마다 will-change를 붙여줘.
+  - 결과: 움직일 때마다 배치를 다시 계산하는 원인은 남고, 따로 관리할 레이어만 늘어 더 느려질 수 있다.
 - 좋은 지시 (구성 예문): 드래그 중 이동은 transform으로 표시하고 프레임 기록에서 메인 스레드를 막는 작업을 찾아 줄여줘.
 
 #### 헷갈리는 말
@@ -4544,6 +4663,10 @@ MDN [How browsers work](https://developer.mozilla.org/en-US/docs/Web/Performance
 - Scroll-driven Animation (스크롤 연동 애니메이션) | 스크롤 효과를 scroll 이벤트 대신 스크롤 타임라인과 transform으로 옮겨 끊김을 줄인다.
 - Debounce / Throttle | 스크롤·리사이즈 중 과도하게 불리는 처리기의 실행 간격을 제한해 프레임 끊김을 줄인다.
 - Long Task (긴 작업 · 메인 스레드 막힘) | 끊긴 구간에 메인 스레드를 오래 붙잡은 작업이 있으면 쪼개거나 움직임이 끝난 뒤로 미룬다.
+- Virtualized List (가상화 리스트) | 항목이 늘수록 스크롤이 끊기면 화면에 보이는 항목만 그리는지 확인한다.
+
+#### 실무 기준
+web.dev [Rendering performance](https://web.dev/articles/rendering-performance)(Paul Lewis, 2023년 12월 13일 갱신)는 화면이 보통 1초에 60번 새로 그려지므로 프레임 하나에 쓸 수 있는 시간은 16.66ms이지만, 브라우저가 따로 쓰는 시간이 있어 할 일은 10ms 안에 끝내야 한다고 설명한다. 이를 넘기면 프레임 수가 떨어지고 화면이 떨린다. 너비·높이·`left`·`top`을 바꾸면 배치부터 다시 계산하고, 배치와 칠하기가 필요 없는 속성을 바꾸면 합성만 하므로 비용이 가장 적다. MDN [Animation performance and frame rate](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Animation_performance_and_frame_rate)(2025년 11월 7일 수정본)는 그런 속성의 예로 `transform`과 `opacity`를 든다. 늘 60프레임을 지키지는 못하더라도 높고 고르게 유지하는 것이 중요하다고 한다. 화면이 1초에 120번이나 144번 새로 그려지는 기기도 있다. MDN [requestAnimationFrame()](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)(2026년 8월 21일 수정본)은 이동량을 프레임 수가 아니라 넘겨받은 시각으로 계산하지 않으면 이런 화면에서 애니메이션이 더 빨리 움직인다고 경고한다. 원인은 기록해서 찾는다. Chrome [Analyze runtime performance](https://developer.chrome.com/docs/devtools/performance)(Kayce Basques, 2024년 10월 23일 갱신)는 FPS 그래프 위의 빨간 막대를 사용자 경험을 해칠 만큼 프레임이 떨어진 구간으로 본다. 프레임마다 스타일을 바꾸고 바로 위치를 읽으면 배치를 다시 계산하게 되므로 그런 코드부터 고친다. `will-change`로 레이어를 만드는 일은 처음부터 하지 않는다. web.dev [How to create high-performance CSS animations](https://web.dev/articles/animations-guide)(Kayce Basques·Rachel Andrew, 2020년 10월 6일 갱신)는 레이어가 다른 성능 문제를 일으킬 수 있으므로 화면 문제가 보이고 도움이 될 것 같을 때만 쓰라고 한다.
 
 ### Performance Budget (성능 예산)
 #### 정의
