@@ -1036,6 +1036,24 @@
     );
   });
 
+  /* ch09-12: Component Deprecation — old and new overlap between the notice (minor) and the removal (major) */
+  V.registerCardVisual("ch09-12-component-deprecation", function () {
+    return kit.uxSvg(
+      "Component Deprecation: v2.4에서 옛 컴포넌트에 @deprecated를 달고 새 컴포넌트와 함께 두었다가 v3.0에서 옛 컴포넌트를 제거함",
+      '<path d="M82 14v58M184 14v58" fill="none" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="3 3"/>' +
+        '<rect x="14" y="20" width="68" height="18" rx="4" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<text x="48" y="32" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">OldModal</text>' +
+        '<rect x="82" y="20" width="102" height="18" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="4 2"/>' +
+        '<text x="133" y="32" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--danger)">@deprecated</text>' +
+        '<path d="M201 25l8 8M209 25l-8 8" fill="none" stroke="var(--danger)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<rect x="82" y="48" width="144" height="18" rx="4" fill="var(--cat-accent)"/>' +
+        '<text x="154" y="60" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-on-accent)">Modal</text>' +
+        '<text x="82" y="85" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">v2.4</text>' +
+        '<text x="184" y="85" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">v3.0</text>' +
+        kit.uxCaption("NOTICE IN MINOR · REMOVAL IN MAJOR")
+    );
+  });
+
   /* 9.9 Storybook */
   V.registerCardVisual("ch09-09-storybook", function () {
     return kit.uxSvg(

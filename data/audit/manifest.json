@@ -956,6 +956,13 @@
       "original_description": "Figma 디자인 시스템과 실제 프로덕션 코드가 일치하는 상태(`Parity`)와 시간이 지나 어긋나는 현상(`Drift`)."
     },
     {
+      "id": "ch09-12-component-deprecation",
+      "chapter": 9,
+      "domain_id": "layout-visual-motion-ds",
+      "term": "Component Deprecation (컴포넌트 폐기 · 버전 관리)",
+      "original_description": "디자인 시스템에서 더는 권하지 않는 컴포넌트를 바로 지우지 않고, 폐기 예정을 알리고 대신 쓸 것과 옮기는 법을 안내한 뒤 정해 둔 버전에서 제거하는 과정. 언제 알리고 언제 지웠는지를 버전 번호로 드러낸다."
+    },
+    {
       "id": "ch09-09-storybook",
       "chapter": 9,
       "domain_id": "layout-visual-motion-ds",

@@ -565,6 +565,17 @@
       "notes": "디자인 시스템 시안과 프로덕션 코드의 일치(Parity) 및 괴리(Drift) 개념이 Figma Code Connect 및 디자인 시스템 운영 가이드와 일치한다."
     },
     {
+      "id": "ch09-12-component-deprecation",
+      "status": "Verified",
+      "sources": [
+        "https://semver.org/",
+        "https://github.com/primer/react/blob/main/contributor-docs/versioning.md",
+        "https://github.com/primer/react/blob/main/contributor-docs/deprecating-components.md",
+        "https://www.designtokens.org/TR/2025.10/format/"
+      ],
+      "notes": "원문 문장: SemVer 2.0.0 FAQ 'When you deprecate part of your public API, you should do two things: (1) update your documentation to let users know about the change, (2) issue a new minor release with the deprecation in place. Before you completely remove the functionality in a new major release there should be at least one minor release that contains the deprecation so that users can smoothly transition to the new API.' Primer versioning.md(마지막 커밋 2026-12-02) 표 'A component is deprecated | minor'·'A component is removed | major'·'A prop is deprecated | minor'·'A prop is removed | major'. Primer deprecating-components.md(마지막 커밋 2026-12-19) 'Adding a `@deprecated` annotation in the component's source code.'·'Marking the component or hook docs metadata as deprecated with \"status\": \"deprecated\"'·'adding a `Deprecation` section to the documentation with the link of the recommended component and provide a diff.'·'If there is not a one-to-one replacement for the newly deprecated component, Primer maintainers will recommend the use of another, different component in Primer instead.'·'they also plan to move the current one to the deprecated bundle and this change is released as a major change'·'After about 6 months of living in the deprecated bundle, a component is retired/deleted from the codebase. This is also a breaking change and Primer team releases it in the upcoming major release.'·'once a component is deprecated the only changes it may receive are bug fixes.' 같은 문서는 폐기 표시를 minor/patch 릴리스에 싣는다고 적어 versioning.md의 minor와 조금 다르므로 카드에는 versioning.md와 SemVer의 minor를 썼다. DTCG Format Module 2025.10 5.2.4 'The $deprecated property MAY be used to mark a token as deprecated, and optionally explain the reason.'·'Removing the token now may break existing support'. 상황 문장·보이는 모습·지시 비교는 구성 예문이다."
+    },
+    {
       "id": "ch09-09-storybook",
       "status": "Verified",
       "sources": [

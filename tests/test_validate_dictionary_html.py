@@ -1899,6 +1899,13 @@ const uxChapterCases = [
     host: "radix-ui.com", diagram: true,
     linkedFrom: [["ux", "Slot (슬롯)"], ["ux", "ARIA (`aria-label`, `role`, `aria-live`)"],
       ["ux", "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)"]] },
+  { chapter: 9, term: "Component Deprecation (컴포넌트 폐기 · 버전 관리)", from: "test",
+    query: "쓰던 스타일 방식이 줄줄이 지원이 끝난다는데 이제 뭘로 꾸며야 맞는지 모르겠어",
+    symptom: "쓰지 말라고 공지한 옛날 버튼이 새로 만드는 화면에 계속 들어와",
+    href: "https://semver.org/",
+    host: "semver.org", diagram: true,
+    linkedFrom: [["dev", "디프리케이티드 (Deprecated)"], ["ux", "Design-Code Parity / Drift"],
+      ["ux", "Token Tier (Primitive · Semantic · Component 토큰)"]] },
   { chapter: 10, term: "Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트)", from: "dev",
     query: "스크린 리더가 그냥 버튼이라고 읽어",
     href: "https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/",
@@ -2052,6 +2059,7 @@ const uxChapterOrder = {
     "Design Handoff (핸드오프)",
     "Redline / Spec (레드라인)",
     "Design-Code Parity / Drift",
+    "Component Deprecation (컴포넌트 폐기 · 버전 관리)",
     "Storybook"
   ],
   10: [

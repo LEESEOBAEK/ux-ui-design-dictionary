@@ -2874,6 +2874,7 @@ W3C [WCAG 2.2 이해 문서 2.3.3 Animation from Interactions](https://www.w3.or
 - Semantic Color (의미론적 컬러) | 의미 토큰의 이름을 성공·경고·오류·주요 행동 같은 역할에서 가져온다.
 - Surface / On-Surface | 배경 토큰과 그 위에 놓일 글자 토큰을 짝으로 만들어 테마를 바꿀 때 함께 바뀌게 한다.
 - Contrast Ratio (명도 대비) | 테마마다 의미 토큰이 가리키는 값이 달라지므로 글자와 배경의 대비를 테마별로 다시 잰다.
+- Component Deprecation (컴포넌트 폐기 · 버전 관리) | 토큰 이름을 바꾸거나 층을 옮길 땐 옛 이름을 바로 지우지 않고 폐기 표시와 대신 쓸 이름을 남긴다.
 
 #### 실무 기준
 층의 이름과 개수는 표준으로 정해져 있지 않고 디자인 시스템마다 다르다. Design Tokens Community Group의 [Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)(2025년 10월 28일 최종 커뮤니티 그룹 보고서, W3C 표준은 아님)은 층 대신 층을 잇는 방법을 정한다. 토큰은 값을 직접 적는 대신 다른 토큰의 값을 참조할 수 있고, 이런 별칭은 디자인 선택을 드러내고, 반복되는 값을 없애고, 토큰 사이에 의미 관계를 만들고, 관련된 값을 일관되게 유지하는 데 쓸모 있다고 적는다. `$color-text-primary`가 `$color-palette-black`을 가리키는 예를 든다. 층을 나눈 사례로 GitHub Primer의 [Token names](https://primer.style/product/primitives/token-names/)(2026년 12월 23일 확인)는 토큰을 base, functional, component/pattern 세 갈래로 나눈다. base는 실제 값에 바로 이어지는 가장 낮은 층으로 대개 functional 토큰이 참조하는 용도로 쓰고, functional은 전역 UI 패턴을 나타내며, component/pattern 토큰은 컴포넌트 CSS 안에서만 써야 한다고 적는다. IBM Carbon의 [Color tokens](https://www.carbondesignsystem.com/building-blocks/foundations/color/tokens)(2026년 9월 25일 갱신)는 여러 컴포넌트가 함께 쓰는 core 토큰과 일부 컴포넌트만 갖는 component 토큰을 나누고, component 토큰은 전역 토큰이 아니므로 자기 컴포넌트가 아닌 곳에는 절대 쓰지 말라고 한다. 테마를 바꾸는 방식은 Carbon의 [Themes](https://www.carbondesignsystem.com/building-blocks/foundations/themes/overview)(2026년 8월 12일 갱신)에서 볼 수 있다. 토큰과 그 역할은 테마가 달라져도 그대로이고, 테마마다 바뀌는 것은 토큰에 넣는 값뿐이다. 토큰이 다른 토큰을 품을 수도 있어, 기본 테마에서 `$interactive`는 색 팔레트 토큰 `$blue-60`의 값을 가져온다.
@@ -3013,6 +3014,50 @@ Figma 디자인 시스템과 실제 프로덕션 코드가 일치하는 상태(`
 - 나쁜 지시 (구성 예문): 디자인만 먼저 고치고 구현은 나중에 알아서 맞춰줘.
   - 결과: 정본과 제품이 어긋나 팀이 어떤 버전을 써야 할지 헷갈린다.
 - 좋은 지시 (구성 예문): 디자인과 구현의 버튼 옵션을 대조하고 같은 릴리스에서 변경과 누락 상태를 확인해줘.
+
+#### 헷갈리는 말
+- Component Deprecation (컴포넌트 폐기 · 버전 관리) | 더는 권하지 않는 컴포넌트를 알리고, 옮기고, 정한 버전에서 지우는 과정 | 일부러 없애기로 한 컴포넌트를 알리고 옮기고 지울 땐 Component Deprecation, 디자인과 코드 중 한쪽만 바뀌어 서로 다를 땐 Design-Code Parity / Drift를 쓴다.
+
+### Component Deprecation (컴포넌트 폐기 · 버전 관리)
+#### 정의
+디자인 시스템에서 더는 권하지 않는 컴포넌트를 바로 지우지 않고, 폐기 예정을 알리고 대신 쓸 것과 옮기는 법을 안내한 뒤 정해 둔 버전에서 제거하는 과정. 언제 알리고 언제 지웠는지를 버전 번호로 드러낸다.
+
+#### 중요도
+알면 좋음
+
+#### 상황 문장
+- 쓰지 말라고 공지한 옛날 버튼이 새로 만드는 화면에 계속 들어와
+- 쓰던 스타일 방식이 줄줄이 지원이 끝난다는데 이제 뭘로 꾸며야 맞는지 모르겠어
+- 예전 모달을 언제 지워도 되는지, 아직 쓰는 화면이 남았는지 아무도 몰라
+
+#### 보이는 모습
+편집기에서 컴포넌트 이름에 취소선이 그어지거나, 빌드 로그에 `deprecated` 경고가 수십 줄씩 쌓여 아무도 읽지 않는다. 같은 앱에 `Button`, `ButtonV2`, `LegacyButton`이 함께 남아 있고, 문서에는 '더는 쓰지 마세요'라고만 적혀 있을 뿐 대신 쓸 것과 없어질 날짜가 없다. 라이브러리 버전을 올린 날 갑자기 `Modal`을 찾을 수 없다는 오류가 나면서 빌드가 멈춘다.
+
+#### 별칭
+- 컴포넌트 지원 중단
+- 컴포넌트 단계적 제거
+- deprecated 컴포넌트
+- component lifecycle
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 옛날 버튼은 이제 안 쓰니까 라이브러리에서 지워줘.
+  - 결과: 아직 그 버튼을 쓰던 화면의 빌드가 한꺼번에 깨지고, 무엇으로 바꿔야 하는지도 알 수 없다.
+- 부족한 지시 (구성 예문): 옛날 버튼에 deprecated 표시를 달아줘.
+  - 결과: 경고는 뜨지만 대신 쓸 것과 제거 시점이 없어 새 화면에도 계속 쓰인다.
+- 좋은 지시 (구성 예문): 옛날 `LegacyButton`을 폐기 예정으로 바꿔줘. 코드에는 `@deprecated`와 대신 쓸 `Button`을 적고, 문서에는 바꾸기 전후 코드와 제거할 버전을 넣어줘. 새 화면에서 가져다 쓰면 린트 오류가 나게 하고, 지금 쓰는 곳을 목록으로 뽑아줘. 이번 부 버전에서는 계속 동작하게 두고, 제거는 다음 주 버전에서 따로 해줘.
+
+#### 헷갈리는 말
+- Design-Code Parity / Drift | 디자인 파일과 실제 코드가 맞는 상태와 어긋난 상태 | 디자인과 코드 중 한쪽만 바뀌어 서로 다를 땐 Design-Code Parity / Drift, 일부러 없애기로 한 컴포넌트를 알리고 옮기고 지울 땐 Component Deprecation을 쓴다.
+
+#### 함께 살필 상황
+- 개발 사전 > 디프리케이티드 (Deprecated) | 함수나 API에 붙이는 폐기 예정 표시와 같은 방법으로 코드에 경고와 대체 경로를 남긴다.
+- 개발 사전 > 브레이킹 체인지 (Breaking Change) | 컴포넌트를 실제로 지우는 변경은 기존 화면을 깨뜨리므로 주 버전을 올리고 따로 알린다.
+- Design System (디자인 시스템) | 공용 컴포넌트를 쓰는 팀이 여럿이면 누가 폐기를 정하고 어디에 알릴지 함께 정한다.
+- Storybook | 폐기 예정 컴포넌트의 문서에 표시를 달고 대신 쓸 컴포넌트로 가는 링크를 넣는다.
+- Token Tier (Primitive · Semantic · Component 토큰) | 이름을 바꾸거나 없앨 토큰도 바로 지우지 않고 폐기 표시와 대신 쓸 토큰을 남긴다.
+
+#### 실무 기준
+알림과 제거를 다른 버전에 나눠 싣는다. [Semantic Versioning 2.0.0](https://semver.org/)(2026년 12월 23일 확인)은 공개 API의 일부를 폐기 예정으로 표시할 때 문서를 고쳐 알리고, 그 표시를 담은 새 부 버전을 내라고 한다. 새 주 버전에서 기능을 완전히 없애기 전에는 폐기 표시가 담긴 부 버전이 적어도 하나 있어야 사용자가 새 API로 매끄럽게 옮겨 갈 수 있다고 적는다. 이 규칙을 컴포넌트에 쓴 사례로 GitHub Primer의 [버전 관리 문서](https://github.com/primer/react/blob/main/contributor-docs/versioning.md)(2026년 12월 2일 갱신)는 컴포넌트나 속성을 폐기 예정으로 표시하는 변경은 부 버전, 없애는 변경은 주 버전으로 올린다고 표로 정해 둔다. 알릴 때 남길 것은 Primer의 [컴포넌트 폐기 절차](https://github.com/primer/react/blob/main/contributor-docs/deprecating-components.md)(2026년 12월 19일 갱신)에서 볼 수 있다. 소스 코드에 `@deprecated`를 달고, 컴포넌트 문서의 상태를 폐기 예정으로 바꾸고, 문서 페이지에 권하는 컴포넌트 링크와 바꾸기 전후 차이를 넣는다. 꼭 맞는 대체품이 없으면 대신 쓸 다른 컴포넌트를 권한다. 폐기 예정이 된 컴포넌트에는 새 기능을 넣지 않고 버그만 고친다. 대체 컴포넌트를 정식으로 올릴 때 옛 컴포넌트를 폐기용 묶음으로 옮기고, 거기서 약 6개월을 둔 뒤 다음 주 버전에서 지운다. 6개월은 Primer가 정한 기간이니 쓰는 팀의 수와 배포 주기에 맞춰 정한다. 토큰도 같은 식으로 알릴 수 있다. [Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)(2025년 10월 28일 최종 커뮤니티 그룹 보고서, W3C 표준은 아님)은 토큰에 `$deprecated`를 달아 폐기 예정임을 표시하고 이유를 적을 수 있게 하며, 지금 지우면 기존 지원이 깨질 수 있는 경우를 쓰는 까닭의 하나로 든다.
 
 ### Storybook
 #### 정의
