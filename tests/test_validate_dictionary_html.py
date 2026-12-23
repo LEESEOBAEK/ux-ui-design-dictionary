@@ -1538,7 +1538,7 @@ const testChapters = [
   { chapter: 2, title: "깨질 곳 찾기", terms: ["리스크 기반 테스트 (Risk-Based Testing)", "경계값 분석 (Boundary Value Analysis)", "동등 분할 (Equivalence Partitioning)", "상태 전이 테스트 (State Transition Testing)", "부정 경로 (Negative Testing)"] },
   { chapter: 3, title: "시험 설계", terms: ["테스트 케이스 (Test Case)"] },
   { chapter: 4, title: "시험하기", terms: ["실행 기록 (Test Log)"] },
-  { chapter: 5, title: "판정·보고", terms: ["판정 보류 (Inconclusive)", "거짓 양성·음성 (False Positive / False Negative)", "테스트 오라클 (Test Oracle)"] },
+  { chapter: 5, title: "판정·보고", terms: ["판정 보류 (Inconclusive)", "거짓 양성·음성 (False Positive / False Negative)", "테스트 오라클 (Test Oracle)", "결함 보고서 (Defect Report)"] },
   { chapter: 6, title: "고친 뒤 다시 확인", terms: ["수정 확인 테스트 (Confirmation Testing)"] }
 ];
 // One row per card, so a chapter may have several rows. `query` may be words the card does not contain verbatim.
@@ -1615,6 +1615,12 @@ const chapterCases = [
     host: "hypothesis.readthedocs.io", href: "https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TA_Syllabus_v3.1.2.pdf#page=16",
     links: [["test", "기대 결과 (Expected Result)"], ["test", "거짓 양성·음성 (False Positive / False Negative)"]],
     linkedFrom: [["test", "기대 결과 (Expected Result)"]] },
+  { chapter: 5, term: "결함 보고서 (Defect Report)", from: "ux",
+    query: "버그를 찾았는데 개발자한테 뭐라고 적어 보내야 다시 안 물어볼까?",
+    practice: ["결함 하나에 보고서 하나", "재현 순서", "심각도", "우선순위", "추정"],
+    host: "bugzilla.mozilla.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=57",
+    links: [["dev", "재현 절차 (Steps to Reproduce)"], ["dev", "심각도 / SEV (Severity)"], ["dev", "P0/P1 우선순위 (Priority)"]],
+    linkedFrom: [["dev", "재현 절차 (Steps to Reproduce)"], ["dev", "심각도 / SEV (Severity)"], ["dev", "P0/P1 우선순위 (Priority)"]] },
   { chapter: 6, term: "수정 확인 테스트 (Confirmation Testing)", from: "ux",
     query: "중복 저장을 고쳤대. 전에는 실패했던 경우가 이제 되고, 정상 저장도 계속 되는지 확인하고 싶어.",
     practice: ["실행한 범위", "남은 범위", "Visual Studio Test 작업 v2", ".NET Core는 지원하지 않는다"],
