@@ -1538,8 +1538,8 @@ const testChapters = [
   { chapter: 2, title: "깨질 곳 찾기", terms: ["리스크 기반 테스트 (Risk-Based Testing)", "경계값 분석 (Boundary Value Analysis)", "동등 분할 (Equivalence Partitioning)", "상태 전이 테스트 (State Transition Testing)", "부정 경로 (Negative Testing)"] },
   { chapter: 3, title: "시험 설계", terms: ["테스트 케이스 (Test Case)", "테스트 피라미드 (Test Pyramid)", "테스트 더블 (Test Double)", "픽스처 (Fixture)"] },
   { chapter: 4, title: "시험하기", terms: ["실행 기록 (Test Log)", "스모크/새니티 테스트 (Smoke/Sanity Testing)", "탐색적 테스트 (Exploratory Testing)", "플레이키 테스트 (Flaky Test)"] },
-  { chapter: 5, title: "판정·보고", terms: ["판정 보류 (Inconclusive)"] },
-  { chapter: 6, title: "고친 뒤 다시 확인", terms: ["수정 확인 테스트 (Confirmation Testing)"] }
+  { chapter: 5, title: "판정·보고", terms: ["판정 보류 (Inconclusive)", "거짓 양성·음성 (False Positive / False Negative)", "테스트 오라클 (Test Oracle)", "결함 보고서 (Defect Report)"] },
+  { chapter: 6, title: "고친 뒤 다시 확인", terms: ["수정 확인 테스트 (Confirmation Testing)", "뮤테이션 테스트 (Mutation Testing)", "릴리스 게이트 (Release Gate)", "회귀 범위 선택 (Impact Analysis)"] }
 ];
 // One row per card, so a chapter may have several rows. `query` may be words the card does not contain verbatim.
 // `linkedFrom` lists [dictionary, term] cards that must link back to this card.
@@ -1639,12 +1639,48 @@ const chapterCases = [
     host: "etsi.org", href: "https://www.etsi.org/deliver/etsi_es/201800_201899/20187301/04.16.01_60/es_20187301v041601p.pdf",
     links: [["dev", "패스/페일 기준·체크 (Pass/Fail)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]],
     linkedFrom: [["dev", "재현 안 됨 (Cannot Reproduce)"]] },
+  { chapter: 5, term: "거짓 양성·음성 (False Positive / False Negative)", from: "ux",
+    query: "다 초록불이라 안심하고 올렸는데 손님 화면에선 안 되고 있었어",
+    practice: ["거짓 양성", "거짓 음성", "비용", "incomplete", "고치기 전"],
+    host: "w3.org", href: "https://www.w3.org/TR/act-rules-format-1.1/",
+    links: [["test", "기대 결과 (Expected Result)"], ["dev", "회귀 테스트 (Regression Test)"]],
+    linkedFrom: [["test", "판정 보류 (Inconclusive)"]] },
+  { chapter: 5, term: "테스트 오라클 (Test Oracle)", from: "dev",
+    query: "계산 결과가 맞는지 틀린지 판단할 기준이 없어. 뭘 보고 정답이라고 하지?",
+    practice: ["요구사항", "이전 시스템", "따로 만든 계산", "그 일을 잘 아는 사람", "지켜야 할 성질"],
+    host: "hypothesis.readthedocs.io", href: "https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TA_Syllabus_v3.1.2.pdf#page=16",
+    links: [["test", "기대 결과 (Expected Result)"], ["test", "거짓 양성·음성 (False Positive / False Negative)"]],
+    linkedFrom: [["test", "기대 결과 (Expected Result)"]] },
+  { chapter: 5, term: "결함 보고서 (Defect Report)", from: "ux",
+    query: "버그를 찾았는데 개발자한테 뭐라고 적어 보내야 다시 안 물어볼까?",
+    practice: ["결함 하나에 보고서 하나", "재현 순서", "심각도", "우선순위", "추정"],
+    host: "bugzilla.mozilla.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=57",
+    links: [["dev", "재현 절차 (Steps to Reproduce)"], ["dev", "심각도 / SEV (Severity)"], ["dev", "P0/P1 우선순위 (Priority)"]],
+    linkedFrom: [["dev", "재현 절차 (Steps to Reproduce)"], ["dev", "심각도 / SEV (Severity)"], ["dev", "P0/P1 우선순위 (Priority)"]] },
   { chapter: 6, term: "수정 확인 테스트 (Confirmation Testing)", from: "ux",
     query: "중복 저장을 고쳤대. 전에는 실패했던 경우가 이제 되고, 정상 저장도 계속 되는지 확인하고 싶어.",
     practice: ["실행한 범위", "남은 범위", "Visual Studio Test 작업 v2", ".NET Core는 지원하지 않는다"],
     host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=30",
     links: [["dev", "회귀 테스트 (Regression Test)"]],
-    linkedFrom: [["dev", "회귀 테스트 (Regression Test)"]] }
+    linkedFrom: [["dev", "회귀 테스트 (Regression Test)"]] },
+  { chapter: 6, term: "뮤테이션 테스트 (Mutation Testing)", from: "research",
+    query: "로직을 엉터리로 고쳐 놨는데 왜 테스트가 하나도 안 깨지지?",
+    practice: ["살아남", "커버리지", "똑같이 동작", "--force"],
+    host: "pitest.org", href: "https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/",
+    links: [["test", "거짓 양성·음성 (False Positive / False Negative)"], ["test", "경계값 분석 (Boundary Value Analysis)"]],
+    linkedFrom: [["test", "거짓 양성·음성 (False Positive / False Negative)"]] },
+  { chapter: 6, term: "릴리스 게이트 (Release Gate)", from: "ux",
+    query: "출시 직전인데 내보낼지 말지 누가 뭘 보고 결정해야 해?",
+    practice: ["종료 기준", "예외", "건너뜀", "되돌리는 연습"],
+    host: "learn.microsoft.com", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=49",
+    links: [["dev", "인수 조건 (Acceptance Criteria)"], ["dev", "패스/페일 기준·체크 (Pass/Fail)"]],
+    linkedFrom: [["dev", "인수 조건 (Acceptance Criteria)"], ["dev", "DoD (Definition of Done) / 던던 (DONE-done)"]] },
+  { chapter: 6, term: "회귀 범위 선택 (Impact Analysis)", from: "ux",
+    query: "한 군데 고쳤는데 어디까지 다시 테스트해야 할지 감이 안 와",
+    practice: ["직접 영향", "간접 영향", "항상 돌릴 것", "돌리지 않은 범위"],
+    host: "jestjs.io", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=31",
+    links: [["dev", "회귀 테스트 (Regression Test)"], ["test", "릴리스 게이트 (Release Gate)"]],
+    linkedFrom: [["dev", "회귀 테스트 (Regression Test)"], ["test", "수정 확인 테스트 (Confirmation Testing)"]] }
 ];
 app.selectDictionary("test");
 assert.deepEqual(
