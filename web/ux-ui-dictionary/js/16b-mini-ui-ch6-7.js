@@ -149,7 +149,7 @@
   V.registerCardVisual("ch06-10-masonry-grid", function () {
     return (
       '<div data-mini-ui="ch06-10-masonry-grid" class="mui67 mui67-masonry">' +
-        '<div class="mui67-masonry-cols" aria-label="3열 핀터레스트형 메이슨리 그리드">' +
+        '<div class="mui67-masonry-cols" role="group" aria-label="3열 핀터레스트형 메이슨리 그리드">' +
           '<div class="mui67-masonry-col">' +
             '<div class="mui67-masonry-pin mui67-pin-h1"><div class="mui67-masonry-img mui67-masonry-img--a"></div><div class="mui67-masonry-cap"></div></div>' +
             '<div class="mui67-masonry-pin mui67-pin-h2"><div class="mui67-masonry-img mui67-masonry-img--b"></div><div class="mui67-masonry-cap"></div></div>' +
@@ -221,7 +221,7 @@
         '<div class="mui67-stage">' +
           '<div class="mui67-hier-card">' +
             '<span class="mui67-hier-kicker">NEW RELEASE</span>' +
-            '<h4 class="mui67-hier-title">Pro Workspace</h4>' +
+            '<div class="mui67-hier-title">Pro Workspace</div>' +
             '<span class="mui67-hier-meta">월 ₩19,000 · 팀 5석 · 실시간 협업</span>' +
             '<div class="mui67-hier-actions">' +
               '<button type="button" class="mui67-hier-cta" data-mini-act="noop">시작하기</button>' +

@@ -140,6 +140,8 @@
 
     function syncMobileDrawerAria(open) {
       if (!snbEl) return;
+      // A closed drawer or a collapsed sidebar is out of sight, so Tab and screen readers must skip it.
+      snbEl.inert = isDrawerViewport() ? !open : shellEl.getAttribute("data-snb-collapsed") === "true";
       if (open && isDrawerViewport()) {
         snbEl.setAttribute("role", "dialog");
         snbEl.setAttribute("aria-modal", "true");
@@ -181,8 +183,10 @@
         var nextCollapsed = !collapsed;
         shellEl.setAttribute("data-snb-collapsed", nextCollapsed ? "true" : "false");
         desktopSnbToggle.setAttribute("aria-expanded", nextCollapsed ? "false" : "true");
+        syncMobileDrawerAria(isMobileDrawerOpen);
       });
     }
+    syncMobileDrawerAria(false);
 
     if (mobileSnbBtn) {
       mobileSnbBtn.addEventListener("click", function () {
@@ -221,6 +225,8 @@
         } else {
           syncMobileDrawerAria(false);
         }
+      } else {
+        syncMobileDrawerAria(isMobileDrawerOpen);
       }
     });
 

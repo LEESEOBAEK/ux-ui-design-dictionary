@@ -243,7 +243,7 @@
       var focusables = [];
       for (var i = 0; i < nodes.length; i += 1) {
         var el = nodes[i];
-        if (!el.hidden && (el.offsetParent !== null || el === document.activeElement)) {
+        if (!el.hidden && el.tabIndex !== -1 && (el.offsetParent !== null || el === document.activeElement)) {
           focusables.push(el);
         }
       }

@@ -49,6 +49,8 @@
 }
 
 .mui67-btn {
+  min-width: 24px;
+  min-height: 24px;
   appearance: none;
   border: none;
   background: transparent;
@@ -1115,7 +1117,6 @@
 .mui67-sem-code {
   font-family: var(--font-mono);
   font-size: 8.5px;
-  opacity: 0.88;
 }
 
 /* ==========================================================================

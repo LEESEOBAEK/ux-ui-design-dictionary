@@ -287,7 +287,7 @@
           var impacted = hasBug ? Math.round(exposed * 0.12) : 0;
           var errRate = (impacted / totalUsers * 100).toFixed(2);
           stageBox.innerHTML =
-            '<div style="height:22px;border-radius:999px;overflow:hidden;display:flex;border:1px solid var(--border,#cbd5e1);background:var(--surface-2,#f1f5f9)">' +
+            '<div style="height:22px;border-radius:999px;overflow:hidden;display:flex;border:1px solid var(--border,#cbd5e1);background:var(--surface-container)">' +
             '<div style="width:' + (100 - effectivePct) + '%;background:#64748b33;transition:width .2s"></div>' +
             '<div style="width:' + effectivePct + '%;background:' + (impacted > 0 ? "#dc2626" : "#2563eb") + ';transition:width .2s"></div>' +
             "</div>" +
@@ -401,7 +401,7 @@
             '<div style="padding:10px;border-radius:8px;border:1px solid var(--border,#cbd5e1);margin-bottom:8px">' +
             '<div style="font-size:12px;opacity:.75">시도한 에이전트 명령</div>' +
             '<div style="font-family:monospace;font-size:13px;margin:4px 0">' + a.cmd + "</div>" +
-            '<strong style="font-size:15px;color:' + (tone === "alert" ? "#dc2626" : "var(--primary,#2563eb)") + '">' + verdict + "</strong>" +
+            '<strong style="font-size:15px;color:' + (tone === "alert" ? "var(--danger)" : "var(--primary,#2563eb)") + '">' + verdict + "</strong>" +
             "</div>" +
             pillRow([{ text: reason, tone: tone }]);
 
