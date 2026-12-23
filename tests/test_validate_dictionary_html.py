@@ -1539,7 +1539,7 @@ const testChapters = [
   { chapter: 3, title: "시험 설계", terms: ["테스트 케이스 (Test Case)"] },
   { chapter: 4, title: "시험하기", terms: ["실행 기록 (Test Log)"] },
   { chapter: 5, title: "판정·보고", terms: ["판정 보류 (Inconclusive)", "거짓 양성·음성 (False Positive / False Negative)", "테스트 오라클 (Test Oracle)", "결함 보고서 (Defect Report)"] },
-  { chapter: 6, title: "고친 뒤 다시 확인", terms: ["수정 확인 테스트 (Confirmation Testing)"] }
+  { chapter: 6, title: "고친 뒤 다시 확인", terms: ["수정 확인 테스트 (Confirmation Testing)", "뮤테이션 테스트 (Mutation Testing)"] }
 ];
 // One row per card, so a chapter may have several rows. `query` may be words the card does not contain verbatim.
 // `linkedFrom` lists [dictionary, term] cards that must link back to this card.
@@ -1626,7 +1626,13 @@ const chapterCases = [
     practice: ["실행한 범위", "남은 범위", "Visual Studio Test 작업 v2", ".NET Core는 지원하지 않는다"],
     host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=30",
     links: [["dev", "회귀 테스트 (Regression Test)"]],
-    linkedFrom: [["dev", "회귀 테스트 (Regression Test)"]] }
+    linkedFrom: [["dev", "회귀 테스트 (Regression Test)"]] },
+  { chapter: 6, term: "뮤테이션 테스트 (Mutation Testing)", from: "research",
+    query: "로직을 엉터리로 고쳐 놨는데 왜 테스트가 하나도 안 깨지지?",
+    practice: ["살아남", "커버리지", "똑같이 동작", "--force"],
+    host: "pitest.org", href: "https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/",
+    links: [["test", "거짓 양성·음성 (False Positive / False Negative)"], ["test", "경계값 분석 (Boundary Value Analysis)"]],
+    linkedFrom: [["test", "거짓 양성·음성 (False Positive / False Negative)"]] }
 ];
 app.selectDictionary("test");
 assert.deepEqual(
