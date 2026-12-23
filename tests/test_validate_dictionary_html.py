@@ -1383,7 +1383,8 @@ for (const label of ["지킬 기준", "깨질 곳 찾기", "시험 설계", "시
 }
 clickSnb("data-snb-workflow", 1);
 assert.equal(app.state.selectedWorkflow, 1);
-assert.equal(app.getFilteredEntries().length, 2);
+assert.equal(app.getFilteredEntries().length, testing.chapters[0].count);
+assert.ok(app.getFilteredEntries().every(entry => entry.chapter === 1));
 assert.equal(brief.hidden, false);
 assert.ok(brief.innerHTML.includes("01 · 지킬 기준"));
 app.resetFilters();
@@ -1531,47 +1532,175 @@ const assertRelatedRendered = card => {
     );
   }
 };
+// Test dictionary: every chapter with its cards in reading order. A new card is added here and gets a row in chapterCases.
+const testChapters = [
+  { chapter: 1, title: "지킬 기준", terms: ["불변 조건 (Invariant)", "기대 결과 (Expected Result)", "기준선 (Baseline)", "계약 테스트 (Contract Testing)"] },
+  { chapter: 2, title: "깨질 곳 찾기", terms: ["리스크 기반 테스트 (Risk-Based Testing)", "경계값 분석 (Boundary Value Analysis)", "동등 분할 (Equivalence Partitioning)", "상태 전이 테스트 (State Transition Testing)", "부정 경로 (Negative Testing)"] },
+  { chapter: 3, title: "시험 설계", terms: ["테스트 케이스 (Test Case)", "테스트 피라미드 (Test Pyramid)", "테스트 더블 (Test Double)", "픽스처 (Fixture)"] },
+  { chapter: 4, title: "시험하기", terms: ["실행 기록 (Test Log)", "스모크/새니티 테스트 (Smoke/Sanity Testing)", "탐색적 테스트 (Exploratory Testing)", "플레이키 테스트 (Flaky Test)"] },
+  { chapter: 5, title: "판정·보고", terms: ["판정 보류 (Inconclusive)", "거짓 양성·음성 (False Positive / False Negative)", "테스트 오라클 (Test Oracle)", "결함 보고서 (Defect Report)"] },
+  { chapter: 6, title: "고친 뒤 다시 확인", terms: ["수정 확인 테스트 (Confirmation Testing)", "뮤테이션 테스트 (Mutation Testing)", "릴리스 게이트 (Release Gate)", "회귀 범위 선택 (Impact Analysis)"] }
+];
+// One row per card, so a chapter may have several rows. `query` may be words the card does not contain verbatim.
+// `linkedFrom` lists [dictionary, term] cards that must link back to this card.
 const chapterCases = [
-  { chapter: 2, title: "깨질 곳 찾기", term: "리스크 기반 테스트 (Risk-Based Testing)", from: "ux",
+  { chapter: 1, term: "기준선 (Baseline)", from: "dev",
+    query: "업데이트하고 나서 느려진 건지 원래 이랬는지 비교할 값이 없어",
+    practice: ["잰 조건", "비교 규칙", "바꾸는 절차", "중앙값"],
+    host: "playwright.dev", href: "https://playwright.dev/docs/test-snapshots",
+    links: [["test", "기대 결과 (Expected Result)"], ["dev", "리그레션 (Regression)"]],
+    linkedFrom: [["test", "기대 결과 (Expected Result)"]] },
+  { chapter: 1, term: "계약 테스트 (Contract Testing)", from: "ux",
+    query: "백엔드가 배포될 때마다 우리 앱이 깨지는데 같이 띄우지 않고 미리 알 방법이 있어?",
+    practice: ["앱 쪽 확인", "서버 쪽 확인", "버전", "부수 효과"],
+    host: "docs.pact.io", href: "https://docs.pact.io/getting_started/how_pact_works",
+    links: [["dev", "API 계약 (API Contract)"], ["dev", "브레이킹 체인지 (Breaking Change)"]],
+    linkedFrom: [["dev", "API 계약 (API Contract)"]] },
+  { chapter: 2, term: "리스크 기반 테스트 (Risk-Based Testing)", from: "ux",
     query: "한 번 누르면 되는데, 두 번 누르거나 저장 중에 화면을 나가면 어디부터 봐야 할까?",
     practice: ["중복 저장", "저장 중 화면 이탈", "연결 끊김의 시점"],
     host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=52",
     links: [["dev", "엣지 케이스 (Edge Case)"]] },
-  { chapter: 3, title: "시험 설계", term: "테스트 케이스 (Test Case)", from: "dev",
+  { chapter: 2, term: "경계값 분석 (Boundary Value Analysis)", from: "ux",
+    query: "최댓값을 넣을 때만 깨져",
+    practice: ["경계 바로 안쪽", "경계 바로 바깥쪽", "2값", "3값", "UTF-16"],
+    host: "cwe.mitre.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=40",
+    links: [["dev", "엣지 케이스 (Edge Case)"], ["test", "테스트 케이스 (Test Case)"]],
+    linkedFrom: [["dev", "엣지 케이스 (Edge Case)"]] },
+  { chapter: 2, term: "동등 분할 (Equivalence Partitioning)", from: "research",
+    query: "파일 종류가 수십 가지인데 하나씩 다 올려 봐야 해?",
+    practice: ["맞는 묶음", "틀린 묶음", "겹치지 않", "묶음의 조합"],
+    host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=39",
+    links: [["dev", "엣지 케이스 (Edge Case)"], ["test", "경계값 분석 (Boundary Value Analysis)"]],
+    linkedFrom: [["test", "경계값 분석 (Boundary Value Analysis)"], ["dev", "엣지 케이스 (Edge Case)"]] },
+  { chapter: 2, term: "상태 전이 테스트 (State Transition Testing)", from: "dev",
+    query: "환불까지 끝난 건인데 배송 버튼이 살아 있어. 단계가 꼬이는 경우를 다 찾고 싶어",
+    practice: ["상태표", "빈칸", "허용하지 않은 이동은 한 케이스에 하나씩", "저장 중"],
+    host: "w3.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=42",
+    links: [["test", "불변 조건 (Invariant)"], ["test", "리스크 기반 테스트 (Risk-Based Testing)"]],
+    linkedFrom: [["test", "불변 조건 (Invariant)"]] },
+  { chapter: 2, term: "부정 경로 (Negative Testing)", from: "ux",
+    query: "이상한 값 넣으면 막아야 하는데 에러만 뜨고 데이터는 들어가 버렸어",
+    practice: ["거부하는지", "원래 상태", "이유를 알리는지", "서버", "정상 경로"],
+    host: "cheatsheetseries.owasp.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=46",
+    links: [["test", "동등 분할 (Equivalence Partitioning)"], ["ux", "Error State & Fallback UI"]],
+    linkedFrom: [["dev", "엣지 케이스 (Edge Case)"]] },
+  { chapter: 3, term: "테스트 케이스 (Test Case)", from: "dev",
     query: "저장 중 끊기는 경우와 저장됐는데 응답만 못 받은 경우를 어떻게 나눠서 확인하지?",
     practice: ["시작 상태", "조작 또는 사건", "기대 결과", "근거:", "반영 전 끊김", "반영 뒤 응답 유실"], avoid: ["판단 근거"],
     host: "docs.stripe.com", href: "https://docs.stripe.com/error-low-level#network-errors",
-    links: [["test", "불변 조건 (Invariant)"]] },
-  { chapter: 4, title: "시험하기", term: "실행 기록 (Test Log)", from: "ux",
+    links: [["test", "불변 조건 (Invariant)"]],
+    linkedFrom: [["dev", "재현 절차 (Steps to Reproduce)"]] },
+  { chapter: 3, term: "테스트 피라미드 (Test Pyramid)", from: "dev",
+    query: "유닛 테스트랑 E2E 비율을 어떻게 잡아야 하는지 감이 안 와",
+    practice: ["단위 테스트", "통합 테스트", "대표 흐름", "출발점", "한두 개만"],
+    host: "testing.googleblog.com", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=51",
+    links: [["test", "리스크 기반 테스트 (Risk-Based Testing)"], ["dev", "회귀 테스트 (Regression Test)"]],
+    linkedFrom: [["test", "동등 분할 (Equivalence Partitioning)"]] },
+  { chapter: 3, term: "테스트 더블 (Test Double)", from: "ux",
+    query: "mock 했는데 왜 진짜 서버에 붙으려고 하지?",
+    practice: ["Stub", "Mock", "Fake", "진짜를 먼저", "연결된다는 증거가 아니다"],
+    host: "abseil.io", href: "https://martinfowler.com/bliki/TestDouble.html",
+    links: [["test", "테스트 케이스 (Test Case)"], ["test", "계약 테스트 (Contract Testing)"]],
+    linkedFrom: [["test", "계약 테스트 (Contract Testing)"], ["test", "테스트 피라미드 (Test Pyramid)"]] },
+  { chapter: 3, term: "픽스처 (Fixture)", from: "dev",
+    query: "테스트할 때마다 DB에 더미 데이터 넣고 지우는 게 번거로워",
+    practice: ["무엇을 만드는지", "누구와 나눠 쓰는지", "언제 치우는지", "실행 불가"],
+    host: "playwright.dev", href: "https://docs.pytest.org/en/stable/how-to/fixtures.html",
+    links: [["test", "테스트 케이스 (Test Case)"], ["test", "실행 기록 (Test Log)"]],
+    linkedFrom: [["test", "테스트 케이스 (Test Case)"], ["test", "테스트 더블 (Test Double)"]] },
+  { chapter: 4, term: "실행 기록 (Test Log)", from: "ux",
     query: "테스트 환경에서 연결을 끊었다가 다시 붙였어. 무엇을 기록해야 다른 사람도 확인하지?",
     practice: ["계획한 조건", "실제 환경", "수행한 조작", "관찰 결과", "실행 불가", "확인하지 못"],
     host: "playwright.dev", href: "https://playwright.dev/docs/api/class-browsercontext#browser-context-set-offline",
-    links: [["dev", "재현 절차 (Steps to Reproduce)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]] },
-  { chapter: 5, title: "판정·보고", term: "판정 보류 (Inconclusive)", from: "ux",
+    links: [["dev", "재현 절차 (Steps to Reproduce)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]],
+    linkedFrom: [["dev", "검증 내역 (Validation) / 테스트 방법"]] },
+  { chapter: 4, term: "스모크/새니티 테스트 (Smoke/Sanity Testing)", from: "dev",
+    query: "서버에 새로 올렸는데 제일 기본적인 것만 후딱 확인하려면 뭐 봐야 돼?",
+    practice: ["앱이 열린다", "하나라도 실패하면", "새니티", "아직 보지 않은 범위"],
+    host: "sre.google", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=49",
+    links: [["test", "리스크 기반 테스트 (Risk-Based Testing)"], ["dev", "회귀 테스트 (Regression Test)"]],
+    linkedFrom: [["test", "수정 확인 테스트 (Confirmation Testing)"]] },
+  { chapter: 4, term: "탐색적 테스트 (Exploratory Testing)", from: "research",
+    query: "체크리스트는 끝냈는데 그냥 이것저것 만져 보면서 버그 찾아도 되나?",
+    practice: ["무엇을 알아내려는지", "언제 멈출지", "차터", "살펴보지 못한 곳"],
+    host: "martinfowler.com", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=44",
+    links: [["test", "실행 기록 (Test Log)"], ["dev", "재현 절차 (Steps to Reproduce)"]],
+    linkedFrom: [["test", "부정 경로 (Negative Testing)"]] },
+  { chapter: 4, term: "플레이키 테스트 (Flaky Test)", from: "ux",
+    query: "돌릴 때마다 결과가 달라",
+    practice: ["같은 코드로 다시", "첫 실패를 지우지", "실행 환경", "재시도는 원인을 고치는 일이 아니다", "담당자"],
+    host: "docs.pytest.org", href: "https://playwright.dev/docs/test-retries",
+    links: [["test", "판정 보류 (Inconclusive)"], ["test", "픽스처 (Fixture)"]],
+    linkedFrom: [["test", "판정 보류 (Inconclusive)"], ["dev", "간헐적 (Intermittent)"]] },
+  { chapter: 5, term: "판정 보류 (Inconclusive)", from: "ux",
     query: "서버 응답을 못 받았고 화면에도 기록이 안 보여. 실패로 적어도 될까?",
     practice: ["적용 조건", "기대 결과", "아직 확인하지 못한", "사용자 영향", "실행 불가", "제품의 시험 기준"],
     host: "etsi.org", href: "https://www.etsi.org/deliver/etsi_es/201800_201899/20187301/04.16.01_60/es_20187301v041601p.pdf",
-    links: [["dev", "패스/페일 기준·체크 (Pass/Fail)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]] },
-  { chapter: 6, title: "고친 뒤 다시 확인", term: "수정 확인 테스트 (Confirmation Testing)", from: "ux",
+    links: [["dev", "패스/페일 기준·체크 (Pass/Fail)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]],
+    linkedFrom: [["dev", "재현 안 됨 (Cannot Reproduce)"]] },
+  { chapter: 5, term: "거짓 양성·음성 (False Positive / False Negative)", from: "ux",
+    query: "다 초록불이라 안심하고 올렸는데 손님 화면에선 안 되고 있었어",
+    practice: ["거짓 양성", "거짓 음성", "비용", "incomplete", "고치기 전"],
+    host: "w3.org", href: "https://www.w3.org/TR/act-rules-format-1.1/",
+    links: [["test", "기대 결과 (Expected Result)"], ["dev", "회귀 테스트 (Regression Test)"]],
+    linkedFrom: [["test", "판정 보류 (Inconclusive)"]] },
+  { chapter: 5, term: "테스트 오라클 (Test Oracle)", from: "dev",
+    query: "계산 결과가 맞는지 틀린지 판단할 기준이 없어. 뭘 보고 정답이라고 하지?",
+    practice: ["요구사항", "이전 시스템", "따로 만든 계산", "그 일을 잘 아는 사람", "지켜야 할 성질"],
+    host: "hypothesis.readthedocs.io", href: "https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TA_Syllabus_v3.1.2.pdf#page=16",
+    links: [["test", "기대 결과 (Expected Result)"], ["test", "거짓 양성·음성 (False Positive / False Negative)"]],
+    linkedFrom: [["test", "기대 결과 (Expected Result)"]] },
+  { chapter: 5, term: "결함 보고서 (Defect Report)", from: "ux",
+    query: "버그를 찾았는데 개발자한테 뭐라고 적어 보내야 다시 안 물어볼까?",
+    practice: ["결함 하나에 보고서 하나", "재현 순서", "심각도", "우선순위", "추정"],
+    host: "bugzilla.mozilla.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=57",
+    links: [["dev", "재현 절차 (Steps to Reproduce)"], ["dev", "심각도 / SEV (Severity)"], ["dev", "P0/P1 우선순위 (Priority)"]],
+    linkedFrom: [["dev", "재현 절차 (Steps to Reproduce)"], ["dev", "심각도 / SEV (Severity)"], ["dev", "P0/P1 우선순위 (Priority)"]] },
+  { chapter: 6, term: "수정 확인 테스트 (Confirmation Testing)", from: "ux",
     query: "중복 저장을 고쳤대. 전에는 실패했던 경우가 이제 되고, 정상 저장도 계속 되는지 확인하고 싶어.",
     practice: ["실행한 범위", "남은 범위", "Visual Studio Test 작업 v2", ".NET Core는 지원하지 않는다"],
     host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=30",
-    links: [["dev", "회귀 테스트 (Regression Test)"]] }
+    links: [["dev", "회귀 테스트 (Regression Test)"]],
+    linkedFrom: [["dev", "회귀 테스트 (Regression Test)"]] },
+  { chapter: 6, term: "뮤테이션 테스트 (Mutation Testing)", from: "research",
+    query: "로직을 엉터리로 고쳐 놨는데 왜 테스트가 하나도 안 깨지지?",
+    practice: ["살아남", "커버리지", "똑같이 동작", "--force"],
+    host: "pitest.org", href: "https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/",
+    links: [["test", "거짓 양성·음성 (False Positive / False Negative)"], ["test", "경계값 분석 (Boundary Value Analysis)"]],
+    linkedFrom: [["test", "거짓 양성·음성 (False Positive / False Negative)"]] },
+  { chapter: 6, term: "릴리스 게이트 (Release Gate)", from: "ux",
+    query: "출시 직전인데 내보낼지 말지 누가 뭘 보고 결정해야 해?",
+    practice: ["종료 기준", "예외", "건너뜀", "되돌리는 연습"],
+    host: "learn.microsoft.com", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=49",
+    links: [["dev", "인수 조건 (Acceptance Criteria)"], ["dev", "패스/페일 기준·체크 (Pass/Fail)"]],
+    linkedFrom: [["dev", "인수 조건 (Acceptance Criteria)"], ["dev", "DoD (Definition of Done) / 던던 (DONE-done)"]] },
+  { chapter: 6, term: "회귀 범위 선택 (Impact Analysis)", from: "ux",
+    query: "한 군데 고쳤는데 어디까지 다시 테스트해야 할지 감이 안 와",
+    practice: ["직접 영향", "간접 영향", "항상 돌릴 것", "돌리지 않은 범위"],
+    host: "jestjs.io", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=31",
+    links: [["dev", "회귀 테스트 (Regression Test)"], ["test", "릴리스 게이트 (Release Gate)"]],
+    linkedFrom: [["dev", "회귀 테스트 (Regression Test)"], ["test", "수정 확인 테스트 (Confirmation Testing)"]] }
 ];
 app.selectDictionary("test");
 assert.deepEqual(
   Array.from(testing.chapters, chapter => [chapter.id, chapter.title]),
-  [[1, "지킬 기준"], ...chapterCases.map(({ chapter, title }) => [chapter, title])]
+  testChapters.map(({ chapter, title }) => [chapter, title])
 );
 for (const chapter of testing.chapters) {
   app.setState({ selectedChapter: chapter.id });
   const chapterEntries = app.getFilteredEntries();
-  assert.ok(chapterEntries.length > 0, "Chapter " + chapter.id + " has no cards");
-  assert.equal(chapterEntries.length, chapter.count);
-  assert.ok(chapterEntries.every(entry => entry.chapter === chapter.id));
+  const { terms } = testChapters.find(expected => expected.chapter === chapter.id);
+  assert.deepEqual(Array.from(chapterEntries, entry => entry.term), terms, "Chapter " + chapter.id + " cards or order differ");
+  assert.equal(chapter.count, terms.length);
 }
 app.setState({ selectedChapter: null });
-for (const { chapter, term, from, query, practice, avoid = [], host, href, links } of chapterCases) {
+// The two oldest cards are checked above; every other card needs its own row.
+assert.deepEqual(
+  testChapters.flatMap(({ terms }) => terms).filter(term => !chapterCases.some(row => row.term === term)),
+  ["불변 조건 (Invariant)", "기대 결과 (Expected Result)"]
+);
+for (const { chapter, term, from, query, practice, avoid = [], host, href, links, linkedFrom = [] } of chapterCases) {
   const card = findCard("test", term);
   assert.equal(card.chapter, chapter);
   openFromSituation(from, query, card);
@@ -1588,15 +1717,10 @@ for (const { chapter, term, from, query, practice, avoid = [], host, href, links
     app.openCard(card);
     followLinkedCard(target);
   }
-}
-for (const [devTerm, testTerm] of [
-  ["재현 절차 (Steps to Reproduce)", "테스트 케이스 (Test Case)"],
-  ["재현 안 됨 (Cannot Reproduce)", "판정 보류 (Inconclusive)"],
-  ["검증 내역 (Validation) / 테스트 방법", "실행 기록 (Test Log)"],
-  ["회귀 테스트 (Regression Test)", "수정 확인 테스트 (Confirmation Testing)"]
-]) {
-  app.openCard(findCard("dev", devTerm));
-  followLinkedCard(findCard("test", testTerm));
+  for (const [dictionaryId, sourceTerm] of linkedFrom) {
+    app.openCard(findCard(dictionaryId, sourceTerm));
+    followLinkedCard(card);
+  }
 }
 // UX dictionary: one row per enriched card, across chapters. A new card or chapter adds a row.
 // `linkedFrom` lists [dictionary, term] cards whose 함께 살필 상황 must open this card.
