@@ -1536,7 +1536,7 @@ const assertRelatedRendered = card => {
 const testChapters = [
   { chapter: 1, title: "지킬 기준", terms: ["불변 조건 (Invariant)", "기대 결과 (Expected Result)", "기준선 (Baseline)", "계약 테스트 (Contract Testing)"] },
   { chapter: 2, title: "깨질 곳 찾기", terms: ["리스크 기반 테스트 (Risk-Based Testing)", "경계값 분석 (Boundary Value Analysis)", "동등 분할 (Equivalence Partitioning)", "상태 전이 테스트 (State Transition Testing)", "부정 경로 (Negative Testing)"] },
-  { chapter: 3, title: "시험 설계", terms: ["테스트 케이스 (Test Case)", "테스트 피라미드 (Test Pyramid)"] },
+  { chapter: 3, title: "시험 설계", terms: ["테스트 케이스 (Test Case)", "테스트 피라미드 (Test Pyramid)", "테스트 더블 (Test Double)"] },
   { chapter: 4, title: "시험하기", terms: ["실행 기록 (Test Log)"] },
   { chapter: 5, title: "판정·보고", terms: ["판정 보류 (Inconclusive)"] },
   { chapter: 6, title: "고친 뒤 다시 확인", terms: ["수정 확인 테스트 (Confirmation Testing)"] }
@@ -1597,6 +1597,12 @@ const chapterCases = [
     host: "testing.googleblog.com", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=51",
     links: [["test", "리스크 기반 테스트 (Risk-Based Testing)"], ["dev", "회귀 테스트 (Regression Test)"]],
     linkedFrom: [["test", "동등 분할 (Equivalence Partitioning)"]] },
+  { chapter: 3, term: "테스트 더블 (Test Double)", from: "ux",
+    query: "테스트 돌릴 때 실제로 문자가 발송되지 않게 보낸 척만 하게 만들 수 있어?",
+    practice: ["Stub", "Mock", "Fake", "진짜를 먼저", "연결된다는 증거가 아니다"],
+    host: "abseil.io", href: "https://martinfowler.com/bliki/TestDouble.html",
+    links: [["test", "테스트 케이스 (Test Case)"], ["test", "계약 테스트 (Contract Testing)"]],
+    linkedFrom: [["test", "계약 테스트 (Contract Testing)"], ["test", "테스트 피라미드 (Test Pyramid)"]] },
   { chapter: 4, term: "실행 기록 (Test Log)", from: "ux",
     query: "테스트 환경에서 연결을 끊었다가 다시 붙였어. 무엇을 기록해야 다른 사람도 확인하지?",
     practice: ["계획한 조건", "실제 환경", "수행한 조작", "관찰 결과", "실행 불가", "확인하지 못"],
