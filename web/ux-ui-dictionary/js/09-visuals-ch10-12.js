@@ -595,6 +595,24 @@
     );
   });
 
+  /* ch12-10: Stale-While-Revalidate — the stored response shows first, the fresh one replaces it */
+  V.registerCardVisual("ch12-10-stale-while-revalidate", function () {
+    return kit.uxSvg(
+      "저장된 옛 응답을 먼저 보여 주고 뒤에서 새 응답을 받아 바꾸는 흐름",
+      '<rect x="20" y="16" width="76" height="34" rx="6" fill="var(--surface)" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-dasharray="4 2"/>' +
+        '<text x="58" y="30" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">바로 보임</text>' +
+        '<text x="58" y="43" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--on-surface)">저장된 12건</text>' +
+        '<path d="M102 33h36M133 28l5 5-5 5" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="144" y="16" width="76" height="34" rx="6" fill="var(--cat-accent)"/>' +
+        '<text x="182" y="30" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--cat-on-accent)">조금 뒤</text>' +
+        '<text x="182" y="43" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-on-accent)">새로 받은 15건</text>' +
+        '<path d="M58 54v22h20M162 76h20V56M177 61l5-5 5 5" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-dasharray="3 2"/>' +
+        '<rect x="80" y="65" width="80" height="22" rx="5" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="120" y="79" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-accent)">뒤에서 요청</text>' +
+        kit.uxCaption("옛 것 먼저 → 뒤에서 갱신")
+    );
+  });
+
   /* ch12-06: FOUC / FOUT */
   V.registerCardVisual("ch12-06-fouc-fout", function () {
     return kit.uxSvg(

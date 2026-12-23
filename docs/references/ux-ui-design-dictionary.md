@@ -1300,6 +1300,12 @@ Scott Hurff의 UI 5대 상태 모델에서 데이터가 1~2건만 채워져 아�
 #### 헷갈리는 말
 - Toast / Snackbar | 변경 결과와 짧은 후속 행동을 알리는 표시 | 먼저 반영한 변경이 실패했음을 보여줄 때는 스낵바를 함께 쓸 수 있다. | 위
 - 오프라인 입력·동기화 (Offline Entry & Sync) | 네트워크 단절 중 기기에 저장하고 재연결 시 중복 병합 전송 | 오프라인 환경에서도 입력 데이터를 잃지 않게 설계할 때 쓴다. | 위
+- Stale-While-Revalidate | 저장된 옛 응답을 먼저 쓰고 뒤에서 새로 받는 캐시 방식 | 내가 바꾼 값을 응답 전에 먼저 보일 땐 Optimistic UI, 전에 읽어 둔 값을 먼저 보일 땐 Stale-While-Revalidate를 쓴다.
+
+#### 함께 살필 상황
+- Stale-While-Revalidate | 먼저 반영한 변경이 뒤에서 받아 온 옛 응답에 덮여 되돌아가 보이지 않는지 확인한다.
+- Error State & Fallback UI | 실패해서 되돌릴 때 무엇이 저장되지 않았는지와 다시 시도할 방법을 보여 준다.
+- 개발 사전 > 멱등성 (Idempotency) | 실패한 줄 알고 다시 보낸 요청이 두 번 처리되지 않게 서버에서도 막는다.
 
 ### Interactive States
 #### 정의
@@ -4076,11 +4082,51 @@ web.dev [Optimize long tasks](https://web.dev/articles/optimize-long-tasks)(Jere
 
 #### 헷갈리는 말
 - Lazy Loading (지연 로딩 · 코드 분할) | 첫 화면에 필요 없는 것을 필요해질 때까지 받지 않는 기법 | 다음에 쓸 것을 앞당겨 받을 땐 Prefetching, 지금 필요 없는 것을 나중으로 미룰 땐 Lazy Loading을 쓴다.
+- Stale-While-Revalidate | 저장된 옛 응답을 먼저 쓰고 뒤에서 새로 받는 캐시 방식 | 아직 열지 않은 화면을 미리 받을 땐 Prefetching, 전에 받은 것을 먼저 보이고 갱신할 땐 Stale-While-Revalidate를 쓴다.
 
 #### 함께 살필 상황
 - Lazy Loading (지연 로딩 · 코드 분할) | 화면마다 나눠 둔 코드 중 곧 열 가능성이 높은 것만 골라 미리 받는다.
 - LCP (Largest Contentful Paint) | 미리 받는 요청이 지금 보고 있는 페이지의 가장 큰 콘텐츠를 늦추지 않는지 잰다.
 - Perceived Performance (체감 성능) | 미리 받지 못한 화면으로 이동할 때도 누른 즉시 반응이 보이는지 확인한다.
+- Stale-While-Revalidate | 미리 받아 둔 자료가 열 때쯤 오래됐으면 그대로 보이고 뒤에서 갱신할지 정한다.
+
+### Stale-While-Revalidate
+#### 정의
+저장해 둔 옛 응답을 먼저 쓰고, 그동안 뒤에서 새 응답을 받아 저장된 것을 바꾸는 캐시 방식. HTTP의 `stale-while-revalidate`에서는 새 응답이 다음 요청부터 쓰이고, 이 방식을 따른 데이터 라이브러리는 보고 있는 화면도 새 값으로 바꾼다.
+
+#### 중요도
+알면 좋음
+
+#### 상황 문장
+- 목록을 다시 열면 예전 숫자가 잠깐 보였다가 새 숫자로 바뀌어
+- 메뉴를 옮길 때마다 로딩 표시가 떠서, 저번에 본 내용부터 보여 주고 새 내용은 뒤에서 받게 하고 싶어
+- 최신 값을 달라고 불렀는데 저장돼 있던 옛날 값이 오고, 한 번 더 불러야 새 값이 와
+
+#### 별칭
+- SWR
+- 캐시 먼저 보여주기
+- 백그라운드 갱신
+- 오래된 캐시 재검증
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 예전 데이터가 보이니까 캐시를 전부 꺼줘.
+  - 결과: 옛 값은 사라지지만 화면을 열 때마다 응답이 올 때까지 빈 화면이나 로딩 표시를 본다.
+- 부족한 지시 (구성 예문): 캐시를 먼저 보여주고 뒤에서 새로 받아줘.
+  - 결과: 얼마나 오래된 값까지 보여도 되는지 정하지 않아 잔액이나 재고처럼 틀리면 곤란한 값도 옛 값으로 보일 수 있다.
+- 좋은 지시 (구성 예문): 공지 목록은 저장된 내용을 먼저 보여 주고 뒤에서 새로 받아 바꿔줘. 1분 안에 받은 것은 다시 받지 말고, 하루가 넘은 것은 보여 주지 말고 새로 받을 때까지 기다려줘. 갱신 중이라는 작은 표시를 넣고, 갱신에 실패하면 마지막으로 받은 시각을 보여줘. 결제 화면의 잔액은 이 방식에서 빼고 항상 새 값을 기다려줘.
+
+#### 헷갈리는 말
+- Prefetching / Optimistic Navigation | 아직 열지 않은 화면의 자료를 미리 받는 기법 | 열기 전에 미리 받아 둘 땐 Prefetching, 전에 받은 것을 먼저 보이고 뒤에서 갱신할 땐 Stale-While-Revalidate를 쓴다.
+- Optimistic UI (낙관적 업데이트) | 서버 응답 전에 방금 한 변경이 성공한 것처럼 먼저 보여 주는 패턴 | 내가 바꾼 값을 먼저 보일 땐 Optimistic UI, 서버에서 읽어 둔 옛 값을 먼저 보일 땐 Stale-While-Revalidate를 쓴다.
+
+#### 함께 살필 상황
+- Prefetching / Optimistic Navigation | 처음 여는 화면에는 먼저 보여 줄 저장분이 없으므로 미리 받아 둘지 정한다.
+- Optimistic UI (낙관적 업데이트) | 방금 저장한 변경이 뒤늦게 온 옛 응답에 덮여 되돌아가 보이지 않는지 확인한다.
+- Perceived Performance (체감 성능) | 기다리는 시간은 줄어도 보던 값이 갑자기 바뀌면 불안하므로 갱신 중임을 알린다.
+- Skeleton UI (스켈레톤) | 저장된 응답이 하나도 없는 첫 방문에서는 자리 표시를 보여 준다.
+
+#### 실무 기준
+HTTP에서는 IETF 문서 [RFC 5861](https://www.rfc-editor.org/rfc/rfc5861.txt)(2010년 5월, 표준이 아닌 참고용 문서)이 뜻을 정한다. `Cache-Control: max-age=600, stale-while-revalidate=30`이면 600초 동안은 새것으로 보고, 그 뒤 30초까지는 옛 응답을 내주면서 뒤에서 다시 확인할 수 있다. 그 시간이 지나면 다음 요청은 새 응답을 기다린다. 이 문서는 두 시간을 더한 만큼 오래된 응답이 나가도 감당할 수 있어야 한다고 설명한다. 둘 다 600이면 최대 20분이다. 그래서 틀린 값이 잠깐이라도 보이면 안 되는 자료에는 쓰지 않는다. web.dev [Keeping things fresh with stale-while-revalidate](https://web.dev/articles/stale-while-revalidate)(Jeff Posnick, 2019년 7월 18일 갱신)는 갱신이 필요하지만 조금 오래돼도 괜찮은 정보에 알맞다고 하며 현재 날씨나 최근 한 시간의 주요 뉴스를 예로 든다. 새 응답은 저장된 것을 바꿔 다음에 쓰인다. 다시 확인하는 일은 요청이 있어야 일어난다. MDN [Cache-Control](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control)(2026년 12월 16일 수정본)도 그 기간에 요청이 없었다면 다음 요청이 보통 방식으로 다시 확인한다고 설명한다. 데이터 라이브러리에서는 기본값을 먼저 확인한다. TanStack Query [Important Defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults)(2026년 12월 23일 확인)는 저장된 데이터를 기본으로 오래된 것으로 보고, 새 화면이 붙거나 창으로 돌아오거나 네트워크가 다시 연결되면 뒤에서 새로 받는다. 너무 자주 받으면 `staleTime`을 늘린다. 같은 라이브러리의 [Background Fetching Indicators](https://tanstack.com/query/latest/docs/framework/react/guides/background-fetching-indicators)(2026년 12월 23일 확인)는 첫 로딩과 뒤에서 갱신 중인 상태를 구분해 표시하는 방법으로 `isFetching`을 든다.
 
 ### FOUC / FOUT
 #### 정의

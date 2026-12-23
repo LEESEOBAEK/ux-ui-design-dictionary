@@ -2000,7 +2000,13 @@ const uxChapterCases = [
     symptom: "파일을 올려 계산하는 동안 취소 버튼도 안 눌리고 스크롤도 안 돼",
     href: "https://web.dev/articles/optimize-long-tasks",
     host: "web.dev", diagram: true,
-    linkedFrom: perfLinks }
+    linkedFrom: perfLinks },
+  { chapter: 12, term: "Stale-While-Revalidate", from: "test",
+    query: "목록을 다시 열면 예전 숫자가 잠깐 보였다가 새 숫자로 바뀌어",
+    symptom: "최신 값을 달라고 불렀는데 저장된 옛날 값이 먼저 와",
+    href: "https://www.rfc-editor.org/rfc/rfc5861.txt",
+    host: "rfc-editor.org", diagram: true,
+    linkedFrom: [["ux", "Prefetching / Optimistic Navigation"], ["ux", "Optimistic UI (낙관적 업데이트)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
@@ -2070,6 +2076,7 @@ const uxChapterOrder = {
     "CLS (Cumulative Layout Shift)",
     "Perceived Performance (체감 성능)",
     "Prefetching / Optimistic Navigation",
+    "Stale-While-Revalidate",
     "FOUC / FOUT",
     "Jank / Frame Drop"
   ]

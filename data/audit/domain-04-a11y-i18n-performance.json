@@ -263,6 +263,18 @@
       "notes": "MDN Speculative loading 및 Speculation Rules API 문서와 일치. 링크 호버·뷰포트 진입 시 다음 문서/데이터를 선행 로드(prefetch/prerender)해 탐색 지연을 줄이는 기법."
     },
     {
+      "id": "ch12-10-stale-while-revalidate",
+      "status": "Verified",
+      "sources": [
+        "https://www.rfc-editor.org/rfc/rfc5861.txt",
+        "https://web.dev/articles/stale-while-revalidate",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control",
+        "https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults",
+        "https://tanstack.com/query/latest/docs/framework/react/guides/background-fetching-indicators"
+      ],
+      "notes": "원문 문장. IETF RFC 5861(2010년 5월, Informational): \"This document is not an Internet Standards Track specification; it is published for informational purposes.\" / \"the cache SHOULD attempt to revalidate it while still serving stale responses (i.e., without blocking).\" / \"indicates that it is fresh for 600 seconds, and it may continue to be served stale for up to an additional 30 seconds while an asynchronous validation is attempted.\" / \"the next request will block and be handled normally\" / \"For example, with both set to 600, the server must be able to tolerate the response being served from cache for up to 20 minutes.\". web.dev Keeping things fresh with stale-while-revalidate(2019년 7월 18일 갱신): \"ensuring updates to the cached content are used in the future.\" / \"services that provide information which needs to be refreshed, but where some degree of staleness is acceptable.\" / \"Less contrived examples might be an API for the current weather conditions, or the top news headlines that were written in the past hour.\". MDN Cache-Control(2026년 12월 16일 수정본): \"If no request happened during that period, the cache became stale and the next request will revalidate normally.\". TanStack Query Important Defaults(2026년 12월 23일 확인): \"Query instances via useQuery or useInfiniteQuery by default consider cached data as stale.\" / \"Stale queries are refetched automatically in the background when: New instances of the query mount The window is refocused The network is reconnected\" / \"Setting staleTime is the recommended way to avoid excessive refetches\". TanStack Query Background Fetching Indicators(2026년 12월 23일 확인): \"sometimes you may want to display an additional indicator that a query is refetching in the background. To do this, queries also supply you with an isFetching boolean\"."
+    },
+    {
       "id": "ch12-06-fouc-fout",
       "status": "Verified",
       "sources": [
