@@ -1887,6 +1887,12 @@ const uxChapterCases = [
     href: "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "A11y (Accessibility, 접근성)"], ["ux", "WCAG (A / AA / AAA)"]] },
+  { chapter: 9, term: "Token Tier (Primitive · Semantic · Component 토큰)", from: "dev",
+    query: "다크 모드를 넣으려니 파란색을 쓴 버튼이랑 링크를 하나하나 찾아서 바꿔야 해",
+    symptom: "버튼 색만 살짝 바꾸려고 값을 고쳤는데 링크랑 배지 색까지 같이 변했어",
+    href: "https://www.designtokens.org/TR/2025.10/format/",
+    host: "designtokens.org", diagram: true,
+    linkedFrom: [["ux", "Design Token (디자인 토큰)"], ["ux", "Semantic Color (의미론적 컬러)"]] },
   { chapter: 10, term: "Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트)", from: "dev",
     query: "스크린 리더가 그냥 버튼이라고 읽어",
     href: "https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/",
@@ -2028,6 +2034,18 @@ const uxChapterOrder = {
     "Haptic Feedback (햅틱 피드백)",
     "Debounce / Throttle",
     "Reduced Motion (`prefers-reduced-motion`)"
+  ],
+  9: [
+    "Design System (디자인 시스템)",
+    "Design Token (디자인 토큰)",
+    "Token Tier (Primitive · Semantic · Component 토큰)",
+    "Variant & Prop",
+    "Slot (슬롯)",
+    "Atomic Design (아토믹 디자인)",
+    "Design Handoff (핸드오프)",
+    "Redline / Spec (레드라인)",
+    "Design-Code Parity / Drift",
+    "Storybook"
   ],
   10: [
     "A11y (Accessibility, 접근성)",

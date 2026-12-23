@@ -882,6 +882,30 @@
     );
   });
 
+  /* ch09-10: Token Tier — components read one semantic token; a theme only repoints it at another primitive */
+  V.registerCardVisual("ch09-10-token-tier", function () {
+    return kit.uxSvg(
+      "Token Tier: 컴포넌트 토큰 button-bg는 늘 의미 토큰 action-bg를 읽고, action-bg는 라이트 테마에서 원시 토큰 blue-600, 다크 테마에서 blue-300을 가리킴",
+      '<rect x="14" y="16" width="66" height="28" rx="6" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<circle cx="25" cy="30" r="5" fill="var(--cat-accent)"/>' +
+        '<text x="55" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">blue-600</text>' +
+        '<rect x="14" y="58" width="66" height="28" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 2"/>' +
+        '<circle cx="25" cy="72" r="5" fill="var(--cat-accent)" opacity="0.4"/>' +
+        '<text x="55" y="75" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface-muted)">blue-300</text>' +
+        '<path d="M102 45L84 32M84 38v-6h6" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M102 57L84 70" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 3"/>' +
+        '<path d="M84 64v6h6" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<text x="98" y="28" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">light</text>' +
+        '<text x="98" y="80" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface-muted)">dark</text>' +
+        '<rect x="102" y="37" width="54" height="28" rx="6" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="129" y="54" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">action-bg</text>' +
+        '<path d="M172 51h-12M165 47l-5 4 5 4" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="174" y="37" width="54" height="28" rx="6" fill="var(--cat-accent)"/>' +
+        '<text x="201" y="54" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-on-accent)">button-bg</text>' +
+        kit.uxCaption("THEME REPOINTS THE MIDDLE TIER")
+    );
+  });
+
   /* 9.3 Variant & Prop */
   V.registerCardVisual("ch09-03-variant-prop", function () {
     return kit.uxSvg(

@@ -491,6 +491,17 @@
       "proposed_description": "색상·여백·폰트·모서리 반경 등 디자인 결정을 플랫폼 중립적 변수(W3C DTCG JSON 표준 등)로 정의한 최소 단위. 실무에서는 보통 `Primitive(Reference)` → `Semantic(System/Alias)` → `Component` 3계층으로 구조화한다."
     },
     {
+      "id": "ch09-10-token-tier",
+      "status": "Verified",
+      "sources": [
+        "https://www.designtokens.org/TR/2025.10/format/",
+        "https://primer.style/product/primitives/token-names/",
+        "https://www.carbondesignsystem.com/building-blocks/foundations/color/tokens",
+        "https://www.carbondesignsystem.com/building-blocks/foundations/themes/overview"
+      ],
+      "notes": "층 이름은 시스템마다 다르다(Primer: base·functional·component/pattern, Carbon: core·component). 원문 문장: DTCG Format Module 2025.10(Final Community Group Report, 28 October 2025) 상태 절 'It is not a W3C Standard nor is it on the W3C Standards Track.', 3.8 'A design token's value can be a reference to another token.'·'$color-text-primary is an alias for $color-palette-black.', 7절 'Instead of having explicit values, tokens can reference the value of another token.'·'Aliases are useful for: Expressing design choices / Eliminating repetition of values in token files (DRYing up the code) / Creating semantic relationships between tokens / Maintaining consistency across related values'. Primer Token names 'This naming convention is broken down into three categories: base, component/pattern, functional.'·'Base tokens are the lowest level tokens and map directly to a raw value.'·'base tokens are the lowest level and are generally used as a reference for functional tokens'·'Functional tokens represent global UI patterns.'·'Component/pattern tokens should only be used in component CSS.' Carbon Color tokens(Last updated Sep 25, 2026) 'Core tokens are global colors that are used across components.'·'Some components have their own specific color tokens, known as component tokens. ... They are not global tokens like the core tokens and should never be used for anything other than their own component.' Carbon Themes(Last updated Aug 12, 2026) 'Tokens are universal and never change across themes'·'Roles cannot be changed between themes'·'Each theme shares the same variables and roles, with only the value changing for each individual theme.'·'Tokens can also be nested within other tokens. For example, $interactive calls the IBM Design Language color palette token $blue-60 for its value in the default theme.' 상황 문장·보이는 모습·지시 비교는 구성 예문이다."
+    },
+    {
       "id": "ch09-03-variant-prop",
       "status": "Verified",
       "sources": [

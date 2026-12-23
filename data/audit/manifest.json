@@ -900,6 +900,13 @@
       "original_description": "색상·여백·폰트·모서리 반경 등을 플랫폼 중립적인 변수로 정의한 최소 단위 (`Primitive` → `Semantic` → `Component` 3계층)."
     },
     {
+      "id": "ch09-10-token-tier",
+      "chapter": 9,
+      "domain_id": "layout-visual-motion-ds",
+      "term": "Token Tier (Primitive · Semantic · Component 토큰)",
+      "original_description": "디자인 토큰을 맡은 일에 따라 나눈 층. 원시 토큰(Primitive)은 `blue-600`처럼 실제 값에 이름을 붙이고, 의미 토큰(Semantic)은 `action-bg`처럼 쓰임새를, 컴포넌트 토큰(Component)은 `button-bg`처럼 한 부품의 자리를 이름으로 삼는다. 위층 토큰이 아래층 토큰을 가리키게 이어 두면, 테마를 바꿀 때 의미 토큰이 가리키는 값만 갈아 끼울 수 있다."
+    },
+    {
       "id": "ch09-03-variant-prop",
       "chapter": 9,
       "domain_id": "layout-visual-motion-ds",

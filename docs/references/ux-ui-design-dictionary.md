@@ -2133,6 +2133,7 @@ CSS `font-variant-numeric: tabular-nums`(OpenType `tnum`)로 모든 숫자(0~9)�
 - Contrast Ratio (명도 대비) | 역할별 색 토큰마다 그 위에 놓일 글자와 아이콘의 대비를 라이트·다크 테마 모두에서 잰다.
 - Surface / On-Surface | 역할 색을 배경에 깔면 그 위에 올릴 글자·아이콘 색도 짝으로 정해 둬야 오류·성공 배경 위 글이 묻히지 않는다.
 - Design Token (디자인 토큰) | 역할별 색을 토큰으로 두고 컴포넌트가 그 토큰을 읽게 해야 브랜드 색을 바꿔도 경고·오류 색이 따라 바뀌지 않는다.
+- Token Tier (Primitive · Semantic · Component 토큰) | 역할 이름을 단 의미 토큰이 실제 색을 가리키게 층을 나누면 테마마다 가리키는 색만 바꿀 수 있다.
 
 ### Surface / On-Surface
 #### 정의
@@ -2825,6 +2826,57 @@ W3C [WCAG 2.2 이해 문서 2.3.3 Animation from Interactions](https://www.w3.or
 - 나쁜 지시 (구성 예문): 화면마다 브랜드 색 값을 직접 붙여줘.
   - 결과: 다음 변경에서 일부 화면만 이전 색으로 남는다.
 - 좋은 지시 (구성 예문): 브랜드 값을 역할별 디자인 토큰에 연결하고 컴포넌트가 그 토큰을 읽게 해줘.
+
+#### 헷갈리는 말
+- Token Tier (Primitive · Semantic · Component 토큰) | 토큰을 실제 값·쓰임새·부품의 층으로 나누고 서로 가리키게 하는 구조 | 토큰 이름들을 층으로 나누고 누가 누구를 가리킬지 정할 땐 Token Tier, 값에 이름을 붙여 한곳에서 관리하는 일 자체를 말할 땐 Design Token을 쓴다.
+
+#### 함께 살필 상황
+- Token Tier (Primitive · Semantic · Component 토큰) | 토큰이 늘어나면 실제 값, 쓰임새, 부품의 층으로 나눠 테마를 바꿀 때 고칠 곳을 줄인다.
+- Semantic Color (의미론적 컬러) | 색 토큰의 이름을 파랑·빨강 같은 색 이름보다 주요 행동·오류 같은 역할로 짓는다.
+- Duration & Motion Token (지속 시간 · 모션 토큰) | 색과 간격뿐 아니라 움직임의 길이와 이징도 같은 방식으로 이름 붙여 관리한다.
+
+### Token Tier (Primitive · Semantic · Component 토큰)
+#### 정의
+디자인 토큰을 맡은 일에 따라 나눈 층. 원시 토큰(Primitive)은 `blue-600`처럼 실제 값에 이름을 붙이고, 의미 토큰(Semantic)은 `action-bg`처럼 쓰임새를, 컴포넌트 토큰(Component)은 `button-bg`처럼 한 부품의 자리를 이름으로 삼는다. 위층 토큰이 아래층 토큰을 가리키게 이어 두면, 테마를 바꿀 때 의미 토큰이 가리키는 값만 갈아 끼울 수 있다.
+
+#### 중요도
+핵심
+
+#### 상황 문장
+- 다크 모드를 넣으려니 파란색을 쓴 버튼이랑 링크를 하나하나 찾아서 바꿔야 해
+- 버튼 색만 살짝 바꾸려고 값을 고쳤는데 링크랑 배지 색까지 같이 변했어
+- 상태 아이콘에 색 이름을 새로 만들어야 할지, 있던 이름을 그대로 써도 될지 못 정하겠어
+
+#### 보이는 모습
+다크 모드를 켜면 화면 대부분은 어두워지는데 몇몇 버튼과 테두리만 밝은 테마 색 그대로 남는다. 코드를 보면 `button { background: var(--blue-600) }`처럼 컴포넌트에 색 이름이 바로 적혀 있고, 같은 `--blue-600`이 버튼·링크·배지 곳곳에서 검색된다. 토큰 목록에는 `blue-600`, `action-bg`, `button-bg`가 구분 없이 한 줄로 섞여 있어 어느 것을 써야 할지 알 수 없다.
+
+#### 별칭
+- 토큰 계층
+- 토큰 3계층
+- 원시 토큰
+- 시맨틱 토큰
+- 컴포넌트 토큰
+- primitive token
+- semantic token
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 다크 모드에서 blue-600 값을 밝은 파랑으로 바꿔줘.
+  - 결과: 이름은 600번 파랑인데 값은 다른 색이 되고, 그대로 두어야 할 그래프나 로고 색까지 함께 바뀐다.
+- 부족한 지시 (구성 예문): 색을 전부 토큰으로 바꿔줘.
+  - 결과: `#2563eb`가 `--blue-600`으로 이름만 바뀐 채 컴포넌트에 박혀, 테마를 바꿀 때 여전히 쓰는 곳을 하나씩 고쳐야 한다.
+- 좋은 지시 (구성 예문): 색 토큰을 세 층으로 나눠줘. `blue-600` 같은 원시 토큰에만 실제 색을 적고, `action-bg`·`text-muted` 같은 의미 토큰이 원시 토큰을 가리키게 해줘. 컴포넌트는 의미 토큰만 읽게 하고, 버튼만 따로 달라져야 하는 자리에만 `button-bg` 같은 컴포넌트 토큰을 만들어줘. 다크 모드는 의미 토큰이 가리키는 값만 바꾸고, 컴포넌트에서 원시 토큰을 바로 쓰는 곳이 남았는지 목록으로 보여줘.
+
+#### 헷갈리는 말
+- Design Token (디자인 토큰) | 색·여백·글자 크기 같은 디자인 결정을 이름 붙은 값으로 저장한 단위 | 값에 이름을 붙여 한곳에서 관리하는 일 자체를 말할 땐 Design Token, 그 이름들을 값·쓰임새·부품의 층으로 나누고 누가 누구를 가리킬지 정할 땐 Token Tier를 쓴다.
+
+#### 함께 살필 상황
+- Design Token (디자인 토큰) | 층을 나누기 전에 직접 적힌 색과 간격이 토큰으로 옮겨졌는지 먼저 확인한다.
+- Semantic Color (의미론적 컬러) | 의미 토큰의 이름을 성공·경고·오류·주요 행동 같은 역할에서 가져온다.
+- Surface / On-Surface | 배경 토큰과 그 위에 놓일 글자 토큰을 짝으로 만들어 테마를 바꿀 때 함께 바뀌게 한다.
+- Contrast Ratio (명도 대비) | 테마마다 의미 토큰이 가리키는 값이 달라지므로 글자와 배경의 대비를 테마별로 다시 잰다.
+
+#### 실무 기준
+층의 이름과 개수는 표준으로 정해져 있지 않고 디자인 시스템마다 다르다. Design Tokens Community Group의 [Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)(2025년 10월 28일 최종 커뮤니티 그룹 보고서, W3C 표준은 아님)은 층 대신 층을 잇는 방법을 정한다. 토큰은 값을 직접 적는 대신 다른 토큰의 값을 참조할 수 있고, 이런 별칭은 디자인 선택을 드러내고, 반복되는 값을 없애고, 토큰 사이에 의미 관계를 만들고, 관련된 값을 일관되게 유지하는 데 쓸모 있다고 적는다. `$color-text-primary`가 `$color-palette-black`을 가리키는 예를 든다. 층을 나눈 사례로 GitHub Primer의 [Token names](https://primer.style/product/primitives/token-names/)(2026년 12월 23일 확인)는 토큰을 base, functional, component/pattern 세 갈래로 나눈다. base는 실제 값에 바로 이어지는 가장 낮은 층으로 대개 functional 토큰이 참조하는 용도로 쓰고, functional은 전역 UI 패턴을 나타내며, component/pattern 토큰은 컴포넌트 CSS 안에서만 써야 한다고 적는다. IBM Carbon의 [Color tokens](https://www.carbondesignsystem.com/building-blocks/foundations/color/tokens)(2026년 9월 25일 갱신)는 여러 컴포넌트가 함께 쓰는 core 토큰과 일부 컴포넌트만 갖는 component 토큰을 나누고, component 토큰은 전역 토큰이 아니므로 자기 컴포넌트가 아닌 곳에는 절대 쓰지 말라고 한다. 테마를 바꾸는 방식은 Carbon의 [Themes](https://www.carbondesignsystem.com/building-blocks/foundations/themes/overview)(2026년 8월 12일 갱신)에서 볼 수 있다. 토큰과 그 역할은 테마가 달라져도 그대로이고, 테마마다 바뀌는 것은 토큰에 넣는 값뿐이다. 토큰이 다른 토큰을 품을 수도 있어, 기본 테마에서 `$interactive`는 색 팔레트 토큰 `$blue-60`의 값을 가져온다.
 
 ### Variant & Prop
 #### 정의
