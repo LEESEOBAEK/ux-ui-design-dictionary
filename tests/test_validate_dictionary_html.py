@@ -2074,7 +2074,13 @@ const uxChapterCases = [
     symptom: "글꼴이 바뀌면서 글자가 깜빡여",
     href: "https://web.dev/articles/font-best-practices",
     host: "web.dev", diagram: true,
-    linkedFrom: [["ux", "CLS (Cumulative Layout Shift)"]] }
+    linkedFrom: [["ux", "CLS (Cumulative Layout Shift)"]] },
+  { chapter: 12, term: "Jank / Frame Drop", from: "research",
+    query: "항목이 500개일 때는 괜찮은데 1000개가 되면 스크롤이 버벅거려",
+    symptom: "애니메이션이 부드럽지 않고 뚝뚝 끊겨",
+    href: "https://web.dev/articles/rendering-performance",
+    host: "web.dev", diagram: true,
+    linkedFrom: [["ux", "Long Task (긴 작업 · 메인 스레드 막힘)"], ["ux", "Virtualized List (가상화 리스트)"], ["ux", "Drag and Drop (끌어 놓기)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.

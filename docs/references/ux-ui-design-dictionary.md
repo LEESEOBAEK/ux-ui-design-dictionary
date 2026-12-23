@@ -4448,10 +4448,23 @@ FOUC는 파란 밑줄 링크와 기본 버튼이 세로로 늘어선 꾸밈 없�
 
 #### 상황 문장
 - 카드를 끌면 화면이 툭툭 끊기고 손가락을 뒤따라와
+- 항목이 500개일 때는 괜찮은데 1000개가 되면 스크롤이 버벅거려
+- 예제를 그대로 따라 했는데 내 화면에서는 움직임이 뚝뚝 끊겨
+
+#### 보이는 모습
+스크롤이나 애니메이션이 매끄럽게 이어지지 않고 중간 자리를 건너뛰며 툭툭 끊긴다. 끌고 있는 카드가 손가락보다 늦게 따라오고, 잠깐 멈췄다가 한 번에 멀리 움직이기도 한다. Chrome 개발자 도구의 성능 기록에서는 프레임이 크게 떨어진 구간의 FPS 그래프 위에 빨간 막대가 나타난다.
+
+#### 별칭
+- 버벅임
+- 프레임 드랍
+- 화면 끊김
+- 쟁크
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 움직일 때마다 위치와 크기를 모두 계산해 다시 배치해줘.
   - 결과: 한 프레임에서 작업을 다 못 끝내 드래그가 끊겨 보인다.
+- 부족한 지시 (구성 예문): 애니메이션이 끊기니까 움직이는 요소마다 will-change를 붙여줘.
+  - 결과: 움직일 때마다 배치를 다시 계산하는 원인은 남고, 따로 관리할 레이어만 늘어 더 느려질 수 있다.
 - 좋은 지시 (구성 예문): 드래그 중 이동은 transform으로 표시하고 프레임 기록에서 메인 스레드를 막는 작업을 찾아 줄여줘.
 
 #### 헷갈리는 말
@@ -4462,6 +4475,10 @@ FOUC는 파란 밑줄 링크와 기본 버튼이 세로로 늘어선 꾸밈 없�
 - Scroll-driven Animation (스크롤 연동 애니메이션) | 스크롤 효과를 scroll 이벤트 대신 스크롤 타임라인과 transform으로 옮겨 끊김을 줄인다.
 - Debounce / Throttle | 스크롤·리사이즈 중 과도하게 불리는 처리기의 실행 간격을 제한해 프레임 끊김을 줄인다.
 - Long Task (긴 작업 · 메인 스레드 막힘) | 끊긴 구간에 메인 스레드를 오래 붙잡은 작업이 있으면 쪼개거나 움직임이 끝난 뒤로 미룬다.
+- Virtualized List (가상화 리스트) | 항목이 늘수록 스크롤이 끊기면 화면에 보이는 항목만 그리는지 확인한다.
+
+#### 실무 기준
+web.dev [Rendering performance](https://web.dev/articles/rendering-performance)(Paul Lewis, 2023년 12월 13일 갱신)는 화면이 보통 1초에 60번 새로 그려지므로 프레임 하나에 쓸 수 있는 시간은 16.66ms이지만, 브라우저가 따로 쓰는 시간이 있어 할 일은 10ms 안에 끝내야 한다고 설명한다. 이를 넘기면 프레임 수가 떨어지고 화면이 떨린다. 너비·높이·`left`·`top`을 바꾸면 배치부터 다시 계산하고, 배치와 칠하기가 필요 없는 속성을 바꾸면 합성만 하므로 비용이 가장 적다. MDN [Animation performance and frame rate](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Animation_performance_and_frame_rate)(2025년 11월 7일 수정본)는 그런 속성의 예로 `transform`과 `opacity`를 든다. 늘 60프레임을 지키지는 못하더라도 높고 고르게 유지하는 것이 중요하다고 한다. 화면이 1초에 120번이나 144번 새로 그려지는 기기도 있다. MDN [requestAnimationFrame()](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)(2026년 8월 21일 수정본)은 이동량을 프레임 수가 아니라 넘겨받은 시각으로 계산하지 않으면 이런 화면에서 애니메이션이 더 빨리 움직인다고 경고한다. 원인은 기록해서 찾는다. Chrome [Analyze runtime performance](https://developer.chrome.com/docs/devtools/performance)(Kayce Basques, 2024년 10월 23일 갱신)는 FPS 그래프 위의 빨간 막대를 사용자 경험을 해칠 만큼 프레임이 떨어진 구간으로 본다. 프레임마다 스타일을 바꾸고 바로 위치를 읽으면 배치를 다시 계산하게 되므로 그런 코드부터 고친다. `will-change`로 레이어를 만드는 일은 처음부터 하지 않는다. web.dev [How to create high-performance CSS animations](https://web.dev/articles/animations-guide)(Kayce Basques·Rachel Andrew, 2020년 10월 6일 갱신)는 레이어가 다른 성능 문제를 일으킬 수 있으므로 화면 문제가 보이고 도움이 될 것 같을 때만 쓰라고 한다.
 
 ### Performance Budget (성능 예산)
 #### 정의

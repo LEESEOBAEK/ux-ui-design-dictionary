@@ -308,9 +308,13 @@
       "status": "Verified",
       "sources": [
         "https://web.dev/articles/rendering-performance",
-        "https://developer.mozilla.org/en-US/docs/Web/Performance/Animation_performance_and_frame_rate"
+        "https://developer.mozilla.org/en-US/docs/Web/Performance/Animation_performance_and_frame_rate",
+        "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Animation_performance_and_frame_rate",
+        "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame",
+        "https://developer.chrome.com/docs/devtools/performance",
+        "https://web.dev/articles/animations-guide"
       ],
-      "notes": "web.dev Rendering Performance 및 MDN 프레임 레이트 가이드와 일치. 60Hz 디스플레이 기준 16.67ms(120Hz 기준 8.33ms) 프레임 예산을 초과해 프레임이 누락·버벅거리는 현상이며, transform/opacity 합성 전용 애니메이션으로 예방함."
+      "notes": "web.dev Rendering Performance 및 MDN 프레임 레이트 가이드와 일치. 60Hz 디스플레이 기준 16.67ms(120Hz 기준 8.33ms) 프레임 예산을 초과해 프레임이 누락·버벅거리는 현상이며, transform/opacity 합성 전용 애니메이션으로 예방함. 원문 문장. web.dev Rendering performance(2023년 12월 13일 갱신): \"the browser has 16.66 milliseconds to produce each frame. In reality, though, the browser has its own overhead for each frame, so all of your work needs to be completed inside 10 milliseconds. When you fail to meet this budget, the frame rate drops, and page contents judder on-screen. This phenomenon is often called jank.\" / \"geometry like width, height, or its position (such as the left or top CSS properties), the browser needs to check all other elements and \"reflow\" the page.\" / \"If you change a property that requires neither layout or paint, the browser can jump straight to the compositing step. This is the cheapest and most desirable pathway\". MDN Animation performance and frame rate(2025년 11월 7일 수정본): \"Properties that are rendered in their own layer don't even trigger a repaint, because the update is handled in composition.\" / \"For example: transform, opacity\" / \"While it is not always possible to maintain 60fps, it is important to maintain a high and steady frame rate for all animations.\". MDN requestAnimationFrame()(2026년 8월 21일 수정본): \"though 75hz, 120hz, and 144hz are also widely used.\" / \"otherwise, the animation will run faster on high refresh-rate screens.\". Chrome Analyze runtime performance(2024년 10월 23일 갱신): \"Whenever you see a red bar above FPS, it means that the framerate dropped so low that it's probably harming the user experience.\" / \"in each animation frame, it changes the style for each square, and then queries the position of each square on the page.\". web.dev How to create high-performance CSS animations(2020년 10월 6일 갱신): \"Because layer creation can cause other performance issues, we don't recommend using it early in your optimization process. Instead, use it only if you notice graphics issues and think that promoting an element to a new layer might help.\"."
     },
     {
       "id": "ch12-12-performance-budget",
