@@ -509,9 +509,13 @@
       "id": "ch09-03-variant-prop",
       "status": "Verified",
       "sources": [
-        "https://help.figma.com/hc/en-us/articles/360056440594-Create-and-use-variants"
+        "https://help.figma.com/hc/en-us/articles/360056440594-Create-and-use-variants",
+        "https://help.figma.com/hc/en-us/articles/5579474826519-Explore-component-properties",
+        "https://primer.style/product/contribute/contributing-to-figma",
+        "https://www.carbondesignsystem.com/building-blocks/core/components/button/usage",
+        "https://react.dev/learn/passing-props-to-a-component"
       ],
-      "notes": "단일 컴포넌트의 상태·크기·스타일 조합을 Variant와 Prop으로 표현하는 정의가 Figma Variants 및 컴포넌트 API 관례와 일치한다."
+      "notes": "단일 컴포넌트의 상태·크기·스타일 조합을 Variant와 Prop으로 표현하는 정의가 Figma Variants 및 컴포넌트 API 관례와 일치한다. 원문 문장: Figma Create and use variants 「All variants within the component set should use the same properties and values, but each variant needs to be a unique combination of them. You don't need to have a component for every possible combination of properties and values.」 Figma Explore component properties 「if a design system contains buttons with and without an icon, instead of creating variants for each state, apply a boolean property to the icon's layer visibility.」 Primer Contributing to Figma 「Will this change only visual styling or will this also change function/purpose of the component?」 Carbon Button usage(Last updated Oct 15, 2026) 「Each button variant has a particular function and its design signals that function to the user. It is, therefore, very important that the different variants are implemented consistently across products to convey the correct actions.」 React Passing Props to a Component 「The default value is only used if the size prop is missing or if you pass size={undefined}. But if you pass size={null} or size={0}, the default value will not be used.」 Figma·Primer·React 페이지에는 날짜가 없어 2026년 12월 23일 확인으로 적었다. 목록 크기 상황 문장은 공개 이슈에서 낱말을 살려 다듬었고, 나머지 상황 문장과 지시 비교는 구성 예문이다."
     },
     {
       "id": "ch09-04-slot",

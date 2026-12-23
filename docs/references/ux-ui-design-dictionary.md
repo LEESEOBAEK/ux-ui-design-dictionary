@@ -2939,11 +2939,33 @@ W3C [WCAG 2.2 이해 문서 2.3.3 Animation from Interactions](https://www.w3.or
 
 #### 상황 문장
 - 같은 버튼을 강조도와 크기에 따라 몇 가지로 쓰고 싶어
+- 목록 글자가 이 화면에선 너무 커서, 항목마다 스타일을 덮어써서 억지로 줄여 쓰고 있어
+- 버튼 하나에 크기, 색, 아이콘 있고 없고를 다 따로 그리다 보니 수십 개가 됐어
+
+#### 별칭
+- 변형
+- 컴포넌트 옵션
+- 컴포넌트 속성
+- component properties
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 기본·작은·위험 버튼을 모두 별도 코드로 복제해줘.
   - 결과: 공통 동작을 고치면 각 복제본도 고쳐야 한다.
+- 부족한 지시 (구성 예문): 버튼에 작은 크기도 추가해줘.
+  - 결과: `small`, `isSmall`, `size="sm"` 가운데 아무 이름이나 생기고, 글자만 줄고 높이와 아이콘은 그대로 남기도 한다.
 - 좋은 지시 (구성 예문): 공용 버튼에 강조도와 크기 선택 값을 두고 폼 제출 동작과 접근성 처리는 한 곳에서 재사용해줘.
+
+#### 헷갈리는 말
+- Slot (슬롯) | 컴포넌트 안의 정해진 자리에 다른 요소를 끼워 넣는 지점 | 들어갈 내용을 쓰는 쪽이 자유롭게 넣을 땐 Slot, 크기·강조도처럼 정해 둔 몇 가지 가운데 고를 땐 Variant & Prop을 쓴다.
+
+#### 함께 살필 상황
+- Interactive States | 크기와 강조도마다 마우스 올림·포커스·비활성 모양까지 빠짐없이 정했는지 확인한다.
+- Button Hierarchy | 강조도 옵션을 늘리기 전에 한 화면에서 무엇을 가장 눈에 띄게 할지 정한다.
+- Design-Code Parity / Drift | 디자인 파일의 속성 이름과 코드의 prop 이름을 같게 맞춘다.
+- Storybook | 옵션을 조합한 모양을 스토리로 띄워 깨지는 조합이 있는지 본다.
+
+#### 실무 기준
+속성은 서로 겹치지 않게 나누고, 모든 조합을 다 만들지는 않는다. [Figma의 variants 문서](https://help.figma.com/hc/en-us/articles/360056440594-Create-and-use-variants)(2026년 12월 23일 확인)는 한 컴포넌트 세트의 변형이 같은 속성과 값을 쓰되 변형마다 조합이 달라야 하며, 가능한 조합마다 컴포넌트를 만들 필요는 없다고 설명한다. 아이콘을 보이고 숨기는 정도의 차이라면 [컴포넌트 속성 문서](https://help.figma.com/hc/en-us/articles/5579474826519-Explore-component-properties)(2026년 12월 23일 확인)처럼 상태마다 변형을 만드는 대신 아이콘 레이어에 참·거짓 속성을 달 수 있다. 변형으로 묶을지 다른 컴포넌트로 나눌지 헷갈리면 GitHub Primer의 [Figma 기여 문서](https://primer.style/product/contribute/contributing-to-figma)(2026년 12월 23일 확인)가 던지는 질문을 쓸 수 있다. 이 변경이 모양만 바꾸는지, 기능이나 목적까지 바꾸는지 묻는다. 변형마다 맡은 뜻도 정한다. IBM Carbon의 [Button](https://www.carbondesignsystem.com/building-blocks/core/components/button/usage)(2026년 10월 15일 갱신)은 버튼 변형마다 기능이 다르고 디자인이 그 기능을 알려 주므로 여러 제품에서 일관되게 구현해야 한다고 적는다. 코드에서는 기본값이 언제 쓰이는지 확인한다. [React 문서](https://react.dev/learn/passing-props-to-a-component)(2026년 12월 23일 확인)에 따르면 기본값은 prop이 빠졌거나 `undefined`일 때만 쓰이고, `null`이나 `0`을 넘기면 쓰이지 않는다.
 
 ### Slot (슬롯)
 #### 정의
@@ -2962,6 +2984,7 @@ W3C [WCAG 2.2 이해 문서 2.3.3 Animation from Interactions](https://www.w3.or
 
 #### 헷갈리는 말
 - Headless Component (헤드리스 컴포넌트) | 동작과 접근성만 제공하고 모양은 쓰는 쪽이 직접 입히는 컴포넌트 | 동작만 가져오고 모양 전체를 직접 입힐 땐 Headless Component, 완성된 컴포넌트의 한 자리에 들어갈 내용을 바꿀 땐 Slot을 쓴다.
+- Variant & Prop | 크기·강조도처럼 미리 정해 둔 몇 가지에서 고르는 선택 값 | 정해 둔 몇 가지 가운데 고를 땐 Variant & Prop, 들어갈 내용을 쓰는 쪽이 자유롭게 넣을 땐 Slot을 쓴다.
 
 #### 함께 살필 상황
 - Headless Component (헤드리스 컴포넌트) | 슬롯을 자꾸 늘려도 원하는 모양이 안 나오면 동작만 가져오고 모양은 직접 입히는 방식을 검토한다.
