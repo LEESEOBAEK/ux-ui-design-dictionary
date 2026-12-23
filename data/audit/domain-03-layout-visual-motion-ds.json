@@ -553,10 +553,11 @@
       "id": "ch09-06-design-handoff",
       "status": "Verified",
       "sources": [
-        "https://www.nngroup.com/articles/developer-handoff/",
+        "https://primer.style/accessibility/annotation-toolkit/deep-dives/best-practices-for-hand-off",
+        "https://primer.style/accessibility/annotation-toolkit/deep-dives/annotation-theory",
         "https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode"
       ],
-      "notes": "시안·토큰·인터랙션 스펙·예외 상태를 개발자에게 전달·협업하는 단계 정의가 NN/g 및 Figma Dev Mode 가이드와 일치한다."
+      "notes": "시안·토큰·인터랙션 스펙·예외 상태를 개발자에게 전달·협업하는 단계 정의가 NN/g 및 Figma Dev Mode 가이드와 일치한다. 예전 출처 nngroup.com/articles/developer-handoff/는 2026년 12월 23일에 404라 뺐다. 원문 문장(세 페이지 모두 날짜 없음): Primer Best practices for hand-off 「Invite engineers to meetings.」·「Go through annotated designs with your product and engineering partners before development starts.」·「If you only do one of these four things, do this one!」·「Plan ahead to take the time to check PRs, review the work and make sure everything is up to spec and the annotations were followed.」 Primer Annotation theory 「They also aren't a source of truth, because they're often just a moment in time.」·「an annotated design stops being \"current\" very quickly」. Figma Guide to Dev Mode 「You can set the Ready for dev status on components, frames, and sections, to indicate that the design is ready for development.」·「If changes have been made to a design, Compare changes will appear below the layer information in the inspect panel.」 공개 질문글은 사이트가 접근을 막아 원문을 다시 열지 못했으므로 상황 문장과 지시 비교는 모두 구성 예문으로 본다."
     },
     {
       "id": "ch09-07-redline-spec",
