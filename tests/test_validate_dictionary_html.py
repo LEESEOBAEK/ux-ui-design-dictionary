@@ -1535,7 +1535,7 @@ const assertRelatedRendered = card => {
 // Test dictionary: every chapter with its cards in reading order. A new card is added here and gets a row in chapterCases.
 const testChapters = [
   { chapter: 1, title: "지킬 기준", terms: ["불변 조건 (Invariant)", "기대 결과 (Expected Result)", "기준선 (Baseline)", "계약 테스트 (Contract Testing)"] },
-  { chapter: 2, title: "깨질 곳 찾기", terms: ["리스크 기반 테스트 (Risk-Based Testing)", "경계값 분석 (Boundary Value Analysis)", "동등 분할 (Equivalence Partitioning)"] },
+  { chapter: 2, title: "깨질 곳 찾기", terms: ["리스크 기반 테스트 (Risk-Based Testing)", "경계값 분석 (Boundary Value Analysis)", "동등 분할 (Equivalence Partitioning)", "상태 전이 테스트 (State Transition Testing)"] },
   { chapter: 3, title: "시험 설계", terms: ["테스트 케이스 (Test Case)"] },
   { chapter: 4, title: "시험하기", terms: ["실행 기록 (Test Log)"] },
   { chapter: 5, title: "판정·보고", terms: ["판정 보류 (Inconclusive)"] },
@@ -1573,6 +1573,12 @@ const chapterCases = [
     host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=39",
     links: [["dev", "엣지 케이스 (Edge Case)"], ["test", "경계값 분석 (Boundary Value Analysis)"]],
     linkedFrom: [["test", "경계값 분석 (Boundary Value Analysis)"]] },
+  { chapter: 2, term: "상태 전이 테스트 (State Transition Testing)", from: "dev",
+    query: "환불까지 끝난 건인데 배송 버튼이 살아 있어. 단계가 꼬이는 경우를 다 찾고 싶어",
+    practice: ["상태표", "빈칸", "허용하지 않은 이동은 한 케이스에 하나씩", "저장 중"],
+    host: "w3.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=42",
+    links: [["test", "불변 조건 (Invariant)"], ["test", "리스크 기반 테스트 (Risk-Based Testing)"]],
+    linkedFrom: [["test", "불변 조건 (Invariant)"]] },
   { chapter: 3, term: "테스트 케이스 (Test Case)", from: "dev",
     query: "저장 중 끊기는 경우와 저장됐는데 응답만 못 받은 경우를 어떻게 나눠서 확인하지?",
     practice: ["시작 상태", "조작 또는 사건", "기대 결과", "근거:", "반영 전 끊김", "반영 뒤 응답 유실"], avoid: ["판단 근거"],
