@@ -1535,7 +1535,7 @@ const assertRelatedRendered = card => {
 // Test dictionary: every chapter with its cards in reading order. A new card is added here and gets a row in chapterCases.
 const testChapters = [
   { chapter: 1, title: "지킬 기준", terms: ["불변 조건 (Invariant)", "기대 결과 (Expected Result)", "기준선 (Baseline)", "계약 테스트 (Contract Testing)"] },
-  { chapter: 2, title: "깨질 곳 찾기", terms: ["리스크 기반 테스트 (Risk-Based Testing)"] },
+  { chapter: 2, title: "깨질 곳 찾기", terms: ["리스크 기반 테스트 (Risk-Based Testing)", "경계값 분석 (Boundary Value Analysis)"] },
   { chapter: 3, title: "시험 설계", terms: ["테스트 케이스 (Test Case)"] },
   { chapter: 4, title: "시험하기", terms: ["실행 기록 (Test Log)"] },
   { chapter: 5, title: "판정·보고", terms: ["판정 보류 (Inconclusive)"] },
@@ -1561,6 +1561,12 @@ const chapterCases = [
     practice: ["중복 저장", "저장 중 화면 이탈", "연결 끊김의 시점"],
     host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=52",
     links: [["dev", "엣지 케이스 (Edge Case)"]] },
+  { chapter: 2, term: "경계값 분석 (Boundary Value Analysis)", from: "ux",
+    query: "최댓값을 넣을 때만 깨져",
+    practice: ["경계 바로 안쪽", "경계 바로 바깥쪽", "2값", "3값", "UTF-16"],
+    host: "cwe.mitre.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=40",
+    links: [["dev", "엣지 케이스 (Edge Case)"], ["test", "테스트 케이스 (Test Case)"]],
+    linkedFrom: [["dev", "엣지 케이스 (Edge Case)"]] },
   { chapter: 3, term: "테스트 케이스 (Test Case)", from: "dev",
     query: "저장 중 끊기는 경우와 저장됐는데 응답만 못 받은 경우를 어떻게 나눠서 확인하지?",
     practice: ["시작 상태", "조작 또는 사건", "기대 결과", "근거:", "반영 전 끊김", "반영 뒤 응답 유실"], avoid: ["판단 근거"],
