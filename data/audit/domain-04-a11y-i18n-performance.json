@@ -243,9 +243,10 @@
       "status": "Verified",
       "sources": [
         "https://web.dev/articles/cls",
-        "https://web.dev/articles/vitals"
+        "https://web.dev/articles/vitals",
+        "https://web.dev/articles/optimize-cls"
       ],
-      "notes": "web.dev CLS 공식 기준과 일치. 예상치 못한 레이아웃 이동 점수의 최대 세션 윈도우 누적값이 75백분위 기준 0.1 이하일 때 양호(Good), 0.25 초과 시 나쁨(Poor)."
+      "notes": "web.dev CLS 공식 기준과 일치. 예상치 못한 레이아웃 이동 점수의 최대 세션 윈도우 누적값이 75백분위 기준 0.1 이하일 때 양호(Good), 0.25 초과 시 나쁨(Poor). 원문 문장. web.dev Cumulative Layout Shift (CLS)(2023년 4월 12일 갱신): \"CLS is a measure of the largest burst of layout shift scores for every unexpected layout shift that occurs during the entire lifecycle of a page.\" / \"in rapid succession with less than 1-second in between each shift and a maximum of 5 seconds for the total window duration.\" / \"layout shift score = impact fraction * distance fraction\" / \"Good CLS values are 0.1 or less. Poor values are greater than 0.25.\" / \"Layout shifts that occur within 500 milliseconds of user input will have the hadRecentInput flag set, so they can be excluded from calculations.\" / \"Continuous interactions such as scrolls, drags, or pinch and zoom gestures are not considered \"recent input\".\" / \"CLS values reported by lab tools for a given page may be less than what real users experience in the field.\". web.dev Optimize Cumulative Layout Shift(2025년 2월 갱신): \"This calculates an aspect ratio based on the width and height attributes before the image has loaded.\" / \"If the image dimensions are different, this still causes some layout shift after the image loads\" / \"Using min-height, as suggested previously, allows the parent element to grow as necessary while reducing the impact of layout shifts\" / \"Try to avoid collapsing the reserved space by showing a placeholder if, for example, no ad is returned.\" / \"Changing the top and left properties also cause layout shifts, even when the element being moved is on its own layer. Avoid animating using these properties.\"."
     },
     {
       "id": "ch12-04-perceived-performance",

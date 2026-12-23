@@ -2049,7 +2049,13 @@ const uxChapterCases = [
     symptom: "필터 버튼을 눌러도 화면이 한참 뒤에 바뀌어",
     href: "https://web.dev/articles/inp",
     host: "web.dev", diagram: true,
-    linkedFrom: [["ux", "Long Task (긴 작업 · 메인 스레드 막힘)"], ["ux", "Performance Budget (성능 예산)"], ["ux", "Debounce / Throttle"]] }
+    linkedFrom: [["ux", "Long Task (긴 작업 · 메인 스레드 막힘)"], ["ux", "Performance Budget (성능 예산)"], ["ux", "Debounce / Throttle"]] },
+  { chapter: 12, term: "CLS (Cumulative Layout Shift)", from: "dev",
+    query: "달력에서 다음 달로 넘기면 줄 수가 달라져서 화살표 버튼이 위아래로 움직여",
+    symptom: "읽던 글이 갑자기 밀려 내려가",
+    href: "https://web.dev/articles/cls",
+    host: "web.dev", diagram: true,
+    linkedFrom: [["ux", "LCP (Largest Contentful Paint)"], ["ux", "Lazy Loading (지연 로딩 · 코드 분할)"], ["ux", "Aspect Ratio (종횡비)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
