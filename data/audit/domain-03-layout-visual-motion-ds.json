@@ -518,6 +518,18 @@
       "notes": "컴포넌트 내부의 지정 위치에 임의의 자식 콘텐츠를 삽입하는 확장 지점 정의가 MDN HTML <slot> 요소 및 컴포넌트 설계 패턴과 일치한다."
     },
     {
+      "id": "ch09-11-headless-component",
+      "status": "Verified",
+      "sources": [
+        "https://www.radix-ui.com/primitives/docs/overview/introduction",
+        "https://www.radix-ui.com/primitives/docs/overview/accessibility",
+        "https://www.radix-ui.com/primitives/docs/guides/composition",
+        "https://headlessui.com/react/menu",
+        "https://react-aria.adobe.com/quality"
+      ],
+      "notes": "네 라이브러리 문서 모두 페이지에 날짜가 없어 2026년 12월 23일 확인으로 적었다. 원문 문장: Radix Introduction 'Components ship without styles, giving you complete control over the look and feel.'·'We handle many of the difficult implementation details related to accessibility, including aria and role attributes, focus management, and keyboard navigation.' Radix Accessibility 'Ultimately it's up to you to provide those labels so that users have the proper context when navigating your application.' Radix Composition 'If you do decide to change the underlying element type, it is your responsibility to ensure it remains accessible and functional.'·'If you were to switch it to a div, it would no longer be accessible.'·'If your component doesn't support those props, it will break.'·'Radix will sometimes need to attach a ref to your component ... If your component doesn't accept a ref, then it will break.' Headless UI Menu 'Headless UI keeps track of a lot of state about each component, like which menu item is currently focused via the keyboard'·'But because the components are headless and completely unstyled out of the box, you can't see this information in your UI until you provide the styles you want for each state yourself.' React Aria Quality 'It supplies the correct semantics via ARIA roles and attributes, handles keyboard and pointer events, manages focus, and provides screen reader announcements.'·'Be sure to create an accessible visual design with meaningful labels, sufficient color contrast and hit target sizes, visible focus rings, and respect motion preferences.' 상황 문장과 지시 비교는 구성 예문이다."
+    },
+    {
       "id": "ch09-05-atomic-design",
       "status": "Verified",
       "sources": [

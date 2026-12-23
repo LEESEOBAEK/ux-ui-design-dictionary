@@ -939,6 +939,27 @@
     );
   });
 
+  /* ch09-11: Headless Component — library behaviour plus your own styles make the finished menu */
+  V.registerCardVisual("ch09-11-headless-component", function () {
+    return kit.uxSvg(
+      "Headless Component: 라이브러리가 역할·키보드·포커스 동작만 주는 꾸밈 없는 메뉴에 우리 스타일을 더해 완성된 메뉴가 됨",
+      '<rect x="14" y="14" width="76" height="72" rx="6" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+        '<text x="52" y="34" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">role="menu"</text>' +
+        '<text x="52" y="54" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">↑ ↓ Esc</text>' +
+        '<text x="52" y="74" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">focus</text>' +
+        '<path d="M97 50h10M102 45v10" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<rect x="114" y="36" width="34" height="28" rx="6" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="131" y="53" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">CSS</text>' +
+        '<path d="M154 47h9M154 53h9" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<rect x="170" y="14" width="56" height="72" rx="6" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        kit.placeholderLine(178, 25, 36, 0.5) +
+        '<rect x="174" y="38" width="48" height="18" rx="4" fill="var(--cat-accent)"/>' +
+        kit.placeholderLine(178, 45, 30, 1, "var(--cat-on-accent)") +
+        kit.placeholderLine(178, 69, 34, 0.5) +
+        kit.uxCaption("BEHAVIOR FROM LIBRARY · LOOK IS YOURS")
+    );
+  });
+
   /* 9.5 Atomic Design (5 Stages) */
   V.registerCardVisual("ch09-05-atomic-design", function () {
     return kit.uxSvg(

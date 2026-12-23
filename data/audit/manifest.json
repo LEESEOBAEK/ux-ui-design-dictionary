@@ -921,6 +921,13 @@
       "original_description": "컴포넌트 내부의 특정 위치(아이콘, 헤더, 푸터 등)에 임의의 자식 요소를 끼워 넣을 수 있는 확장 지점."
     },
     {
+      "id": "ch09-11-headless-component",
+      "chapter": 9,
+      "domain_id": "layout-visual-motion-ds",
+      "term": "Headless Component (헤드리스 컴포넌트)",
+      "original_description": "열고 닫기, 키보드 이동, 포커스 관리, ARIA 속성 같은 동작과 접근성 처리는 라이브러리가 맡고, 모양은 비워 둬서 쓰는 쪽이 직접 입히는 컴포넌트. 스타일 없는(unstyled) 컴포넌트라고도 부른다."
+    },
+    {
       "id": "ch09-05-atomic-design",
       "chapter": 9,
       "domain_id": "layout-visual-motion-ds",

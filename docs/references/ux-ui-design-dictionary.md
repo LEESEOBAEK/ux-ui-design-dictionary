@@ -2908,6 +2908,52 @@ W3C [WCAG 2.2 이해 문서 2.3.3 Animation from Interactions](https://www.w3.or
   - 결과: 작은 머리 부분 차이가 전체 구조 중복으로 이어진다.
 - 좋은 지시 (구성 예문): 카드 머리에 교체 가능한 슬롯을 두고 본문과 하단 구조는 공용 컴포넌트가 관리하게 해줘.
 
+#### 헷갈리는 말
+- Headless Component (헤드리스 컴포넌트) | 동작과 접근성만 제공하고 모양은 쓰는 쪽이 직접 입히는 컴포넌트 | 동작만 가져오고 모양 전체를 직접 입힐 땐 Headless Component, 완성된 컴포넌트의 한 자리에 들어갈 내용을 바꿀 땐 Slot을 쓴다.
+
+#### 함께 살필 상황
+- Headless Component (헤드리스 컴포넌트) | 슬롯을 자꾸 늘려도 원하는 모양이 안 나오면 동작만 가져오고 모양은 직접 입히는 방식을 검토한다.
+- Variant & Prop | 정해진 몇 가지 중에서 고르는 차이는 선택 값으로, 들어갈 내용이 화면마다 다른 자리는 슬롯으로 나눈다.
+- Storybook | 슬롯이 비었을 때와 긴 내용이 들어왔을 때의 모양을 따로 띄워 확인한다.
+
+### Headless Component (헤드리스 컴포넌트)
+#### 정의
+열고 닫기, 키보드 이동, 포커스 관리, ARIA 속성 같은 동작과 접근성 처리는 라이브러리가 맡고, 모양은 비워 둬서 쓰는 쪽이 직접 입히는 컴포넌트. 스타일 없는(unstyled) 컴포넌트라고도 부른다.
+
+#### 중요도
+알면 좋음
+
+#### 상황 문장
+- 드롭다운 라이브러리를 깔았더니 화면에 꾸밈 하나 없이 글자만 나와
+- 방향키로 움직이는 메뉴를 직접 만들자니 어렵고, 완성품을 쓰자니 우리 디자인을 입힐 수가 없어
+- 메뉴 항목을 우리 앱에서 쓰는 링크로 그리고 싶은데 라이브러리가 정한 태그로만 나와
+
+#### 별칭
+- 헤드리스 UI
+- headless UI
+- unstyled component
+- 스타일 없는 컴포넌트
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 드롭다운을 div로 새로 만들어서 우리 디자인대로 꾸며줘.
+  - 결과: 모양은 맞지만 방향키와 Esc가 듣지 않고, 스크린 리더는 메뉴가 열렸는지 알려 주지 못한다.
+- 부족한 지시 (구성 예문): 헤드리스 라이브러리로 드롭다운을 바꿔줘.
+  - 결과: 동작은 되지만 포커스된 항목이나 비활성 항목의 모양을 정하지 않아, 방향키로 옮겨도 어디에 있는지 보이지 않는다.
+- 좋은 지시 (구성 예문): 드롭다운의 열기·닫기, 방향키 이동, 포커스 관리는 헤드리스 라이브러리에 맡기고 모양은 우리 토큰으로 입혀줘. 기본·마우스 올림·키보드 포커스·선택됨·비활성 상태를 각각 꾸미고, 메뉴 항목을 우리 링크 컴포넌트로 바꿔 그릴 때는 라이브러리가 넘기는 속성과 ref를 그대로 전달해줘. 다 만들면 마우스 없이 열고, 고르고, Esc로 닫는 것까지 확인해줘.
+
+#### 헷갈리는 말
+- Slot (슬롯) | 컴포넌트 안의 정해진 자리에 다른 요소를 끼워 넣는 지점 | 완성된 컴포넌트의 한 자리에 들어갈 내용을 바꿀 땐 Slot, 동작만 가져오고 모양 전체를 직접 입힐 땐 Headless Component를 쓴다.
+
+#### 함께 살필 상황
+- ARIA (`aria-label`, `role`, `aria-live`) | 라이브러리가 역할과 상태를 넣어 주더라도, 보이는 글자가 없는 버튼의 이름처럼 직접 줘야 하는 값이 남아 있는지 확인한다.
+- Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서) | 모양을 입히거나 태그를 바꾼 뒤에도 Tab·방향키·Esc가 그대로 듣는지 마우스 없이 눌러 본다.
+- Focus Ring & `:focus-visible` | 기본 모양이 없으므로 키보드 포커스 표시도 직접 그려 준다.
+- Slot (슬롯) | 모양을 입힌 뒤 화면마다 달라지는 아이콘이나 보조 글자는 슬롯으로 열어 둔다.
+- Combobox / Autocomplete | 입력과 후보 목록을 함께 다루는 부품처럼 키보드 규칙이 많은 것부터 직접 만들지 라이브러리에 맡길지 정한다.
+
+#### 실무 기준
+어디까지 맡길 수 있는지는 라이브러리마다 다르니 문서에서 확인한다. 사례로 [Radix Primitives 소개](https://www.radix-ui.com/primitives/docs/overview/introduction)(2026년 12월 23일 확인)는 컴포넌트를 스타일 없이 내보내 모양을 쓰는 쪽이 온전히 정하게 하고, aria·role 속성, 포커스 관리, 키보드 이동처럼 접근성과 관련된 어려운 구현을 많이 맡는다고 설명한다. 그래도 남는 일이 있다. 같은 문서의 [Accessibility](https://www.radix-ui.com/primitives/docs/overview/accessibility)(2026년 12월 23일 확인)는 사용자가 맥락을 알 수 있게 라벨을 주는 일은 결국 쓰는 쪽의 몫이라고 적는다. 모양도 상태별로 직접 정해야 한다. [Headless UI의 Dropdown Menu](https://headlessui.com/react/menu)(2026년 12월 23일 확인)는 어떤 항목에 키보드 포커스가 있는지 같은 상태를 라이브러리가 알고 있어도, 상태마다 스타일을 주기 전에는 화면에서 볼 수 없다고 설명하고, `data-focus`·`data-active` 같은 속성으로 꾸미는 방법을 보여 준다. [React Aria의 Quality](https://react-aria.adobe.com/quality)(2026년 12월 23일 확인)는 ARIA 역할과 속성, 키보드·포인터 이벤트, 포커스 관리를 제공하면서도, 뜻이 통하는 라벨, 충분한 색 대비와 누르는 영역 크기, 눈에 보이는 포커스 링, 움직임 설정 존중은 디자인할 때 챙기라고 한다. 그리는 태그를 바꿀 때는 더 조심한다. Radix의 [Composition](https://www.radix-ui.com/primitives/docs/guides/composition)(2026년 12월 23일 확인)은 `asChild`로 다른 요소나 내 컴포넌트에 동작을 입힐 수 있지만, 바꾼 요소가 여전히 접근 가능하고 제대로 동작하게 하는 책임은 쓰는 쪽에 있다고 한다. 툴팁을 여는 요소를 `div`로 바꾸면 더는 접근할 수 없게 되는 예를 들고, 내 컴포넌트가 넘겨받은 속성을 받지 않으면 동작이 깨지며, ref가 필요한 부분에서도 마찬가지라고 설명한다.
+
 ### Atomic Design (아토믹 디자인)
 #### 정의
 UI를 `Atom`(버튼·라벨) → `Molecule`(검색창) → `Organism`(헤더) → `Template` → `Page` 5단계로 조립하는 설계 방법론.
@@ -3222,6 +3268,7 @@ HTML만으로 전달되지 않는 위젯 역할·상태·실시간 알림을 스
 - Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트) | 이름이 필요하면 aria-label보다 보이는 글자와 HTML 고유 수단을 먼저 쓴다.
 - Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서) | role을 붙인 요소에는 그 역할이 약속하는 키보드 동작을 스크립트로 넣었는지 확인한다.
 - Toast / Snackbar | 포커스를 옮기지 않는 저장 결과 알림이 스크린 리더에 상태 메시지로 읽히는지 확인한다.
+- Headless Component (헤드리스 컴포넌트) | 메뉴나 탭처럼 역할과 상태가 많은 부품은 ARIA 처리를 맡아 주는 라이브러리를 쓸지 먼저 검토한다.
 
 #### 실무 기준
 W3C WAI-ARIA APG [Read Me First](https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/)(2026년 12월 10일 확인)는 "나쁜 ARIA보다 ARIA가 없는 편이 낫다(No ARIA is better than Bad ARIA)"를 첫머리에 두고, ARIA 역할·상태·속성은 보조기기를 위한 CSS와 같아서 잘못 쓰면 스크린 리더 사용자의 경험을 심하게 망칠 수 있다고 경고한다. 첫 원칙은 역할은 약속이라는 것이다. `<div role="button">`은 버튼에 기대하는 키보드 동작을 스크립트로 넣었다는 약속이고, HTML 입력 요소와 달리 ARIA 역할은 브라우저가 키보드 동작이나 스타일을 주게 하지 않는다. 둘째 원칙은 ARIA가 원래 뜻을 덮기도 하고 보태기도 한다는 것이다. `aria-label`을 단 링크는 링크 글자 대신 그 값만 전해지고, `role="navigation"`을 붙인 `ul`의 항목은 더 이상 목록 안에 있지 않게 되며, `<button aria-pressed="false">Mute</button>`처럼 원래 요소에 상태를 보태는 쓰임도 있다. MDN [ARIA](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA)(2025년 10월 2일 수정본)는 알맞은 HTML 요소가 있으면 ARIA보다 그것을 쓰라고 하고, 필요한 뜻과 동작이 들어 있는 HTML 요소나 속성을 쓸 수 있으면 그렇게 하라는 ARIA 사용의 첫 규칙을 인용한다. ARIA를 쓰면 브라우저의 기본 동작을 스크립트로 흉내 낼 책임이 생긴다고 하고, `div`와 ARIA 속성으로 만든 진행 막대보다 `<progress>` 요소가 훨씬 간단하다는 예를 든다. W3C [WCAG 2.2 이해 문서 4.1.2 Name, Role, Value](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html)(WCAG 2.2, A, 2026년 11월 2일 갱신)는 스크립트로 만든 컴포넌트를 포함한 모든 사용자 인터페이스 컴포넌트의 이름과 역할을 프로그램이 알아낼 수 있고, 사용자가 바꿀 수 있는 상태·속성·값을 프로그램이 설정할 수 있으며, 그 변경이 보조기기를 포함한 사용자 에이전트에 알려져야 한다고 요구한다.
@@ -3339,7 +3386,7 @@ W3C [WCAG 2.2 이해 문서 2.4.7 Focus Visible](https://www.w3.org/WAI/WCAG22/U
 - Focus Trap (포커스 트랩) | 대화 상자 안에서는 포커스를 가두되 Esc와 닫기 버튼으로 나올 수 있게 한다.
 - Skip Link | 반복되는 메뉴를 Tab으로 매번 지나지 않게 본문으로 건너뛰는 링크를 둔다.
 - Gesture (제스처) | 손동작으로만 하던 동작을 키보드로도 할 수 있는지 확인한다.
-- Swipe Action / Pull-to-Refresh (스와이프 동작 · 당겨서 새로고침) | 밀어서 드러나는 삭제·보관과 당겨서 새로고침을 키보드로 부를 버튼이나 메뉴를 둔다.
+- Headless Component (헤드리스 컴포넌트) | 메뉴·탭·날짜 선택기의 방향키 이동을 직접 짤지, 그 동작을 맡아 주는 라이브러리를 쓸지 정한다.
 
 #### 실무 기준
 W3C [WCAG 2.2 이해 문서 2.1.1 Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html)(WCAG 2.2, A, 2026년 10월 4일 갱신)는 개별 키 입력에 특정 타이밍을 요구하지 않고 키보드 인터페이스로 콘텐츠의 모든 기능을 조작할 수 있어야 한다고 요구한다. 예외는 끝점이 아니라 사용자가 움직인 경로에 따라 입력이 달라지는 기능뿐이며, 이 예외는 입력 방식이 아니라 기능 자체를 본다(손글씨로 글자를 입력해도 기능은 글자 입력이라 예외가 아니다). W3C [WCAG 2.2 이해 문서 2.1.2 No Keyboard Trap](https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html)(WCAG 2.2, A, 2026년 5월 18일 갱신)은 키보드로 들어간 컴포넌트에서 키보드만으로 빠져나올 수 있어야 하고, 수정키 없는 방향키·Tab이나 다른 표준 방법으로 나올 수 없으면 나오는 방법을 알려야 한다고 정한다. 모달 대화 상자처럼 포커스를 일부에 묶어 두는 것은 사용자가 빠져나오는 법을 알면 실패가 아니다. W3C [WCAG 2.2 이해 문서 2.4.3 Focus Order](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)(WCAG 2.2, A, 2026년 11월 16일 갱신)는 순서가 뜻이나 조작에 영향을 주면 포커스가 뜻과 조작성을 지키는 순서로 이동해야 한다고 하고, tabindex로 그렇지 않은 탭 순서를 만드는 것(F44)을 실패 사례로 든다. W3C WAI-ARIA APG [Developing a Keyboard Interface](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)(2026년 12월 10일 확인)는 Tab·Shift+Tab이 컴포넌트 사이를, 주로 방향키가 컴포넌트 안을 움직이는 것이 플랫폼 공통 관례라고 한다. 탭 순서의 기본은 DOM 순서이고, 읽는 순서와 맞추면서 탭 순서를 바꾸는 가장 튼튼한 방법은 DOM에서 요소 순서를 바꾸는 것이며, tabindex 값으로 순서를 정하지 말라고 강하게 권한다. 묶음 컴포넌트는 탭 순서에 한 요소만 넣고, 로빙 tabindex에서는 그 요소에 `tabindex="0"`, 나머지에 `tabindex="-1"`을 두었다가 방향키를 누르면 값을 옮기고 `focus()`를 부른다. MDN [`tabindex`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex)(2026년 4월 17일 수정본)는 `0`과 `-1`만 쓰고, 0보다 큰 값과 포커스 요소의 순서를 바꾸는 CSS 속성을 피하라고 경고한다. `tabindex="0"` 요소는 양수 값 요소들 뒤에 포커스를 받는다. 또 `div`에 tabindex를 붙여 버튼을 흉내 내지 말고 `button` 같은 상호작용 요소를 쓰라고 한다.
