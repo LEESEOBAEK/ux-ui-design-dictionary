@@ -1059,7 +1059,10 @@ const modal = { id: "modal", term: "모달", dictionary: "ux", fields: { "별칭
 const comparison = { id: "other", term: "오류", dictionary: "ux", fields: { "상황 문장": ["오류가 늘었어"] } };
 const planning = { id: "plan", term: "계획 모드", dictionary: "dev",
   fields: { "상황 문장": ["어디를 어떻게 바꿀지 먼저 확인하고 싶어"] } };
-const entries = [rollback, modal, comparison];
+// Rarity needs a dictionary to be rare in, so pad the three cards with unrelated ones.
+const padding = ["격자", "여백", "글꼴", "색상", "그림자", "아이콘", "달력", "지도", "표지", "목차", "각주", "번역"].map((word, index) => ({
+  id: "padding-" + index, term: word, dictionary: "ux", fields: { "상황 문장": [word + " 간격을 넓게 잡아줘"] } }));
+const entries = [rollback, modal, comparison, ...padding];
 const query = "배포했더니 오류가 늘었어";
 const matches = rank(query, entries, "dev");
 assert.deepEqual(matches.results.map(match => match.entry.id), ["rollback", "other"]);
@@ -1069,7 +1072,77 @@ assert.equal(rank("팝업 띄우고 싶어", entries, "ux").results[0].entry.id,
 assert.equal(rank("팝업 띄우고 싶어", [...entries, planning], "dev").results[0].entry.id, "modal");
 assert.deepEqual(rank("오류는 완전히 다른 이야기예요", entries, "ux").results, []);
 assert.deepEqual(rank("바나나", entries, "ux").results, []);
+
+// A card's own name inside a long sentence finds the card, but only as a whole word.
+const lcp = { id: "lcp", term: "LCP (Largest Contentful Paint)", dictionary: "ux",
+  description: "화면에서 가장 큰 콘텐츠가 그려지는 시점", fields: { "상황 문장": ["첫 화면이 늦게 떠"] } };
+const named = [...entries, planning, lcp];
+assert.equal(rank("이미지를 숨겼다가 다시 보이게 했더니 갑자기 LCP가 8초로 나옵니다", named, "ux").results[0].entry.id, "lcp");
+assert.ok(!rank("elcpro 라이브러리 설치가 실패해요", named, "ux").results.some(match => match.entry.id === "lcp"));
+// Words that appear only in the definition or the example instructions also count, and the match says which text it hit.
+const byDefinition = rank("가장 큰 콘텐츠가 늦게 그려져요", named, "ux").results[0];
+assert.equal(byDefinition.entry.id, "lcp");
+assert.equal(byDefinition.kind, "정의");
+assert.ok(byDefinition.overlap.length > 0);
+// A bad instruction helps matching but is never shown as the matched text.
+const misused = { id: "misused", term: "Spinner", dictionary: "ux", fields: { "상황 문장": ["저장 중인지 모르겠어"],
+  "지시 비교": [{ kind: "bad", text: "회전 그림만 무한히 띄워줘." }, { kind: "good", text: "진행 단계를 글자로 알려줘." }] } };
+const shown = rank("회전 그림만 무한히 나와요", [...named, misused], "ux").results[0];
+assert.equal(shown.entry.id, "misused");
+assert.ok(!shown.text.includes("회전"));
 """, str(ranker)],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
+    def test_situation_search_finds_cards_from_unseen_sentences(self) -> None:
+        """Hide one situation sentence at a time and search with it, so the query is never on the card."""
+        result = subprocess.run(
+            ["node", "-e", r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const rank = require(process.argv[1]);
+const html = fs.readFileSync(process.argv[2], "utf8");
+const data = JSON.parse(html.match(/<script id="ux-dictionary-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+const entries = data.dictionaries.flatMap(dictionary => dictionary.entries);
+let total = 0;
+let found = 0;
+entries.forEach((entry, index) => {
+  const sentences = entry.fields["상황 문장"] || [];
+  if (sentences.length < 2) return;
+  sentences.forEach(hidden => {
+    const cards = entries.slice();
+    cards[index] = { ...entry, fields: { ...entry.fields, "상황 문장": sentences.filter(text => text !== hidden) } };
+    total += 1;
+    if (rank(hidden, cards, entry.dictionary).results.slice(0, 3).some(match => match.entry.id === entry.id)) found += 1;
+  });
+});
+assert.ok(total > 300, "Too few sentences to measure: " + total);
+assert.ok(found / total >= 0.5, "Only " + found + "/" + total + " unseen sentences found their card in the top 3");
+
+// A sentence or alias written on a card always finds that card.
+const lost = entries.flatMap(entry => [...(entry.fields["상황 문장"] || []), ...(entry.fields["별칭"] || [])]
+  .filter(text => !rank(text, entries, entry.dictionary).results.slice(0, 3).some(match => match.entry.id === entry.id))
+  .map(text => entry.term + ": " + text));
+assert.deepEqual(lost, []);
+
+// Real web work, but no card answers it. Showing a few loose matches is fine, answering most of them is not.
+const unrelated = [
+  "엑셀 파일을 업로드하면 서버에서 한글이 깨져요", "웹소켓 연결이 1분마다 끊기는데 왜 그런가요",
+  "도커 컨테이너에서 데이터베이스로 접속이 안 돼요", "결제 모듈을 붙였는데 카드사 화면이 안 열려요",
+  "리액트에서 지도 마커를 여러 개 찍고 싶어요", "PDF로 저장하면 표가 두 페이지로 잘려요",
+  "크롬 확장 프로그램에서 쿠키를 읽을 수 있나요", "메일 인증 링크를 눌러도 가입이 완료되지 않아요",
+  "도메인을 샀는데 https 적용은 어떻게 하나요", "타입스크립트에서 배열을 객체로 바꾸면 타입 오류가 나요",
+  "일러스트레이터 파일을 svg로 내보내면 색이 달라져요", "크론 작업이 한국 시간이 아니라 9시간 늦게 실행돼요",
+  "유튜브 영상을 자동 재생하고 싶은데 소리가 안 나요", "문자열에서 이메일 주소만 정규식으로 뽑고 싶어요",
+  "npm install을 하면 권한 오류가 나요", "소셜 로그인 뒤에 원래 주소로 돌아가지 않아요",
+  "그래프 라이브러리에서 축 간격을 바꾸고 싶어요", "브라우저에서 마이크 녹음 파일을 mp3로 저장하고 싶어요",
+  "스프링 서버에서 CORS 오류가 납니다", "구글 검색 결과에 내 사이트가 안 나와요"
+];
+const answered = unrelated.filter(query => rank(query, entries, "ux").results.length);
+assert.ok(answered.length <= 6, answered.length + "/20 unrelated questions got results: " + answered.join(" / "));
+""", str(REPO_ROOT / WEB_ROOT_REL / "js/02b-situation-search.js"),
+             str(REPO_ROOT / "docs/references/ux-ui-design-dictionary.html")],
             capture_output=True, text=True, encoding="utf-8",
         )
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)

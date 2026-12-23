@@ -194,7 +194,9 @@
     }
 
     function renderMatch(match) {
-      if (match.kind === "별칭" && !match.overlap.length) return "<mark>" + escapeHtml(match.text) + "</mark>";
+      if ((match.kind === "별칭" || match.kind === "표제어") && !match.overlap.length) {
+        return "<mark>" + escapeHtml(match.text) + "</mark>";
+      }
 
       var characters = Array.from(match.text.normalize("NFC"));
       var letters = [];
