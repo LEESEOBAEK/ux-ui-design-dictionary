@@ -1255,6 +1255,13 @@
       "domain_id": "a11y-i18n-performance",
       "term": "Jank / Frame Drop",
       "original_description": "스크롤이나 애니메이션 중 초당 60프레임(16.6ms)을 놓쳐 화면이 버벅거리는 현상."
+    },
+    {
+      "id": "ch12-12-performance-budget",
+      "chapter": 12,
+      "domain_id": "a11y-i18n-performance",
+      "term": "Performance Budget (성능 예산)",
+      "original_description": "페이지가 느려지지 않도록 파일 크기·요청 수·LCP 같은 지표에 미리 정해 두는 한도. 빌드나 배포 전 검사에서 한도를 넘으면 경고하거나 멈춰, 조금씩 나빠지는 변화를 그때그때 알아챈다."
     }
   ]
 }

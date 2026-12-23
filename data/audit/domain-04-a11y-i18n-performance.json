@@ -302,6 +302,20 @@
         "https://developer.mozilla.org/en-US/docs/Web/Performance/Animation_performance_and_frame_rate"
       ],
       "notes": "web.dev Rendering Performance 및 MDN 프레임 레이트 가이드와 일치. 60Hz 디스플레이 기준 16.67ms(120Hz 기준 8.33ms) 프레임 예산을 초과해 프레임이 누락·버벅거리는 현상이며, transform/opacity 합성 전용 애니메이션으로 예방함."
+    },
+    {
+      "id": "ch12-12-performance-budget",
+      "status": "Verified",
+      "sources": [
+        "https://web.dev/articles/performance-budgets-101",
+        "https://web.dev/articles/tti",
+        "https://web.dev/articles/vitals",
+        "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Performance_budgets",
+        "https://webpack.js.org/configuration/performance/",
+        "https://web.dev/articles/incorporate-performance-budgets-into-your-build-tools",
+        "https://googlechrome.github.io/lighthouse-ci/docs/configuration.html"
+      ],
+      "notes": "원문 문장. web.dev Performance budgets 101(2018년 11월 5일 갱신): \"A performance budget is a set of limits imposed on metrics that affect site performance.\" / \"However, these numbers don't tell you much about the user experience.\" / \"Under 5 s Time to Interactive\" / \"Under 170 KB of critical-path resources (compressed/minified)\" / \"These numbers are calculated based on real-world baseline devices and 3G network speed.\" / \"Optimize an existing feature or asset\". web.dev Time to Interactive(2023년 11월 17일 갱신): \"TTI was removed as a metric from Lighthouse 10. Newer, alternative, metrics like Largest Contentful Paint (LCP), Total Blocking Time (TBT), and Interaction to Next Paint (INP) are usually better metrics to use in place of TTI.\". web.dev Web Vitals(2024년 10월 31일 갱신): \"LCP should occur within 2.5 seconds of when the page first starts loading.\" / \"pages should have a INP of 200 milliseconds or less.\" / \"pages should maintain a CLS of 0.1. or less.\" / \"a good threshold to measure is the 75th percentile of page loads, segmented across mobile and desktop devices.\". MDN Performance budgets(2026년 9월 12일 수정본): \"Their primary goal is to prevent regressions\" / \"The warning level allows you to be proactive and plan any tech debt, while not blocking development or deploys.\" / \"The error level is an upper bound limit, where changes will have a negative and noticeable impact.\". webpack Performance(2026년 12월 23일 확인): \"performance.maxAssetSize number = 250000\" / \"performance.maxEntrypointSize number = 250000\" / \"We recommend using hints: \"error\" during production builds to help prevent deploying production bundles that are too large, impacting webpage performance.\". web.dev Incorporate performance budgets into your build process(2019년 2월 1일 갱신): \"The budgets are compared against uncompressed asset sizes.\". Lighthouse CI Configuration(2026년 12월 23일 확인): \"warn - The audit result will be checked, and the result will be printed to stderr, but failure will not result in a non-zero exit code.\" / \"error - The audit result will be checked, the result will be printed to stderr, and failure will result in a non-zero exit code.\"."
     }
   ]
 }

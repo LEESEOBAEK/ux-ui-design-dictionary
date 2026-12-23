@@ -3915,6 +3915,7 @@ George Miller(1956)가 제시한 단기 기억 용량 `7±2`개 개념과, 정�
 - Lazy Loading (지연 로딩 · 코드 분할) | 첫 화면에서 가장 큰 이미지에 지연 로딩이 걸려 있지 않은지 본다.
 - Long Task (긴 작업 · 메인 스레드 막힘) | 이미지를 다 받았는데도 늦게 그려지면 메인 스레드를 막은 작업이 있는지 찾는다.
 - CLS (Cumulative Layout Shift) | 대표 이미지를 앞당겨 받으면서 자리도 미리 잡아 주변 글이 밀리지 않는지 함께 잰다.
+- Performance Budget (성능 예산) | 개선한 LCP가 다시 느려지지 않게 한도를 정하고 배포 전에 확인한다.
 
 ### Lazy Loading (지연 로딩 · 코드 분할)
 #### 정의
@@ -4211,6 +4212,44 @@ MDN [How browsers work](https://developer.mozilla.org/en-US/docs/Web/Performance
 - Scroll-driven Animation (스크롤 연동 애니메이션) | 스크롤 효과를 scroll 이벤트 대신 스크롤 타임라인과 transform으로 옮겨 끊김을 줄인다.
 - Debounce / Throttle | 스크롤·리사이즈 중 과도하게 불리는 처리기의 실행 간격을 제한해 프레임 끊김을 줄인다.
 - Long Task (긴 작업 · 메인 스레드 막힘) | 끊긴 구간에 메인 스레드를 오래 붙잡은 작업이 있으면 쪼개거나 움직임이 끝난 뒤로 미룬다.
+
+### Performance Budget (성능 예산)
+#### 정의
+페이지가 느려지지 않도록 파일 크기·요청 수·LCP 같은 지표에 미리 정해 두는 한도. 빌드나 배포 전 검사에서 한도를 넘으면 경고하거나 멈춰, 조금씩 나빠지는 변화를 그때그때 알아챈다.
+
+#### 중요도
+알면 좋음
+
+#### 상황 문장
+- 기능을 하나씩 붙일 때마다 페이지가 조금씩 느려지는데 언제부터 나빠졌는지 모르겠어
+- 빌드할 때 파일이 너무 크다는 경고를 끄는 법은 아는데, 얼마부터가 정말 너무 큰 건지 모르겠어
+- 큰 차트 라이브러리를 넣자는데 무슨 숫자를 보고 된다, 안 된다를 말해야 할지 모르겠어
+
+#### 별칭
+- 성능 예산
+- 번들 크기 제한
+- 용량 예산
+- 성능 한도
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 번들이 크다는 경고가 안 뜨게 한도를 넉넉하게 올려줘.
+  - 결과: 경고만 사라지고 받는 파일은 그대로라, 다음에 더 커져도 알 수 없다.
+- 부족한 지시 (구성 예문): 성능 예산을 100KB로 잡아줘.
+  - 결과: 어느 페이지의 무엇을 압축 전으로 재는지 후로 재는지 정하지 않아 도구마다 결과가 다르다.
+- 좋은 지시 (구성 예문): 상품 페이지의 첫 화면 자바스크립트를 압축한 크기로 재고, 모바일 조건에서 LCP를 다섯 번 재서 가운데 값을 지금 기준으로 적어줘. 자바스크립트는 기준보다 5% 커지면 경고, 10% 커지면 빌드 실패로 하고 LCP는 2.5초를 넘으면 경고해줘. 넘었을 때는 어떤 파일이 늘었는지 보여주고, 한도를 올릴지는 내가 정할게.
+
+#### 헷갈리는 말
+- 릴리스 게이트 (Release Gate) | 새 버전을 내보내기 전에 통과해야 하는 조건을 모은 확인 지점 | 성능 지표마다 넘지 말아야 할 숫자를 정할 땐 Performance Budget, 성능을 포함한 여러 조건으로 배포를 멈출지 정할 땐 릴리스 게이트를 쓴다.
+
+#### 함께 살필 상황
+- 테스트 사전 > 릴리스 게이트 (Release Gate) | 예산을 넘었을 때 경고만 할지 배포를 멈출지, 예외는 누가 허락할지 정한다.
+- LCP (Largest Contentful Paint) | 파일 크기만 보지 말고 사용자가 기다리는 시간도 한도에 넣는다.
+- INP (Interaction to Next Paint) | 실제 사용자의 반응 지연이 한도 안에 있는지 배포한 뒤에도 잰다.
+- Lazy Loading (지연 로딩 · 코드 분할) | 한도를 넘으면 첫 화면에 필요 없는 코드와 이미지를 나중으로 미룰 수 있는지 본다.
+- 개발 사전 > 비기능 요구사항 (Non-functional Requirements) | 정한 숫자를 품질 기준으로 문서에 남겨 새 기능을 설계할 때부터 본다.
+
+#### 실무 기준
+web.dev [Performance budgets 101](https://web.dev/articles/performance-budgets-101)(Milica Mihajlija, 2018년 11월 5일 갱신)은 예산을 성능에 영향을 주는 지표에 거는 한도라고 정의하고, 크기·개수, 사용자가 겪는 시간, 점수의 세 종류로 나눈다. 크기만으로는 사용자 경험을 알기 어려우므로 시간 지표와 함께 보라고 한다. 한도를 넘으면 이미 있는 기능이나 파일을 줄이거나, 빼거나, 새것을 넣지 않는 선택지가 있다. 이 글은 중요 경로 자원 170KB 미만(압축·최소화), 상호작용 가능까지 5초 미만을 처음 쓸 값으로 들지만 2018년 기기와 3G를 바탕으로 한 숫자다. web.dev [Time to Interactive](https://web.dev/articles/tti)(Philip Walton, 2023년 11월 17일 갱신)에 따르면 이 시간 지표는 Lighthouse 10에서 빠졌고 LCP·TBT·INP가 대체로 더 낫다. 지금 시간 한도를 정한다면 web.dev [Web Vitals](https://web.dev/articles/vitals)(Philip Walton, 2024년 10월 31일 갱신)의 권장값인 LCP 2.5초, INP 200ms, CLS 0.1을 페이지 로드의 75백분위로 보는 데서 시작할 수 있다. 이미 이보다 느리면 지금 값을 먼저 재서 더 나빠지지 않는 한도부터 정한다. MDN [Performance budgets](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Performance_budgets)(2026년 9월 12일 수정본)는 예산의 주된 목적을 성능이 나빠지는 변화를 막는 것으로 보고, 경고와 오류 두 단계를 두라고 한다. 경고는 배포를 막지 않고 미리 대비하게 하며, 오류는 눈에 띄게 나빠지는 상한이다. 빌드에서는 webpack [Performance](https://webpack.js.org/configuration/performance/)(2026년 12월 23일 확인)의 `maxAssetSize`와 `maxEntrypointSize`로 크기를 확인한다. 기본값은 둘 다 250,000바이트다. 지나치게 큰 묶음이 배포되지 않게 배포용 빌드에서는 `hints: "error"`를 쓰라고 권한다. 이 크기가 압축 전 값이라는 점은 web.dev [Incorporate performance budgets into your build process](https://web.dev/articles/incorporate-performance-budgets-into-your-build-tools)(Milica Mihajlija, 2019년 2월 1일 갱신)가 설명한다. 시간 지표는 [Lighthouse CI 설정 문서](https://googlechrome.github.io/lighthouse-ci/docs/configuration.html)(2026년 12월 23일 확인)의 단언으로 검사한다. `warn`은 결과만 알리고, `error`는 실패로 끝나 빌드를 멈출 수 있다.
 
 ---
 

@@ -669,6 +669,21 @@
     );
   });
 
+  /* ch12-12: Performance Budget — builds grow until one crosses the limit and is stopped */
+  V.registerCardVisual("ch12-12-performance-budget", function () {
+    return kit.uxSvg(
+      "빌드마다 커지는 파일 크기가 정한 한도를 넘으면 멈추는 성능 예산",
+      '<line x1="22" y1="36" x2="218" y2="36" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+        '<text x="24" y="30" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--warning)">예산 한도</text>' +
+        '<rect x="34" y="58" width="30" height="28" rx="3" fill="var(--success)"/>' +
+        '<rect x="78" y="51" width="30" height="35" rx="3" fill="var(--success)"/>' +
+        '<rect x="122" y="42" width="30" height="44" rx="3" fill="var(--success)"/>' +
+        '<rect x="166" y="16" width="46" height="70" rx="3.5" fill="var(--danger)"/>' +
+        '<text x="189" y="58" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--on-danger)">멈춤</text>' +
+        kit.uxCaption("한도를 넘으면 빌드에서 막기")
+    );
+  });
+
   /* --- Migrated Ch10–Ch11 Card Diagrams (from 14-labs-ch10-12.js) --- */
 
   /* ch10-01: A11y (Accessibility) — 4 Inclusive Pillars */

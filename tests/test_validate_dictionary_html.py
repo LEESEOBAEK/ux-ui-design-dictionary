@@ -2012,7 +2012,13 @@ const uxChapterCases = [
     symptom: "긴 페이지가 다 받아질 때까지 빈 화면이야",
     href: "https://nextjs.org/docs/app/guides/streaming",
     host: "nextjs.org", diagram: true,
-    linkedFrom: [["ux", "Stale-While-Revalidate"], ["ux", "Perceived Performance (체감 성능)"]] }
+    linkedFrom: [["ux", "Stale-While-Revalidate"], ["ux", "Perceived Performance (체감 성능)"]] },
+  { chapter: 12, term: "Performance Budget (성능 예산)", from: "research",
+    query: "기능을 하나씩 붙일 때마다 페이지가 조금씩 느려지는데 언제부터 나빠졌는지 모르겠어",
+    symptom: "빌드할 때 파일이 너무 크다는 경고가 떠",
+    href: "https://web.dev/articles/performance-budgets-101",
+    host: "web.dev", diagram: true,
+    linkedFrom: [["test", "릴리스 게이트 (Release Gate)"], ["ux", "LCP (Largest Contentful Paint)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
@@ -2085,7 +2091,8 @@ const uxChapterOrder = {
     "Stale-While-Revalidate",
     "Progressive Rendering / Streaming (점진 렌더링)",
     "FOUC / FOUT",
-    "Jank / Frame Drop"
+    "Jank / Frame Drop",
+    "Performance Budget (성능 예산)"
   ]
 };
 for (const [chapter, terms] of Object.entries(uxChapterOrder)) {
