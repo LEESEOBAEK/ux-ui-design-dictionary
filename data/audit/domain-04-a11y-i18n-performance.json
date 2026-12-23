@@ -203,6 +203,19 @@
       "notes": "web.dev Core Web Vitals 공식 기준과 일치. 페이지 로드 75백분위 기준 2.5초 이하가 양호(Good), 4.0초 초과는 나쁨(Poor)."
     },
     {
+      "id": "ch12-09-lazy-loading",
+      "status": "Verified",
+      "sources": [
+        "https://web.dev/articles/browser-level-image-lazy-loading",
+        "https://web.dev/articles/optimize-lcp",
+        "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Lazy_loading",
+        "https://web.dev/articles/reduce-javascript-payloads-with-code-splitting",
+        "https://webpack.js.org/configuration/performance/",
+        "https://react.dev/reference/react/lazy"
+      ],
+      "notes": "원문 문장. web.dev Browser-level image lazy loading for the web(2024년 8월 13일 갱신): \"Don't lazy-load images that are likely to be in-viewport when the page loads, especially LCP images.\" / \"Use loading=lazy only for images outside the initial viewport.\" / \"we recommend adding width and height attributes to all <img> tags.\" / \"If that happens, not specifying width and height on your images increases their impact on Cumulative Layout Shift.\". web.dev Optimize Largest Contentful Paint(2025년 3월 31일 갱신): \"Never lazy-load your LCP image, as that will always lead to unnecessary resource load delay, and will have a negative impact on LCP.\". MDN Lazy loading(2026년 11월 17일 수정본): \"The loading attribute on an <img>, <iframe>, <video>, or <audio> element can be used to instruct the browser to defer loading of linked resources when elements are off-screen until the user scrolls near them.\" / \"Entry point splitting: separates code by entry point(s) in the app\" / \"Dynamic splitting: separates code where dynamic import() expressions are used\". web.dev Reduce JavaScript payloads with code splitting(2018년 11월 5일 갱신): \"Split the JavaScript bundle to only send the code needed for the initial route when the user loads an application.\" / \"If this module is not being used elsewhere, the code block can be modified to use a dynamic import to fetch it only when the form is submitted by the user.\" / \"Splitting on the route or component level when using a client-side framework is a simpler approach to lazy loading different parts of your application.\". webpack Performance(2026년 12월 23일 확인): \"performance.redundantDynamicImports 5.110.0+ boolean = false Report import() calls whose module is already loaded where the call runs, so they defer nothing while still costing a promise and a chunk boundary.\". React lazy(2026년 12월 23일 확인): \"lazy lets you defer loading component's code until it is rendered for the first time.\" / \"Use <Suspense> to display a loading indicator while it's loading.\" / \"Do not declare lazy components inside other components:\"."
+    },
+    {
       "id": "ch12-02-inp-interaction-to-next-paint",
       "status": "Corrected",
       "sources": [

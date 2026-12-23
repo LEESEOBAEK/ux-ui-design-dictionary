@@ -489,6 +489,24 @@
     );
   });
 
+  /* ch12-09: Lazy Loading — first-screen images load now, images below the fold wait */
+  V.registerCardVisual("ch12-09-lazy-loading", function () {
+    return kit.uxSvg(
+      "첫 화면 이미지는 바로 받고 화면 아래 이미지와 코드는 가까워질 때 받는 지연 로딩",
+      '<rect x="26" y="10" width="96" height="42" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<rect x="33" y="16" width="82" height="30" rx="4" fill="var(--cat-accent)"/>' +
+        '<text x="74" y="34.5" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-on-accent)">대표 이미지</text>' +
+        '<line x1="20" y1="57" x2="220" y2="57" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+        '<text x="140" y="34.5" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-accent)">바로 받기</text>' +
+        '<rect x="26" y="63" width="45" height="25" rx="4" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-dasharray="3 2"/>' +
+        '<rect x="77" y="63" width="45" height="25" rx="4" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-dasharray="3 2"/>' +
+        '<text x="48.5" y="78.5" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">이미지</text>' +
+        '<text x="99.5" y="78.5" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">코드</text>' +
+        '<text x="140" y="78.5" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--on-surface-muted)">가까워지면 받기</text>' +
+        kit.uxCaption("첫 화면 먼저 · 나머지는 나중에")
+    );
+  });
+
   /* ch12-02: INP (<= 200ms) */
   V.registerCardVisual("ch12-02-inp-interaction-to-next-paint", function () {
     return kit.uxSvg(

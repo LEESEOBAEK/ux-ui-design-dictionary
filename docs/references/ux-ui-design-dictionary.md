@@ -1090,6 +1090,14 @@ WAI-ARIA `role="combobox"` 기반의 입력 위젯과 팝업(`listbox`, `grid`, 
   - 결과: 보이지 않는 행까지 렌더링해 초기 로드와 스크롤이 무거워진다.
 - 좋은 지시 (구성 예문): 보이는 행과 주변 여유분만 렌더링하고 스크롤 위치와 키보드 탐색을 검증해줘.
 
+#### 헷갈리는 말
+- Lazy Loading (지연 로딩 · 코드 분할) | 첫 화면에 필요 없는 이미지와 코드를 나중에 받는 기법 | 목록에서 그릴 행 수를 줄일 땐 Virtualized List, 이미지나 코드를 받는 때를 미룰 땐 Lazy Loading을 쓴다.
+
+#### 함께 살필 상황
+- Lazy Loading (지연 로딩 · 코드 분할) | 보이는 행만 그리더라도 행 안의 큰 이미지를 언제 받을지는 따로 정한다.
+- Jank / Frame Drop | 빠르게 스크롤할 때 행을 새로 그리느라 프레임이 끊기지 않는지 확인한다.
+- Pagination / Infinite Scroll / Load More | 서버에서 데이터를 나눠 받는 방식과 화면에 그리는 행을 줄이는 방식을 따로 정한다.
+
 ### Accordion / Collapsible
 #### 정의
 제목 클릭 시 하위 내용을 펼치거나 접어 세로 공간을 절약하는 컴포넌트.
@@ -3897,6 +3905,53 @@ George Miller(1956)가 제시한 단기 기억 용량 `7±2`개 개념과, 정�
   - 결과: 첫 화면에서 가장 큰 콘텐츠가 늦게 보인다.
 - 좋은 지시 (구성 예문): 측정에서 LCP 요소를 확인하고 대표 이미지 요청을 앞당긴 뒤 첫 화면의 LCP를 전후 비교해줘.
 
+#### 함께 살필 상황
+- Lazy Loading (지연 로딩 · 코드 분할) | 첫 화면에서 가장 큰 이미지에 지연 로딩이 걸려 있지 않은지 본다.
+- Long Task (긴 작업 · 메인 스레드 막힘) | 이미지를 다 받았는데도 늦게 그려지면 메인 스레드를 막은 작업이 있는지 찾는다.
+- CLS (Cumulative Layout Shift) | 대표 이미지를 앞당겨 받으면서 자리도 미리 잡아 주변 글이 밀리지 않는지 함께 잰다.
+
+### Lazy Loading (지연 로딩 · 코드 분할)
+#### 정의
+첫 화면에 필요 없는 이미지·영상·코드를 처음에 받지 않고, 화면에 가까워지거나 실제로 쓰일 때 받는 기법. 이미지는 `loading="lazy"`로, 자바스크립트는 묶음 파일을 나눠(코드 분할) 필요할 때 불러온다.
+
+#### 중요도
+핵심
+
+#### 상황 문장
+- 아래로 내려야 보이는 사진까지 처음부터 다 받아서 페이지가 늦게 열려
+- 관리자만 쓰는 편집기 코드를 모든 방문자가 첫 화면에서 받고 있어
+- 필요할 때만 불러오게 고쳤는데 빌드해 보니 그 코드가 아직도 첫 묶음 파일에 들어 있어
+
+#### 보이는 모습
+빠르게 스크롤하면 사진 자리가 잠깐 비었다가 채워지고, 자리를 미리 잡지 않았으면 그때마다 아래 글이 밀린다. 적용하지 않은 페이지의 네트워크 기록에는 스크롤하지 않았는데도 맨 아래 사진과 열지 않은 창의 스크립트 요청이 줄지어 있다. 반대로 맨 위 대표 사진까지 지연 로딩을 걸면 글이 먼저 나온 뒤 대표 사진 자리만 한동안 비어 있다.
+
+#### 별칭
+- 지연 로딩
+- 레이지 로딩
+- 코드 분할
+- 코드 스플리팅
+
+#### 지시 비교
+- 나쁜 지시 (구성 예문): 페이지에 있는 모든 이미지에 loading="lazy"를 붙여줘.
+  - 결과: 첫 화면의 대표 이미지까지 늦게 요청돼 가장 큰 콘텐츠가 더 늦게 보인다.
+- 부족한 지시 (구성 예문): 편집기를 지연 로딩으로 바꿔줘.
+  - 결과: 불러오는 문장만 바꾸고, 다른 파일에서 같은 편집기를 바로 가져오는 곳이 남아 첫 묶음 크기가 그대로일 수 있다.
+- 좋은 지시 (구성 예문): 첫 화면에 보이는 이미지는 바로 받고, 그 아래 이미지에만 loading="lazy"와 너비·높이를 넣어줘. 편집기는 버튼을 눌렀을 때 import()로 받게 하고, 같은 모듈을 바로 가져오는 곳이 남았는지 찾아줘. 불러오는 동안과 실패했을 때의 화면도 넣고, 빌드 결과의 첫 묶음 크기와 LCP·CLS를 전후 비교해줘.
+
+#### 헷갈리는 말
+- Prefetching / Optimistic Navigation | 곧 쓸 것 같은 자료를 필요해지기 전에 미리 받는 기법 | 지금 필요 없는 것을 나중으로 미룰 땐 Lazy Loading, 다음에 쓸 것을 앞당겨 받을 땐 Prefetching을 쓴다.
+- Virtualized List (가상화 리스트) | 긴 목록에서 보이는 항목만 화면에 그리는 기법 | 이미지나 코드를 받는 때를 미룰 땐 Lazy Loading, 이미 가진 데이터에서 그릴 행 수를 줄일 땐 Virtualized List를 쓴다.
+
+#### 함께 살필 상황
+- LCP (Largest Contentful Paint) | 첫 화면에서 가장 큰 이미지는 지연 로딩에서 빼고 LCP가 늦어지지 않았는지 잰다.
+- CLS (Cumulative Layout Shift) | 늦게 도착한 이미지가 글을 밀지 않도록 너비와 높이로 자리를 먼저 잡는다.
+- Virtualized List (가상화 리스트) | 항목이 아주 많은 목록은 이미지를 늦게 받는 것과 별도로 그리는 행 수도 줄일지 정한다.
+- Prefetching / Optimistic Navigation | 나중에 받게 미룬 코드 중 곧 쓸 가능성이 높은 것은 여유가 있을 때 미리 받아 둔다.
+- Long Task (긴 작업 · 메인 스레드 막힘) | 처음에 받는 코드가 줄면 그 코드를 읽고 실행하느라 메인 스레드를 막던 시간도 줄었는지 확인한다.
+
+#### 실무 기준
+web.dev [Browser-level image lazy loading for the web](https://web.dev/articles/browser-level-image-lazy-loading)(Addy Osmani·Houssein Djirdeh·Mathias Bynens·Barry Pollard, 2024년 8월 13일 갱신)는 `loading="lazy"`를 처음 보이는 화면 밖의 이미지에만 쓰고, 처음부터 보이는 이미지, 특히 LCP 이미지에는 쓰지 말라고 한다. 모든 `<img>`에 너비와 높이를 적으라고 권하며, 크기를 적지 않은 채 늦게 불러오면 밀림이 커질 수 있다고 설명한다. web.dev [Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp)(Philip Walton·Barry Pollard, 2025년 3월 31일 갱신)도 LCP 이미지를 지연 로딩하면 불필요한 지연이 늘 생긴다고 경고한다. 영상과 `<iframe>`도 미룰 수 있다. MDN [Lazy loading](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Lazy_loading)(2026년 11월 17일 수정본)은 `loading` 속성을 `<img>`·`<iframe>`·`<video>`·`<audio>`에 쓸 수 있다고 정리하고, 코드 분할을 진입점 기준과 동적 `import()` 기준으로 나눈다. web.dev [Reduce JavaScript payloads with code splitting](https://web.dev/articles/reduce-javascript-payloads-with-code-splitting)(Houssein Djirdeh·Jeremy Wagner, 2018년 11월 5일 갱신)은 처음 여는 경로에 필요한 코드만 보내라고 하며, 클라이언트 프레임워크에서는 경로나 컴포넌트 단위로 나누는 쪽이 더 간단하다고 한다. 이 글의 동적 `import()` 예는 그 모듈을 다른 곳에서 쓰지 않는 경우를 전제로 한다. 나눴는데도 줄지 않으면 같은 모듈을 바로 가져오는 곳이 있는지 본다. webpack [Performance](https://webpack.js.org/configuration/performance/)(2026년 12월 23일 확인)의 `redundantDynamicImports`(5.110.0부터, 기본 꺼짐)는 이미 불러온 모듈을 다시 `import()`해서 아무것도 미루지 못하는 곳을 알려 준다. React를 쓴다면 [`lazy`](https://react.dev/reference/react/lazy)(2026년 12월 23일 확인)로 컴포넌트 코드를 처음 그릴 때까지 미루고, 그동안 보일 화면을 `<Suspense>`로 정한다. `lazy` 선언은 컴포넌트 밖에 둔다.
+
 ### INP (Interaction to Next Paint)
 #### 정의
 2024년 3월 FID를 공식 대체한 Core Web Vitals 반응성 지표. 페이지 전체 체류 동안 발생하는 클릭·탭·키 입력 후 다음 프레임이 그려지기까지의 지연 시간을 측정하며, 75백분위 기준 `200ms` 이하를 양호(Good)로 본다.
@@ -3984,6 +4039,11 @@ web.dev [Optimize long tasks](https://web.dev/articles/optimize-long-tasks)(Jere
 - 레이아웃 깨짐 (Layout Breakage) | 요소가 겹치거나 영역 밖으로 넘쳐 배치가 망가지는 FE 버그 | 긴 텍스트·영역 넘침으로 화면이 깨진 버그를 고칠 때 레이아웃 깨짐을 쓴다. | 위
 - Aspect Ratio (종횡비) | 이미지·영상 칸의 가로세로 비율을 고정하는 방법 | 밀림 정도를 재고 판정할 땐 CLS, 미디어 칸을 미리 확보해 밀림을 막을 땐 Aspect Ratio를 쓴다.
 
+#### 함께 살필 상황
+- Lazy Loading (지연 로딩 · 코드 분할) | 스크롤할 때 늦게 도착하는 이미지마다 너비와 높이로 자리를 잡아 두었는지 본다.
+- Aspect Ratio (종횡비) | 이미지·영상 칸의 비율을 먼저 정해 내용이 오기 전부터 같은 높이를 차지하게 한다.
+- FOUC / FOUT | 글꼴이 바뀔 때 글자 폭과 줄 높이가 달라져 아래 내용이 밀리지 않는지 확인한다.
+
 ### Perceived Performance (체감 성능)
 #### 정의
 실제 서버 처리 시간과 별개로 스켈레톤·낙관적 UI·즉각적 전환을 통해 사용자가 "빠르다"고 느끼는 속도.
@@ -4013,6 +4073,14 @@ web.dev [Optimize long tasks](https://web.dev/articles/optimize-long-tasks)(Jere
 - 나쁜 지시 (구성 예문): 목록의 모든 상세 데이터를 미리 받아줘.
   - 결과: 사용하지 않는 요청이 현재 로드와 네트워크를 경쟁한다.
 - 좋은 지시 (구성 예문): 이동 가능성이 높은 상세만 여유가 있을 때 미리 가져오고 화면을 전환하면 진행 상태와 실패 복구를 표시해줘.
+
+#### 헷갈리는 말
+- Lazy Loading (지연 로딩 · 코드 분할) | 첫 화면에 필요 없는 것을 필요해질 때까지 받지 않는 기법 | 다음에 쓸 것을 앞당겨 받을 땐 Prefetching, 지금 필요 없는 것을 나중으로 미룰 땐 Lazy Loading을 쓴다.
+
+#### 함께 살필 상황
+- Lazy Loading (지연 로딩 · 코드 분할) | 화면마다 나눠 둔 코드 중 곧 열 가능성이 높은 것만 골라 미리 받는다.
+- LCP (Largest Contentful Paint) | 미리 받는 요청이 지금 보고 있는 페이지의 가장 큰 콘텐츠를 늦추지 않는지 잰다.
+- Perceived Performance (체감 성능) | 미리 받지 못한 화면으로 이동할 때도 누른 즉시 반응이 보이는지 확인한다.
 
 ### FOUC / FOUT
 #### 정의

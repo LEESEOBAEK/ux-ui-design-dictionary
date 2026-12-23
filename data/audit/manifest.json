@@ -1187,6 +1187,13 @@
       "original_description": "화면에서 가장 큰 핵심 콘텐츠(히어로 이미지·제목 등)가 렌더링되는 시간 (`2.5초` 이하 권장)."
     },
     {
+      "id": "ch12-09-lazy-loading",
+      "chapter": 12,
+      "domain_id": "a11y-i18n-performance",
+      "term": "Lazy Loading (지연 로딩 · 코드 분할)",
+      "original_description": "첫 화면에 필요 없는 이미지·영상·코드를 처음에 받지 않고, 화면에 가까워지거나 실제로 쓰일 때 받는 기법. 이미지는 `loading=\"lazy\"`로, 자바스크립트는 묶음 파일을 나눠(코드 분할) 필요할 때 불러온다."
+    },
+    {
       "id": "ch12-02-inp-interaction-to-next-paint",
       "chapter": 12,
       "domain_id": "a11y-i18n-performance",
