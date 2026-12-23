@@ -521,9 +521,13 @@
       "id": "ch09-04-slot",
       "status": "Verified",
       "sources": [
-        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/slot"
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/slot",
+        "https://react.dev/learn/passing-props-to-a-component",
+        "https://react.dev/reference/react/Children",
+        "https://github.com/primer/react/blob/main/contributor-docs/component-contents-api-patterns.md",
+        "https://www.radix-ui.com/primitives/docs/guides/composition"
       ],
-      "notes": "컴포넌트 내부의 지정 위치에 임의의 자식 콘텐츠를 삽입하는 확장 지점 정의가 MDN HTML <slot> 요소 및 컴포넌트 설계 패턴과 일치한다."
+      "notes": "컴포넌트 내부의 지정 위치에 임의의 자식 콘텐츠를 삽입하는 확장 지점 정의가 MDN HTML <slot> 요소 및 컴포넌트 설계 패턴과 일치한다. 원문 문장: MDN <slot>(last modified Jun 3, 2026) 「A slot can also contain default content, which is displayed if the slot is not assigned other content when the web component is used.」·「Slot names should be unique per shadow root: if you have two slots with the same name, all of the elements with a matching slot attribute are rendered in the first slot.」 React Passing Props to a Component 「You can think of a component with a children prop as having a \"hole\" that can be \"filled in\" by its parent components with arbitrary JSX.」·「It doesn't need to \"know\" what's being rendered inside of it.」 React Children 「Using Children is uncommon and can lead to fragile code.」 Primer component-contents-api-patterns.md(마지막 커밋 2023-01-11) 'When to use a children-based contract' 절 「Your component doesn't care about the structure of children」, 'When to use a data contract' 절 「You want to control the types and structure of child elements」. Radix Composition 「If your component doesn't support those props, it will break.」 버튼이 안 보인다는 상황 문장은 공개 이슈에서 낱말을 살려 다듬었고(그 이슈의 원인은 서버·클라이언트 경계를 넘을 때 생긴 라이브러리 결함으로, 수정이 반영됐다), 나머지 상황 문장과 지시 비교는 구성 예문이다."
     },
     {
       "id": "ch09-11-headless-component",

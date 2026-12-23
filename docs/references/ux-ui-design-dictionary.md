@@ -2976,10 +2976,20 @@ W3C [WCAG 2.2 이해 문서 2.3.3 Animation from Interactions](https://www.w3.or
 
 #### 상황 문장
 - 같은 카드 머리에서 어떤 화면은 아이콘, 어떤 화면은 메뉴를 넣고 싶어
+- 버튼 모양을 링크에 입히려고 안에 넣었는데, 오류도 없이 버튼이 통째로 안 보여
+- 카드 귀퉁이에 배지 하나 넣고 싶은데 넣을 자리가 없어서 카드를 통째로 복사했어
+
+#### 별칭
+- 끼워 넣는 자리
+- 교체 영역
+- children
+- content slot
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 아이콘과 메뉴 경우마다 카드 전체를 새로 만들어줘.
   - 결과: 작은 머리 부분 차이가 전체 구조 중복으로 이어진다.
+- 부족한 지시 (구성 예문): 카드 머리에 아무거나 넣을 수 있게 해줘.
+  - 결과: 자리는 생기지만 비었을 때 빈 여백이 남고, 긴 글이나 큰 버튼이 들어오면 머리 높이가 화면마다 달라진다.
 - 좋은 지시 (구성 예문): 카드 머리에 교체 가능한 슬롯을 두고 본문과 하단 구조는 공용 컴포넌트가 관리하게 해줘.
 
 #### 헷갈리는 말
@@ -2990,6 +3000,9 @@ W3C [WCAG 2.2 이해 문서 2.3.3 Animation from Interactions](https://www.w3.or
 - Headless Component (헤드리스 컴포넌트) | 슬롯을 자꾸 늘려도 원하는 모양이 안 나오면 동작만 가져오고 모양은 직접 입히는 방식을 검토한다.
 - Variant & Prop | 정해진 몇 가지 중에서 고르는 차이는 선택 값으로, 들어갈 내용이 화면마다 다른 자리는 슬롯으로 나눈다.
 - Storybook | 슬롯이 비었을 때와 긴 내용이 들어왔을 때의 모양을 따로 띄워 확인한다.
+
+#### 실무 기준
+자리를 열 때는 이름과 비었을 때 보일 내용을 함께 정한다. 웹 표준인 [`<slot>` 요소](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/slot)(2026년 6월 3일 수정본)는 기본 내용을 품을 수 있어, 쓰는 쪽이 아무것도 넣지 않으면 그 내용이 보인다. 이름은 한 섀도 루트 안에서 겹치지 않게 짓는다. 같은 이름이 둘이면 그 이름을 단 요소는 모두 첫 번째 슬롯에 들어간다. React에는 이 요소 대신 `children`을 쓰는 방식이 있다. [React 문서](https://react.dev/learn/passing-props-to-a-component)(2026년 12월 23일 확인)는 `children`을 받는 컴포넌트를 부모가 채워 넣는 구멍이 있는 컴포넌트로 생각할 수 있다고 하며, 감싸는 쪽은 안에 무엇이 그려지는지 알 필요가 없다고 설명한다. 그래서 받은 내용을 뜯어 고치는 방식은 조심한다. 같은 문서의 [Children](https://react.dev/reference/react/Children)(2026년 12월 23일 확인)은 `Children`으로 자식을 조작하는 일은 드물고 깨지기 쉬운 코드가 될 수 있다고 적는다. 자유롭게 열지 말지도 정한다. GitHub Primer의 [컴포넌트 API 지침](https://github.com/primer/react/blob/main/contributor-docs/component-contents-api-patterns.md)(2023년 1월 11일 갱신)은 자식의 구조가 무엇이든 상관없을 때는 자식을 받는 방식을, 자식의 종류와 구조를 통제하고 싶을 때는 데이터를 받는 방식을 권한다. 내 컴포넌트를 끼웠을 때 동작이 깨지면 넘겨받은 속성을 실제 요소에 전달하는지 본다. Radix의 [Composition](https://www.radix-ui.com/primitives/docs/guides/composition)(2026년 12월 23일 확인)은 `asChild`로 넣은 컴포넌트가 그 속성을 지원하지 않으면 깨진다고 적는다.
 
 ### Headless Component (헤드리스 컴포넌트)
 #### 정의
