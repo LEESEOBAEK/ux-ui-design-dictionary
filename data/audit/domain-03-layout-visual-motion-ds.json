@@ -476,35 +476,70 @@
       "id": "ch09-01-design-system",
       "status": "Verified",
       "sources": [
-        "https://www.nngroup.com/articles/design-systems-101/"
+        "https://www.nngroup.com/articles/design-systems-101/",
+        "https://design-system.service.gov.uk/community/contribution-criteria/",
+        "https://designsystem.digital.gov/maturity-model/"
       ],
-      "notes": "재사용 UI 컴포넌트·토큰·가이드라인·코드가 통합된 단일 기준 체계(SSOT) 정의가 NN/g Design Systems 101과 일치한다."
+      "notes": "재사용 UI 컴포넌트·토큰·가이드라인·코드가 통합된 단일 기준 체계(SSOT) 정의가 NN/g Design Systems 101과 일치한다. 원문 문장: NN/g Design Systems 101(Therese Fessenden, 2026-12-04) 「Design systems are often confused with component libraries, but they are much more than a kit of parts. They are a collection of shared decisions, assets, and guidance that keep design consistent across teams and products.」·「Styles, tokens, usage guidelines, and standards (often called design foundations)」·「Code library: a component repository」·「Documentation site: a public or internal website with usage guidelines, examples, and code snippets」·「A component can sit in the library unused if designers can't find it or don't know how to apply it. Onboarding, office hours, release notes, and feedback loops close that gap.」 GOV.UK 기여 기준(페이지에 날짜 없음) 「There is evidence that this component or pattern would be useful for many teams or services.」·「It does not replicate something already in the Design System.」·「It has been tested in user research and shown to work with a representative sample of users, including those with disabilities.」 USWDS maturity model(변경 기록 표의 최신 날짜 2026-09-16) 「Adopt the design system incrementally through the levels of the USWDS maturity model.」·「starting with Principles (the outermost circle) and progressing through Guidance (the middle circle) and Code (the innermost circle)」·「You should follow the UX guidance even if you don't use USWDS code.」 「안 쓰고 그냥 새로 만든다」 상황 문장은 공개 질문글에서 낱말을 살려 다듬었고, 나머지 상황 문장과 지시 비교는 구성 예문이다."
     },
     {
       "id": "ch09-02-design-token",
       "status": "Corrected",
       "sources": [
-        "https://tr.designtokens.org/format/",
-        "https://m3.material.io/foundations/design-tokens/overview"
+        "https://www.designtokens.org/TR/2025.10/format/",
+        "https://m3.material.io/foundations/design-tokens/overview",
+        "https://styledictionary.com/info/tokens/",
+        "https://www.nngroup.com/articles/design-systems-101/"
       ],
-      "notes": "W3C Design Tokens Community Group(DTCG)은 플랫폼 중립적 JSON 포맷 표준을 정의하며, `Primitive(Reference) → Semantic(System/Alias) → Component` 3계층은 Material Design 3 등 실무에서 널리 쓰는 아키텍처 관례이다. 표준 포맷과 3계층 실무 관례를 구분해 정확도를 높였다.",
-      "proposed_description": "색상·여백·폰트·모서리 반경 등 디자인 결정을 플랫폼 중립적 변수(W3C DTCG JSON 표준 등)로 정의한 최소 단위. 실무에서는 보통 `Primitive(Reference)` → `Semantic(System/Alias)` → `Component` 3계층으로 구조화한다."
+      "notes": "W3C Design Tokens Community Group(DTCG)은 플랫폼 중립적 JSON 포맷 표준을 정의하며, `Primitive(Reference) → Semantic(System/Alias) → Component` 3계층은 Material Design 3 등 실무에서 널리 쓰는 아키텍처 관례이다. 표준 포맷과 3계층 실무 관례를 구분해 정확도를 높였다. 원문 문장: DTCG Format Module 2025.10 3.1 「A (Design) Token is information associated with a human readable name, at minimum a name/value pair.」·「An object with a $value property is a token.」·「A plain text description explaining the token's purpose can be provided via the optional $description property.」·「the token's type cannot be determined and the token MUST be considered invalid」. Style Dictionary Design Tokens(페이지에 날짜 없음) 「Design tokens are the platform-agnostic way to define design decisions」·「A design token is transformed for use in different platforms, languages, and contexts.」·「In version 4 you can use either format, pick one though as they cannot be combined inside a single Style Dictionary instance.」 NN/g Design Systems 101 「a Figma variable or a CSS custom property can correspond to a token, but not every Figma variable or CSS property is a token.」·「While tokens enable teams to use a style quickly, that doesn't guarantee that people will apply it consistently.」·「Usage guidelines reduce this variation by explaining when and how to apply the system's styles and components.」 m3.material.io는 본문을 읽을 수 없어 실무 기준에는 쓰지 않았다. 토큰을 AI에 넘기는 상황 문장은 공개 질문글에서 낱말을 살려 다듬었고, 나머지 상황 문장과 지시 비교는 구성 예문이다.",
+      "proposed_description": "색상·여백·폰트·모서리 반경 등 디자인 결정을 플랫폼 중립적 변수(예: DTCG 형식의 JSON)로 정의한 최소 단위. 실무에서는 보통 `Primitive(Reference)` → `Semantic(System/Alias)` → `Component` 3계층으로 구조화한다."
+    },
+    {
+      "id": "ch09-10-token-tier",
+      "status": "Verified",
+      "sources": [
+        "https://www.designtokens.org/TR/2025.10/format/",
+        "https://primer.style/product/primitives/token-names/",
+        "https://www.carbondesignsystem.com/building-blocks/foundations/color/tokens",
+        "https://www.carbondesignsystem.com/building-blocks/foundations/themes/overview"
+      ],
+      "notes": "층 이름은 시스템마다 다르다(Primer: base·functional·component/pattern, Carbon: core·component). 원문 문장: DTCG Format Module 2025.10(Final Community Group Report, 28 October 2025) 상태 절 'It is not a W3C Standard nor is it on the W3C Standards Track.', 3.8 'A design token's value can be a reference to another token.'·'$color-text-primary is an alias for $color-palette-black.', 7절 'Instead of having explicit values, tokens can reference the value of another token.'·'Aliases are useful for: Expressing design choices / Eliminating repetition of values in token files (DRYing up the code) / Creating semantic relationships between tokens / Maintaining consistency across related values'. Primer Token names 'This naming convention is broken down into three categories: base, component/pattern, functional.'·'Base tokens are the lowest level tokens and map directly to a raw value.'·'base tokens are the lowest level and are generally used as a reference for functional tokens'·'Functional tokens represent global UI patterns.'·'Component/pattern tokens should only be used in component CSS.' Carbon Color tokens(Last updated Sep 25, 2026) 'Core tokens are global colors that are used across components.'·'Some components have their own specific color tokens, known as component tokens. ... They are not global tokens like the core tokens and should never be used for anything other than their own component.' Carbon Themes(Last updated Aug 12, 2026) 'Tokens are universal and never change across themes'·'Roles cannot be changed between themes'·'Each theme shares the same variables and roles, with only the value changing for each individual theme.'·'Tokens can also be nested within other tokens. For example, $interactive calls the IBM Design Language color palette token $blue-60 for its value in the default theme.' 상황 문장·보이는 모습·지시 비교는 구성 예문이다."
     },
     {
       "id": "ch09-03-variant-prop",
       "status": "Verified",
       "sources": [
-        "https://help.figma.com/hc/en-us/articles/360056440594-Create-and-use-variants"
+        "https://help.figma.com/hc/en-us/articles/360056440594-Create-and-use-variants",
+        "https://help.figma.com/hc/en-us/articles/5579474826519-Explore-component-properties",
+        "https://primer.style/product/contribute/contributing-to-figma",
+        "https://www.carbondesignsystem.com/building-blocks/core/components/button/usage",
+        "https://react.dev/learn/passing-props-to-a-component"
       ],
-      "notes": "단일 컴포넌트의 상태·크기·스타일 조합을 Variant와 Prop으로 표현하는 정의가 Figma Variants 및 컴포넌트 API 관례와 일치한다."
+      "notes": "단일 컴포넌트의 상태·크기·스타일 조합을 Variant와 Prop으로 표현하는 정의가 Figma Variants 및 컴포넌트 API 관례와 일치한다. 원문 문장: Figma Create and use variants 「All variants within the component set should use the same properties and values, but each variant needs to be a unique combination of them. You don't need to have a component for every possible combination of properties and values.」 Figma Explore component properties 「if a design system contains buttons with and without an icon, instead of creating variants for each state, apply a boolean property to the icon's layer visibility.」 Primer Contributing to Figma 「Will this change only visual styling or will this also change function/purpose of the component?」 Carbon Button usage(Last updated Oct 15, 2026) 「Each button variant has a particular function and its design signals that function to the user. It is, therefore, very important that the different variants are implemented consistently across products to convey the correct actions.」 React Passing Props to a Component 「The default value is only used if the size prop is missing or if you pass size={undefined}. But if you pass size={null} or size={0}, the default value will not be used.」 Figma·Primer·React 페이지에는 날짜가 없어 2026년 12월 23일 확인으로 적었다. 목록 크기 상황 문장은 공개 이슈에서 낱말을 살려 다듬었고, 나머지 상황 문장과 지시 비교는 구성 예문이다."
     },
     {
       "id": "ch09-04-slot",
       "status": "Verified",
       "sources": [
-        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/slot"
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/slot",
+        "https://react.dev/learn/passing-props-to-a-component",
+        "https://react.dev/reference/react/Children",
+        "https://github.com/primer/react/blob/main/contributor-docs/component-contents-api-patterns.md",
+        "https://www.radix-ui.com/primitives/docs/guides/composition"
       ],
-      "notes": "컴포넌트 내부의 지정 위치에 임의의 자식 콘텐츠를 삽입하는 확장 지점 정의가 MDN HTML <slot> 요소 및 컴포넌트 설계 패턴과 일치한다."
+      "notes": "컴포넌트 내부의 지정 위치에 임의의 자식 콘텐츠를 삽입하는 확장 지점 정의가 MDN HTML <slot> 요소 및 컴포넌트 설계 패턴과 일치한다. 원문 문장: MDN <slot>(last modified Jun 3, 2026) 「A slot can also contain default content, which is displayed if the slot is not assigned other content when the web component is used.」·「Slot names should be unique per shadow root: if you have two slots with the same name, all of the elements with a matching slot attribute are rendered in the first slot.」 React Passing Props to a Component 「You can think of a component with a children prop as having a \"hole\" that can be \"filled in\" by its parent components with arbitrary JSX.」·「It doesn't need to \"know\" what's being rendered inside of it.」 React Children 「Using Children is uncommon and can lead to fragile code.」 Primer component-contents-api-patterns.md(마지막 커밋 2023-01-11) 'When to use a children-based contract' 절 「Your component doesn't care about the structure of children」, 'When to use a data contract' 절 「You want to control the types and structure of child elements」. Radix Composition 「If your component doesn't support those props, it will break.」 버튼이 안 보인다는 상황 문장은 공개 이슈에서 낱말을 살려 다듬었고(그 이슈의 원인은 서버·클라이언트 경계를 넘을 때 생긴 라이브러리 결함으로, 수정이 반영됐다), 나머지 상황 문장과 지시 비교는 구성 예문이다."
+    },
+    {
+      "id": "ch09-11-headless-component",
+      "status": "Verified",
+      "sources": [
+        "https://www.radix-ui.com/primitives/docs/overview/introduction",
+        "https://www.radix-ui.com/primitives/docs/overview/accessibility",
+        "https://www.radix-ui.com/primitives/docs/guides/composition",
+        "https://headlessui.com/react/menu",
+        "https://react-aria.adobe.com/quality"
+      ],
+      "notes": "네 라이브러리 문서 모두 페이지에 날짜가 없어 2026년 12월 23일 확인으로 적었다. 원문 문장: Radix Introduction 'Components ship without styles, giving you complete control over the look and feel.'·'We handle many of the difficult implementation details related to accessibility, including aria and role attributes, focus management, and keyboard navigation.' Radix Accessibility 'Ultimately it's up to you to provide those labels so that users have the proper context when navigating your application.' Radix Composition 'If you do decide to change the underlying element type, it is your responsibility to ensure it remains accessible and functional.'·'If you were to switch it to a div, it would no longer be accessible.'·'If your component doesn't support those props, it will break.'·'Radix will sometimes need to attach a ref to your component ... If your component doesn't accept a ref, then it will break.' Headless UI Menu 'Headless UI keeps track of a lot of state about each component, like which menu item is currently focused via the keyboard'·'But because the components are headless and completely unstyled out of the box, you can't see this information in your UI until you provide the styles you want for each state yourself.' React Aria Quality 'It supplies the correct semantics via ARIA roles and attributes, handles keyboard and pointer events, manages focus, and provides screen reader announcements.'·'Be sure to create an accessible visual design with meaningful labels, sufficient color contrast and hit target sizes, visible focus rings, and respect motion preferences.' 상황 문장과 지시 비교는 구성 예문이다."
     },
     {
       "id": "ch09-05-atomic-design",
@@ -512,42 +547,64 @@
       "sources": [
         "https://atomicdesign.bradfrost.com/chapter-2/"
       ],
-      "notes": "Brad Frost 원저의 정확히 5단계(Atoms → Molecules → Organisms → Templates → Pages)와 각 단계 예시가 원 출처와 완전히 일치한다."
+      "notes": "Brad Frost 원저의 정확히 5단계(Atoms → Molecules → Organisms → Templates → Pages)와 각 단계 예시가 원 출처와 완전히 일치한다. 원문 문장(페이지에 갱신 날짜 없음, © 2016 Brad Frost): 「Atomic design is not a linear process, but rather a mental model to help us think of our user interfaces as both a cohesive whole and a collection of parts at the same time.」·「It would be foolish to design buttons and other elements in isolation, then cross our fingers and hope everything comes together to form a cohesive whole.」·「In interfaces, molecules are relatively simple groups of UI elements functioning together as a unit. For example, a form label, search input, and button can join together to create a search form molecule.」·「Organisms are relatively complex UI components composed of groups of molecules and/or atoms and/or other organisms. These organisms form distinct sections of an interface.」·「it's very helpful to articulate important properties of components like image sizes and character lengths for headings and text passages」·「Pages apply real content to templates and articulate variations to demonstrate the final UI and test the resilience of the design system.」·「One article headline might be 40 characters long, while another article headline might be 340 characters long.」·「If a person's name were to wrap onto five lines within the pattern, we would need to address that broken behavior at a more atomic level.」·「But atomic design is not rigid dogma.」·「The taxonomy the team landed on were \"Principles\", \"Basics\", \"Components\", \"Templates\", \"Features\", and \"Applications\".」·「atomic design has nothing to do with web-specific subjects like CSS or JavaScript architecture.」 코드 폴더를 따로 정하라는 말은 마지막 문장에서 이끌어 낸 편집자의 안내다. 찾은 사례가 없어 상황 문장과 지시 비교는 모두 구성 예문이다."
     },
     {
       "id": "ch09-06-design-handoff",
       "status": "Verified",
       "sources": [
-        "https://www.nngroup.com/articles/developer-handoff/",
+        "https://primer.style/accessibility/annotation-toolkit/deep-dives/best-practices-for-hand-off",
+        "https://primer.style/accessibility/annotation-toolkit/deep-dives/annotation-theory",
         "https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode"
       ],
-      "notes": "시안·토큰·인터랙션 스펙·예외 상태를 개발자에게 전달·협업하는 단계 정의가 NN/g 및 Figma Dev Mode 가이드와 일치한다."
+      "notes": "시안·토큰·인터랙션 스펙·예외 상태를 개발자에게 전달·협업하는 단계 정의가 NN/g 및 Figma Dev Mode 가이드와 일치한다. 예전 출처 nngroup.com/articles/developer-handoff/는 2026년 12월 23일에 404라 뺐다. 원문 문장(세 페이지 모두 날짜 없음): Primer Best practices for hand-off 「Invite engineers to meetings.」·「Go through annotated designs with your product and engineering partners before development starts.」·「If you only do one of these four things, do this one!」·「Plan ahead to take the time to check PRs, review the work and make sure everything is up to spec and the annotations were followed.」 Primer Annotation theory 「They also aren't a source of truth, because they're often just a moment in time.」·「an annotated design stops being \"current\" very quickly」. Figma Guide to Dev Mode 「You can set the Ready for dev status on components, frames, and sections, to indicate that the design is ready for development.」·「If changes have been made to a design, Compare changes will appear below the layer information in the inspect panel.」 공개 질문글은 사이트가 접근을 막아 원문을 다시 열지 못했으므로 상황 문장과 지시 비교는 모두 구성 예문으로 본다."
     },
     {
       "id": "ch09-07-redline-spec",
       "status": "Verified",
       "sources": [
-        "https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode",
-        "https://www.nngroup.com/articles/developer-handoff/"
+        "https://developer.android.com/training/multiscreen/screendensities",
+        "https://www.designtokens.org/TR/2025.10/format/",
+        "https://help.figma.com/hc/en-us/articles/20774752502935-Add-measurements-and-annotations",
+        "https://primer.style/accessibility/annotation-toolkit/deep-dives/best-practices-for-annotating",
+        "https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode"
       ],
-      "notes": "간격·폰트 크기·색상 코드·정렬 기준을 수치로 표기한 구현 명세 정의가 디자인 핸드오프/Dev Mode 공식 문서와 일치한다."
+      "notes": "간격·폰트 크기·색상 코드·정렬 기준을 수치로 표기한 구현 명세 정의가 디자인 핸드오프/Dev Mode 공식 문서와 일치한다. 예전 출처 nngroup.com/articles/developer-handoff/는 2026년 12월 23일에 404라 뺐다. 원문 문장: Android Support different pixel densities(Last updated 2026-10-23) 「Avoid using pixels to define distances or sizes.」·「so the same number of pixels corresponds to different physical sizes on different devices」·「The sp unit is the same size as a dp, by default, but it resizes based on the user's preferred text size. Never use sp for layout sizes.」 DTCG Format Module 2025.10 2절 「Documentation tools can display design token names rather than the raw values in design specs and style guides.」 Figma Add measurements and annotate designs(날짜 없음) 「Even if designs are later updated, annotation properties stay-up-to-date and accurate」·「Any plan can use Alt or Option to measure the distance between a selected layer and another layer, but that measure can't be saved and shared with others.」 Primer Best practices for annotating(날짜 없음) 「You don't need to annotate existing UI that hasn't been changed in the current work, or is not an immediate part of the new user experience.」·「If there's no variation for each repeated element, you may not need to annotate every single instance. Instead, you can annotate the first one and make a note of this.」·「duplicate the page/frame and place only one or two types of annotation on each」 찾은 사례가 없어 상황 문장과 지시 비교는 모두 구성 예문이다."
     },
     {
       "id": "ch09-08-design-code-parity-drift",
       "status": "Verified",
       "sources": [
+        "https://primer.style/product/contribute/contributing-to-figma",
+        "https://www.nngroup.com/articles/design-systems-101/",
         "https://help.figma.com/hc/en-us/articles/23920389749655-Code-Connect",
-        "https://www.nngroup.com/articles/design-systems-101/"
+        "https://storybook.js.org/docs/writing-tests/visual-testing"
       ],
-      "notes": "디자인 시스템 시안과 프로덕션 코드의 일치(Parity) 및 괴리(Drift) 개념이 Figma Code Connect 및 디자인 시스템 운영 가이드와 일치한다."
+      "notes": "디자인 시스템 시안과 프로덕션 코드의 일치(Parity) 및 괴리(Drift) 개념이 Figma Code Connect 및 디자인 시스템 운영 가이드와 일치한다. 원문 문장: Primer Contributing to Figma(날짜 없음) 「The name of a component and it's properties should reflected what is present in code whenever possible.」·「apply variant properties that follow existing parameters as seen in other framework implementations such as Primer React. If a parameter exists but cannot be expressed in Figma (e.g. alt or href) it is not necessary to include it.」 NN/g Design Systems 101(2026-12-04) 「When the design library and the coded components drift apart, designers specify things developers can't build, and AI tools that read from one source produce results that don't match the other. Having clear roles and responsibilities around managing the system can help prevent drift over time.」 Figma Code Connect(날짜 없음) 「When using Code Connect CLI, Dev Mode displays real-world code snippets defined by your design system instead of the autogenerated code snippets that Dev Mode provides by default. In addition to connecting component definitions, Code Connect CLI maps properties in Figma to your production component API」 Storybook Visual tests(날짜 없음) 「compare those snapshots to baselines — last known \"good\" snapshots」 기준 화면이 디자인 파일이 아니라는 설명과 사람이 확인하라는 안내는 이 정의에서 이끌어 낸 편집자의 말이다. 스토리북에 상태가 없다는 상황 문장과 `state`·`status` 이름 차이는 공개 이슈에서 확인한 내용을 다듬었고, 나머지 상황 문장·보이는 모습·지시 비교는 구성 예문이다."
+    },
+    {
+      "id": "ch09-12-component-deprecation",
+      "status": "Verified",
+      "sources": [
+        "https://semver.org/",
+        "https://github.com/primer/react/blob/main/contributor-docs/versioning.md",
+        "https://github.com/primer/react/blob/main/contributor-docs/deprecating-components.md",
+        "https://www.designtokens.org/TR/2025.10/format/"
+      ],
+      "notes": "원문 문장: SemVer 2.0.0 FAQ 'When you deprecate part of your public API, you should do two things: (1) update your documentation to let users know about the change, (2) issue a new minor release with the deprecation in place. Before you completely remove the functionality in a new major release there should be at least one minor release that contains the deprecation so that users can smoothly transition to the new API.' Primer versioning.md(마지막 커밋 2026-12-02) 표 'A component is deprecated | minor'·'A component is removed | major'·'A prop is deprecated | minor'·'A prop is removed | major'. Primer deprecating-components.md(마지막 커밋 2026-12-19) 'Adding a `@deprecated` annotation in the component's source code.'·'Marking the component or hook docs metadata as deprecated with \"status\": \"deprecated\"'·'adding a `Deprecation` section to the documentation with the link of the recommended component and provide a diff.'·'If there is not a one-to-one replacement for the newly deprecated component, Primer maintainers will recommend the use of another, different component in Primer instead.'·'they also plan to move the current one to the deprecated bundle and this change is released as a major change'·'After about 6 months of living in the deprecated bundle, a component is retired/deleted from the codebase. This is also a breaking change and Primer team releases it in the upcoming major release.'·'once a component is deprecated the only changes it may receive are bug fixes.' 같은 문서는 폐기 표시를 minor/patch 릴리스에 싣는다고 적어 versioning.md의 minor와 조금 다르므로 카드에는 versioning.md와 SemVer의 minor를 썼다. DTCG Format Module 2025.10 5.2.4 'The $deprecated property MAY be used to mark a token as deprecated, and optionally explain the reason.'·'Removing the token now may break existing support'. 상황 문장·보이는 모습·지시 비교는 구성 예문이다."
     },
     {
       "id": "ch09-09-storybook",
       "status": "Verified",
       "sources": [
-        "https://storybook.js.org/docs"
+        "https://storybook.js.org/docs",
+        "https://storybook.js.org/docs/get-started/why-storybook",
+        "https://storybook.js.org/docs/writing-stories",
+        "https://storybook.js.org/docs/writing-stories/mocking-data-and-modules/mocking-network-requests",
+        "https://storybook.js.org/docs/writing-tests/visual-testing",
+        "https://storybook.js.org/docs/writing-tests/accessibility-testing"
       ],
-      "notes": "UI 컴포넌트를 앱과 분리해 상태별로 독립 개발·문서화·테스트하는 도구 정의가 Storybook 공식 문서와 일치한다."
+      "notes": "UI 컴포넌트를 앱과 분리해 상태별로 독립 개발·문서화·테스트하는 도구 정의가 Storybook 공식 문서와 일치한다. 원문 문장(모든 페이지에 날짜 없음, 2026년 12월 23일 확인): Why Storybook 「It provides an isolated iframe to render components without interference from app business logic and context. That helps you focus development on each variation of a component, even the hard-to-reach edge cases.」·「Each component can have multiple stories.」 How to write stories 「A component's stories are defined in a story file that lives alongside the component file. The story file is for development-only, and it won't be included in your production bundle.」 Mocking network requests 「Here's an example of two stories for the document screen component: one that fetches data successfully and another that fails.」 Visual tests 「take snapshots of every story in your Storybook and compare those snapshots to baselines」·「If the changes are intentional, ✅ accept them as baselines locally.」 Accessibility tests 「They act as the first line of QA to catch blatant accessibility violations.」·「It is built on top of Deque's axe-core library, which automatically catches up to 57% of WCAG issues.」·「Incomplete highlights areas that you should confirm manually because they could not be checked automatically」 공개 질문글은 사이트가 접근을 막아 원문을 다시 열지 못했으므로 쓰지 않았다. 상황 문장과 지시 비교는 모두 구성 예문이다."
     }
   ]
 }

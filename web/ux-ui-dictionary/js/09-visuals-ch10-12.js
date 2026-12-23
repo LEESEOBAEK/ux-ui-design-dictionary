@@ -489,6 +489,24 @@
     );
   });
 
+  /* ch12-09: Lazy Loading — first-screen images load now, images below the fold wait */
+  V.registerCardVisual("ch12-09-lazy-loading", function () {
+    return kit.uxSvg(
+      "첫 화면 이미지는 바로 받고 화면 아래 이미지와 코드는 가까워질 때 받는 지연 로딩",
+      '<rect x="26" y="10" width="96" height="42" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<rect x="33" y="16" width="82" height="30" rx="4" fill="var(--cat-accent)"/>' +
+        '<text x="74" y="34.5" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-on-accent)">대표 이미지</text>' +
+        '<line x1="20" y1="57" x2="220" y2="57" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+        '<text x="140" y="34.5" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-accent)">바로 받기</text>' +
+        '<rect x="26" y="63" width="45" height="25" rx="4" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-dasharray="3 2"/>' +
+        '<rect x="77" y="63" width="45" height="25" rx="4" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-dasharray="3 2"/>' +
+        '<text x="48.5" y="78.5" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">이미지</text>' +
+        '<text x="99.5" y="78.5" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">코드</text>' +
+        '<text x="140" y="78.5" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--on-surface-muted)">가까워지면 받기</text>' +
+        kit.uxCaption("첫 화면 먼저 · 나머지는 나중에")
+    );
+  });
+
   /* ch12-02: INP (<= 200ms) */
   V.registerCardVisual("ch12-02-inp-interaction-to-next-paint", function () {
     return kit.uxSvg(
@@ -501,6 +519,28 @@
         '<rect x="170" y="30" width="48" height="32" rx="6" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
         '<text x="194" y="49" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-accent)">PAINT</text>' +
         kit.uxCaption("INP · RESPONSIVENESS ≤ 200ms")
+    );
+  });
+
+  /* ch12-08: Long Task — a click waits behind one long task vs runs between short tasks */
+  V.registerCardVisual("ch12-08-long-task", function () {
+    return kit.uxSvg(
+      "긴 작업 하나가 끝날 때까지 기다리는 클릭과 쪼갠 작업 사이에서 바로 처리되는 클릭 비교",
+      '<line x1="66" y1="12" x2="66" y2="88" stroke="var(--cat-accent)" stroke-width="1.5" stroke-dasharray="3 2"/>' +
+        '<text x="71" y="19" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">클릭</text>' +
+        '<rect x="22" y="25" width="44" height="20" rx="3" fill="var(--on-surface-muted)" opacity="0.35"/>' +
+        '<rect x="66" y="25" width="104" height="20" rx="3" fill="var(--danger)"/>' +
+        '<text x="118" y="38.5" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--on-danger)">50ms 초과</text>' +
+        '<rect x="174" y="25" width="44" height="20" rx="3" fill="var(--cat-accent)"/>' +
+        '<text x="196" y="38.5" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-on-accent)">반응</text>' +
+        '<rect x="22" y="60" width="22" height="20" rx="3" fill="var(--success)" opacity="0.55"/>' +
+        '<rect x="47" y="60" width="22" height="20" rx="3" fill="var(--success)" opacity="0.55"/>' +
+        '<rect x="72" y="60" width="44" height="20" rx="3" fill="var(--cat-accent)"/>' +
+        '<text x="94" y="73.5" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-on-accent)">반응</text>' +
+        '<rect x="119" y="60" width="22" height="20" rx="3" fill="var(--success)" opacity="0.55"/>' +
+        '<rect x="144" y="60" width="22" height="20" rx="3" fill="var(--success)" opacity="0.55"/>' +
+        '<rect x="169" y="60" width="22" height="20" rx="3" fill="var(--success)" opacity="0.55"/>' +
+        kit.uxCaption("긴 작업 → 쪼개서 양보")
     );
   });
 
@@ -555,6 +595,47 @@
     );
   });
 
+  /* ch12-10: Stale-While-Revalidate — the stored response shows first, the fresh one replaces it */
+  V.registerCardVisual("ch12-10-stale-while-revalidate", function () {
+    return kit.uxSvg(
+      "저장된 옛 응답을 먼저 보여 주고 뒤에서 새 응답을 받아 바꾸는 흐름",
+      '<rect x="20" y="16" width="76" height="34" rx="6" fill="var(--surface)" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-dasharray="4 2"/>' +
+        '<text x="58" y="30" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">바로 보임</text>' +
+        '<text x="58" y="43" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--on-surface)">저장된 12건</text>' +
+        '<path d="M102 33h36M133 28l5 5-5 5" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="144" y="16" width="76" height="34" rx="6" fill="var(--cat-accent)"/>' +
+        '<text x="182" y="30" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--cat-on-accent)">조금 뒤</text>' +
+        '<text x="182" y="43" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-on-accent)">새로 받은 15건</text>' +
+        '<path d="M58 54v22h20M162 76h20V56M177 61l5-5 5 5" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-dasharray="3 2"/>' +
+        '<rect x="80" y="65" width="80" height="22" rx="5" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="120" y="79" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-accent)">뒤에서 요청</text>' +
+        kit.uxCaption("옛 것 먼저 → 뒤에서 갱신")
+    );
+  });
+
+  /* ch12-11: Progressive Rendering / Streaming — ready parts paint first, the slow part fills in later */
+  V.registerCardVisual("ch12-11-progressive-rendering-streaming", function () {
+    return kit.uxSvg(
+      "제목과 본문이 먼저 보이고 느린 추천 영역은 자리 표시 뒤에 채워지는 점진 렌더링",
+      '<rect x="20" y="14" width="56" height="72" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<rect x="26" y="20" width="44" height="12" rx="3" fill="var(--cat-accent)"/>' +
+        '<rect x="26" y="36" width="44" height="18" rx="3" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.2" stroke-dasharray="3 2"/>' +
+        '<rect x="26" y="58" width="44" height="22" rx="3" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.2" stroke-dasharray="3 2"/>' +
+        '<path d="M80 50h8M85 46l4 4-4 4" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="92" y="14" width="56" height="72" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<rect x="98" y="20" width="44" height="12" rx="3" fill="var(--cat-accent)"/>' +
+        '<rect x="98" y="36" width="44" height="18" rx="3" fill="var(--cat-accent)"/>' +
+        '<rect x="98" y="58" width="44" height="22" rx="3" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.2" stroke-dasharray="3 2"/>' +
+        '<text x="120" y="72" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">대기</text>' +
+        '<path d="M152 50h8M157 46l4 4-4 4" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="164" y="14" width="56" height="72" rx="6" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<rect x="170" y="20" width="44" height="12" rx="3" fill="var(--cat-accent)"/>' +
+        '<rect x="170" y="36" width="44" height="18" rx="3" fill="var(--cat-accent)"/>' +
+        '<rect x="170" y="58" width="44" height="22" rx="3" fill="var(--cat-accent)"/>' +
+        kit.uxCaption("준비된 부분부터 보이기")
+    );
+  });
+
   /* ch12-06: FOUC / FOUT */
   V.registerCardVisual("ch12-06-fouc-fout", function () {
     return kit.uxSvg(
@@ -585,6 +666,21 @@
         '<rect x="158" y="28" width="22" height="56" rx="3.5" fill="var(--danger)"/>' +
         '<rect x="186" y="55" width="18" height="29" rx="3" fill="var(--success)"/>' +
         kit.uxCaption("JANK · >16.6ms FRAME DROP")
+    );
+  });
+
+  /* ch12-12: Performance Budget — builds grow until one crosses the limit and is stopped */
+  V.registerCardVisual("ch12-12-performance-budget", function () {
+    return kit.uxSvg(
+      "빌드마다 커지는 파일 크기가 정한 한도를 넘으면 멈추는 성능 예산",
+      '<line x1="22" y1="36" x2="218" y2="36" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+        '<text x="24" y="30" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--warning)">예산 한도</text>' +
+        '<rect x="34" y="58" width="30" height="28" rx="3" fill="var(--success)"/>' +
+        '<rect x="78" y="51" width="30" height="35" rx="3" fill="var(--success)"/>' +
+        '<rect x="122" y="42" width="30" height="44" rx="3" fill="var(--success)"/>' +
+        '<rect x="166" y="16" width="46" height="70" rx="3.5" fill="var(--danger)"/>' +
+        '<text x="189" y="58" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--on-danger)">멈춤</text>' +
+        kit.uxCaption("한도를 넘으면 빌드에서 막기")
     );
   });
 

@@ -198,63 +198,137 @@
       "status": "Verified",
       "sources": [
         "https://web.dev/articles/lcp",
-        "https://web.dev/articles/vitals"
+        "https://web.dev/articles/vitals",
+        "https://web.dev/articles/optimize-lcp"
       ],
-      "notes": "web.dev Core Web Vitals 공식 기준과 일치. 페이지 로드 75백분위 기준 2.5초 이하가 양호(Good), 4.0초 초과는 나쁨(Poor)."
+      "notes": "web.dev Core Web Vitals 공식 기준과 일치. 페이지 로드 75백분위 기준 2.5초 이하가 양호(Good), 4.0초 초과는 나쁨(Poor). 원문 문장. web.dev Largest Contentful Paint (LCP)(2025년 9월 4일 갱신): \"LCP reports the render time of the largest image, text block, or video visible in the viewport, relative to when the user first navigated to the page.\" / \"To ensure you're hitting this target for most of your users, a good threshold to measure is the 75th percentile of page loads, segmented across mobile and desktop devices.\" / \"But then, after rendering subsequent frames, it will dispatch another PerformanceEntry any time the largest contentful element changes.\" / \"Elements with an opacity of 0, that are invisible to the user\" / \"Elements that cover the full viewport, that are likely considered as background rather than content\" / \"Placeholder images or other images with a low entropy, that likely don't reflect the true content of the page\". web.dev Optimize Largest Contentful Paint(2025년 3월 31일 갱신): \"Every single page can have its LCP value broken down into these four subparts.\" / \"that would reduce the resource load duration, but it wouldn't actually improve LCP because the time would just shift to the element render delay subpart\" / \"the LCP element is hidden until the JavaScript code finishes loading, and then everything is revealed at once.\" / \"your LCP resource should be discoverable from the HTML source.\" / \"It's a good idea to set fetchpriority=\"high\" on an <img> element if you think it's likely to be your page's LCP element. However, setting a high priority on more than one or two images makes priority setting unhelpful in reducing LCP.\"."
+    },
+    {
+      "id": "ch12-09-lazy-loading",
+      "status": "Verified",
+      "sources": [
+        "https://web.dev/articles/browser-level-image-lazy-loading",
+        "https://web.dev/articles/optimize-lcp",
+        "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Lazy_loading",
+        "https://web.dev/articles/reduce-javascript-payloads-with-code-splitting",
+        "https://webpack.js.org/configuration/performance/",
+        "https://react.dev/reference/react/lazy"
+      ],
+      "notes": "원문 문장. web.dev Browser-level image lazy loading for the web(2024년 8월 13일 갱신): \"Don't lazy-load images that are likely to be in-viewport when the page loads, especially LCP images.\" / \"Use loading=lazy only for images outside the initial viewport.\" / \"we recommend adding width and height attributes to all <img> tags.\" / \"If that happens, not specifying width and height on your images increases their impact on Cumulative Layout Shift.\". web.dev Optimize Largest Contentful Paint(2025년 3월 31일 갱신): \"Never lazy-load your LCP image, as that will always lead to unnecessary resource load delay, and will have a negative impact on LCP.\". MDN Lazy loading(2026년 11월 17일 수정본): \"The loading attribute on an <img>, <iframe>, <video>, or <audio> element can be used to instruct the browser to defer loading of linked resources when elements are off-screen until the user scrolls near them.\" / \"Entry point splitting: separates code by entry point(s) in the app\" / \"Dynamic splitting: separates code where dynamic import() expressions are used\". web.dev Reduce JavaScript payloads with code splitting(2018년 11월 5일 갱신): \"Split the JavaScript bundle to only send the code needed for the initial route when the user loads an application.\" / \"If this module is not being used elsewhere, the code block can be modified to use a dynamic import to fetch it only when the form is submitted by the user.\" / \"Splitting on the route or component level when using a client-side framework is a simpler approach to lazy loading different parts of your application.\". webpack Performance(2026년 12월 23일 확인): \"performance.redundantDynamicImports 5.110.0+ boolean = false Report import() calls whose module is already loaded where the call runs, so they defer nothing while still costing a promise and a chunk boundary.\". React lazy(2026년 12월 23일 확인): \"lazy lets you defer loading component's code until it is rendered for the first time.\" / \"Use <Suspense> to display a loading indicator while it's loading.\" / \"Do not declare lazy components inside other components:\"."
     },
     {
       "id": "ch12-02-inp-interaction-to-next-paint",
       "status": "Corrected",
       "sources": [
         "https://web.dev/articles/inp",
-        "https://web.dev/articles/vitals"
+        "https://web.dev/articles/vitals",
+        "https://web.dev/articles/optimize-inp"
       ],
-      "notes": "수정 전: 임계값(200ms 이하)은 맞으나 2024년 3월 FID(First Input Delay)를 공식 대체한 배경과 페이지 전체 체류 기간의 상호작용을 75백분위 기준으로 측정한다는 핵심 맥락이 누락됨. 수정 후: FID 공식 대체 사실, 전체 수명 주기 상호작용 측정, 75백분위 기준 200ms 이하 양호(Good) 기준을 보강함.",
+      "notes": "수정 전: 임계값(200ms 이하)은 맞으나 2024년 3월 FID(First Input Delay)를 공식 대체한 배경과 페이지 전체 체류 기간의 상호작용을 75백분위 기준으로 측정한다는 핵심 맥락이 누락됨. 수정 후: FID 공식 대체 사실, 전체 수명 주기 상호작용 측정, 75백분위 기준 200ms 이하 양호(Good) 기준을 보강함. 원문 문장. web.dev Interaction to Next Paint (INP)(2025년 9월 2일 갱신): \"INP is a metric that assesses a page's overall responsiveness to user interactions by observing the latency of all click, tap, and keyboard interactions that occur throughout the lifespan of a user's visit to a page. The final INP value is the longest interaction observed, ignoring outliers.\" / \"we ignore one highest interaction for every 50 interactions.\" / \"Users may also interact with the page in other ways, like hovering, zooming, or scrolling. These interactions are not observed for the purposes of INP.\" / \"An INP below or at 200 milliseconds means a page has good responsiveness.\" / \"An INP above 500 milliseconds means a page has poor responsiveness.\" / \"the intent of INP is not to measure all the eventual effects of an interaction\" / \"it's important to quickly present some initial visual feedback to tell the user that something is happening.\" / \"Total Blocking Time (TBT) may be a reasonable proxy metric for INP, but it's not a substitute for INP in and of itself.\". web.dev Optimize Interaction to Next Paint(2025년 9월 2일 갱신): \"Interactions can be broken down into three subparts:\" / \"structuring the code in your event callbacks to limit what gets run to just the logic required to apply visual updates for the next frame. Everything else can be deferred to a subsequent task.\" / \"only the first item needs to be done before the next frame is presented.\".",
       "proposed_description": "2024년 3월 FID를 공식 대체한 Core Web Vitals 반응성 지표. 페이지 전체 체류 동안 발생하는 클릭·탭·키 입력 후 다음 프레임이 그려지기까지의 지연 시간을 측정하며, 75백분위 기준 `200ms` 이하를 양호(Good)로 본다."
+    },
+    {
+      "id": "ch12-08-long-task",
+      "status": "Verified",
+      "sources": [
+        "https://web.dev/articles/optimize-long-tasks",
+        "https://developer.mozilla.org/en-US/docs/Glossary/Long_task",
+        "https://web.dev/articles/tbt",
+        "https://developer.chrome.com/docs/web-platform/long-animation-frames"
+      ],
+      "notes": "원문 문장. web.dev Optimize long tasks(2024년 12월 19일 갱신): \"The main thread can only process one task at a time. Any task that takes longer than 50 milliseconds is a long task. For tasks that exceed 50 milliseconds, the task's total time minus 50 milliseconds is known as the task's blocking period.\" / \"Long tasks are indicated by a red triangle in the corner of the task, with the blocking portion of the task filled in with a pattern of diagonal red stripes.\" / \"This means that each task will run until it finishes, regardless of how long it may block the main thread.\" / \"This means that all five functions will run as one task.\" / \"that task gets added to the end of the queue. If there are other tasks waiting, they will run before your deferred code.\" / \"the continuation of the current task will run before any other similar tasks are started.\" / \"scheduler.yield() is not yet supported in all browsers, so a fallback is needed.\" / \"One approach is to batch the jobs, only yielding between them if it's been long enough since the last yield. A common deadline is 50 milliseconds to try to keep tasks from becoming long tasks\". MDN Long task(2026년 9월 12일 수정본): \"Common examples include long-running event handlers, expensive reflows and other re-renders, and work the browser does between different turns of the event loop that exceeds 50 ms.\". web.dev Total Blocking Time(2025년 10월 15일 갱신): \"The blocking time of a given long task is its duration in excess of 50 milliseconds. And the total blocking time for a page is the sum of the blocking time for each long task that occurs after FCP for the measured timeframe\". Chrome Long Animation Frames API(2024년 10월 14일 갱신): \"is an update to the Long Tasks API to provide a better understanding of slow user interface (UI) updates. This can be useful to identify slow animation frames which are likely to affect the Interaction to Next Paint (INP) Core Web Vital metric\" / \"the LoAF API has shipped from Chrome 123.\"."
     },
     {
       "id": "ch12-03-cls-cumulative-layout-shift",
       "status": "Verified",
       "sources": [
         "https://web.dev/articles/cls",
-        "https://web.dev/articles/vitals"
+        "https://web.dev/articles/vitals",
+        "https://web.dev/articles/optimize-cls"
       ],
-      "notes": "web.dev CLS 공식 기준과 일치. 예상치 못한 레이아웃 이동 점수의 최대 세션 윈도우 누적값이 75백분위 기준 0.1 이하일 때 양호(Good), 0.25 초과 시 나쁨(Poor)."
+      "notes": "web.dev CLS 공식 기준과 일치. 예상치 못한 레이아웃 이동 점수의 최대 세션 윈도우 누적값이 75백분위 기준 0.1 이하일 때 양호(Good), 0.25 초과 시 나쁨(Poor). 원문 문장. web.dev Cumulative Layout Shift (CLS)(2023년 4월 12일 갱신): \"CLS is a measure of the largest burst of layout shift scores for every unexpected layout shift that occurs during the entire lifecycle of a page.\" / \"in rapid succession with less than 1-second in between each shift and a maximum of 5 seconds for the total window duration.\" / \"layout shift score = impact fraction * distance fraction\" / \"Good CLS values are 0.1 or less. Poor values are greater than 0.25.\" / \"Layout shifts that occur within 500 milliseconds of user input will have the hadRecentInput flag set, so they can be excluded from calculations.\" / \"Continuous interactions such as scrolls, drags, or pinch and zoom gestures are not considered \"recent input\".\" / \"CLS values reported by lab tools for a given page may be less than what real users experience in the field.\". web.dev Optimize Cumulative Layout Shift(2025년 2월 갱신): \"This calculates an aspect ratio based on the width and height attributes before the image has loaded.\" / \"If the image dimensions are different, this still causes some layout shift after the image loads\" / \"Using min-height, as suggested previously, allows the parent element to grow as necessary while reducing the impact of layout shifts\" / \"Try to avoid collapsing the reserved space by showing a placeholder if, for example, no ad is returned.\" / \"Changing the top and left properties also cause layout shifts, even when the element being moved is on its own layer. Avoid animating using these properties.\"."
     },
     {
       "id": "ch12-04-perceived-performance",
       "status": "Verified",
       "sources": [
-        "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Performance/Perceived_performance"
+        "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Performance/Perceived_performance",
+        "https://www.nngroup.com/articles/response-times-3-important-limits/"
       ],
-      "notes": "MDN Perceived Performance 가이드와 일치. 객관적 로드 시간과 별개로 사용자가 느끼는 반응 속도를 스켈레톤·낙관적 UI·즉각적 피드백 등으로 개선하는 개념이 정확함."
+      "notes": "MDN Perceived Performance 가이드와 일치. 객관적 로드 시간과 별개로 사용자가 느끼는 반응 속도를 스켈레톤·낙관적 UI·즉각적 피드백 등으로 개선하는 개념이 정확함. 원문 문장. MDN Perceived performance(2026년 9월 4일 수정본): \"Perceived performance is a subjective measure of website performance, responsiveness, and reliability. In other words, how fast a website seems to the user.\" / \"it is usually better to provide a quick response and regular status updates than make the user wait until an operation fully completes (before providing any information).\" / \"it is better to display the text when it arrives rather than wait for all the images and other resources.\" / \"it is better to display a \"loading animation\" as soon as a user clicks a link to perform a long-running operation.\" / \"Make sure visible interactive elements are always interactive and responsive.\" / \"plan ahead and leave space in the layout for them so that content doesn't jump or resize\" / \"There is no single metric or test that can be run on a site to evaluate how a user \"feels\".\". NN/g Response Times: The 3 Important Limits(1993년 1월 1일): \"0.1 second is about the limit for having the user feel that the system is reacting instantaneously\" / \"1.0 second is about the limit for the user's flow of thought to stay uninterrupted, even though the user will notice the delay.\" / \"10 seconds is about the limit for keeping the user's attention focused on the dialogue.\" / \"percent-done progress indicators should be used for operations taking more than about 10 seconds.\" / \"For reasonably fast operations, taking between 2 and 10 seconds, a true percent-done indicator may be overkill\" / \"One could still give less conspicuous progress feedback.\"."
     },
     {
       "id": "ch12-05-prefetching-optimistic-navigation",
       "status": "Verified",
       "sources": [
         "https://developer.mozilla.org/en-US/docs/Web/Performance/Speculative_loading",
-        "https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API"
+        "https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API",
+        "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Speculative_loading",
+        "https://developer.chrome.com/docs/web-platform/prerender-pages",
+        "https://nextjs.org/docs/pages/api-reference/components/link"
       ],
-      "notes": "MDN Speculative loading 및 Speculation Rules API 문서와 일치. 링크 호버·뷰포트 진입 시 다음 문서/데이터를 선행 로드(prefetch/prerender)해 탐색 지연을 줄이는 기법."
+      "notes": "MDN Speculative loading 및 Speculation Rules API 문서와 일치. 링크 호버·뷰포트 진입 시 다음 문서/데이터를 선행 로드(prefetch/prerender)해 탐색 지연을 줄이는 기법. 원문 문장. MDN Speculative loading(2025년 9월 9일 수정본): \"Prefetching involves fetching some or all of the resources required to render a document (or part of a document) before they are needed\" / \"Prerendering goes a step further, and actually renders the content ready to be shown when required.\" / \"Use the Speculation Rules API for document prefetches instead, where it is supported.\". MDN Speculation Rules API(2026년 11월 13일 수정본): \"Problems can arise specifically when the URL of the request performs a server-initiated side effect that you don't want to happen until the URL is navigated to.\" / \"Sign-out URLs.\" / \"Language switching URLs.\" / \"\"Add to cart\" URLs.\". Chrome Prerender pages in Chrome for instant page navigations(2026년 11월 13일 갱신): \"conservative: This speculates on pointer or touch down.\" / \"moderate: On desktop, this performs speculations if you hold the pointer over a link for 200 milliseconds (or on the pointerdown event if that is sooner, and on mobile where there is no hover event).\" / \"Over-speculation has a clear cost to users for bandwidth, memory, and CPU costs, but also for sites themselves.\". Next.js Pages Router Link(2025년 4월 15일 갱신): \"false: Prefetching will not happen when entering the viewport, but will happen on hover. If you want to completely remove fetching on hover as well, consider using an <a> tag or incrementally adopting the App Router, which enables disabling prefetching on hover too.\"."
+    },
+    {
+      "id": "ch12-10-stale-while-revalidate",
+      "status": "Verified",
+      "sources": [
+        "https://www.rfc-editor.org/rfc/rfc5861.txt",
+        "https://web.dev/articles/stale-while-revalidate",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control",
+        "https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults",
+        "https://tanstack.com/query/latest/docs/framework/react/guides/background-fetching-indicators"
+      ],
+      "notes": "원문 문장. IETF RFC 5861(2010년 5월, Informational): \"This document is not an Internet Standards Track specification; it is published for informational purposes.\" / \"the cache SHOULD attempt to revalidate it while still serving stale responses (i.e., without blocking).\" / \"indicates that it is fresh for 600 seconds, and it may continue to be served stale for up to an additional 30 seconds while an asynchronous validation is attempted.\" / \"the next request will block and be handled normally\" / \"For example, with both set to 600, the server must be able to tolerate the response being served from cache for up to 20 minutes.\". web.dev Keeping things fresh with stale-while-revalidate(2019년 7월 18일 갱신): \"ensuring updates to the cached content are used in the future.\" / \"services that provide information which needs to be refreshed, but where some degree of staleness is acceptable.\" / \"Less contrived examples might be an API for the current weather conditions, or the top news headlines that were written in the past hour.\". MDN Cache-Control(2026년 12월 16일 수정본): \"If no request happened during that period, the cache became stale and the next request will revalidate normally.\". TanStack Query Important Defaults(2026년 12월 23일 확인): \"Query instances via useQuery or useInfiniteQuery by default consider cached data as stale.\" / \"Stale queries are refetched automatically in the background when: New instances of the query mount The window is refocused The network is reconnected\" / \"Setting staleTime is the recommended way to avoid excessive refetches\". TanStack Query Background Fetching Indicators(2026년 12월 23일 확인): \"sometimes you may want to display an additional indicator that a query is refetching in the background. To do this, queries also supply you with an isFetching boolean\"."
+    },
+    {
+      "id": "ch12-11-progressive-rendering-streaming",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work",
+        "https://web.dev/articles/rendering-on-the-web",
+        "https://react.dev/reference/react/Suspense",
+        "https://nextjs.org/docs/app/guides/streaming"
+      ],
+      "notes": "원문 문장. MDN How browsers work(2026년 11월 16일 수정본): \"Once the browser receives the first chunk of data, it can begin parsing the information received.\" / \"Even if the requested page's HTML is larger than the initial 14KB packet, the browser will begin parsing and attempt to render content based on the data it has.\". web.dev Rendering on the Web(2026년 1월 5일 갱신): \"lets you send HTML in chunks that the browser can progressively render as it's received. This can get markup to your users faster, speeding up your FCP.\". React Suspense(2026년 12월 23일 확인): \"By default, the whole tree inside Suspense is treated as a single unit.\" / \"Then, after all of them are ready to be displayed, they will all appear together at once.\" / \"React reveals suspended content at most once every 300ms, measured from the last reveal. Boundaries that become ready within that window are revealed together rather than one at a time.\". Next.js Streaming(2026년 12월 15일 갱신): \"Any layer between your server and the client that buffers the response can diminish the benefits of streaming.\" / \"if a proxy, CDN, or even the client itself collects all the chunks before rendering them, the user sees a single delayed response instead of progressive rendering.\" / \"Nginx and similar reverse proxies buffer responses by default. Disable buffering by setting the X-Accel-Buffering header to no:\" / \"Gzip and Brotli compression can buffer chunks internally before flushing\" / \"Design skeleton fallbacks that match the dimensions of the content they represent.\" / \"You cannot change the status code or headers after streaming starts.\"."
     },
     {
       "id": "ch12-06-fouc-fout",
       "status": "Verified",
       "sources": [
         "https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display",
-        "https://web.dev/articles/font-best-practices"
+        "https://web.dev/articles/font-best-practices",
+        "https://web.dev/articles/critical-rendering-path/render-blocking-css",
+        "https://web.dev/articles/optimize-cls"
       ],
-      "notes": "MDN font-display 및 web.dev 웹폰트 최적화 문서와 일치. FOUC(스타일 미적용 깜빡임)와 FOUT(폴백 폰트 노출 후 웹폰트 교체) 정의가 정확하며, 실무에서는 FOIT와 함께 font-display(swap/fallback/optional)로 제어함."
+      "notes": "MDN font-display 및 web.dev 웹폰트 최적화 문서와 일치. FOUC(스타일 미적용 깜빡임)와 FOUT(폴백 폰트 노출 후 웹폰트 교체) 정의가 정확하며, 실무에서는 FOIT와 함께 font-display(swap/fallback/optional)로 제어함. 원문 문장. web.dev Render-blocking CSS(2014년 3월 31일 발행): \"By default, CSS is treated as a render-blocking resource, which means that the browser won't render any processed content until the CSSOM is constructed.\" / \"The experience on the right is often referred to as a Flash of Unstyled Content (FOUC). The browser blocks rendering until it has both the DOM and the CSSOM.\". web.dev Best practices for fonts(2022년 10월 4일 갱신): \"Block 2-3 seconds Infinite\" / \"Optional 100ms None\" / \"text render is delayed for no longer than 100ms and there's assurance that there isn't font-swap related layout shifts. The downside is that the web font won't be used if it arrives late.\" / \"The downside of this option is the jarring shift when the font arrives late.\" / \"use font-display: swap for branding and other visually distinctive page elements. Use font-display: optional for fonts used in body text.\". web.dev Optimize Cumulative Layout Shift(2025년 2월 갱신): \"The fallback font is swapped with the web font, incurring a Flash of Unstyled Text (FOUT).\" / \"Even if the text is invisible, it's still laid out using the fallback font, so when the web font loads, the text block and the surrounding content shift in the same way as for the visible font.\" / \"Minimize the size differences between the fallback font and the web font using the new size-adjust, ascent-override, descent-override, and line-gap-override APIs\" / \"Load critical web fonts as early as possible using <link rel=preload>.\"."
     },
     {
       "id": "ch12-07-jank-frame-drop",
       "status": "Verified",
       "sources": [
         "https://web.dev/articles/rendering-performance",
-        "https://developer.mozilla.org/en-US/docs/Web/Performance/Animation_performance_and_frame_rate"
+        "https://developer.mozilla.org/en-US/docs/Web/Performance/Animation_performance_and_frame_rate",
+        "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Animation_performance_and_frame_rate",
+        "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame",
+        "https://developer.chrome.com/docs/devtools/performance",
+        "https://web.dev/articles/animations-guide"
       ],
-      "notes": "web.dev Rendering Performance 및 MDN 프레임 레이트 가이드와 일치. 60Hz 디스플레이 기준 16.67ms(120Hz 기준 8.33ms) 프레임 예산을 초과해 프레임이 누락·버벅거리는 현상이며, transform/opacity 합성 전용 애니메이션으로 예방함."
+      "notes": "web.dev Rendering Performance 및 MDN 프레임 레이트 가이드와 일치. 60Hz 디스플레이 기준 16.67ms(120Hz 기준 8.33ms) 프레임 예산을 초과해 프레임이 누락·버벅거리는 현상이며, transform/opacity 합성 전용 애니메이션으로 예방함. 원문 문장. web.dev Rendering performance(2023년 12월 13일 갱신): \"the browser has 16.66 milliseconds to produce each frame. In reality, though, the browser has its own overhead for each frame, so all of your work needs to be completed inside 10 milliseconds. When you fail to meet this budget, the frame rate drops, and page contents judder on-screen. This phenomenon is often called jank.\" / \"geometry like width, height, or its position (such as the left or top CSS properties), the browser needs to check all other elements and \"reflow\" the page.\" / \"If you change a property that requires neither layout or paint, the browser can jump straight to the compositing step. This is the cheapest and most desirable pathway\". MDN Animation performance and frame rate(2025년 11월 7일 수정본): \"Properties that are rendered in their own layer don't even trigger a repaint, because the update is handled in composition.\" / \"For example: transform, opacity\" / \"While it is not always possible to maintain 60fps, it is important to maintain a high and steady frame rate for all animations.\". MDN requestAnimationFrame()(2026년 8월 21일 수정본): \"though 75hz, 120hz, and 144hz are also widely used.\" / \"otherwise, the animation will run faster on high refresh-rate screens.\". Chrome Analyze runtime performance(2024년 10월 23일 갱신): \"Whenever you see a red bar above FPS, it means that the framerate dropped so low that it's probably harming the user experience.\" / \"in each animation frame, it changes the style for each square, and then queries the position of each square on the page.\". web.dev How to create high-performance CSS animations(2020년 10월 6일 갱신): \"Because layer creation can cause other performance issues, we don't recommend using it early in your optimization process. Instead, use it only if you notice graphics issues and think that promoting an element to a new layer might help.\"."
+    },
+    {
+      "id": "ch12-12-performance-budget",
+      "status": "Verified",
+      "sources": [
+        "https://web.dev/articles/performance-budgets-101",
+        "https://web.dev/articles/tti",
+        "https://web.dev/articles/vitals",
+        "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Performance_budgets",
+        "https://webpack.js.org/configuration/performance/",
+        "https://web.dev/articles/incorporate-performance-budgets-into-your-build-tools",
+        "https://googlechrome.github.io/lighthouse-ci/docs/configuration.html"
+      ],
+      "notes": "원문 문장. web.dev Performance budgets 101(2018년 11월 5일 갱신): \"A performance budget is a set of limits imposed on metrics that affect site performance.\" / \"However, these numbers don't tell you much about the user experience.\" / \"Under 5 s Time to Interactive\" / \"Under 170 KB of critical-path resources (compressed/minified)\" / \"These numbers are calculated based on real-world baseline devices and 3G network speed.\" / \"Optimize an existing feature or asset\". web.dev Time to Interactive(2023년 11월 17일 갱신): \"TTI was removed as a metric from Lighthouse 10. Newer, alternative, metrics like Largest Contentful Paint (LCP), Total Blocking Time (TBT), and Interaction to Next Paint (INP) are usually better metrics to use in place of TTI.\". web.dev Web Vitals(2024년 10월 31일 갱신): \"LCP should occur within 2.5 seconds of when the page first starts loading.\" / \"pages should have a INP of 200 milliseconds or less.\" / \"pages should maintain a CLS of 0.1. or less.\" / \"a good threshold to measure is the 75th percentile of page loads, segmented across mobile and desktop devices.\". MDN Performance budgets(2026년 9월 12일 수정본): \"Their primary goal is to prevent regressions\" / \"The warning level allows you to be proactive and plan any tech debt, while not blocking development or deploys.\" / \"The error level is an upper bound limit, where changes will have a negative and noticeable impact.\". webpack Performance(2026년 12월 23일 확인): \"performance.maxAssetSize number = 250000\" / \"performance.maxEntrypointSize number = 250000\" / \"We recommend using hints: \"error\" during production builds to help prevent deploying production bundles that are too large, impacting webpage performance.\". web.dev Incorporate performance budgets into your build process(2019년 2월 1일 갱신): \"The budgets are compared against uncompressed asset sizes.\". Lighthouse CI Configuration(2026년 12월 23일 확인): \"warn - The audit result will be checked, and the result will be printed to stderr, but failure will not result in a non-zero exit code.\" / \"error - The audit result will be checked, the result will be printed to stderr, and failure will result in a non-zero exit code.\"."
     }
   ]
 }

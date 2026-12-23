@@ -64,7 +64,7 @@ SOURCE_ORG_MAP: dict[str, str] = {
     "help.figma.com": "Figma",
     "primer.style": "GitHub Primer",
     "storybook.js.org": "Storybook",
-    "tr.designtokens.org": "W3C Design Tokens DTCG",
+    "designtokens.org": "W3C Design Tokens DTCG",
     "atomicdesign.bradfrost.com": "Atomic Design Brad Frost",
     "baymard.com": "Baymard Institute",
     "code.visualstudio.com": "VS Code",

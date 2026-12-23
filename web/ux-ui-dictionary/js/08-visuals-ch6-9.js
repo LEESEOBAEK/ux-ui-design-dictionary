@@ -882,6 +882,30 @@
     );
   });
 
+  /* ch09-10: Token Tier — components read one semantic token; a theme only repoints it at another primitive */
+  V.registerCardVisual("ch09-10-token-tier", function () {
+    return kit.uxSvg(
+      "Token Tier: 컴포넌트 토큰 button-bg는 늘 의미 토큰 action-bg를 읽고, action-bg는 라이트 테마에서 원시 토큰 blue-600, 다크 테마에서 blue-300을 가리킴",
+      '<rect x="14" y="16" width="66" height="28" rx="6" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<circle cx="25" cy="30" r="5" fill="var(--cat-accent)"/>' +
+        '<text x="55" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">blue-600</text>' +
+        '<rect x="14" y="58" width="66" height="28" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 2"/>' +
+        '<circle cx="25" cy="72" r="5" fill="var(--cat-accent)" opacity="0.4"/>' +
+        '<text x="55" y="75" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface-muted)">blue-300</text>' +
+        '<path d="M102 45L84 32M84 38v-6h6" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M102 57L84 70" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 3"/>' +
+        '<path d="M84 64v6h6" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<text x="98" y="28" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">light</text>' +
+        '<text x="98" y="80" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface-muted)">dark</text>' +
+        '<rect x="102" y="37" width="54" height="28" rx="6" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="129" y="54" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">action-bg</text>' +
+        '<path d="M172 51h-12M165 47l-5 4 5 4" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="174" y="37" width="54" height="28" rx="6" fill="var(--cat-accent)"/>' +
+        '<text x="201" y="54" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-on-accent)">button-bg</text>' +
+        kit.uxCaption("THEME REPOINTS THE MIDDLE TIER")
+    );
+  });
+
   /* 9.3 Variant & Prop */
   V.registerCardVisual("ch09-03-variant-prop", function () {
     return kit.uxSvg(
@@ -912,6 +936,27 @@
         '<rect x="166" y="26" width="40" height="50" rx="5" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5" stroke-dasharray="3 2"/>' +
         '<text x="186" y="54" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">End</text>' +
         '<text x="120" y="102" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface-muted)">Composable Slot Regions</text>'
+    );
+  });
+
+  /* ch09-11: Headless Component — library behaviour plus your own styles make the finished menu */
+  V.registerCardVisual("ch09-11-headless-component", function () {
+    return kit.uxSvg(
+      "Headless Component: 라이브러리가 역할·키보드·포커스 동작만 주는 꾸밈 없는 메뉴에 우리 스타일을 더해 완성된 메뉴가 됨",
+      '<rect x="14" y="14" width="76" height="72" rx="6" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+        '<text x="52" y="34" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">role="menu"</text>' +
+        '<text x="52" y="54" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">↑ ↓ Esc</text>' +
+        '<text x="52" y="74" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">focus</text>' +
+        '<path d="M97 50h10M102 45v10" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<rect x="114" y="36" width="34" height="28" rx="6" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        '<text x="131" y="53" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">CSS</text>' +
+        '<path d="M154 47h9M154 53h9" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<rect x="170" y="14" width="56" height="72" rx="6" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
+        kit.placeholderLine(178, 25, 36, 0.5) +
+        '<rect x="174" y="38" width="48" height="18" rx="4" fill="var(--cat-accent)"/>' +
+        kit.placeholderLine(178, 45, 30, 1, "var(--cat-on-accent)") +
+        kit.placeholderLine(178, 69, 34, 0.5) +
+        kit.uxCaption("BEHAVIOR FROM LIBRARY · LOOK IS YOURS")
     );
   });
 
@@ -988,6 +1033,24 @@
         '<text x="176" y="51" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="800" fill="var(--danger)">≠</text>' +
         '<rect x="184" y="40" width="26" height="26" rx="12" fill="var(--danger)" opacity="0.65"/>' +
         '<text x="176" y="94" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--danger)">Drift</text>'
+    );
+  });
+
+  /* ch09-12: Component Deprecation — old and new overlap between the notice (minor) and the removal (major) */
+  V.registerCardVisual("ch09-12-component-deprecation", function () {
+    return kit.uxSvg(
+      "Component Deprecation: v2.4에서 옛 컴포넌트에 @deprecated를 달고 새 컴포넌트와 함께 두었다가 v3.0에서 옛 컴포넌트를 제거함",
+      '<path d="M82 14v58M184 14v58" fill="none" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="3 3"/>' +
+        '<rect x="14" y="20" width="68" height="18" rx="4" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+        '<text x="48" y="32" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">OldModal</text>' +
+        '<rect x="82" y="20" width="102" height="18" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="4 2"/>' +
+        '<text x="133" y="32" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--danger)">@deprecated</text>' +
+        '<path d="M201 25l8 8M209 25l-8 8" fill="none" stroke="var(--danger)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<rect x="82" y="48" width="144" height="18" rx="4" fill="var(--cat-accent)"/>' +
+        '<text x="154" y="60" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-on-accent)">Modal</text>' +
+        '<text x="82" y="85" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">v2.4</text>' +
+        '<text x="184" y="85" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--on-surface)">v3.0</text>' +
+        kit.uxCaption("NOTICE IN MINOR · REMOVAL IN MAJOR")
     );
   });
 
