@@ -297,9 +297,11 @@
       "status": "Verified",
       "sources": [
         "https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display",
-        "https://web.dev/articles/font-best-practices"
+        "https://web.dev/articles/font-best-practices",
+        "https://web.dev/articles/critical-rendering-path/render-blocking-css",
+        "https://web.dev/articles/optimize-cls"
       ],
-      "notes": "MDN font-display 및 web.dev 웹폰트 최적화 문서와 일치. FOUC(스타일 미적용 깜빡임)와 FOUT(폴백 폰트 노출 후 웹폰트 교체) 정의가 정확하며, 실무에서는 FOIT와 함께 font-display(swap/fallback/optional)로 제어함."
+      "notes": "MDN font-display 및 web.dev 웹폰트 최적화 문서와 일치. FOUC(스타일 미적용 깜빡임)와 FOUT(폴백 폰트 노출 후 웹폰트 교체) 정의가 정확하며, 실무에서는 FOIT와 함께 font-display(swap/fallback/optional)로 제어함. 원문 문장. web.dev Render-blocking CSS(2014년 3월 31일 발행): \"By default, CSS is treated as a render-blocking resource, which means that the browser won't render any processed content until the CSSOM is constructed.\" / \"The experience on the right is often referred to as a Flash of Unstyled Content (FOUC). The browser blocks rendering until it has both the DOM and the CSSOM.\". web.dev Best practices for fonts(2022년 10월 4일 갱신): \"Block 2-3 seconds Infinite\" / \"Optional 100ms None\" / \"text render is delayed for no longer than 100ms and there's assurance that there isn't font-swap related layout shifts. The downside is that the web font won't be used if it arrives late.\" / \"The downside of this option is the jarring shift when the font arrives late.\" / \"use font-display: swap for branding and other visually distinctive page elements. Use font-display: optional for fonts used in body text.\". web.dev Optimize Cumulative Layout Shift(2025년 2월 갱신): \"The fallback font is swapped with the web font, incurring a Flash of Unstyled Text (FOUT).\" / \"Even if the text is invisible, it's still laid out using the fallback font, so when the web font loads, the text block and the surrounding content shift in the same way as for the visible font.\" / \"Minimize the size differences between the fallback font and the web font using the new size-adjust, ascent-override, descent-override, and line-gap-override APIs\" / \"Load critical web fonts as early as possible using <link rel=preload>.\"."
     },
     {
       "id": "ch12-07-jank-frame-drop",

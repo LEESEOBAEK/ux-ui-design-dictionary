@@ -4407,14 +4407,37 @@ MDN [How browsers work](https://developer.mozilla.org/en-US/docs/Web/Performance
 
 #### 상황 문장
 - 페이지가 잠깐 기본 글씨로 보이다가 글꼴이 바뀌어
+- 다른 페이지에서 처음 넘어올 때만 꾸밈 없는 화면이 번쩍하고, 두 번째부터는 괜찮아
+- 꼭 필요한 스타일만 받게 바꿨더니 사진과 글이 흐트러져 보이다가 뒤늦게 제자리를 찾아
+
+#### 보이는 모습
+FOUC는 파란 밑줄 링크와 기본 버튼이 세로로 늘어선 꾸밈 없는 화면이 잠깐 보였다가 제 모양으로 바뀐다. FOUT는 배치는 그대로인데 글자만 기본 글꼴로 보이다가 다른 글꼴로 바뀌고, 글자 폭이 달라 줄이 다시 나뉘기도 한다. 글 자리가 비어 있다가 글자가 한꺼번에 나타나면 FOIT다. 한 번 받은 파일은 저장되므로 새로 고칠 때는 안 보이고 첫 방문에서만 보이기 쉽다.
+
+#### 별칭
+- 스타일 없는 화면 깜빡임
+- 글꼴 깜빡임
+- 폰트 깜빡임
+- 웹폰트 깜빡임
 
 #### 지시 비교
 - 나쁜 지시 (구성 예문): 다운로드 폰트가 올 때까지 본문을 전부 숨겨줘.
   - 결과: 첫 본문을 늦게 읽게 되고 글꼴 전환 때 줄도 달라질 수 있다.
+- 부족한 지시 (구성 예문): 웹폰트에 font-display: swap을 넣어서 깜빡임을 없애줘.
+  - 결과: 글은 바로 보이지만 글꼴이 도착하면 여전히 바뀌고, 폭이 다른 대체 글꼴이면 그때 줄도 밀린다.
 - 좋은 지시 (구성 예문): 본문 CSS를 초기에 로드하고 크기가 비슷한 대체 글꼴을 사용해 글꼴 전환 때 줄 이동을 줄여줘.
 
 #### 헷갈리는 말
 - CLS (Cumulative Layout Shift) | 화면 요소가 예상 없이 밀린 정도를 재는 지표 | 꾸밈 없는 화면이나 다른 글꼴이 잠깐 보이는 증상을 말할 땐 FOUC / FOUT, 그때 주변이 얼마나 밀렸는지 잴 땐 CLS를 쓴다.
+- FOIT (Flash of Invisible Text) | 글꼴이 올 때까지 글자가 아예 보이지 않는 현상 | 기본 글꼴로 보이다가 바뀌면 FOUT, 글 자리가 비어 있다가 나타나면 FOIT로 구분한다.
+
+#### 함께 살필 상황
+- CLS (Cumulative Layout Shift) | 스타일이나 글꼴이 바뀌는 순간 주변 내용이 얼마나 밀리는지 잰다.
+- LCP (Largest Contentful Paint) | 가장 큰 콘텐츠가 글이면 글꼴을 기다리느라 늦게 보이지 않는지 확인한다.
+- Line Height (행간 / Leading) | 대체 글꼴과 웹폰트의 줄 높이가 달라 문단 높이가 바뀌지 않는지 맞춘다.
+- Perceived Performance (체감 성능) | 글을 숨기고 기다릴지, 다른 글꼴로라도 먼저 읽게 할지 정한다.
+
+#### 실무 기준
+두 현상은 원인이 달라 따로 고친다. web.dev [Render-blocking CSS](https://web.dev/articles/critical-rendering-path/render-blocking-css)(Ilya Grigorik, 2014년 3월 31일 발행)에 따르면 브라우저는 기본적으로 CSS를 다 읽을 때까지 화면을 그리지 않는다. 그런데도 FOUC가 보이면 첫 화면 스타일이 본문 뒤쪽이나 스크립트에서 늦게 들어오는지 찾아 앞으로 옮긴다. FOUT는 글꼴이 늦을 때 무엇을 보일지의 문제다. web.dev [Best practices for fonts](https://web.dev/articles/font-best-practices)(Katie Hempenius·Barry Pollard, 2022년 10월 4일 갱신)에 따르면 `swap`은 글을 바로 보여 주지만 글꼴이 늦게 오면 바뀌는 것이 눈에 띈다. `block`은 2~3초까지 글을 보이지 않게 둔다. `optional`은 최대 100ms만 기다리고, 늦게 온 글꼴은 쓰지 않아 글꼴 교체로 생기는 밀림이 없다. 이 글은 브랜드처럼 눈에 띄는 글자에는 `swap`, 본문에는 `optional`을 함께 쓰는 방법을 든다. 웹폰트를 꼭 써야 하면 바뀔 때의 차이를 줄인다. web.dev [Optimize Cumulative Layout Shift](https://web.dev/articles/optimize-cls)(Addy Osmani·Barry Pollard, 2025년 2월 갱신)는 어울리는 대체 글꼴을 정하고, `size-adjust` 등으로 크기 차이를 줄이고, 중요한 글꼴은 `<link rel=preload>`로 일찍 받으라고 한다. 글을 숨겨도 대체 글꼴 크기로 자리를 잡으므로 밀림은 생길 수 있다.
 
 ### Jank / Frame Drop
 #### 정의

@@ -2068,7 +2068,13 @@ const uxChapterCases = [
     symptom: "누르지도 않은 페이지까지 미리 받아서 데이터가 많이 나가",
     href: "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Speculative_loading",
     host: "developer.mozilla.org", diagram: true,
-    linkedFrom: [["ux", "Lazy Loading (지연 로딩 · 코드 분할)"], ["ux", "Stale-While-Revalidate"], ["ux", "Perceived Performance (체감 성능)"]] }
+    linkedFrom: [["ux", "Lazy Loading (지연 로딩 · 코드 분할)"], ["ux", "Stale-While-Revalidate"], ["ux", "Perceived Performance (체감 성능)"]] },
+  { chapter: 12, term: "FOUC / FOUT", from: "dev",
+    query: "다른 페이지에서 처음 넘어올 때만 꾸밈 없는 화면이 번쩍하고, 두 번째부터는 괜찮아",
+    symptom: "글꼴이 바뀌면서 글자가 깜빡여",
+    href: "https://web.dev/articles/font-best-practices",
+    host: "web.dev", diagram: true,
+    linkedFrom: [["ux", "CLS (Cumulative Layout Shift)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
