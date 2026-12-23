@@ -1534,7 +1534,7 @@ const assertRelatedRendered = card => {
 };
 // Test dictionary: every chapter with its cards in reading order. A new card is added here and gets a row in chapterCases.
 const testChapters = [
-  { chapter: 1, title: "지킬 기준", terms: ["불변 조건 (Invariant)", "기대 결과 (Expected Result)", "기준선 (Baseline)"] },
+  { chapter: 1, title: "지킬 기준", terms: ["불변 조건 (Invariant)", "기대 결과 (Expected Result)", "기준선 (Baseline)", "계약 테스트 (Contract Testing)"] },
   { chapter: 2, title: "깨질 곳 찾기", terms: ["리스크 기반 테스트 (Risk-Based Testing)"] },
   { chapter: 3, title: "시험 설계", terms: ["테스트 케이스 (Test Case)"] },
   { chapter: 4, title: "시험하기", terms: ["실행 기록 (Test Log)"] },
@@ -1550,6 +1550,12 @@ const chapterCases = [
     host: "playwright.dev", href: "https://playwright.dev/docs/test-snapshots",
     links: [["test", "기대 결과 (Expected Result)"], ["dev", "리그레션 (Regression)"]],
     linkedFrom: [["test", "기대 결과 (Expected Result)"]] },
+  { chapter: 1, term: "계약 테스트 (Contract Testing)", from: "ux",
+    query: "백엔드가 배포될 때마다 우리 앱이 깨지는데 같이 띄우지 않고 미리 알 방법이 있어?",
+    practice: ["앱 쪽 확인", "서버 쪽 확인", "버전", "부수 효과"],
+    host: "docs.pact.io", href: "https://docs.pact.io/getting_started/how_pact_works",
+    links: [["dev", "API 계약 (API Contract)"], ["dev", "브레이킹 체인지 (Breaking Change)"]],
+    linkedFrom: [["dev", "API 계약 (API Contract)"]] },
   { chapter: 2, term: "리스크 기반 테스트 (Risk-Based Testing)", from: "ux",
     query: "한 번 누르면 되는데, 두 번 누르거나 저장 중에 화면을 나가면 어디부터 봐야 할까?",
     practice: ["중복 저장", "저장 중 화면 이탈", "연결 끊김의 시점"],
