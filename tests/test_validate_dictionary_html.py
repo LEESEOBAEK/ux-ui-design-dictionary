@@ -1572,7 +1572,7 @@ const chapterCases = [
     practice: ["맞는 묶음", "틀린 묶음", "겹치지 않", "묶음의 조합"],
     host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=39",
     links: [["dev", "엣지 케이스 (Edge Case)"], ["test", "경계값 분석 (Boundary Value Analysis)"]],
-    linkedFrom: [["test", "경계값 분석 (Boundary Value Analysis)"]] },
+    linkedFrom: [["test", "경계값 분석 (Boundary Value Analysis)"], ["dev", "엣지 케이스 (Edge Case)"]] },
   { chapter: 2, term: "상태 전이 테스트 (State Transition Testing)", from: "dev",
     query: "환불까지 끝난 건인데 배송 버튼이 살아 있어. 단계가 꼬이는 경우를 다 찾고 싶어",
     practice: ["상태표", "빈칸", "허용하지 않은 이동은 한 케이스에 하나씩", "저장 중"],
