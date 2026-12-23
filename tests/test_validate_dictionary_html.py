@@ -1539,7 +1539,7 @@ const testChapters = [
   { chapter: 3, title: "시험 설계", terms: ["테스트 케이스 (Test Case)"] },
   { chapter: 4, title: "시험하기", terms: ["실행 기록 (Test Log)"] },
   { chapter: 5, title: "판정·보고", terms: ["판정 보류 (Inconclusive)", "거짓 양성·음성 (False Positive / False Negative)", "테스트 오라클 (Test Oracle)", "결함 보고서 (Defect Report)"] },
-  { chapter: 6, title: "고친 뒤 다시 확인", terms: ["수정 확인 테스트 (Confirmation Testing)", "뮤테이션 테스트 (Mutation Testing)"] }
+  { chapter: 6, title: "고친 뒤 다시 확인", terms: ["수정 확인 테스트 (Confirmation Testing)", "뮤테이션 테스트 (Mutation Testing)", "릴리스 게이트 (Release Gate)"] }
 ];
 // One row per card, so a chapter may have several rows. `query` may be words the card does not contain verbatim.
 // `linkedFrom` lists [dictionary, term] cards that must link back to this card.
@@ -1632,7 +1632,13 @@ const chapterCases = [
     practice: ["살아남", "커버리지", "똑같이 동작", "--force"],
     host: "pitest.org", href: "https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/",
     links: [["test", "거짓 양성·음성 (False Positive / False Negative)"], ["test", "경계값 분석 (Boundary Value Analysis)"]],
-    linkedFrom: [["test", "거짓 양성·음성 (False Positive / False Negative)"]] }
+    linkedFrom: [["test", "거짓 양성·음성 (False Positive / False Negative)"]] },
+  { chapter: 6, term: "릴리스 게이트 (Release Gate)", from: "ux",
+    query: "출시 직전인데 내보낼지 말지 누가 뭘 보고 결정해야 해?",
+    practice: ["종료 기준", "예외", "건너뜀", "되돌리는 연습"],
+    host: "learn.microsoft.com", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=49",
+    links: [["dev", "인수 조건 (Acceptance Criteria)"], ["dev", "패스/페일 기준·체크 (Pass/Fail)"]],
+    linkedFrom: [["dev", "인수 조건 (Acceptance Criteria)"], ["dev", "DoD (Definition of Done) / 던던 (DONE-done)"]] }
 ];
 app.selectDictionary("test");
 assert.deepEqual(
