@@ -1598,7 +1598,7 @@ const chapterCases = [
     links: [["test", "리스크 기반 테스트 (Risk-Based Testing)"], ["dev", "회귀 테스트 (Regression Test)"]],
     linkedFrom: [["test", "동등 분할 (Equivalence Partitioning)"]] },
   { chapter: 3, term: "테스트 더블 (Test Double)", from: "ux",
-    query: "테스트 돌릴 때 실제로 문자가 발송되지 않게 보낸 척만 하게 만들 수 있어?",
+    query: "mock 했는데 왜 진짜 서버에 붙으려고 하지?",
     practice: ["Stub", "Mock", "Fake", "진짜를 먼저", "연결된다는 증거가 아니다"],
     host: "abseil.io", href: "https://martinfowler.com/bliki/TestDouble.html",
     links: [["test", "테스트 케이스 (Test Case)"], ["test", "계약 테스트 (Contract Testing)"]],
