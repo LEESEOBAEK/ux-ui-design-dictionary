@@ -221,9 +221,10 @@
       "status": "Corrected",
       "sources": [
         "https://web.dev/articles/inp",
-        "https://web.dev/articles/vitals"
+        "https://web.dev/articles/vitals",
+        "https://web.dev/articles/optimize-inp"
       ],
-      "notes": "수정 전: 임계값(200ms 이하)은 맞으나 2024년 3월 FID(First Input Delay)를 공식 대체한 배경과 페이지 전체 체류 기간의 상호작용을 75백분위 기준으로 측정한다는 핵심 맥락이 누락됨. 수정 후: FID 공식 대체 사실, 전체 수명 주기 상호작용 측정, 75백분위 기준 200ms 이하 양호(Good) 기준을 보강함.",
+      "notes": "수정 전: 임계값(200ms 이하)은 맞으나 2024년 3월 FID(First Input Delay)를 공식 대체한 배경과 페이지 전체 체류 기간의 상호작용을 75백분위 기준으로 측정한다는 핵심 맥락이 누락됨. 수정 후: FID 공식 대체 사실, 전체 수명 주기 상호작용 측정, 75백분위 기준 200ms 이하 양호(Good) 기준을 보강함. 원문 문장. web.dev Interaction to Next Paint (INP)(2025년 9월 2일 갱신): \"INP is a metric that assesses a page's overall responsiveness to user interactions by observing the latency of all click, tap, and keyboard interactions that occur throughout the lifespan of a user's visit to a page. The final INP value is the longest interaction observed, ignoring outliers.\" / \"we ignore one highest interaction for every 50 interactions.\" / \"Users may also interact with the page in other ways, like hovering, zooming, or scrolling. These interactions are not observed for the purposes of INP.\" / \"An INP below or at 200 milliseconds means a page has good responsiveness.\" / \"An INP above 500 milliseconds means a page has poor responsiveness.\" / \"the intent of INP is not to measure all the eventual effects of an interaction\" / \"it's important to quickly present some initial visual feedback to tell the user that something is happening.\" / \"Total Blocking Time (TBT) may be a reasonable proxy metric for INP, but it's not a substitute for INP in and of itself.\". web.dev Optimize Interaction to Next Paint(2025년 9월 2일 갱신): \"Interactions can be broken down into three subparts:\" / \"structuring the code in your event callbacks to limit what gets run to just the logic required to apply visual updates for the next frame. Everything else can be deferred to a subsequent task.\" / \"only the first item needs to be done before the next frame is presented.\".",
       "proposed_description": "2024년 3월 FID를 공식 대체한 Core Web Vitals 반응성 지표. 페이지 전체 체류 동안 발생하는 클릭·탭·키 입력 후 다음 프레임이 그려지기까지의 지연 시간을 측정하며, 75백분위 기준 `200ms` 이하를 양호(Good)로 본다."
     },
     {
