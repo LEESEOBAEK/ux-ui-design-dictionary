@@ -563,10 +563,13 @@
       "id": "ch09-07-redline-spec",
       "status": "Verified",
       "sources": [
-        "https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode",
-        "https://www.nngroup.com/articles/developer-handoff/"
+        "https://developer.android.com/training/multiscreen/screendensities",
+        "https://www.designtokens.org/TR/2025.10/format/",
+        "https://help.figma.com/hc/en-us/articles/20774752502935-Add-measurements-and-annotations",
+        "https://primer.style/accessibility/annotation-toolkit/deep-dives/best-practices-for-annotating",
+        "https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode"
       ],
-      "notes": "간격·폰트 크기·색상 코드·정렬 기준을 수치로 표기한 구현 명세 정의가 디자인 핸드오프/Dev Mode 공식 문서와 일치한다."
+      "notes": "간격·폰트 크기·색상 코드·정렬 기준을 수치로 표기한 구현 명세 정의가 디자인 핸드오프/Dev Mode 공식 문서와 일치한다. 예전 출처 nngroup.com/articles/developer-handoff/는 2026년 12월 23일에 404라 뺐다. 원문 문장: Android Support different pixel densities(Last updated 2026-10-23) 「Avoid using pixels to define distances or sizes.」·「so the same number of pixels corresponds to different physical sizes on different devices」·「The sp unit is the same size as a dp, by default, but it resizes based on the user's preferred text size. Never use sp for layout sizes.」 DTCG Format Module 2025.10 2절 「Documentation tools can display design token names rather than the raw values in design specs and style guides.」 Figma Add measurements and annotate designs(날짜 없음) 「Even if designs are later updated, annotation properties stay-up-to-date and accurate」·「Any plan can use Alt or Option to measure the distance between a selected layer and another layer, but that measure can't be saved and shared with others.」 Primer Best practices for annotating(날짜 없음) 「You don't need to annotate existing UI that hasn't been changed in the current work, or is not an immediate part of the new user experience.」·「If there's no variation for each repeated element, you may not need to annotate every single instance. Instead, you can annotate the first one and make a note of this.」·「duplicate the page/frame and place only one or two types of annotation on each」 찾은 사례가 없어 상황 문장과 지시 비교는 모두 구성 예문이다."
     },
     {
       "id": "ch09-08-design-code-parity-drift",
