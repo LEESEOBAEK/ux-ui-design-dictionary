@@ -1539,7 +1539,7 @@ const testChapters = [
   { chapter: 3, title: "시험 설계", terms: ["테스트 케이스 (Test Case)"] },
   { chapter: 4, title: "시험하기", terms: ["실행 기록 (Test Log)"] },
   { chapter: 5, title: "판정·보고", terms: ["판정 보류 (Inconclusive)", "거짓 양성·음성 (False Positive / False Negative)", "테스트 오라클 (Test Oracle)", "결함 보고서 (Defect Report)"] },
-  { chapter: 6, title: "고친 뒤 다시 확인", terms: ["수정 확인 테스트 (Confirmation Testing)", "뮤테이션 테스트 (Mutation Testing)", "릴리스 게이트 (Release Gate)"] }
+  { chapter: 6, title: "고친 뒤 다시 확인", terms: ["수정 확인 테스트 (Confirmation Testing)", "뮤테이션 테스트 (Mutation Testing)", "릴리스 게이트 (Release Gate)", "회귀 범위 선택 (Impact Analysis)"] }
 ];
 // One row per card, so a chapter may have several rows. `query` may be words the card does not contain verbatim.
 // `linkedFrom` lists [dictionary, term] cards that must link back to this card.
@@ -1638,7 +1638,13 @@ const chapterCases = [
     practice: ["종료 기준", "예외", "건너뜀", "되돌리는 연습"],
     host: "learn.microsoft.com", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=49",
     links: [["dev", "인수 조건 (Acceptance Criteria)"], ["dev", "패스/페일 기준·체크 (Pass/Fail)"]],
-    linkedFrom: [["dev", "인수 조건 (Acceptance Criteria)"], ["dev", "DoD (Definition of Done) / 던던 (DONE-done)"]] }
+    linkedFrom: [["dev", "인수 조건 (Acceptance Criteria)"], ["dev", "DoD (Definition of Done) / 던던 (DONE-done)"]] },
+  { chapter: 6, term: "회귀 범위 선택 (Impact Analysis)", from: "ux",
+    query: "한 군데 고쳤는데 어디까지 다시 테스트해야 할지 감이 안 와",
+    practice: ["직접 영향", "간접 영향", "항상 돌릴 것", "돌리지 않은 범위"],
+    host: "jestjs.io", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=31",
+    links: [["dev", "회귀 테스트 (Regression Test)"], ["test", "릴리스 게이트 (Release Gate)"]],
+    linkedFrom: [["dev", "회귀 테스트 (Regression Test)"], ["test", "수정 확인 테스트 (Confirmation Testing)"]] }
 ];
 app.selectDictionary("test");
 assert.deepEqual(
