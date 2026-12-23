@@ -2006,7 +2006,38 @@ const uxChapterCases = [
     symptom: "독일어 탭 이름이 한 단어로 길어서 줄이 안 바뀌어",
     href: "https://www.w3.org/International/articles/article-text-size",
     host: "w3.org", diagram: true,
-    linkedFrom: [["ux", "Locale Formatting (지역 형식)"], ["ux", "Pluralization & Message Format (복수형 · 메시지 형식)"], ["ux", "i18n / l10n (국제화 / 현지화)"]] }
+    linkedFrom: [["ux", "Locale Formatting (지역 형식)"], ["ux", "Pluralization & Message Format (복수형 · 메시지 형식)"], ["ux", "i18n / l10n (국제화 / 현지화)"]] },
+  { chapter: 12, term: "Lazy Loading (지연 로딩 · 코드 분할)", from: "research",
+    query: "아래로 내려야 보이는 사진까지 처음부터 다 받아서 페이지가 늦게 열려",
+    symptom: "첫 화면에 필요 없는 이미지와 코드까지 다 받아",
+    href: "https://web.dev/articles/browser-level-image-lazy-loading",
+    host: "web.dev", diagram: true,
+    linkedFrom: [["ux", "LCP (Largest Contentful Paint)"], ["ux", "CLS (Cumulative Layout Shift)"],
+      ["ux", "Prefetching / Optimistic Navigation"], ["ux", "Virtualized List (가상화 리스트)"]] },
+  { chapter: 12, term: "Long Task (긴 작업 · 메인 스레드 막힘)", from: "dev",
+    query: "눌렀는데 한참 뒤에 반응해",
+    symptom: "파일을 올려 계산하는 동안 취소 버튼도 안 눌리고 스크롤도 안 돼",
+    href: "https://web.dev/articles/optimize-long-tasks",
+    host: "web.dev", diagram: true,
+    linkedFrom: perfLinks },
+  { chapter: 12, term: "Stale-While-Revalidate", from: "test",
+    query: "목록을 다시 열면 예전 숫자가 잠깐 보였다가 새 숫자로 바뀌어",
+    symptom: "최신 값을 달라고 불렀는데 저장된 옛날 값이 먼저 와",
+    href: "https://www.rfc-editor.org/rfc/rfc5861.txt",
+    host: "rfc-editor.org", diagram: true,
+    linkedFrom: [["ux", "Prefetching / Optimistic Navigation"], ["ux", "Optimistic UI (낙관적 업데이트)"]] },
+  { chapter: 12, term: "Progressive Rendering / Streaming (점진 렌더링)", from: "dev",
+    query: "느린 추천 목록 하나 때문에 제목이랑 메뉴까지 몇 초 동안 빈 화면이야",
+    symptom: "긴 페이지가 다 받아질 때까지 빈 화면이야",
+    href: "https://nextjs.org/docs/app/guides/streaming",
+    host: "nextjs.org", diagram: true,
+    linkedFrom: [["ux", "Stale-While-Revalidate"], ["ux", "Perceived Performance (체감 성능)"]] },
+  { chapter: 12, term: "Performance Budget (성능 예산)", from: "research",
+    query: "기능을 하나씩 붙일 때마다 페이지가 조금씩 느려지는데 언제부터 나빠졌는지 모르겠어",
+    symptom: "빌드할 때 파일이 너무 크다는 경고가 떠",
+    href: "https://web.dev/articles/performance-budgets-101",
+    host: "web.dev", diagram: true,
+    linkedFrom: [["test", "릴리스 게이트 (Release Gate)"], ["ux", "LCP (Largest Contentful Paint)"]] }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
@@ -2081,6 +2112,20 @@ const uxChapterOrder = {
     "RTL (Right-to-Left)",
     "Logical Properties (논리 속성)",
     "Text Expansion"
+  ],
+  12: [
+    "LCP (Largest Contentful Paint)",
+    "Lazy Loading (지연 로딩 · 코드 분할)",
+    "INP (Interaction to Next Paint)",
+    "Long Task (긴 작업 · 메인 스레드 막힘)",
+    "CLS (Cumulative Layout Shift)",
+    "Perceived Performance (체감 성능)",
+    "Prefetching / Optimistic Navigation",
+    "Stale-While-Revalidate",
+    "Progressive Rendering / Streaming (점진 렌더링)",
+    "FOUC / FOUT",
+    "Jank / Frame Drop",
+    "Performance Budget (성능 예산)"
   ]
 };
 for (const [chapter, terms] of Object.entries(uxChapterOrder)) {

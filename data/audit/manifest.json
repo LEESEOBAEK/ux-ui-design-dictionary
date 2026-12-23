@@ -1208,11 +1208,25 @@
       "original_description": "화면에서 가장 큰 핵심 콘텐츠(히어로 이미지·제목 등)가 렌더링되는 시간 (`2.5초` 이하 권장)."
     },
     {
+      "id": "ch12-09-lazy-loading",
+      "chapter": 12,
+      "domain_id": "a11y-i18n-performance",
+      "term": "Lazy Loading (지연 로딩 · 코드 분할)",
+      "original_description": "첫 화면에 필요 없는 이미지·영상·코드를 처음에 받지 않고, 화면에 가까워지거나 실제로 쓰일 때 받는 기법. 이미지는 `loading=\"lazy\"`로, 자바스크립트는 묶음 파일을 나눠(코드 분할) 필요할 때 불러온다."
+    },
+    {
       "id": "ch12-02-inp-interaction-to-next-paint",
       "chapter": 12,
       "domain_id": "a11y-i18n-performance",
       "term": "INP (Interaction to Next Paint)",
       "original_description": "클릭·탭·키 입력 후 화면이 시각적으로 반응하기까지의 지연 시간 (`200ms` 이하 권장)."
+    },
+    {
+      "id": "ch12-08-long-task",
+      "chapter": 12,
+      "domain_id": "a11y-i18n-performance",
+      "term": "Long Task (긴 작업 · 메인 스레드 막힘)",
+      "original_description": "브라우저가 화면 그리기와 입력 처리를 맡는 메인 스레드를 50ms 넘게 붙잡는 작업. 작업은 시작하면 끝날 때까지 멈추지 않으므로, 그동안 들어온 클릭과 키 입력은 기다리고 화면도 바뀌지 않는다."
     },
     {
       "id": "ch12-03-cls-cumulative-layout-shift",
@@ -1236,6 +1250,20 @@
       "original_description": "사용자가 링크에 마우스를 올리거나 뷰포트에 들어올 때 다음 페이지 데이터를 미리 불러와 전환 지연을 없애는 기법."
     },
     {
+      "id": "ch12-10-stale-while-revalidate",
+      "chapter": 12,
+      "domain_id": "a11y-i18n-performance",
+      "term": "Stale-While-Revalidate",
+      "original_description": "저장해 둔 옛 응답을 먼저 쓰고, 그동안 뒤에서 새 응답을 받아 저장된 것을 바꾸는 캐시 방식. HTTP의 `stale-while-revalidate`에서는 새 응답이 다음 요청부터 쓰이고, 이 방식을 따른 데이터 라이브러리는 보고 있는 화면도 새 값으로 바꾼다."
+    },
+    {
+      "id": "ch12-11-progressive-rendering-streaming",
+      "chapter": 12,
+      "domain_id": "a11y-i18n-performance",
+      "term": "Progressive Rendering / Streaming (점진 렌더링)",
+      "original_description": "페이지가 다 준비될 때까지 기다리지 않고 먼저 준비된 부분부터 보내고 그리는 방식. 서버가 HTML을 조각으로 나눠 보내면(스트리밍) 브라우저는 받은 만큼 먼저 그리고, 느린 부분은 자리 표시를 두었다가 도착하는 대로 채운다."
+    },
+    {
       "id": "ch12-06-fouc-fout",
       "chapter": 12,
       "domain_id": "a11y-i18n-performance",
@@ -1248,6 +1276,13 @@
       "domain_id": "a11y-i18n-performance",
       "term": "Jank / Frame Drop",
       "original_description": "스크롤이나 애니메이션 중 초당 60프레임(16.6ms)을 놓쳐 화면이 버벅거리는 현상."
+    },
+    {
+      "id": "ch12-12-performance-budget",
+      "chapter": 12,
+      "domain_id": "a11y-i18n-performance",
+      "term": "Performance Budget (성능 예산)",
+      "original_description": "페이지가 느려지지 않도록 파일 크기·요청 수·LCP 같은 지표에 미리 정해 두는 한도. 빌드나 배포 전 검사에서 한도를 넘으면 경고하거나 멈춰, 조금씩 나빠지는 변화를 그때그때 알아챈다."
     }
   ]
 }

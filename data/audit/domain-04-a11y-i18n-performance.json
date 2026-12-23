@@ -203,6 +203,19 @@
       "notes": "web.dev Core Web Vitals 공식 기준과 일치. 페이지 로드 75백분위 기준 2.5초 이하가 양호(Good), 4.0초 초과는 나쁨(Poor)."
     },
     {
+      "id": "ch12-09-lazy-loading",
+      "status": "Verified",
+      "sources": [
+        "https://web.dev/articles/browser-level-image-lazy-loading",
+        "https://web.dev/articles/optimize-lcp",
+        "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Lazy_loading",
+        "https://web.dev/articles/reduce-javascript-payloads-with-code-splitting",
+        "https://webpack.js.org/configuration/performance/",
+        "https://react.dev/reference/react/lazy"
+      ],
+      "notes": "원문 문장. web.dev Browser-level image lazy loading for the web(2024년 8월 13일 갱신): \"Don't lazy-load images that are likely to be in-viewport when the page loads, especially LCP images.\" / \"Use loading=lazy only for images outside the initial viewport.\" / \"we recommend adding width and height attributes to all <img> tags.\" / \"If that happens, not specifying width and height on your images increases their impact on Cumulative Layout Shift.\". web.dev Optimize Largest Contentful Paint(2025년 3월 31일 갱신): \"Never lazy-load your LCP image, as that will always lead to unnecessary resource load delay, and will have a negative impact on LCP.\". MDN Lazy loading(2026년 11월 17일 수정본): \"The loading attribute on an <img>, <iframe>, <video>, or <audio> element can be used to instruct the browser to defer loading of linked resources when elements are off-screen until the user scrolls near them.\" / \"Entry point splitting: separates code by entry point(s) in the app\" / \"Dynamic splitting: separates code where dynamic import() expressions are used\". web.dev Reduce JavaScript payloads with code splitting(2018년 11월 5일 갱신): \"Split the JavaScript bundle to only send the code needed for the initial route when the user loads an application.\" / \"If this module is not being used elsewhere, the code block can be modified to use a dynamic import to fetch it only when the form is submitted by the user.\" / \"Splitting on the route or component level when using a client-side framework is a simpler approach to lazy loading different parts of your application.\". webpack Performance(2026년 12월 23일 확인): \"performance.redundantDynamicImports 5.110.0+ boolean = false Report import() calls whose module is already loaded where the call runs, so they defer nothing while still costing a promise and a chunk boundary.\". React lazy(2026년 12월 23일 확인): \"lazy lets you defer loading component's code until it is rendered for the first time.\" / \"Use <Suspense> to display a loading indicator while it's loading.\" / \"Do not declare lazy components inside other components:\"."
+    },
+    {
       "id": "ch12-02-inp-interaction-to-next-paint",
       "status": "Corrected",
       "sources": [
@@ -211,6 +224,17 @@
       ],
       "notes": "수정 전: 임계값(200ms 이하)은 맞으나 2024년 3월 FID(First Input Delay)를 공식 대체한 배경과 페이지 전체 체류 기간의 상호작용을 75백분위 기준으로 측정한다는 핵심 맥락이 누락됨. 수정 후: FID 공식 대체 사실, 전체 수명 주기 상호작용 측정, 75백분위 기준 200ms 이하 양호(Good) 기준을 보강함.",
       "proposed_description": "2024년 3월 FID를 공식 대체한 Core Web Vitals 반응성 지표. 페이지 전체 체류 동안 발생하는 클릭·탭·키 입력 후 다음 프레임이 그려지기까지의 지연 시간을 측정하며, 75백분위 기준 `200ms` 이하를 양호(Good)로 본다."
+    },
+    {
+      "id": "ch12-08-long-task",
+      "status": "Verified",
+      "sources": [
+        "https://web.dev/articles/optimize-long-tasks",
+        "https://developer.mozilla.org/en-US/docs/Glossary/Long_task",
+        "https://web.dev/articles/tbt",
+        "https://developer.chrome.com/docs/web-platform/long-animation-frames"
+      ],
+      "notes": "원문 문장. web.dev Optimize long tasks(2024년 12월 19일 갱신): \"The main thread can only process one task at a time. Any task that takes longer than 50 milliseconds is a long task. For tasks that exceed 50 milliseconds, the task's total time minus 50 milliseconds is known as the task's blocking period.\" / \"Long tasks are indicated by a red triangle in the corner of the task, with the blocking portion of the task filled in with a pattern of diagonal red stripes.\" / \"This means that each task will run until it finishes, regardless of how long it may block the main thread.\" / \"This means that all five functions will run as one task.\" / \"that task gets added to the end of the queue. If there are other tasks waiting, they will run before your deferred code.\" / \"the continuation of the current task will run before any other similar tasks are started.\" / \"scheduler.yield() is not yet supported in all browsers, so a fallback is needed.\" / \"One approach is to batch the jobs, only yielding between them if it's been long enough since the last yield. A common deadline is 50 milliseconds to try to keep tasks from becoming long tasks\". MDN Long task(2026년 9월 12일 수정본): \"Common examples include long-running event handlers, expensive reflows and other re-renders, and work the browser does between different turns of the event loop that exceeds 50 ms.\". web.dev Total Blocking Time(2025년 10월 15일 갱신): \"The blocking time of a given long task is its duration in excess of 50 milliseconds. And the total blocking time for a page is the sum of the blocking time for each long task that occurs after FCP for the measured timeframe\". Chrome Long Animation Frames API(2024년 10월 14일 갱신): \"is an update to the Long Tasks API to provide a better understanding of slow user interface (UI) updates. This can be useful to identify slow animation frames which are likely to affect the Interaction to Next Paint (INP) Core Web Vital metric\" / \"the LoAF API has shipped from Chrome 123.\"."
     },
     {
       "id": "ch12-03-cls-cumulative-layout-shift",
@@ -239,6 +263,29 @@
       "notes": "MDN Speculative loading 및 Speculation Rules API 문서와 일치. 링크 호버·뷰포트 진입 시 다음 문서/데이터를 선행 로드(prefetch/prerender)해 탐색 지연을 줄이는 기법."
     },
     {
+      "id": "ch12-10-stale-while-revalidate",
+      "status": "Verified",
+      "sources": [
+        "https://www.rfc-editor.org/rfc/rfc5861.txt",
+        "https://web.dev/articles/stale-while-revalidate",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control",
+        "https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults",
+        "https://tanstack.com/query/latest/docs/framework/react/guides/background-fetching-indicators"
+      ],
+      "notes": "원문 문장. IETF RFC 5861(2010년 5월, Informational): \"This document is not an Internet Standards Track specification; it is published for informational purposes.\" / \"the cache SHOULD attempt to revalidate it while still serving stale responses (i.e., without blocking).\" / \"indicates that it is fresh for 600 seconds, and it may continue to be served stale for up to an additional 30 seconds while an asynchronous validation is attempted.\" / \"the next request will block and be handled normally\" / \"For example, with both set to 600, the server must be able to tolerate the response being served from cache for up to 20 minutes.\". web.dev Keeping things fresh with stale-while-revalidate(2019년 7월 18일 갱신): \"ensuring updates to the cached content are used in the future.\" / \"services that provide information which needs to be refreshed, but where some degree of staleness is acceptable.\" / \"Less contrived examples might be an API for the current weather conditions, or the top news headlines that were written in the past hour.\". MDN Cache-Control(2026년 12월 16일 수정본): \"If no request happened during that period, the cache became stale and the next request will revalidate normally.\". TanStack Query Important Defaults(2026년 12월 23일 확인): \"Query instances via useQuery or useInfiniteQuery by default consider cached data as stale.\" / \"Stale queries are refetched automatically in the background when: New instances of the query mount The window is refocused The network is reconnected\" / \"Setting staleTime is the recommended way to avoid excessive refetches\". TanStack Query Background Fetching Indicators(2026년 12월 23일 확인): \"sometimes you may want to display an additional indicator that a query is refetching in the background. To do this, queries also supply you with an isFetching boolean\"."
+    },
+    {
+      "id": "ch12-11-progressive-rendering-streaming",
+      "status": "Verified",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work",
+        "https://web.dev/articles/rendering-on-the-web",
+        "https://react.dev/reference/react/Suspense",
+        "https://nextjs.org/docs/app/guides/streaming"
+      ],
+      "notes": "원문 문장. MDN How browsers work(2026년 11월 16일 수정본): \"Once the browser receives the first chunk of data, it can begin parsing the information received.\" / \"Even if the requested page's HTML is larger than the initial 14KB packet, the browser will begin parsing and attempt to render content based on the data it has.\". web.dev Rendering on the Web(2026년 1월 5일 갱신): \"lets you send HTML in chunks that the browser can progressively render as it's received. This can get markup to your users faster, speeding up your FCP.\". React Suspense(2026년 12월 23일 확인): \"By default, the whole tree inside Suspense is treated as a single unit.\" / \"Then, after all of them are ready to be displayed, they will all appear together at once.\" / \"React reveals suspended content at most once every 300ms, measured from the last reveal. Boundaries that become ready within that window are revealed together rather than one at a time.\". Next.js Streaming(2026년 12월 15일 갱신): \"Any layer between your server and the client that buffers the response can diminish the benefits of streaming.\" / \"if a proxy, CDN, or even the client itself collects all the chunks before rendering them, the user sees a single delayed response instead of progressive rendering.\" / \"Nginx and similar reverse proxies buffer responses by default. Disable buffering by setting the X-Accel-Buffering header to no:\" / \"Gzip and Brotli compression can buffer chunks internally before flushing\" / \"Design skeleton fallbacks that match the dimensions of the content they represent.\" / \"You cannot change the status code or headers after streaming starts.\"."
+    },
+    {
       "id": "ch12-06-fouc-fout",
       "status": "Verified",
       "sources": [
@@ -255,6 +302,20 @@
         "https://developer.mozilla.org/en-US/docs/Web/Performance/Animation_performance_and_frame_rate"
       ],
       "notes": "web.dev Rendering Performance 및 MDN 프레임 레이트 가이드와 일치. 60Hz 디스플레이 기준 16.67ms(120Hz 기준 8.33ms) 프레임 예산을 초과해 프레임이 누락·버벅거리는 현상이며, transform/opacity 합성 전용 애니메이션으로 예방함."
+    },
+    {
+      "id": "ch12-12-performance-budget",
+      "status": "Verified",
+      "sources": [
+        "https://web.dev/articles/performance-budgets-101",
+        "https://web.dev/articles/tti",
+        "https://web.dev/articles/vitals",
+        "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Performance_budgets",
+        "https://webpack.js.org/configuration/performance/",
+        "https://web.dev/articles/incorporate-performance-budgets-into-your-build-tools",
+        "https://googlechrome.github.io/lighthouse-ci/docs/configuration.html"
+      ],
+      "notes": "원문 문장. web.dev Performance budgets 101(2018년 11월 5일 갱신): \"A performance budget is a set of limits imposed on metrics that affect site performance.\" / \"However, these numbers don't tell you much about the user experience.\" / \"Under 5 s Time to Interactive\" / \"Under 170 KB of critical-path resources (compressed/minified)\" / \"These numbers are calculated based on real-world baseline devices and 3G network speed.\" / \"Optimize an existing feature or asset\". web.dev Time to Interactive(2023년 11월 17일 갱신): \"TTI was removed as a metric from Lighthouse 10. Newer, alternative, metrics like Largest Contentful Paint (LCP), Total Blocking Time (TBT), and Interaction to Next Paint (INP) are usually better metrics to use in place of TTI.\". web.dev Web Vitals(2024년 10월 31일 갱신): \"LCP should occur within 2.5 seconds of when the page first starts loading.\" / \"pages should have a INP of 200 milliseconds or less.\" / \"pages should maintain a CLS of 0.1. or less.\" / \"a good threshold to measure is the 75th percentile of page loads, segmented across mobile and desktop devices.\". MDN Performance budgets(2026년 9월 12일 수정본): \"Their primary goal is to prevent regressions\" / \"The warning level allows you to be proactive and plan any tech debt, while not blocking development or deploys.\" / \"The error level is an upper bound limit, where changes will have a negative and noticeable impact.\". webpack Performance(2026년 12월 23일 확인): \"performance.maxAssetSize number = 250000\" / \"performance.maxEntrypointSize number = 250000\" / \"We recommend using hints: \"error\" during production builds to help prevent deploying production bundles that are too large, impacting webpage performance.\". web.dev Incorporate performance budgets into your build process(2019년 2월 1일 갱신): \"The budgets are compared against uncompressed asset sizes.\". Lighthouse CI Configuration(2026년 12월 23일 확인): \"warn - The audit result will be checked, and the result will be printed to stderr, but failure will not result in a non-zero exit code.\" / \"error - The audit result will be checked, the result will be printed to stderr, and failure will result in a non-zero exit code.\"."
     }
   ]
 }
