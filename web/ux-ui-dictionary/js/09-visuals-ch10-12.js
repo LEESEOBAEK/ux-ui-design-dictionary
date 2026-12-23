@@ -504,6 +504,28 @@
     );
   });
 
+  /* ch12-08: Long Task — a click waits behind one long task vs runs between short tasks */
+  V.registerCardVisual("ch12-08-long-task", function () {
+    return kit.uxSvg(
+      "긴 작업 하나가 끝날 때까지 기다리는 클릭과 쪼갠 작업 사이에서 바로 처리되는 클릭 비교",
+      '<line x1="66" y1="12" x2="66" y2="88" stroke="var(--cat-accent)" stroke-width="1.5" stroke-dasharray="3 2"/>' +
+        '<text x="71" y="19" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-accent)">클릭</text>' +
+        '<rect x="22" y="25" width="44" height="20" rx="3" fill="var(--on-surface-muted)" opacity="0.35"/>' +
+        '<rect x="66" y="25" width="104" height="20" rx="3" fill="var(--danger)"/>' +
+        '<text x="118" y="38.5" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--on-danger)">50ms 초과</text>' +
+        '<rect x="174" y="25" width="44" height="20" rx="3" fill="var(--cat-accent)"/>' +
+        '<text x="196" y="38.5" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-on-accent)">반응</text>' +
+        '<rect x="22" y="60" width="22" height="20" rx="3" fill="var(--success)" opacity="0.55"/>' +
+        '<rect x="47" y="60" width="22" height="20" rx="3" fill="var(--success)" opacity="0.55"/>' +
+        '<rect x="72" y="60" width="44" height="20" rx="3" fill="var(--cat-accent)"/>' +
+        '<text x="94" y="73.5" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="800" fill="var(--cat-on-accent)">반응</text>' +
+        '<rect x="119" y="60" width="22" height="20" rx="3" fill="var(--success)" opacity="0.55"/>' +
+        '<rect x="144" y="60" width="22" height="20" rx="3" fill="var(--success)" opacity="0.55"/>' +
+        '<rect x="169" y="60" width="22" height="20" rx="3" fill="var(--success)" opacity="0.55"/>' +
+        kit.uxCaption("긴 작업 → 쪼개서 양보")
+    );
+  });
+
   /* ch12-03: CLS (<= 0.1 shifting box diagram) */
   V.registerCardVisual("ch12-03-cls-cumulative-layout-shift", function () {
     return kit.uxSvg(

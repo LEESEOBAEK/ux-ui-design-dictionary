@@ -1987,7 +1987,13 @@ const uxChapterCases = [
     symptom: "독일어 탭 이름이 한 단어로 길어서 줄이 안 바뀌어",
     href: "https://www.w3.org/International/articles/article-text-size",
     host: "w3.org", diagram: true,
-    linkedFrom: [["ux", "Locale Formatting (지역 형식)"], ["ux", "Pluralization & Message Format (복수형 · 메시지 형식)"], ["ux", "i18n / l10n (국제화 / 현지화)"]] }
+    linkedFrom: [["ux", "Locale Formatting (지역 형식)"], ["ux", "Pluralization & Message Format (복수형 · 메시지 형식)"], ["ux", "i18n / l10n (국제화 / 현지화)"]] },
+  { chapter: 12, term: "Long Task (긴 작업 · 메인 스레드 막힘)", from: "dev",
+    query: "눌렀는데 한참 뒤에 반응해",
+    symptom: "파일을 올려 계산하는 동안 취소 버튼도 안 눌리고 스크롤도 안 돼",
+    href: "https://web.dev/articles/optimize-long-tasks",
+    host: "web.dev", diagram: true,
+    linkedFrom: perfLinks }
 ];
 const ux = app.getDictionary("ux");
 // The table of contents order per chapter: each new card sits right after its closest concept.
@@ -2048,6 +2054,16 @@ const uxChapterOrder = {
     "RTL (Right-to-Left)",
     "Logical Properties (논리 속성)",
     "Text Expansion"
+  ],
+  12: [
+    "LCP (Largest Contentful Paint)",
+    "INP (Interaction to Next Paint)",
+    "Long Task (긴 작업 · 메인 스레드 막힘)",
+    "CLS (Cumulative Layout Shift)",
+    "Perceived Performance (체감 성능)",
+    "Prefetching / Optimistic Navigation",
+    "FOUC / FOUT",
+    "Jank / Frame Drop"
   ]
 };
 for (const [chapter, terms] of Object.entries(uxChapterOrder)) {

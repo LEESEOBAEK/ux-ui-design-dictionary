@@ -1194,6 +1194,13 @@
       "original_description": "클릭·탭·키 입력 후 화면이 시각적으로 반응하기까지의 지연 시간 (`200ms` 이하 권장)."
     },
     {
+      "id": "ch12-08-long-task",
+      "chapter": 12,
+      "domain_id": "a11y-i18n-performance",
+      "term": "Long Task (긴 작업 · 메인 스레드 막힘)",
+      "original_description": "브라우저가 화면 그리기와 입력 처리를 맡는 메인 스레드를 50ms 넘게 붙잡는 작업. 작업은 시작하면 끝날 때까지 멈추지 않으므로, 그동안 들어온 클릭과 키 입력은 기다리고 화면도 바뀌지 않는다."
+    },
+    {
       "id": "ch12-03-cls-cumulative-layout-shift",
       "chapter": 12,
       "domain_id": "a11y-i18n-performance",

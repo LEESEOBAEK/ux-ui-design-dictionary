@@ -213,6 +213,17 @@
       "proposed_description": "2024년 3월 FID를 공식 대체한 Core Web Vitals 반응성 지표. 페이지 전체 체류 동안 발생하는 클릭·탭·키 입력 후 다음 프레임이 그려지기까지의 지연 시간을 측정하며, 75백분위 기준 `200ms` 이하를 양호(Good)로 본다."
     },
     {
+      "id": "ch12-08-long-task",
+      "status": "Verified",
+      "sources": [
+        "https://web.dev/articles/optimize-long-tasks",
+        "https://developer.mozilla.org/en-US/docs/Glossary/Long_task",
+        "https://web.dev/articles/tbt",
+        "https://developer.chrome.com/docs/web-platform/long-animation-frames"
+      ],
+      "notes": "원문 문장. web.dev Optimize long tasks(2024년 12월 19일 갱신): \"The main thread can only process one task at a time. Any task that takes longer than 50 milliseconds is a long task. For tasks that exceed 50 milliseconds, the task's total time minus 50 milliseconds is known as the task's blocking period.\" / \"Long tasks are indicated by a red triangle in the corner of the task, with the blocking portion of the task filled in with a pattern of diagonal red stripes.\" / \"This means that each task will run until it finishes, regardless of how long it may block the main thread.\" / \"This means that all five functions will run as one task.\" / \"that task gets added to the end of the queue. If there are other tasks waiting, they will run before your deferred code.\" / \"the continuation of the current task will run before any other similar tasks are started.\" / \"scheduler.yield() is not yet supported in all browsers, so a fallback is needed.\" / \"One approach is to batch the jobs, only yielding between them if it's been long enough since the last yield. A common deadline is 50 milliseconds to try to keep tasks from becoming long tasks\". MDN Long task(2026년 9월 12일 수정본): \"Common examples include long-running event handlers, expensive reflows and other re-renders, and work the browser does between different turns of the event loop that exceeds 50 ms.\". web.dev Total Blocking Time(2025년 10월 15일 갱신): \"The blocking time of a given long task is its duration in excess of 50 milliseconds. And the total blocking time for a page is the sum of the blocking time for each long task that occurs after FCP for the measured timeframe\". Chrome Long Animation Frames API(2024년 10월 14일 갱신): \"is an update to the Long Tasks API to provide a better understanding of slow user interface (UI) updates. This can be useful to identify slow animation frames which are likely to affect the Interaction to Next Paint (INP) Core Web Vital metric\" / \"the LoAF API has shipped from Chrome 123.\"."
+    },
+    {
       "id": "ch12-03-cls-cumulative-layout-shift",
       "status": "Verified",
       "sources": [
