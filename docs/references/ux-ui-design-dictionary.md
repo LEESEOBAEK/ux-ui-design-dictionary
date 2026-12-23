@@ -2808,7 +2808,7 @@ W3C [WCAG 2.2 이해 문서 2.3.3 Animation from Interactions](https://www.w3.or
 - [Design Tokens Community Group (DTCG) — Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)
 - [Material Design 3 — Design Tokens Overview](https://m3.material.io/foundations/design-tokens/overview)
 - [Brad Frost — Atomic Design (Chapter 2)](https://atomicdesign.bradfrost.com/chapter-2/)
-- [NN/g — Design Systems 101 & Developer Handoff](https://www.nngroup.com/articles/design-systems-101/)
+- [NN/g — Design Systems 101](https://www.nngroup.com/articles/design-systems-101/)
 - [Figma Help — Variants, Dev Mode & Code Connect](https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode)
 - [Storybook Official Documentation](https://storybook.js.org/docs)
 
@@ -2933,7 +2933,7 @@ W3C [WCAG 2.2 이해 문서 2.3.3 Animation from Interactions](https://www.w3.or
 
 ### Variant & Prop
 #### 정의
-하나의 컴포넌트가 가지는 상태·크기·스타일 조합(`size="sm"`, `variant="ghost"` 등).
+Variant는 한 컴포넌트에 미리 정해 둔 크기·강조도·상태별 모양이고, Prop은 컴포넌트를 쓸 때 밖에서 넘기는 값이다. `size="sm"`처럼 변형을 고르는 값뿐 아니라 글자, 데이터, 눌렀을 때 실행할 함수도 Prop으로 넘긴다.
 
 #### 중요도
 핵심
@@ -2957,7 +2957,7 @@ W3C [WCAG 2.2 이해 문서 2.3.3 Animation from Interactions](https://www.w3.or
 - 좋은 지시 (구성 예문): 공용 버튼에 강조도와 크기 선택 값을 두고 폼 제출 동작과 접근성 처리는 한 곳에서 재사용해줘.
 
 #### 헷갈리는 말
-- Slot (슬롯) | 컴포넌트 안의 정해진 자리에 다른 요소를 끼워 넣는 지점 | 들어갈 내용을 쓰는 쪽이 자유롭게 넣을 땐 Slot, 크기·강조도처럼 정해 둔 몇 가지 가운데 고를 땐 Variant & Prop을 쓴다.
+- Slot (슬롯) | 컴포넌트 안의 정해진 자리에 다른 요소를 끼워 넣는 지점 | 들어갈 내용을 쓰는 쪽이 자유롭게 넣을 땐 Slot, 크기·강조도처럼 정해 둔 몇 가지 가운데 고를 땐 변형을 고르는 Prop을 쓴다.
 
 #### 함께 살필 상황
 - Interactive States | 크기와 강조도마다 마우스 올림·포커스·비활성 모양까지 빠짐없이 정했는지 확인한다.
@@ -2995,7 +2995,7 @@ W3C [WCAG 2.2 이해 문서 2.3.3 Animation from Interactions](https://www.w3.or
 
 #### 헷갈리는 말
 - Headless Component (헤드리스 컴포넌트) | 동작과 접근성만 제공하고 모양은 쓰는 쪽이 직접 입히는 컴포넌트 | 동작만 가져오고 모양 전체를 직접 입힐 땐 Headless Component, 완성된 컴포넌트의 한 자리에 들어갈 내용을 바꿀 땐 Slot을 쓴다.
-- Variant & Prop | 크기·강조도처럼 미리 정해 둔 몇 가지에서 고르는 선택 값 | 정해 둔 몇 가지 가운데 고를 땐 Variant & Prop, 들어갈 내용을 쓰는 쪽이 자유롭게 넣을 땐 Slot을 쓴다.
+- Variant & Prop | 크기·강조도처럼 미리 정해 둔 몇 가지에서 고르는 선택 값 | 정해 둔 몇 가지 가운데 고를 땐 변형을 고르는 Prop, 들어갈 내용을 쓰는 쪽이 자유롭게 넣을 땐 Slot을 쓴다.
 
 #### 함께 살필 상황
 - Headless Component (헤드리스 컴포넌트) | 슬롯을 자꾸 늘려도 원하는 모양이 안 나오면 동작만 가져오고 모양은 직접 입히는 방식을 검토한다.
@@ -3224,20 +3224,20 @@ Figma 디자인 시스템과 실제 프로덕션 코드가 일치하는 상태(`
   - 결과: 아직 그 버튼을 쓰던 화면의 빌드가 한꺼번에 깨지고, 무엇으로 바꿔야 하는지도 알 수 없다.
 - 부족한 지시 (구성 예문): 옛날 버튼에 deprecated 표시를 달아줘.
   - 결과: 경고는 뜨지만 대신 쓸 것과 제거 시점이 없어 새 화면에도 계속 쓰인다.
-- 좋은 지시 (구성 예문): 옛날 `LegacyButton`을 폐기 예정으로 바꿔줘. 코드에는 `@deprecated`와 대신 쓸 `Button`을 적고, 문서에는 바꾸기 전후 코드와 제거할 버전을 넣어줘. 새 화면에서 가져다 쓰면 린트 오류가 나게 하고, 지금 쓰는 곳을 목록으로 뽑아줘. 이번 부 버전에서는 계속 동작하게 두고, 제거는 다음 주 버전에서 따로 해줘.
+- 좋은 지시 (구성 예문): 옛날 `LegacyButton`을 폐기 예정으로 바꿔줘. 코드에는 `@deprecated`와 대신 쓸 `Button`을 적고, 문서에는 바꾸기 전후 코드와 제거할 버전을 넣어줘. 새 화면에서 가져다 쓰면 린트 오류가 나게 하고, 지금 쓰는 곳을 목록으로 뽑아줘. 이번 마이너 버전(예: 2.4)에서는 계속 동작하게 두고, 제거는 다음 메이저 버전(예: 3.0)에서 따로 해줘.
 
 #### 헷갈리는 말
 - Design-Code Parity / Drift | 디자인 파일과 실제 코드가 맞는 상태와 어긋난 상태 | 디자인과 코드 중 한쪽만 바뀌어 서로 다를 땐 Design-Code Parity / Drift, 일부러 없애기로 한 컴포넌트를 알리고 옮기고 지울 땐 Component Deprecation을 쓴다.
 
 #### 함께 살필 상황
 - 개발 사전 > 디프리케이티드 (Deprecated) | 함수나 API에 붙이는 폐기 예정 표시와 같은 방법으로 코드에 경고와 대체 경로를 남긴다.
-- 개발 사전 > 브레이킹 체인지 (Breaking Change) | 컴포넌트를 실제로 지우는 변경은 기존 화면을 깨뜨리므로 주 버전을 올리고 따로 알린다.
+- 개발 사전 > 브레이킹 체인지 (Breaking Change) | 컴포넌트를 실제로 지우는 변경은 기존 화면을 깨뜨리므로 메이저 버전을 올리고 따로 알린다.
 - Design System (디자인 시스템) | 공용 컴포넌트를 쓰는 팀이 여럿이면 누가 폐기를 정하고 어디에 알릴지 함께 정한다.
 - Storybook | 폐기 예정 컴포넌트의 문서에 표시를 달고 대신 쓸 컴포넌트로 가는 링크를 넣는다.
 - Token Tier (Primitive · Semantic · Component 토큰) | 이름을 바꾸거나 없앨 토큰도 바로 지우지 않고 폐기 표시와 대신 쓸 토큰을 남긴다.
 
 #### 실무 기준
-알림과 제거를 다른 버전에 나눠 싣는다. [Semantic Versioning 2.0.0](https://semver.org/)(2026년 12월 23일 확인)은 공개 API의 일부를 폐기 예정으로 표시할 때 문서를 고쳐 알리고, 그 표시를 담은 새 부 버전을 내라고 한다. 새 주 버전에서 기능을 완전히 없애기 전에는 폐기 표시가 담긴 부 버전이 적어도 하나 있어야 사용자가 새 API로 매끄럽게 옮겨 갈 수 있다고 적는다. 이 규칙을 컴포넌트에 쓴 사례로 GitHub Primer의 [버전 관리 문서](https://github.com/primer/react/blob/main/contributor-docs/versioning.md)(2026년 12월 2일 갱신)는 컴포넌트나 속성을 폐기 예정으로 표시하는 변경은 부 버전, 없애는 변경은 주 버전으로 올린다고 표로 정해 둔다. 알릴 때 남길 것은 Primer의 [컴포넌트 폐기 절차](https://github.com/primer/react/blob/main/contributor-docs/deprecating-components.md)(2026년 12월 19일 갱신)에서 볼 수 있다. 소스 코드에 `@deprecated`를 달고, 컴포넌트 문서의 상태를 폐기 예정으로 바꾸고, 문서 페이지에 권하는 컴포넌트 링크와 바꾸기 전후 차이를 넣는다. 꼭 맞는 대체품이 없으면 대신 쓸 다른 컴포넌트를 권한다. 폐기 예정이 된 컴포넌트에는 새 기능을 넣지 않고 버그만 고친다. 대체 컴포넌트를 정식으로 올릴 때 옛 컴포넌트를 폐기용 묶음으로 옮기고, 거기서 약 6개월을 둔 뒤 다음 주 버전에서 지운다. 6개월은 Primer가 정한 기간이니 쓰는 팀의 수와 배포 주기에 맞춰 정한다. 토큰도 같은 식으로 알릴 수 있다. [Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)(2025년 10월 28일 최종 커뮤니티 그룹 보고서, W3C 표준은 아님)은 토큰에 `$deprecated`를 달아 폐기 예정임을 표시하고 이유를 적을 수 있게 하며, 지금 지우면 기존 지원이 깨질 수 있는 경우를 쓰는 까닭의 하나로 든다.
+알림과 제거를 다른 버전에 나눠 싣는다. [Semantic Versioning 2.0.0](https://semver.org/)(2026년 12월 23일 확인)은 공개 API의 일부를 폐기 예정으로 표시할 때 문서를 고쳐 알리고, 그 표시를 담은 새 마이너(부) 버전을 내라고 한다. 새 메이저(주) 버전에서 기능을 완전히 없애기 전에는 폐기 표시가 담긴 마이너 버전이 적어도 하나 있어야 사용자가 새 API로 매끄럽게 옮겨 갈 수 있다고 적는다. 이 규칙을 컴포넌트에 쓴 사례로 GitHub Primer의 [버전 관리 문서](https://github.com/primer/react/blob/main/contributor-docs/versioning.md)(2026년 12월 2일 갱신)는 컴포넌트나 속성을 폐기 예정으로 표시하는 변경은 마이너 버전, 없애는 변경은 메이저 버전으로 올린다고 표로 정해 둔다. 알릴 때 남길 것은 Primer의 [컴포넌트 폐기 절차](https://github.com/primer/react/blob/main/contributor-docs/deprecating-components.md)(2026년 12월 19일 갱신)에서 볼 수 있다. 소스 코드에 `@deprecated`를 달고, 컴포넌트 문서의 상태를 폐기 예정으로 바꾸고, 문서 페이지에 권하는 컴포넌트 링크와 바꾸기 전후 차이를 넣는다. 꼭 맞는 대체품이 없으면 대신 쓸 다른 컴포넌트를 권한다. 폐기 예정이 된 컴포넌트에는 새 기능을 넣지 않고 버그만 고친다. 대체 컴포넌트를 정식으로 올릴 때 옛 컴포넌트를 폐기용 묶음으로 옮기고, 거기서 약 6개월을 둔 뒤 다음 메이저 버전에서 지운다. 6개월은 Primer가 정한 기간이니 쓰는 팀의 수와 배포 주기에 맞춰 정한다. 토큰도 같은 식으로 알릴 수 있다. [Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)(2025년 10월 28일 최종 커뮤니티 그룹 보고서, W3C 표준은 아님)은 토큰에 `$deprecated`를 달아 폐기 예정임을 표시하고 이유를 적을 수 있게 하며, 지금 지우면 기존 지원이 깨질 수 있는 경우를 쓰는 까닭의 하나로 든다.
 
 ### Storybook
 #### 정의
@@ -4351,7 +4351,7 @@ web.dev [Interaction to Next Paint (INP)](https://web.dev/articles/inp)(Jeremy W
 
 ### Long Task (긴 작업 · 메인 스레드 막힘)
 #### 정의
-브라우저가 화면 그리기와 입력 처리를 맡는 메인 스레드를 50ms 넘게 붙잡는 작업. 작업은 시작하면 끝날 때까지 멈추지 않으므로, 그동안 들어온 클릭과 키 입력은 기다리고 화면도 바뀌지 않는다.
+브라우저가 화면 그리기와 입력 처리를 맡는 메인 스레드를 50ms 넘게 붙잡는 작업. 작업은 시작하면 끝날 때까지 멈추지 않으므로, 그동안 들어온 클릭과 키 입력은 기다리고, 그 입력에 따른 화면 변화도 늦어진다. 스크롤이나 일부 애니메이션은 계속 움직일 수도 있다.
 
 #### 중요도
 핵심
@@ -4375,7 +4375,7 @@ web.dev [Interaction to Next Paint (INP)](https://web.dev/articles/inp)(Jeremy W
   - 결과: 코드는 읽기 쉬워지지만 다섯 함수가 여전히 한 작업 안에서 이어서 실행돼 화면이 그대로 멈춘다.
 - 부족한 지시 (구성 예문): 오래 걸리는 코드를 전부 setTimeout으로 감싸줘.
   - 결과: 먼저 보여야 할 로딩 표시까지 뒤로 밀리고, 미룬 코드는 다른 작업 뒤에 줄을 서서 언제 끝날지 알기 어렵다.
-- 좋은 지시 (구성 예문): 저장 버튼을 누르는 순간을 성능 기록으로 남기고 50ms가 넘는 작업을 찾아줘. 입력 확인과 로딩 표시를 먼저 실행한 뒤 메인 스레드를 한 번 양보하고, 나머지 계산은 50ms 안팎으로 묶어 묶음 사이마다 양보해줘. 고치기 전후로 가장 긴 작업의 시간과 INP를 비교해줘.
+- 좋은 지시 (구성 예문): 저장 버튼을 누르는 순간을 성능 기록으로 남기고 50ms가 넘는 작업을 찾아줘. 입력 확인과 로딩 표시를 먼저 실행한 뒤 메인 스레드를 한 번 양보하고, 나머지 계산은 한 묶음이 50ms를 넘지 않게 나눠 묶음 사이마다 양보해줘. 고치기 전후로 가장 긴 작업의 시간과 INP를 비교해줘.
 
 #### 헷갈리는 말
 - INP (Interaction to Next Paint) | 누른 뒤 다음 화면이 그려지기까지의 지연을 재는 지표 | 사용자가 겪은 지연을 재고 목표를 정할 땐 INP, 그 지연을 만든 작업을 찾아 쪼갤 땐 Long Task를 쓴다.
@@ -4414,7 +4414,7 @@ web.dev [Optimize long tasks](https://web.dev/articles/optimize-long-tasks)(Jere
 - 나쁜 지시 (구성 예문): 이미지 높이는 로드가 끝나면 정해줘.
   - 결과: 레이아웃이 이동해 읽던 위치나 클릭 대상이 바뀐다.
 - 부족한 지시 (구성 예문): 영상에 너비와 높이를 넣어서 밀리지 않게 해줘.
-  - 결과: 미리 보이는 포스터와 실제 영상의 비율이 다르면 재생할 때 칸 높이가 바뀌어 아래 내용이 또 밀린다.
+  - 결과: CSS에서 높이를 자동(`height: auto`)으로 두었다면, 포스터와 실제 영상의 비율이 다를 때 칸 높이가 바뀌어 아래 내용이 또 밀린다.
 - 좋은 지시 (구성 예문): 이미지와 삽입할 배너의 공간을 미리 확보하고 로드 전후 CLS와 버튼 위치를 확인해줘.
 
 #### 헷갈리는 말
@@ -4472,7 +4472,7 @@ MDN [Perceived performance](https://developer.mozilla.org/en-US/docs/Learn_web_d
 
 ### Prefetching / Optimistic Navigation
 #### 정의
-사용자가 링크에 마우스를 올리거나 뷰포트에 들어올 때 다음 페이지 데이터를 미리 불러와 전환 지연을 없애는 기법.
+Prefetching은 링크에 마우스를 올리거나 링크가 화면에 들어올 때 다음 페이지 자료를 미리 받아 전환 지연을 줄이는 기법이다. Optimistic Navigation은 자료가 다 오기 전이라도 누르자마자 다음 화면의 틀로 먼저 넘어가는 방식으로, 둘을 함께 쓰기도 한다.
 
 #### 중요도
 알면 좋음
@@ -4546,7 +4546,7 @@ MDN [Speculative loading](https://developer.mozilla.org/en-US/docs/Web/Performan
 - Progressive Rendering / Streaming (점진 렌더링) | 저장된 응답이 없는 부분은 준비되는 대로 먼저 보여 줄지 정한다.
 
 #### 실무 기준
-HTTP에서는 IETF 문서 [RFC 5861](https://www.rfc-editor.org/rfc/rfc5861.txt)(2010년 5월, 표준이 아닌 참고용 문서)이 뜻을 정한다. `Cache-Control: max-age=600, stale-while-revalidate=30`이면 600초 동안은 새것으로 보고, 그 뒤 30초까지는 옛 응답을 내주면서 뒤에서 다시 확인할 수 있다. 그 시간이 지나면 다음 요청은 새 응답을 기다린다. 이 문서는 두 시간을 더한 만큼 오래된 응답이 나가도 감당할 수 있어야 한다고 설명한다. 둘 다 600이면 최대 20분이다. 그래서 틀린 값이 잠깐이라도 보이면 안 되는 자료에는 쓰지 않는다. web.dev [Keeping things fresh with stale-while-revalidate](https://web.dev/articles/stale-while-revalidate)(Jeff Posnick, 2019년 7월 18일 갱신)는 갱신이 필요하지만 조금 오래돼도 괜찮은 정보에 알맞다고 하며 현재 날씨나 최근 한 시간의 주요 뉴스를 예로 든다. 새 응답은 저장된 것을 바꿔 다음에 쓰인다. 다시 확인하는 일은 요청이 있어야 일어난다. MDN [Cache-Control](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control)(2026년 12월 16일 수정본)도 그 기간에 요청이 없었다면 다음 요청이 보통 방식으로 다시 확인한다고 설명한다. 데이터 라이브러리에서는 기본값을 먼저 확인한다. TanStack Query [Important Defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults)(2026년 12월 23일 확인)는 저장된 데이터를 기본으로 오래된 것으로 보고, 새 화면이 붙거나 창으로 돌아오거나 네트워크가 다시 연결되면 뒤에서 새로 받는다. 너무 자주 받으면 `staleTime`을 늘린다. 같은 라이브러리의 [Background Fetching Indicators](https://tanstack.com/query/latest/docs/framework/react/guides/background-fetching-indicators)(2026년 12월 23일 확인)는 첫 로딩과 뒤에서 갱신 중인 상태를 구분해 표시하는 방법으로 `isFetching`을 든다.
+HTTP에서는 IETF 문서 [RFC 5861](https://www.rfc-editor.org/rfc/rfc5861.txt)(2010년 5월, 표준이 아닌 참고용 문서)이 뜻을 정한다. `Cache-Control: max-age=600, stale-while-revalidate=30`이면 600초 동안은 새것으로 보고, 그 뒤 30초까지는 옛 응답을 내주면서 뒤에서 다시 확인할 수 있다. 그 시간이 지나면 다음 요청은 새 응답을 기다린다. 이 문서는 `max-age`와 `stale-while-revalidate`에 적은 초를 더한 만큼 오래된 응답이 나가도 감당할 수 있어야 한다고 설명한다. 둘 다 600초면 최대 20분이다. 그래서 틀린 값이 잠깐이라도 보이면 안 되는 자료에는 쓰지 않는다. web.dev [Keeping things fresh with stale-while-revalidate](https://web.dev/articles/stale-while-revalidate)(Jeff Posnick, 2019년 7월 18일 갱신)는 갱신이 필요하지만 조금 오래돼도 괜찮은 정보에 알맞다고 하며 현재 날씨나 최근 한 시간의 주요 뉴스를 예로 든다. 새 응답은 저장된 것을 바꿔 다음에 쓰인다. 다시 확인하는 일은 요청이 있어야 일어난다. MDN [Cache-Control](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control)(2026년 12월 16일 수정본)도 그 기간에 요청이 없었다면 다음 요청이 보통 방식으로 다시 확인한다고 설명한다. 데이터 라이브러리에서는 기본값을 먼저 확인한다. TanStack Query [Important Defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults)(2026년 12월 23일 확인)는 저장된 데이터를 기본으로 오래된 것으로 보고, 새 화면이 붙거나 창으로 돌아오거나 네트워크가 다시 연결되면 뒤에서 새로 받는다. 너무 자주 받으면 `staleTime`을 늘린다. 같은 라이브러리의 [Background Fetching Indicators](https://tanstack.com/query/latest/docs/framework/react/guides/background-fetching-indicators)(2026년 12월 23일 확인)는 첫 로딩과 뒤에서 갱신 중인 상태를 구분해 표시하는 방법으로 `isFetching`을 든다.
 
 ### Progressive Rendering / Streaming (점진 렌더링)
 #### 정의
