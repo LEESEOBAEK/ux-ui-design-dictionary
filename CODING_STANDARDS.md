@@ -23,6 +23,11 @@ Review-time judgement calls for this multi-context repository (`/` dictionary ap
 - **Re-rendering keeps keyboard focus**: Code that replaces the markup holding the focused element moves focus to the matching new element (or to the part that just appeared). Panels that are off screen are `inert`. Look for this whenever a change assigns `innerHTML` from a click or key handler.
 - **Test behaviour, not source shape**: Tests that check what the JS registers or renders run it in `node:vm` (see the developer 1:1 visuals test). Reading a JS file as text and matching a regex breaks when the code is refactored without changing behaviour.
 
+## Job pages (`docs/jobs/`, `web/job-page/`)
+
+- **Cited rows carry the whole line**: Every fact and instruction in a line marked `[근거: …]` must follow from the 원문문장 of the rows it cites, tool names included. `scripts/check_evidence_quotes.py` proves a quote exists; the review judges whether it supports the claim. A line whose rows cover only part of it needs another row or `[사이트 제안]`.
+- **Every source line reaches the page or stops the build**: New syntax in `scripts/job_source.py` comes with a rejection for the misspelled and misplaced forms of it, and a test in `tests/test_job_pages.py` for each.
+
 ## Showcase shell (`showcase/src/`)
 
 - **Pure state over DOM-coupled mutations**: Keep state transitions, filtering, URL construction, and badge branching in `showcase/src/state.ts` so `npm run test` covers them directly. Leave DOM binding and rendering in `showcase/src/main.ts`.
