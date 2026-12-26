@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{TITLE}}. {{INTRO}}">
+  <link rel="icon" href="data:,">
+  <style>
+{{STYLES}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
+  <main id="main-content" tabindex="-1">
+    <header>
+      <h1>{{TITLE}}</h1>
+      <p class="muted">NCS {{NCS}}</p>
+      <p>{{INTRO}}</p>
+      {{STATUS}}
+      {{ORDER_NOTE}}
+    </header>
+    {{ORDER}}
+    {{STEPS}}
+  </main>
+  <script>
+{{SCRIPT}}
+  </script>
+</body>
+</html>

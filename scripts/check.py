@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run every dictionary check in order: build the offline HTML, validate its contract, run the tests.
+"""Run every check in order: build the offline HTML files, validate their contracts, run the tests.
 
 The integration tests read the built HTML, so building first keeps them from testing a stale file.
 Stops at the first failing step and exits with its code.
@@ -15,7 +15,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 STEPS = (
     ("Build single-file dictionary HTML", ["scripts/build_dictionary_html.py"]),
+    ("Build job pages", ["scripts/build_job_pages.py"]),
     ("Validate HTML contracts", ["scripts/validate_dictionary_html.py", "--mode", "all"]),
+    ("Validate job page contracts", ["scripts/validate_job_pages.py"]),
     ("Run unit tests", ["-m", "unittest", "discover", "-s", "tests", "-q"]),
 )
 

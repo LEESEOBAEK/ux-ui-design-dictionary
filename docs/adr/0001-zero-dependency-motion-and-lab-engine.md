@@ -1,6 +1,6 @@
 # Zero-Dependency Motion & Interactive Lab Engine in a Single Offline HTML
 
-Status: accepted
+Status: accepted (단일 HTML 범위는 [ADR-0005](0005-jobs-and-work-order-in-separate-files.md)가 파일별로 바꿈)
 
 UX/UI 용어 사전 앱을 150/150 고유 카드 도식과 80개+ 인터랙티브 랩으로 고도화하면서, 외부 모션·물리·UI 라이브러리(GSAP, Motion, React 등)나 멀티 파일 번들을 도입하지 않고 단일 오프라인 `file://` HTML 안에 순수 CSS 호버 모션 프리뷰와 경량 `requestAnimationFrame` 기반 `UXDictLab` 엔진을 직접 구축하기로 결정했다.
 

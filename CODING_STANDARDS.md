@@ -1,10 +1,10 @@
 # Coding Standards
 
-Review-time judgement calls for this multi-context repository (`/` dictionary app and `showcase/` visual preview album). Mechanical rules live in `scripts/validate_dictionary_html.py` and `showcase/scripts/validate-entries.mjs`; add new mechanical rules there rather than here.
+Review-time judgement calls for this multi-context repository (`/` dictionary app and `showcase/` visual preview album). Mechanical rules live in `scripts/validate_dictionary_html.py`, `scripts/validate_job_pages.py` and `showcase/scripts/validate-entries.mjs`; add new mechanical rules there rather than here.
 
 ## Context boundaries
 
-- **Dictionary app (`/`)**: Zero-dependency Python build (`CONTRIBUTING.md`). Keep all runtime assets self-contained in the single output HTML.
+- **Dictionary app (`/`)**: Zero-dependency Python build (`CONTRIBUTING.md`). Keep all runtime assets self-contained in each output HTML (ADR-0005: the dictionary app and one file per job).
 - **Showcase (`showcase/`)**: Static Vite + TypeScript shell with iframe-isolated entries (`showcase/docs/adr/0001-iframe-isolated-entries-static-shell.md`, `0002-entry-motion-and-theme-protocol.md`). Apply shared accessibility/motion discipline (no `transition: all`, honor `prefers-reduced-motion`). The dictionary bundle budget in ADR-0001 applies to `/`.
 
 ## Domain vocabulary
@@ -22,6 +22,11 @@ Review-time judgement calls for this multi-context repository (`/` dictionary ap
 - **Shared UI asks the app which dictionary is open**: Features that work in every dictionary read `app.state.dictionaryId` and switch with `app.selectDictionary(...)`. They keep no second copy of the current dictionary and do not assume UX is open.
 - **Re-rendering keeps keyboard focus**: Code that replaces the markup holding the focused element moves focus to the matching new element (or to the part that just appeared). Panels that are off screen are `inert`. Look for this whenever a change assigns `innerHTML` from a click or key handler.
 - **Test behaviour, not source shape**: Tests that check what the JS registers or renders run it in `node:vm` (see the developer 1:1 visuals test). Reading a JS file as text and matching a regex breaks when the code is refactored without changing behaviour.
+
+## Job pages (`docs/jobs/`, `web/job-page/`)
+
+- **Cited rows carry the whole line**: Every fact and instruction in a line marked `[근거: …]` must follow from the 원문문장 of the rows it cites, tool names included. `scripts/check_evidence_quotes.py` proves a quote exists; the review judges whether it supports the claim. A line whose rows cover only part of it needs another row or `[사이트 제안]`.
+- **Every source line reaches the page or stops the build**: New syntax in `scripts/job_source.py` comes with a rejection for the misspelled and misplaced forms of it, and a test in `tests/test_job_pages.py` for each.
 
 ## Showcase shell (`showcase/src/`)
 
