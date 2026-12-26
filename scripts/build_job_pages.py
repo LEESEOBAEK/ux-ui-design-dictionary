@@ -385,6 +385,8 @@ def _picker(job: Job) -> str:
         f"<fieldset><legend>{TOOLS}</legend>{tool_inputs}</fieldset>{situation}"
         '<div class="picker-result"><p role="status" data-picker-status></p>'
         '<button type="button" data-clear hidden>모두 지우기</button></div></details>'
+        # Outside the picker, which a phone folds.
+        '<p class="notice storage-notice" role="status" data-storage-notice hidden></p>'
     )
 
 

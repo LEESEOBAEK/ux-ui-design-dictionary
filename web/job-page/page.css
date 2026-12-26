@@ -188,6 +188,10 @@ small,
   padding: 0 var(--space-3);
 }
 
+.storage-notice {
+  margin-top: var(--space-2);
+}
+
 @media (pointer: coarse) {
   .picker label,
   .picker-result button {

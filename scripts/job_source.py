@@ -58,6 +58,7 @@ OUTLINE_PARTS = (SUMMARY, RESULT, ORDER)
 SITUATION_PARTS = (OTHER_TITLE, EFFECTS)
 KNOWN_PARTS = {*OUTLINE_PARTS, *PARTS, *SITUATION_PARTS, WALKTHROUGH}
 GROUPED_PARTS = (NAMES, STUCK, WALKTHROUGH)
+CODE_PARTS = (PROMPT, STUCK)
 LIST_PARTS = (NEEDS, REVIEW, RESULT, ORDER, *SITUATION_PARTS)
 
 CONDITIONS = "조건"
@@ -306,6 +307,8 @@ class _JobReader:
                     match = STEP_RE.match(line)
                     if match is None:
                         self.errors.append(f"{self.job_name}: 단계 제목은 '## 번호. 이름'으로 적습니다: {line!r}")
+                    elif re.search(r"[{}]", line):
+                        self.errors.append(f"{self.job_name}: 단계 제목의 조건은 '### {OTHER_TITLE}'에 적습니다: {line!r}")
                     number, title = (int(match.group(1)), match.group(2).strip()) if match else (0, line)
                     steps.append((number, title, []))
                     target = None
@@ -349,6 +352,8 @@ class _JobReader:
         condition: Condition | None = None
         for line in filter(str.strip, self.condition_lines or []):
             heading, labelled = PART_RE.match(line), FIELD_RE.match(line)
+            if STRAY_MARK_RE.search(line):
+                self.errors.append(f"{self.job_name}: '## {CONDITIONS}'에는 근거와 「사이트 제안」 표시를 쓰지 않습니다: {line!r}")
             if heading:
                 condition = Condition(heading.group(1).strip())
                 if condition.name in self.conditions:
@@ -430,6 +435,13 @@ class _JobReader:
             for name, condition in self.conditions.items() if condition.values
         }
 
+    def _check_reachable(self, block: Block, outer: When | None, where: str) -> None:
+        """A line inside a conditional entry or walkthrough needs a choice that shows both."""
+        inner = [line.when for line in block.lines] + [when for line in block.lines for when, _ in line.rows]
+        for when in filter(None, inner if outer else ()):
+            if not any(when.matches(chosen) and outer.matches(chosen) for chosen in self._combinations([outer, when])):
+                self.errors.append(f"{where}: '{outer}'일 때만 보이는 「{block.title}」 안에서 보일 수 없는 조건입니다: '{when}'")
+
     def _check_shown(self, whens: Sequence[When | None], where: str, what: str) -> None:
         """Content that is there must be there for every reader, whatever they choose."""
         conditional = [when for when in whens if when is not None]
@@ -489,8 +501,13 @@ class _JobReader:
             if line.startswith("```"):
                 if code is None:
                     code = []
+                    if part not in CODE_PARTS:
+                        self.errors.append(f"{where}: '{part}'에는 ``` 로 감싼 글을 쓰지 않습니다")
                 else:
                     rows = [self._read_when(row, where) for row in code]
+                    for when, text in rows:
+                        if when and not text.strip():
+                            self.errors.append(f"{where}: 조건 뒤에 내용이 없습니다: '{when}'")
                     block.lines.append(Line("\n".join(text for _, text in rows), code=True, rows=rows))
                     code = None
             elif code is not None:
@@ -499,6 +516,8 @@ class _JobReader:
                 if part not in GROUPED_PARTS:
                     self.errors.append(f"{where}: '{part}'에는 '####' 제목을 쓰지 않습니다")
                 when, title = self._read_when(entry.group(1).strip(), where)
+                if not title:
+                    self.errors.append(f"{where}: '{part}'의 '####' 뒤에 제목이 없습니다: {line!r}")
                 block = Block(title, when)
                 root.entries.append(block)
             elif line.strip():
@@ -616,6 +635,8 @@ class _JobReader:
             self._check_shown([when for when, text in line.rows if text.strip()], where, f"'{part}'의 요청문")
 
     def _check_effects(self, block: Block, where: str) -> None:
+        if block.marks:
+            self.errors.append(f"{where}: '{EFFECTS}'의 표시는 줄마다 적습니다")
         for line in block.lines:
             if line.when is None or line.when.by_default:
                 self.errors.append(f"{where}: '{EFFECTS}'의 줄은 기본값이 아닌 '{{조건=값}}'으로 시작합니다: {line.text!r}")
@@ -636,17 +657,19 @@ class _JobReader:
             self._check_shown([line.when for line in block.named(reader)], where, f"'{STUCK}'의 '{reader}'")
         for entry in block.entries:
             self._check_code_shown(entry, where, STUCK)
+            self._check_reachable(entry, entry.when, where)
 
     def _check_walkthrough(self, block: Block, where: str) -> None:
         if len(block.values(WALKTHROUGH_TOOL)) != 1 or not block.entries:
             self.errors.append(f"{where}: '{WALKTHROUGH}'에 '- {WALKTHROUGH_TOOL}: …' 한 줄과 '#### 제목'이 필요합니다")
         self._check_lines(block, where, WALKTHROUGH, (WALKTHROUGH_TOOL, WALKTHROUGH_NOTE))
+        condition = next((line.when for line in block.named(WALKTHROUGH_TOOL)), None)
         for line in block.named(WALKTHROUGH_NOTE):
             self._reject_condition(line.when, where, f"'{WALKTHROUGH}'의 '{WALKTHROUGH_NOTE}'")
         for entry in block.entries:
             self._reject_condition(entry.when, where, f"'{WALKTHROUGH}'의 「{entry.title}」")
+            self._check_reachable(entry, condition, where)
             self._check_shown([line.when for line in entry.named(CHECK)], where, f"'{WALKTHROUGH}'의 「{entry.title}」 {CHECK}")
-            self._check_code_shown(entry, where, WALKTHROUGH)
             self._check_lines(entry, where, WALKTHROUGH, (CHECK, MORE, MORE_FIRST_TIME), text_allowed=True)
             if not entry.values(CHECK):
                 self.errors.append(f"{where}: '{WALKTHROUGH}'의 「{entry.title}」에 '- {CHECK}: …' 줄이 필요합니다")

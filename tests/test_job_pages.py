@@ -339,6 +339,40 @@ class TestJobSourceRules(unittest.TestCase):
             "fixed for an unknown tool": ("고정: 오븐", "고정: 화로", ("요리", "매운맛", "화로")),
             "fixed to an unknown value": ("오븐 = 안 매움", "오븐 = 달콤", ("요리", "매운맛", "달콤")),
             "same condition declared twice": ("### 매운맛", "### 먹는 사람", ("요리", "먹는 사람")),
+            "mark in a condition": ("맵게 만들어요", "맵게 만들어요 [근거: 재료]", ("요리", "매움", "[근거: 재료]")),
+            "reserved character in a value": ("- 매움: 매움", "- 아주/매움: 매움", ("요리", "매운맛", "아주/매움")),
+            "same value twice": ("- 매움: 매움 |", "- 안 매움: 매움 |", ("요리", "매운맛", "두 번")),
+            "second default": ("- 매움: 매움 | 맵게 만들어요", "- 기본: 매움", ("요리", "매운맛", "맨 앞에 한 번만")),
+            "second list of conditions": ("### 매운맛", "## 조건\n### 매운맛", ("요리", "한 번만")),
+            "fixed twice": ("- 고정: 오븐 = 안 매움 |", "- 고정: 오븐 = 매움 | 가\n- 고정: 오븐 = 안 매움 |", ("요리", "매운맛", "고정")),
+            "fixed without a reason": (" | 오븐은 맵지 않은 것만 다룹니다", "", ("요리", "매운맛", "고정")),
+            "condition in a step's name": ("## 1. 재료 고르기", "## 1. {매운맛=매움} 재료 고르기", ("요리", "바뀌는 이름")),
+            "entry without a title": ("#### 끓이기", "#### {매운맛=매움}", (step, "제목")),
+            "empty conditional request line": ("재료를 알려 줘.", "재료를 알려 줘.\n{매운맛=매움}", (step, "매운맛=매움")),
+            "request text in an ordinary part": ("재료를 먼저 정합니다.", "재료를 먼저 정합니다. [사이트 제안]\n```\n글\n```\n끝.",
+                                                 (step, "할 일과", "```")),
+            "marks for all effects": (bowl, bowl + "\n\n[확인 못 함]", (step, "내 상황 때문에", "줄마다")),
+            "mark on a changed name": (bowl, bowl + "\n\n### 바뀌는 이름\n- {매운맛=매움} 고추 고르기 [사이트 제안]", (step, "바뀌는 이름")),
+            "gate empty for some choice": ("- 넘어가기:", "- {매운맛=매움} 넘어가기:", (step, "넘어가기", "매운맛=안 매움")),
+            "stuck empty for some choice": ("- 익숙함:", "- {매운맛=매움} 익숙함:", (step, "익숙함", "매운맛=안 매움")),
+            "names empty for some choice": ("#### 끓이기", "#### {매운맛=매움} 끓이기", (step, "용어와 도구별 이름", "매운맛=안 매움")),
+            "line its entry never shows": ("- 익숙함: 철을 봅니다 [사이트 제안]", """- 익숙함: 철을 봅니다 [사이트 제안]
+
+#### {도구=냄비} 시키는 말
+```
+도와 줘.
+{도구=오븐} 오븐이야.
+```
+
+[사이트 제안]""", (step, "시키는 말", "도구=오븐")),
+            "stuck request empty for some choice": ("- 익숙함: 철을 봅니다 [사이트 제안]", """- 익숙함: 철을 봅니다 [사이트 제안]
+
+#### 시키는 말
+```
+{매운맛=매움} 도와 줘.
+```
+
+[사이트 제안]""", (step, "막히는 곳", "매운맛=안 매움")),
             "text outside a condition": ("## 조건\n", "## 조건\n고르세요\n", ("요리", "고르세요")),
         }
         for name, (old, new, expected) in cases.items():
@@ -349,6 +383,23 @@ class TestJobSourceRules(unittest.TestCase):
                 for text in expected:
                     self.assertIn(text, errors)
                 self.assertNotIn("Traceback", errors)
+
+    def test_broken_walkthrough_conditions_fail(self) -> None:
+        step = "요리 1번 「재료 고르기」"
+        cases = {
+            "condition on the note": ("- 도구: 냄비\n", "- 도구: 냄비\n- {매운맛=매움} 안내: 맵습니다\n", "안내"),
+            "condition on an entry": ("#### 물 끓이기", "#### {매운맛=매움} 물 끓이기", "물 끓이기"),
+            "check missing for some choice": ("- 확인:", "- {매운맛=매움} 확인:", "매운맛=안 매움"),
+            "line the walkthrough never shows": ("- 도구: 냄비\n\n#### 물 끓이기\n", "- {도구=냄비} 도구: 냄비\n\n#### 물 끓이기\n{도구=오븐} 데웁니다.\n", "도구=오븐"),
+            "request text": ("물을 붓습니다.", "```\n물을 부어 줘.\n```", "```"),
+        }
+        for name, (old, new, expected) in cases.items():
+            with self.subTest(name):
+                self.assertIn(old, SAMPLE_WALKTHROUGH)
+                page, errors = self.build(CONDITIONED_JOB + SAMPLE_WALKTHROUGH.replace(old, new))
+                self.assertEqual(page, "")
+                self.assertIn(step, errors)
+                self.assertIn(expected, errors)
 
     def test_broken_sources_fail_and_name_the_job_and_step(self) -> None:
         step = "요리 1번 「재료 고르기」"
@@ -575,6 +626,7 @@ assert.equal(document.activeElement.dataset.stepLink, "3");
         self.use("""
 assert.equal(document.querySelector("[data-picker]").hidden, false);
 assert.deepEqual(picked(), ["언리얼"]); assert.deepEqual(changed(), []);
+assert.match(status(), /체크하지 않으면.*화면: 3D.*내 경험: 처음/);
 for (const s of document.querySelectorAll("[data-step]")) assert.equal(effects(s.dataset.step), "");
 assert.match(seen(step(3)), /움직임과 충돌/); assert.doesNotMatch(seen(step(3)), /핵심 조작 하나 만들기/);
 assert.match(await request(), /^언리얼 엔진 5\\.8에서 삼인칭\\(Third Person\\) 템플릿으로 3D 게임을/);
@@ -608,6 +660,13 @@ await click(step(3).querySelector('[data-way="self"]')); assert.equal(panel("ai"
 pick("유니티"); assert.equal(choice.hidden, true); assert.equal(panel("self").hidden, true); assert.equal(panel("ai").hidden, false);
 assert.match(seen(step(3)), /해 보기는 아직 없습니다/);
 pick("언리얼"); assert.equal(choice.hidden, false); assert.equal(panel("self").hidden, false); assert.equal(panel("ai").hidden, true);
+""", "#step-3")
+
+    def test_an_experienced_reader_gets_the_beginner_questions_folded(self) -> None:
+        self.use("""
+const why = () => step(3).querySelectorAll("[data-when]").filter((e) => e.tag === "details" && !e.hidden && /왜 움직임을 만들지 않나요/.test(e.textContent));
+assert.deepEqual(why().map((e) => "open" in e.attrs), [true]);
+pick("경험 있음"); assert.deepEqual(why().map((e) => "open" in e.attrs), [false]);
 """, "#step-3")
 
     def test_following_choices_and_fixed_screens(self) -> None:
@@ -664,7 +723,8 @@ for (const tool of ["언리얼", "유니티", "고도", "쯔꾸르 MZ", "웹게�
 
     def test_blocked_storage_says_so_and_choices_still_work(self) -> None:
         self.use("""
-pick("2D"); assert(changed().includes("2")); assert.match(seen(document.querySelector("[data-picker]")), /저장할 수 없습니다/);
+pick("2D"); assert(changed().includes("2")); assert.match(document.querySelector("[data-storage-notice]").textContent, /저장할 수 없습니다/);
+for (let e = document.querySelector("[data-storage-notice]"); e; e = e.parent) { assert(!e.hidden); assert.notEqual(e.tag, "details", "a phone folds the picker"); }
 """, "", "blocked")
 
     def test_a_phone_starts_with_the_choices_folded(self) -> None:

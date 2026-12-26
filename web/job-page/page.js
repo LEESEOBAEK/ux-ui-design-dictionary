@@ -152,7 +152,14 @@
     var messages = showChoices(current);
     if (changed.length) messages.push(stepNumbers(changed) + "가 달라집니다.");
     if (unconfirmed.length) messages.push("되는지 확인하지 못한 것이 있습니다: " + stepNumbers(unconfirmed) + ".");
-    if (!canStore) messages.push("이 브라우저에서는 저장할 수 없습니다. 창을 닫으면 고른 것이 지워집니다.");
+    if (!messages.length && conditionNames.length > 1) {
+      messages.push("체크하지 않으면 이렇게 봅니다. " + conditionNames.slice(1).map(function (name) {
+        return name + ": " + byDefault[name];
+      }).join(", "));
+    }
+    var notice = document.querySelector("[data-storage-notice]");
+    notice.hidden = canStore;
+    notice.textContent = canStore ? "" : "이 브라우저에서는 저장할 수 없습니다. 창을 닫으면 고른 것이 지워집니다.";
     picker.querySelector("[data-picker-status]").textContent = messages.join(" ");
   }
 
