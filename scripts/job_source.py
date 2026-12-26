@@ -11,13 +11,20 @@ A step with only the outline parts is an unwritten step. Once any other part app
 ``PARTS`` are required. Every line of content must say where it comes from with a trailing mark:
 ``[근거: 용어, 용어]`` (terms of the evidence table), ``[사이트 제안]`` or ``[확인 못 함]``.
 A line holding nothing but marks covers every unmarked line of its part (or entry).
+
+``## 조건`` before the first step declares what the reader may choose, one ``### 이름`` each. The tools
+are a condition too. A line (or ``####`` title) that starts with ``{조건=값}`` is shown only for that
+choice: ``{도구=유니티/고도, 화면!=2D}`` needs both, and ``/`` accepts either value. Every combination
+must leave something to read, so a reader's choice never empties a part.
 """
 
 from __future__ import annotations
 
 import csv
 import re
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
+from itertools import product
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -41,13 +48,22 @@ GATE = "넘어가는 기준과 돌아가는 때"
 NAMES = "용어와 도구별 이름"
 STUCK = "막히는 곳"
 WALKTHROUGH = "해 보기"
+EFFECTS = "내 상황 때문에 달라지는 것"
+OTHER_TITLE = "바뀌는 이름"
 
 # The eight parts every written step answers.
 PARTS = (TASK, NEEDS, PROMPT, REVIEW, RESULT, GATE, NAMES, STUCK)
 OUTLINE_PARTS = (SUMMARY, RESULT, ORDER)
-KNOWN_PARTS = {*OUTLINE_PARTS, *PARTS, WALKTHROUGH}
+# Parts that say how the reader's situation changes a step. Any step may have them.
+SITUATION_PARTS = (OTHER_TITLE, EFFECTS)
+KNOWN_PARTS = {*OUTLINE_PARTS, *PARTS, *SITUATION_PARTS, WALKTHROUGH}
 GROUPED_PARTS = (NAMES, STUCK, WALKTHROUGH)
-LIST_PARTS = (NEEDS, REVIEW, RESULT, ORDER)
+LIST_PARTS = (NEEDS, REVIEW, RESULT, ORDER, *SITUATION_PARTS)
+
+CONDITIONS = "조건"
+# Labels of the lines that describe one condition. Any other label is a value of the condition.
+DEFAULT_VALUE = "기본"
+FIXED_VALUE = "고정"
 
 # Labels of the ``- 이름: 값`` lines inside single parts.
 GO_ON = "넘어가기"
@@ -77,6 +93,10 @@ FIELD_RE = re.compile(r"^-\s+([^:]+):\s*(.*)$")
 MARK_RE = re.compile(r"\s*\[(?:근거:\s*([^\]]+)|(사이트 제안)|(확인 못 함))\]\s*$")
 STRAY_MARK_RE = re.compile(r"\[(?:근거:|사이트 제안\]|확인 못 함\])")
 OTHER_STEP_TERM_RE = re.compile(r"^(\d+)번\s+(.+)$")
+WHEN_RE = re.compile(r"^\{([^{}]*)\}\s*")
+WHEN_TERM_RE = re.compile(r"^([^=!]+?)\s*(!?=)\s*(.+)$")
+# Characters the condition syntax uses, so names and values may not hold them.
+RESERVED_RE = re.compile(r"[{}=!/,|]")
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 RawPart = tuple[str, list[str]]
@@ -112,12 +132,50 @@ class Marks:
         self.unverified |= other.unverified
 
 
+@dataclass(frozen=True)
+class Choice:
+    """One value of a condition. The default value has no label: it is what an unchecked box means."""
+
+    value: str
+    label: str = ""
+    sentence: str = ""
+
+
+@dataclass
+class Condition:
+    """Values run from the default up. Choosing one includes the ones between, as 판매 includes 공개."""
+
+    name: str
+    choices: list[Choice] = field(default_factory=list)
+    fixed: dict[str, tuple[str, str]] = field(default_factory=dict)  # tool -> (value, reason)
+
+    @property
+    def values(self) -> list[str]:
+        return [choice.value for choice in self.choices]
+
+
+@dataclass(frozen=True)
+class When:
+    """The choices a piece of content is for: every condition must have one of its values."""
+
+    terms: tuple[tuple[str, tuple[str, ...]], ...]
+    by_default: bool  # shown when nothing is chosen
+
+    def matches(self, chosen: Mapping[str, str]) -> bool:
+        return all(chosen[name] in values for name, values in self.terms)
+
+    def __str__(self) -> str:
+        return ", ".join(f"{name}={'/'.join(values)}" for name, values in self.terms)
+
+
 @dataclass
 class Line:
     text: str
     marks: Marks = field(default_factory=Marks)
     bullet: bool = False
     code: bool = False
+    when: When | None = None
+    rows: list[tuple[When | None, str]] = field(default_factory=list)  # the lines of a code text
 
 
 @dataclass
@@ -125,6 +183,7 @@ class Block:
     """The lines of one part or entry. ``marks`` covers the lines without marks of their own."""
 
     title: str = ""
+    when: When | None = None
     lines: list[Line] = field(default_factory=list)
     marks: Marks = field(default_factory=Marks)
     entries: list[Block] = field(default_factory=list)
@@ -133,7 +192,7 @@ class Block:
         """The ``- 이름: 값`` bullets called ``name``, holding only their value."""
         prefix = f"{name}:"
         return [
-            Line(line.text[len(prefix):].strip(), line.marks, bullet=True)
+            Line(line.text[len(prefix):].strip(), line.marks, bullet=True, when=line.when)
             for line in self.lines
             if line.bullet and line.text.startswith(prefix)
         ]
@@ -147,6 +206,7 @@ class GoBack:
     target: int
     reason: str
     marks: Marks
+    when: When | None
 
 
 @dataclass
@@ -163,9 +223,11 @@ class Step:
 
 @dataclass
 class Job:
+    name: str  # the file name, which is also the page's
     fields: dict[str, str]
     order_note: Line
     tools: list[str]
+    conditions: list[Condition]  # the tools come first
     steps: list[Step]
     evidence: list[Evidence]
 
@@ -199,21 +261,26 @@ class _JobReader:
         self.job_name = source_path.stem
         self.errors: list[str] = []
         self.evidence: list[Evidence] = []
+        self.conditions: dict[str, Condition] = {}
+        self.condition_lines: list[str] | None = None
 
     def read(self) -> Job:
         head, raw_steps = self._split(self.path.read_text(encoding="utf-8"))
         self.evidence = self._read_evidence()
         fields = self._read_job_fields(head)
+        tools = [tool.strip() for tool in fields.get(TOOLS, "").split(",") if tool.strip()]
+        self._read_conditions(tools)
         order_note = self._read_line(fields.get(ORDER_NOTE, ""), self.job_name, WHOLE_JOB)
         if order_note.text and not order_note.marks:
             self._unmarked(self.job_name, ORDER_NOTE, order_note.text)
-        tools = [tool.strip() for tool in fields.get(TOOLS, "").split(",") if tool.strip()]
         steps = [self._read_step(raw_step, tools) for raw_step in raw_steps]
         if not steps or [step.number for step in steps] != list(range(1, len(steps) + 1)):
             self.errors.append(f"{self.job_name}: 단계 번호는 1번부터 빠짐없이 이어져야 합니다")
         if self.errors:
             raise JobSourceError(self.errors)
-        return Job(fields, order_note, tools, steps, self.evidence)
+        return Job(
+            self.path.stem, fields, order_note, tools, list(self.conditions.values()), steps, self.evidence
+        )
 
     # --- structure ---------------------------------------------------------------
 
@@ -229,6 +296,11 @@ class _JobReader:
             elif not in_fence:
                 if line.startswith("# "):
                     self.job_name = line[2:].strip()
+                    continue
+                if line == f"## {CONDITIONS}":
+                    if steps or self.condition_lines is not None:
+                        self.errors.append(f"{self.job_name}: '{line}'은 첫 단계 앞에 한 번만 적습니다")
+                    target = self.condition_lines = []
                     continue
                 if line.startswith("## "):
                     match = STEP_RE.match(line)
@@ -262,11 +334,114 @@ class _JobReader:
             if match is None or match.group(1).strip() not in JOB_FIELDS:
                 self.errors.append(f"{self.job_name}: 알 수 없는 줄입니다: {line!r}")
                 continue
+            if re.search(r"[{}]", line):
+                self.errors.append(f"{self.job_name}: '{match.group(1).strip()}' 줄에는 조건을 쓰지 않습니다: {line!r}")
             fields[match.group(1).strip()] = match.group(2).strip()
         for name in JOB_FIELDS:
             if not fields.get(name):
                 self.errors.append(f"{self.job_name}: '{name}' 줄이 필요합니다")
         return fields
+
+    # --- conditions --------------------------------------------------------------------
+
+    def _read_conditions(self, tools: list[str]) -> None:
+        self.conditions[TOOLS] = Condition(TOOLS, [Choice(tool, tool) for tool in tools])
+        condition: Condition | None = None
+        for line in filter(str.strip, self.condition_lines or []):
+            heading, labelled = PART_RE.match(line), FIELD_RE.match(line)
+            if heading:
+                condition = Condition(heading.group(1).strip())
+                if condition.name in self.conditions:
+                    self.errors.append(f"{self.job_name}: 조건 '{condition.name}'이 두 번 나옵니다")
+                self.conditions[condition.name] = condition
+            elif condition is None or labelled is None:
+                where = f"조건 '{condition.name}'" if condition else CONDITIONS
+                self.errors.append(f"{self.job_name}: {where}에 알 수 없는 줄입니다: {line!r}")
+            else:
+                self._read_choice(condition, labelled.group(1).strip(), labelled.group(2).strip(), tools)
+        for condition in self.conditions.values():
+            self._check_condition(condition)
+
+    def _read_choice(self, condition: Condition, label: str, text: str, tools: list[str]) -> None:
+        where = f"{self.job_name}: 조건 '{condition.name}'"
+        first, _, second = (piece.strip() for piece in text.partition("|"))
+        if label == DEFAULT_VALUE:
+            if condition.choices or not text:
+                self.errors.append(f"{where}의 '- {DEFAULT_VALUE}: 값'은 맨 앞에 한 번만 적습니다")
+            condition.choices.append(Choice(text))
+        elif label == FIXED_VALUE:
+            tool, _, value = (piece.strip() for piece in first.partition("="))
+            if tool not in tools or value not in condition.values or not second or tool in condition.fixed:
+                self.errors.append(f"{where}: '- {FIXED_VALUE}: 도구 = 값 | 까닭' 형식이 아닙니다: {text!r}")
+            condition.fixed[tool] = (value, second)
+        else:
+            if not first or not second:
+                self.errors.append(f"{where}: '- 값: 짧은 말 | 풀어 쓴 말' 형식이 아닙니다: '{label}: {text}'")
+            condition.choices.append(Choice(label, first, second))
+
+    def _check_condition(self, condition: Condition) -> None:
+        where = f"{self.job_name}: 조건 '{condition.name}'"
+        if condition.name != TOOLS and (len(condition.choices) < 2 or condition.choices[0].label):
+            self.errors.append(f"{where}에는 '- {DEFAULT_VALUE}: 값'과 고를 값이 하나 이상 필요합니다")
+        if len(set(condition.values)) < len(condition.choices):
+            self.errors.append(f"{where}에 같은 값이 두 번 나옵니다")
+        for name in (condition.name, *condition.values):
+            if RESERVED_RE.search(name):
+                self.errors.append(f"{where}: 이름과 값에는 {{ }} = ! / , | 를 쓰지 않습니다: {name!r}")
+
+    def _combinations(self, whens: Sequence[When]) -> Iterator[dict[str, str]]:
+        """Every choice a reader can make about the conditions these mention."""
+        names = list(dict.fromkeys((TOOLS, *(name for when in whens for name, _ in when.terms))))
+        for values in product(*(self.conditions[name].values for name in names)):
+            chosen = dict(zip(names, values))
+            fixed = {name: self.conditions[name].fixed.get(chosen[TOOLS]) for name in names}
+            if all(fix is None or fix[0] == chosen[name] for name, fix in fixed.items()):
+                yield chosen
+
+    def _read_when(self, text: str, where: str) -> tuple[When | None, str]:
+        """Take the leading ``{조건=값}`` off a line."""
+        match = WHEN_RE.match(text)
+        rest = text[match.end():] if match else text
+        if re.search(r"[{}]", rest):
+            self.errors.append(f"{where}: 조건은 줄 맨 앞에 '{{조건=값}}' 하나로 적습니다: {text!r}")
+            return None, rest
+        if match is None:
+            return None, rest
+        terms: dict[str, tuple[str, ...]] = {}
+        for piece in match.group(1).split(","):
+            term = WHEN_TERM_RE.match(piece.strip())
+            condition = self.conditions.get(term.group(1)) if term else None
+            values = {value.strip() for value in term.group(3).split("/")} if term else set()
+            if term is None or condition is None or term.group(1) in terms or not values <= set(condition.values):
+                self.errors.append(f"{where}: 조건 이름이나 값이 틀렸거나 두 번 나옵니다: '{piece.strip()}'")
+                return None, rest
+            wanted = term.group(2) == "="
+            terms[condition.name] = tuple(value for value in condition.values if (value in values) == wanted)
+        when = When(tuple(terms.items()), by_default=False)
+        if not any(when.matches(chosen) for chosen in self._combinations([when])):
+            self.errors.append(f"{where}: 고를 수 없는 조건이라 보이지 않습니다: '{when}'")
+            return None, rest
+        return When(when.terms, by_default=when.matches(self._defaults())), rest
+
+    def _defaults(self) -> dict[str, str]:
+        tool = self.conditions[TOOLS].values[0]
+        return {
+            name: condition.fixed[tool][0] if tool in condition.fixed else condition.values[0]
+            for name, condition in self.conditions.items() if condition.values
+        }
+
+    def _check_shown(self, whens: Sequence[When | None], where: str, what: str) -> None:
+        """Content that is there must be there for every reader, whatever they choose."""
+        conditional = [when for when in whens if when is not None]
+        if not whens or len(conditional) < len(whens):
+            return
+        for chosen in self._combinations(conditional):
+            if not any(when.matches(chosen) for when in conditional):
+                shown = ", ".join(f"{name}={value}" for name, value in chosen.items())
+                self.errors.append(f"{where}: {what}에 보일 내용이 없는 조건이 있습니다: {shown}")
+                return
+
+    # --- steps -------------------------------------------------------------------------
 
     def _read_step(self, raw_step: RawStep, tools: list[str]) -> Step:
         number, title, raw_parts = raw_step
@@ -280,20 +455,22 @@ class _JobReader:
             else:
                 step.parts[name] = self._read_block(name, lines, number, where)
 
-        outline_only = set(step.parts) <= set(OUTLINE_PARTS)
+        outline_only = set(step.parts) <= {*OUTLINE_PARTS, *SITUATION_PARTS}
         for name in dict.fromkeys(OUTLINE_PARTS if outline_only else (*OUTLINE_PARTS, *PARTS)):
             block = step.parts.get(name)
             if block is None or not (block.lines or block.entries):
                 self.errors.append(f"{where}: '{name}' 내용이 필요합니다")
         for name, block in step.parts.items():
-            if name != SUMMARY:
+            if name not in (SUMMARY, OTHER_TITLE):
                 self._check_marks(block, where, name)
             if name in LIST_PARTS:
                 self._check_lines(block, where, name)
+            if name in (SUMMARY, TASK, NEEDS, REVIEW, RESULT, ORDER):
+                self._check_shown([line.when for line in block.lines], where, f"'{name}'")
 
         checks = {
             ORDER: self._check_order, PROMPT: self._check_prompt, STUCK: self._check_stuck,
-            WALKTHROUGH: self._check_walkthrough,
+            WALKTHROUGH: self._check_walkthrough, EFFECTS: self._check_effects, OTHER_TITLE: self._check_other_title,
         }
         for name, check in checks.items():
             if name in step.parts:
@@ -313,19 +490,23 @@ class _JobReader:
                 if code is None:
                     code = []
                 else:
-                    block.lines.append(Line("\n".join(code), code=True))
+                    rows = [self._read_when(row, where) for row in code]
+                    block.lines.append(Line("\n".join(text for _, text in rows), code=True, rows=rows))
                     code = None
             elif code is not None:
                 code.append(line)
             elif entry := ENTRY_RE.match(line):
                 if part not in GROUPED_PARTS:
                     self.errors.append(f"{where}: '{part}'에는 '####' 제목을 쓰지 않습니다")
-                block = Block(entry.group(1).strip())
+                when, title = self._read_when(entry.group(1).strip(), where)
+                block = Block(title, when)
                 root.entries.append(block)
             elif line.strip():
                 parsed = self._read_line(line, where, step)
                 if parsed.text:
                     block.lines.append(parsed)
+                elif parsed.when:
+                    self.errors.append(f"{where}: 조건 뒤에 내용이 없습니다: '{parsed.when}'")
                 else:
                     block.marks.add(parsed.marks)
         return root
@@ -344,7 +525,8 @@ class _JobReader:
         if STRAY_MARK_RE.search(text):
             self.errors.append(f"{where}: 근거와 「사이트 제안」 표시는 줄 끝에 적습니다: {text!r}")
         bullet = text.startswith("- ")
-        return Line(text[2:].strip() if bullet else text, marks, bullet)
+        when, text = self._read_when(text[2:].strip() if bullet else text, where)
+        return Line(text, marks, bullet, when=when)
 
     def _cited(self, term: str, step: int, where: str) -> list[Evidence]:
         """Rows for a term of this step or the whole job. ``6번 화면 UI`` cites another step's term."""
@@ -419,13 +601,31 @@ class _JobReader:
 
     def _check_order(self, block: Block, where: str) -> None:
         """Pages of one publisher count as one source, so sources are told apart by site."""
-        cited = [row for marks in (block.marks, *(line.marks for line in block.lines)) for row in marks.evidence]
+        always = [line.marks for line in block.lines if line.when is None]
+        cited = [row for marks in (block.marks, *always) for row in marks.evidence]
         if len({urlparse(row.url).netloc or row.source for row in cited}) < MIN_ORDER_SOURCES:
             self.errors.append(f"{where}: '{ORDER}'에는 서로 다른 출처가 {MIN_ORDER_SOURCES}개 이상 필요합니다")
 
     def _check_prompt(self, block: Block, where: str) -> None:
         if not any(line.code and line.text.strip() for line in block.lines):
             self.errors.append(f"{where}: '{PROMPT}'에 ``` 로 감싼 글이 필요합니다")
+        self._check_code_shown(block, where, PROMPT)
+
+    def _check_code_shown(self, block: Block, where: str, part: str) -> None:
+        for line in block.lines:
+            self._check_shown([when for when, text in line.rows if text.strip()], where, f"'{part}'의 요청문")
+
+    def _check_effects(self, block: Block, where: str) -> None:
+        for line in block.lines:
+            if line.when is None or line.when.by_default:
+                self.errors.append(f"{where}: '{EFFECTS}'의 줄은 기본값이 아닌 '{{조건=값}}'으로 시작합니다: {line.text!r}")
+            if not line.marks:
+                self._unmarked(where, EFFECTS, line.text)
+
+    def _check_other_title(self, block: Block, where: str) -> None:
+        line = block.lines[0] if len(block.lines) == 1 else None
+        if line is None or line.when is None or line.when.by_default or line.marks or block.marks:
+            self.errors.append(f"{where}: '{OTHER_TITLE}'에는 기본값이 아닌 '- {{조건=값}} 이름' 한 줄만 표시 없이 적습니다")
 
     def _check_stuck(self, block: Block, where: str) -> None:
         readers = (FIRST_TIME, EXPERIENCED)
@@ -433,12 +633,20 @@ class _JobReader:
         for reader in readers:
             if not block.values(reader):
                 self.errors.append(f"{where}: '{STUCK}'에 '- {reader}: …' 줄이 필요합니다")
+            self._check_shown([line.when for line in block.named(reader)], where, f"'{STUCK}'의 '{reader}'")
+        for entry in block.entries:
+            self._check_code_shown(entry, where, STUCK)
 
     def _check_walkthrough(self, block: Block, where: str) -> None:
         if len(block.values(WALKTHROUGH_TOOL)) != 1 or not block.entries:
             self.errors.append(f"{where}: '{WALKTHROUGH}'에 '- {WALKTHROUGH_TOOL}: …' 한 줄과 '#### 제목'이 필요합니다")
         self._check_lines(block, where, WALKTHROUGH, (WALKTHROUGH_TOOL, WALKTHROUGH_NOTE))
+        for line in block.named(WALKTHROUGH_NOTE):
+            self._reject_condition(line.when, where, f"'{WALKTHROUGH}'의 '{WALKTHROUGH_NOTE}'")
         for entry in block.entries:
+            self._reject_condition(entry.when, where, f"'{WALKTHROUGH}'의 「{entry.title}」")
+            self._check_shown([line.when for line in entry.named(CHECK)], where, f"'{WALKTHROUGH}'의 「{entry.title}」 {CHECK}")
+            self._check_code_shown(entry, where, WALKTHROUGH)
             self._check_lines(entry, where, WALKTHROUGH, (CHECK, MORE, MORE_FIRST_TIME), text_allowed=True)
             if not entry.values(CHECK):
                 self.errors.append(f"{where}: '{WALKTHROUGH}'의 「{entry.title}」에 '- {CHECK}: …' 줄이 필요합니다")
@@ -447,12 +655,19 @@ class _JobReader:
                 if not question.strip() or not answer.strip():
                     self.errors.append(f"{where}: '물음 | 답' 형식이 아닙니다: {value!r}")
 
+    def _reject_condition(self, when: When | None, where: str, what: str) -> None:
+        if when is not None:
+            self.errors.append(f"{where}: {what}에는 조건을 쓰지 않습니다: '{when}'")
+
     def _check_names(self, block: Block, tools: list[str], where: str) -> None:
         if not block.entries:
             self.errors.append(f"{where}: '{NAMES}'에 '#### 하는 일'이 필요합니다")
         for line in block.lines:
             self.errors.append(f"{where}: '{NAMES}'의 줄은 '#### 하는 일' 아래에 적습니다: {line.text!r}")
+        self._check_shown([entry.when for entry in block.entries], where, f"'{NAMES}'")
         for entry in block.entries:
+            for line in entry.lines:
+                self._reject_condition(line.when, where, f"'{NAMES}'의 「{entry.title}」 아래 줄")
             self._check_lines(entry, where, NAMES, (*tools, NAME_NOTE))
             for tool in tools:
                 if len(entry.values(tool)) != 1:
@@ -465,10 +680,12 @@ class _JobReader:
         self._check_lines(block, where, GATE, (GO_ON, GO_BACK))
         if not block.values(GO_ON):
             self.errors.append(f"{where}: '{GATE}'에 '- {GO_ON}: …' 줄이 필요합니다")
+        for name in (GO_ON, GO_BACK):
+            self._check_shown([line.when for line in block.named(name)], where, f"'{GATE}'의 '{name}'")
         for line in block.named(GO_BACK):
             target, _, reason = (piece.strip() for piece in line.text.partition("|"))
             if reason and target.isdigit() and 1 <= int(target) < number:
-                go_back.append(GoBack(int(target), reason, line.marks))
+                go_back.append(GoBack(int(target), reason, line.marks, line.when))
             else:
                 self.errors.append(f"{where}: '- {GO_BACK}: 앞 단계 번호 | 까닭' 형식이 아닙니다: {line.text!r}")
         if number > 1 and not go_back:

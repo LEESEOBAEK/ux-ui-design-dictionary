@@ -94,6 +94,107 @@ small,
   color: var(--warning);
 }
 
+.tag-changed {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* The reader's situation: small enough to stay above the order, one line when folded */
+.picker {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-container);
+}
+
+.picker > summary h2 {
+  display: inline;
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.picker:not([open]) > summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker p {
+  margin: 0;
+}
+
+.picker fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A floated legend joins the row of choices; browsers keep it on its own line otherwise. */
+.picker legend {
+  float: left;
+  padding: 0;
+  font-weight: 600;
+}
+
+.picker label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.picker label:hover {
+  background: var(--surface-hover);
+}
+
+.picker label:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.picker label:has(input:disabled) {
+  cursor: default;
+}
+
+.picker input {
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.picker-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: 32px;
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.picker-result button {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+}
+
+@media (pointer: coarse) {
+  .picker label,
+  .picker-result button {
+    min-height: var(--touch-min);
+  }
+}
+
 /* Whole order */
 .order {
   margin: var(--space-5) 0 var(--space-8);

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from html import escape
@@ -12,16 +13,18 @@ from pathlib import Path
 try:
     from build_dictionary_html import compact_css, compact_js
     from job_source import (
-        CASE_TERMS, CHECK, EXPERIENCED, FIRST_TIME, GATE, GO_ON, INTRO, MORE, MORE_FIRST_TIME, NAME_NOTE, NAMES,
-        NCS, NEEDS, NONE, ORDER, PROMPT, RESULT, REVIEW, STUCK, SUMMARY, TASK, TITLE, TRIED, WALKTHROUGH,
-        WALKTHROUGH_NOTE, WALKTHROUGH_TOOL, Block, Evidence, Job, JobSourceError, Line, Marks, Step, load_job,
+        CASE_TERMS, CHECK, EFFECTS, EXPERIENCED, FIRST_TIME, GATE, GO_ON, INTRO, MORE, MORE_FIRST_TIME, NAME_NOTE,
+        NAMES, NCS, NEEDS, NONE, ORDER, OTHER_TITLE, PROMPT, RESULT, REVIEW, STUCK, SUMMARY, TASK, TITLE, TOOLS,
+        TRIED, WALKTHROUGH, WALKTHROUGH_NOTE, WALKTHROUGH_TOOL, Block, Condition, Evidence, Job, JobSourceError,
+        Line, Marks, Step, When, load_job,
     )
 except ImportError:  # pragma: no cover
     from scripts.build_dictionary_html import compact_css, compact_js
     from scripts.job_source import (
-        CASE_TERMS, CHECK, EXPERIENCED, FIRST_TIME, GATE, GO_ON, INTRO, MORE, MORE_FIRST_TIME, NAME_NOTE, NAMES,
-        NCS, NEEDS, NONE, ORDER, PROMPT, RESULT, REVIEW, STUCK, SUMMARY, TASK, TITLE, TRIED, WALKTHROUGH,
-        WALKTHROUGH_NOTE, WALKTHROUGH_TOOL, Block, Evidence, Job, JobSourceError, Line, Marks, Step, load_job,
+        CASE_TERMS, CHECK, EFFECTS, EXPERIENCED, FIRST_TIME, GATE, GO_ON, INTRO, MORE, MORE_FIRST_TIME, NAME_NOTE,
+        NAMES, NCS, NEEDS, NONE, ORDER, OTHER_TITLE, PROMPT, RESULT, REVIEW, STUCK, SUMMARY, TASK, TITLE, TOOLS,
+        TRIED, WALKTHROUGH, WALKTHROUGH_NOTE, WALKTHROUGH_TOOL, Block, Condition, Evidence, Job, JobSourceError,
+        Line, Marks, Step, When, load_job,
     )
 
 JOBS_DIR_REL = Path("docs/jobs")
@@ -30,7 +33,7 @@ WEB_DIR_REL = Path("web/job-page")
 TOKENS_CSS_REL = Path("web/ux-ui-dictionary/styles/01-tokens.css")
 
 SUGGESTION_TAG = '<span class="tag">사이트 제안</span>'
-UNVERIFIED_TAG = '<span class="tag tag-warning">확인 못 함</span>'
+UNVERIFIED_TAG = '<span class="tag tag-warning" data-unverified>확인 못 함</span>'
 KEY_RE = re.compile(r"`([^`]+)`")
 PLACEHOLDER_RE = re.compile(r"\{\{(\w+)\}\}")
 
@@ -49,6 +52,15 @@ def job_page_paths(repo_root: Path) -> list[tuple[Path, Path]]:
 def _inline(text: str) -> str:
     """Escape text and show `키` as a keyboard key."""
     return KEY_RE.sub(r"<kbd>\1</kbd>", escape(text))
+
+
+def _shown_when(when: When | None) -> str:
+    """Attributes for content of one condition. page.js reads them; without it the default shows."""
+    return f' data-when="{escape(str(when))}"{"" if when.by_default else " hidden"}' if when else ""
+
+
+def _shown_unless(when: When) -> str:
+    return f' data-unless="{escape(str(when))}"{" hidden" if when.by_default else ""}'
 
 
 def _tags(marks: Marks) -> str:
@@ -79,12 +91,13 @@ def _marked(line: Line) -> str:
 
 
 def _list(lines: list[Line]) -> str:
-    items = "".join(f"<li>{_marked(line)}{_evidence(line.marks.evidence)}</li>" for line in lines)
+    items = "".join(f"<li{_shown_when(line.when)}>{_marked(line)}{_evidence(line.marks.evidence)}</li>" for line in lines)
     return f"<ul>{items}</ul>"
 
 
 def _paragraph(line: Line) -> str:
-    return f"<p>{_marked(line)}</p>{_evidence(line.marks.evidence)}"
+    body = f"<p>{_marked(line)}</p>{_evidence(line.marks.evidence)}"
+    return f"<div{_shown_when(line.when)}>{body}</div>" if line.when else body
 
 
 def _heading(text: str, marks: Marks, level: int = 3) -> str:
@@ -102,9 +115,11 @@ def _plain_part(name: str, block: Block) -> str:
     return _part(name, _heading(name, block.marks) + body + _evidence(block.marks.evidence))
 
 
-def _prompt_box(text: str, box_id: str) -> str:
+def _prompt_box(line: Line, box_id: str) -> str:
+    """Each row is its own element, so the copy holds only the rows on screen."""
+    rows = "".join(f"<span data-row{_shown_when(when)}>{escape(text)}\n</span>" for when, text in line.rows)
     return (
-        f'<pre id="{box_id}">{escape(text)}</pre>'
+        f'<pre id="{box_id}">{rows}</pre>'
         f'<button type="button" data-copy="{box_id}">요청문 복사</button>'
         f'<p class="status" role="status" id="{box_id}-status"></p>'
     )
@@ -112,7 +127,7 @@ def _prompt_box(text: str, box_id: str) -> str:
 
 def _text_and_prompts(lines: list[Line], id_prefix: str) -> str:
     return "".join(
-        _prompt_box(line.text, f"{id_prefix}-{index}") if line.code else _paragraph(line)
+        _prompt_box(line, f"{id_prefix}-{index}") if line.code else _paragraph(line)
         for index, line in enumerate(lines, start=1)
     )
 
@@ -126,9 +141,12 @@ def _prompt_part(step: Step) -> str:
     return _part(PROMPT, body + _evidence(block.marks.evidence), extra=' data-way-panel="ai"')
 
 
-def _way_choice() -> str:
+def _way_choice(walkthrough: Block) -> str:
+    """The walkthrough's 도구 line may carry the condition the walkthrough is for."""
+    when = walkthrough.named(WALKTHROUGH_TOOL)[0].when
+    other = f"<p{_shown_unless(when)}>고른 상황에 맞는 해 보기는 아직 없습니다. AI와 함께 합니다.</p>" if when else ""
     return (
-        '<div class="part" data-way-choice hidden><h3>어떻게 할까요?</h3>'
+        f'{other}<div class="part" data-way-choice="{escape(str(when or ""))}" hidden><h3>어떻게 할까요?</h3>'
         "<p>둘 다 같은 일을 합니다. 하나만 고르세요.</p>"
         '<div class="actions"><button type="button" data-way="ai">AI와 함께 하기</button>'
         '<button type="button" data-way="self">직접 따라 하기</button></div></div>'
@@ -138,7 +156,7 @@ def _way_choice() -> str:
 def _question(line: Line, state: str = "") -> str:
     question, _, answer = (piece.strip() for piece in line.text.partition("|"))
     return (
-        f"<details{state}><summary>{_inline(question)}</summary>"
+        f"<details{state}{_shown_when(line.when)}><summary>{_inline(question)}</summary>"
         f"{_paragraph(Line(answer, line.marks))}</details>"
     )
 
@@ -151,7 +169,8 @@ def _walkthrough_part(block: Block) -> str:
         item = [_heading(entry.title, entry.marks, 4)]
         item += [_paragraph(line) for line in entry.lines if not line.bullet]
         item += [
-            f'<p class="check"><strong>확인:</strong> {_marked(line)}</p>{_evidence(line.marks.evidence)}'
+            f'<div{_shown_when(line.when)}><p class="check"><strong>확인:</strong> {_marked(line)}</p>'
+            f"{_evidence(line.marks.evidence)}</div>"
             for line in entry.named(CHECK)
         ]
         item += [_question(line, " open") for line in entry.named(MORE_FIRST_TIME)]
@@ -161,22 +180,28 @@ def _walkthrough_part(block: Block) -> str:
     return _part(WALKTHROUGH, body, extra=' data-way-panel="self"')
 
 
+def _for_tool(tool: str, tools: list[str]) -> str:
+    return _shown_when(When(((TOOLS, (tool,)),), by_default=tool == tools[0]))
+
+
 def _names_part(step: Step, tools: list[str]) -> str:
-    """The first tool's names come first. The full table opens on demand."""
+    """The chosen tool's names come first. The full table opens on demand."""
     pairs, table_rows, notes = [], [], []
     for entry in step.parts[NAMES].entries:
-        title = escape(entry.title)
+        title, shown = escape(entry.title), _shown_when(entry.when)
         names = [entry.named(tool)[0] for tool in tools]
-        pairs.append(f"<div><dt>{title}</dt><dd>{_marked(names[0])}</dd></div>")
+        chosen = "".join(f"<span{_for_tool(tool, tools)}>{_marked(name)}</span>" for tool, name in zip(tools, names))
+        pairs.append(f"<div{shown}><dt>{title}</dt><dd>{chosen}</dd></div>")
         cells = "".join(f"<td>{_marked(name)}</td>" for name in names)
-        table_rows.append(f'<tr><th scope="row">{title}</th>{cells}</tr>')
+        table_rows.append(f'<tr{shown}><th scope="row">{title}</th>{cells}</tr>')
         extra = "".join(map(_paragraph, entry.named(NAME_NOTE)))
         evidence = entry.marks.evidence + [row for name in names for row in name.marks.evidence]
-        notes.append(f"{_heading(entry.title, entry.marks, 4)}{extra}{_evidence(evidence)}")
+        notes.append(f"<div{shown}>{_heading(entry.title, entry.marks, 4)}{extra}{_evidence(evidence)}</div>")
     head = "".join(f'<th scope="col">{escape(tool)}</th>' for tool in tools)
+    heading = "".join(f"<span{_for_tool(tool, tools)}>{escape(tool)}</span>" for tool in tools)
     return _part(
         NAMES,
-        f'<h3>{escape(tools[0])}에서는 이렇게 부릅니다</h3><dl class="names">{"".join(pairs)}</dl>'
+        f'<h3>{heading}에서는 이렇게 부릅니다</h3><dl class="names">{"".join(pairs)}</dl>'
         "<details><summary>다른 도구의 이름과 근거 보기</summary>"
         f'<div class="table-scroll" tabindex="0" role="region" aria-label="{step.number}번 단계의 도구별 이름 표">'
         f'<table><thead><tr><th scope="col">하는 일</th>{head}</tr></thead>'
@@ -184,9 +209,10 @@ def _names_part(step: Step, tools: list[str]) -> str:
     )
 
 
-def _step_link(number: int, label: str, css_class: str = "button", marks: Marks | None = None) -> str:
+def _step_link(number: int, label: str, css_class: str = "button", marks: Marks | None = None,
+               when: When | None = None) -> str:
     tags = _tags(marks) if marks else ""
-    return f'<a class="{css_class}" href="#step-{number}">{escape(label)}{tags}</a>'
+    return f'<a class="{css_class}" href="#step-{number}"{_shown_when(when)}>{escape(label)}{tags}</a>'
 
 
 def _moves(step: Step, last: int) -> str:
@@ -198,7 +224,8 @@ def _moves(step: Step, last: int) -> str:
     if step.written:
         links.append('<button type="button" data-go-stuck>막혔어요</button>')
         links += [
-            _step_link(back.target, f"{back.reason} → {back.target}번으로", marks=back.marks) for back in step.go_back
+            _step_link(back.target, f"{back.reason} → {back.target}번으로", marks=back.marks, when=back.when)
+            for back in step.go_back
         ]
     elif step.number > 1:
         links.append(_step_link(step.number - 1, f"{step.number - 1}번으로 돌아가기"))
@@ -222,7 +249,7 @@ def _stuck_part(step: Step) -> str:
     for index, entry in enumerate(block.entries, start=1):
         content = _text_and_prompts(entry.lines, f"stuck-{step.number}-{index}")
         body.append(
-            f"<details><summary>{escape(entry.title)}{_tags(entry.marks)}</summary>"
+            f"<details{_shown_when(entry.when)}><summary>{escape(entry.title)}{_tags(entry.marks)}</summary>"
             f"{content}{_evidence(entry.marks.evidence)}</details>"
         )
     return _part(STUCK, "".join(body) + _evidence(block.marks.evidence))
@@ -242,7 +269,27 @@ def _references(step: Step, job: Job) -> str:
 
 
 def _summary(step: Step) -> str:
-    return " ".join(_inline(line.text) for line in step.parts[SUMMARY].lines)
+    return " ".join(f"<span{_shown_when(line.when)}>{_inline(line.text)}</span>" for line in step.parts[SUMMARY].lines)
+
+
+def _title(step: Step) -> str:
+    """The step's name, which one condition may change."""
+    if OTHER_TITLE not in step.parts:
+        return escape(step.title)
+    other = step.parts[OTHER_TITLE].lines[0]
+    return (
+        f"<span{_shown_unless(other.when)}>{escape(step.title)}</span>"
+        f"<span{_shown_when(other.when)}>{escape(other.text)}</span>"
+    )
+
+
+def _effects_part(step: Step) -> str:
+    """What the reader's choices change here. Nothing shows until one of them does."""
+    block = step.parts.get(EFFECTS)
+    if block is None:
+        return ""
+    body = f"<h3>{EFFECTS}</h3>{_list(block.lines)}"
+    return _part(EFFECTS, body, "part box", " data-effects hidden")
 
 
 def _written_body(step: Step, job: Job) -> str:
@@ -251,7 +298,7 @@ def _written_body(step: Step, job: Job) -> str:
         (
             _plain_part(TASK, step.parts[TASK]),
             f'<div class="pair">{_plain_part(NEEDS, step.parts[NEEDS])}{_plain_part(RESULT, step.parts[RESULT])}</div>',
-            _way_choice() if walkthrough else "",
+            _way_choice(walkthrough) if walkthrough else "",
             _prompt_part(step),
             _walkthrough_part(walkthrough) if walkthrough else "",
             _names_part(step, job.tools),
@@ -264,7 +311,7 @@ def _written_body(step: Step, job: Job) -> str:
 
 def _unwritten_body(step: Step, job: Job) -> str:
     links = "".join(
-        " " + _step_link(other.number, f"{other.number}번 「{other.title}」 보기", "text-link")
+        " " + _step_link(other.number, f"{other.number}번 보기", "text-link")
         for other in job.steps if other.written
     )
     return (
@@ -278,8 +325,8 @@ def _step(step: Step, job: Job) -> str:
     body = _written_body(step, job) if step.written else _unwritten_body(step, job)
     return (
         f'<section class="step" id="step-{step.number}" data-step="{step.number}" aria-labelledby="{heading_id}">'
-        f'<h2 id="{heading_id}" tabindex="-1" data-step-heading>{step.number}. {escape(step.title)}</h2>'
-        f'<p class="lead">{_summary(step)}</p>{body}{_references(step, job)}</section>'
+        f'<h2 id="{heading_id}" tabindex="-1" data-step-heading>{step.number}. {_title(step)}</h2>'
+        f'<p class="lead">{_summary(step)}</p>{_effects_part(step)}{body}{_references(step, job)}</section>'
     )
 
 
@@ -300,10 +347,45 @@ def _order_nav(job: Job) -> str:
         note = "" if step.written else '<span class="tag">요약만 있음</span>'
         items.append(
             f'<li><a href="#step-{step.number}" data-step-link="{step.number}">'
-            f"<strong data-step-title>{step.number}. {escape(step.title)}</strong>"
-            f"<span>{_summary(step)}</span>{note}</a></li>"
+            f"<strong data-step-title>{step.number}. {_title(step)}</strong>"
+            f'<span>{_summary(step)}</span>{note}<span class="tag tag-changed" data-changed hidden>내 상황에서 달라짐</span></a></li>'
         )
     return f'<nav class="order" aria-label="전체 순서" data-order><ol>{"".join(items)}</ol></nav>'
+
+
+def _picker_input(condition: Condition, value: str, label: str, kind: str, sentence: str = "") -> str:
+    title = f' title="{escape(sentence)}"' if sentence else ""
+    group = ' name="tool"' if kind == "radio" else ""
+    return (
+        f'<label{title}><input type="{kind}"{group} data-condition="{escape(condition.name)}" value="{escape(value)}"{title}>'
+        f"{escape(label)}</label>"
+    )
+
+
+def _picker(job: Job) -> str:
+    """The reader's situation. It stays hidden without the script, which leaves the default content."""
+    tools, *others = job.conditions
+    rules = {
+        condition.name: {
+            "values": condition.values,
+            "fixed": {tool: {"value": value, "reason": reason} for tool, (value, reason) in condition.fixed.items()},
+        }
+        for condition in job.conditions
+    }
+    tool_inputs = "".join(_picker_input(tools, choice.value, choice.label, "radio") for choice in tools.choices)
+    boxes = "".join(
+        _picker_input(condition, choice.value, choice.label, "checkbox", choice.sentence)
+        for condition in others for choice in condition.choices[1:]
+    )
+    situation = f"<fieldset><legend>상황</legend>{boxes}</fieldset>" if boxes else ""
+    return (
+        f'<details class="picker" data-picker="{escape(job.name)}" data-conditions="{escape(json.dumps(rules, ensure_ascii=False))}" hidden>'
+        "<summary><h2>내 상황</h2> <span data-picked></span></summary>"
+        '<p class="muted">해당하는 것만 고르세요. 고르지 않아도 전체 내용이 나옵니다.</p>'
+        f"<fieldset><legend>{TOOLS}</legend>{tool_inputs}</fieldset>{situation}"
+        '<div class="picker-result"><p role="status" data-picker-status></p>'
+        '<button type="button" data-clear hidden>모두 지우기</button></div></details>'
+    )
 
 
 def render_job(job: Job, repo_root: Path) -> str:
@@ -315,6 +397,7 @@ def render_job(job: Job, repo_root: Path) -> str:
         "INTRO": _inline(job.fields[INTRO]),
         "ORDER_NOTE": _paragraph(job.order_note),
         "STATUS": _status(job),
+        "PICKER": _picker(job),
         "ORDER": _order_nav(job),
         "STEPS": "".join(_step(step, job) for step in job.steps),
         "STYLES": "\n".join(compact_css(path.read_text(encoding="utf-8")) for path in styles),

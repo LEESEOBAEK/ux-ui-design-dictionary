@@ -34,7 +34,158 @@
     element.scrollIntoView();
   }
 
-  function chooseWay(step, way) {
+  // --- the reader's situation ---
+  // Content of one condition carries data-when="조건=값/값, 조건=값"; data-unless hides it instead.
+
+  var picker = document.querySelector("[data-picker]");
+  var conditions = JSON.parse(picker.dataset.conditions);
+  var conditionNames = Object.keys(conditions);
+  var TOOL = conditionNames[0];
+  var STORE_KEY = "uxdict.job." + picker.dataset.picker + ".v1";
+  // One record per job. Parts of it this page does not know are kept as they are.
+  var record = {};
+  var chosen = {};
+  var canStore = true;
+
+  function loadChoices() {
+    var text = null;
+    try {
+      text = window.localStorage.getItem(STORE_KEY);
+    } catch (error) {
+      canStore = false;
+    }
+    try {
+      var parsed = JSON.parse(text);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) record = parsed;
+    } catch (error) {
+      // Broken record: start from the default.
+    }
+    conditionNames.forEach(function (name) {
+      var value = (record.conditions || {})[name];
+      if (conditions[name].values.indexOf(value) >= 0) chosen[name] = value;
+    });
+  }
+
+  function saveChoices() {
+    record.conditions = chosen;
+    try {
+      window.localStorage.setItem(STORE_KEY, JSON.stringify(record));
+      canStore = true;
+    } catch (error) {
+      canStore = false;
+    }
+  }
+
+  function situation(choices) {
+    var tool = choices[TOOL] || conditions[TOOL].values[0];
+    var result = {};
+    conditionNames.forEach(function (name) {
+      var fixed = conditions[name].fixed[tool];
+      result[name] = fixed ? fixed.value : choices[name] || conditions[name].values[0];
+    });
+    return result;
+  }
+
+  function matches(when, current) {
+    return !when || when.split(", ").every(function (term) {
+      var at = term.indexOf("=");
+      return term.slice(at + 1).split("/").indexOf(current[term.slice(0, at)]) >= 0;
+    });
+  }
+
+  function isShown(element, current) {
+    return "when" in element.dataset ? matches(element.dataset.when, current) : !matches(element.dataset.unless, current);
+  }
+
+  function conditional(root) {
+    return Array.from(root.querySelectorAll("[data-when]")).concat(Array.from(root.querySelectorAll("[data-unless]")));
+  }
+
+  function stepNumbers(list) {
+    return list.map(function (step) { return step.dataset.step; }).join(", ") + "번 단계";
+  }
+
+  function showChoices(current) {
+    var labels = [];
+    var reasons = [];
+    picker.querySelectorAll("[data-condition]").forEach(function (input) {
+      var condition = conditions[input.dataset.condition];
+      var fixed = condition.fixed[current[TOOL]];
+      var value = current[input.dataset.condition];
+      // A later value includes the ones before it, as selling includes publishing.
+      input.checked = input.dataset.condition === TOOL
+        ? input.value === value
+        : condition.values.indexOf(input.value) <= condition.values.indexOf(value);
+      input.disabled = Boolean(fixed);
+      if (input.checked) labels.push(input.parentNode.textContent.trim());
+      if (fixed && reasons.indexOf(fixed.reason) < 0) reasons.push(fixed.reason);
+    });
+    picker.querySelector("[data-picked]").textContent = labels.join(", ");
+    picker.querySelector("[data-clear]").hidden = !conditionNames.some(function (name) {
+      return name !== TOOL && chosen[name] && chosen[name] !== conditions[name].values[0];
+    });
+    return reasons;
+  }
+
+  function showSituation() {
+    var current = situation(chosen);
+    var byDefault = situation({});
+    conditional(document).forEach(function (element) {
+      element.hidden = !isShown(element, current);
+    });
+    var changed = [];
+    var unconfirmed = [];
+    steps.forEach(function (step) {
+      var differs = conditional(step).some(function (element) {
+        return isShown(element, current) !== isShown(element, byDefault);
+      });
+      if (differs) changed.push(step);
+      document.querySelector('[data-step-link="' + step.dataset.step + '"]').querySelector("[data-changed]").hidden = !differs;
+      var effects = step.querySelector("[data-effects]");
+      if (effects) {
+        var lines = Array.from(effects.querySelectorAll("[data-when]")).filter(function (line) { return !line.hidden; });
+        effects.hidden = !lines.length;
+        if (lines.some(function (line) { return line.querySelector("[data-unverified]"); })) unconfirmed.push(step);
+      }
+      showWay(step, current);
+    });
+    var messages = showChoices(current);
+    if (changed.length) messages.push(stepNumbers(changed) + "가 달라집니다.");
+    if (unconfirmed.length) messages.push("되는지 확인하지 못한 것이 있습니다: " + stepNumbers(unconfirmed) + ".");
+    if (!canStore) messages.push("이 브라우저에서는 저장할 수 없습니다. 창을 닫으면 고른 것이 지워집니다.");
+    picker.querySelector("[data-picker-status]").textContent = messages.join(" ");
+  }
+
+  function choose(name, value) {
+    chosen[name] = value;
+    changeSituation();
+  }
+
+  function changeSituation() {
+    saveChoices();
+    showSituation();
+    // The requests may have changed, so "copied" no longer describes them.
+    document.querySelectorAll("[data-copy]").forEach(function (button) {
+      document.getElementById(button.dataset.copy + "-status").textContent = "";
+    });
+  }
+
+  function clearChoices() {
+    chosen = chosen[TOOL] ? Object.fromEntries([[TOOL, chosen[TOOL]]]) : {};
+    changeSituation();
+    Array.from(picker.querySelectorAll("[data-condition]")).find(function (input) { return input.checked; }).focus();
+  }
+
+  // --- steps ---
+
+  // The reader's way per step. It waits while the situation has no walkthrough.
+  var ways = {};
+
+  function showWay(step, current) {
+    var choice = step.querySelector("[data-way-choice]");
+    if (!choice) return;
+    choice.hidden = !matches(choice.dataset.wayChoice, current);
+    var way = (!choice.hidden && ways[step.dataset.step]) || "ai";
     step.querySelectorAll("[data-way-panel]").forEach(function (panel) {
       panel.hidden = panel.dataset.wayPanel !== way;
     });
@@ -45,12 +196,15 @@
 
   async function copyRequest(id) {
     var request = document.getElementById(id);
+    var text = Array.from(request.querySelectorAll("[data-row]")).map(function (row) {
+      return row.hidden ? "" : row.textContent;
+    }).join("").trim();
     var status = document.getElementById(id + "-status");
-    var blanks = request.textContent.match(/\[[^\]]+\]/g) || [];
+    var blanks = text.match(/\[[^\]]+\]/g) || [];
     var names = Array.from(new Set(blanks)).join(", ");
     var reminder = blanks.length ? " 붙여 넣은 뒤 빈칸 " + blanks.length + "곳을 채우세요: " + names : "";
     try {
-      await window.navigator.clipboard.writeText(request.textContent);
+      await window.navigator.clipboard.writeText(text);
       status.textContent = "복사했습니다." + reminder;
     } catch (error) {
       window.getSelection().selectAllChildren(request);
@@ -71,15 +225,25 @@
     var button = event.target.closest("[type=\"button\"]");
     if (!button) return undefined;
     if (button.dataset.copy) return copyRequest(button.dataset.copy);
-    if (button.dataset.way) chooseWay(openStep, button.dataset.way);
+    if (button.dataset.way) {
+      ways[openStep.dataset.step] = button.dataset.way;
+      showWay(openStep, situation(chosen));
+    } else if ("clear" in button.dataset) clearChoices();
     else if ("goStuck" in button.dataset) moveTo(openStep.querySelector("[data-stuck-heading]"));
     else if ("goOrder" in button.dataset) moveTo(document.querySelector('[aria-current="step"]'));
     return undefined;
   });
 
-  document.querySelectorAll("[data-way-choice]").forEach(function (choice) {
-    choice.hidden = false;
-    chooseWay(choice.closest("[data-step]"), "ai");
+  picker.addEventListener("change", function (event) {
+    var name = event.target.dataset.condition;
+    var values = conditions[name].values;
+    // Unchecking goes back to the value before it, so 판매 falls back to 공개.
+    choose(name, event.target.checked ? event.target.value : values[values.indexOf(event.target.value) - 1]);
   });
+
+  loadChoices();
+  picker.hidden = false;
+  picker.open = window.innerWidth > 600;
+  showSituation();
   show(stepAt(window.location.hash) || steps[0]);
 })();

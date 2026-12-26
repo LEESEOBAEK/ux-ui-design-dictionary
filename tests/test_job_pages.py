@@ -32,7 +32,11 @@ class Element:
         self.tag, self.attrs, self.children = tag, attrs, []
 
     def text(self) -> str:
-        parts = [child if isinstance(child, str) else child.text() for child in self.children]
+        """What a reader without the script sees inside this element."""
+        parts = [
+            child if isinstance(child, str) else "" if "hidden" in child.attrs else child.text()
+            for child in self.children
+        ]
         return re.sub(r"\s+", " ", "".join(parts)).strip()
 
     def find_all(self, attr: str, value: str | None = None) -> list["Element"]:
@@ -162,6 +166,27 @@ SAMPLE_WALKTHROUGH = """
 """
 
 
+SAMPLE_CONDITIONS = """
+## 조건
+
+### 먹는 사람
+- 기본: 혼자
+- 여럿이 함께: 여럿이 먹음 | 여럿이 함께 먹어요
+- 잔치: 잔치 | 손님을 불러요
+
+### 매운맛
+- 기본: 안 매움
+- 매움: 매움 | 맵게 만들어요
+- 고정: 오븐 = 안 매움 | 오븐은 맵지 않은 것만 다룹니다
+"""
+SAMPLE_EFFECTS = """
+### 내 상황 때문에 달라지는 것
+- {먹는 사람!=혼자} 그릇을 더 준비합니다. [사이트 제안]
+- {도구=냄비, 매운맛=매움} 고추를 고릅니다. [근거: 재료]
+"""
+CONDITIONED_JOB = SAMPLE_JOB.replace("\n## 1. 재료 고르기\n", SAMPLE_CONDITIONS + "\n## 1. 재료 고르기\n") + SAMPLE_EFFECTS
+
+
 def write_sample_repo(root: Path, job: str = SAMPLE_JOB, evidence: str = SAMPLE_EVIDENCE) -> Path:
     """A repo holding one made-up job, so the rules are seen working on something other than the game."""
     jobs_dir = root / "docs" / "jobs"
@@ -270,6 +295,61 @@ class TestJobSourceRules(unittest.TestCase):
         self.assertIn("재료부터 고른다", walkthrough)
         self.assertIn("불을 줄입니다. 확인 못 함", walkthrough)
 
+    def test_conditional_content_is_built_and_only_the_default_is_shown(self) -> None:
+        page, errors = self.build(CONDITIONED_JOB.replace(
+            "- 재료 [사이트 제안]", "- {먹는 사람=혼자} 한 명 재료 [사이트 제안]\n- {먹는 사람!=혼자} 여러 명 재료 [사이트 제안]"
+        ))
+        self.assertEqual(errors, "")
+        step = parse_page(page).find_all("data-step", "1")[0]
+        lines = {line.text(): "hidden" in line.attrs for line in step.find_all("data-when")}
+        self.assertFalse(lines["한 명 재료 사이트 제안"])
+        self.assertTrue(lines["여러 명 재료 사이트 제안"])
+        self.assertTrue(lines["그릇을 더 준비합니다. 사이트 제안"])
+
+    def test_broken_conditions_fail_and_name_the_job_and_step(self) -> None:
+        step = "요리 1번 「재료 고르기」"
+        bowl = "- {먹는 사람!=혼자} 그릇을 더 준비합니다. [사이트 제안]"
+        cases = {
+            "unknown condition": ("{먹는 사람!=혼자}", "{먹는 이!=혼자}", (step, "먹는 이")),
+            "unknown value": ("{먹는 사람!=혼자}", "{먹는 사람=셋}", (step, "셋")),
+            "no value": ("{먹는 사람!=혼자}", "{먹는 사람}", (step, "먹는 사람")),
+            "same condition twice": ("{먹는 사람!=혼자}", "{먹는 사람=잔치, 먹는 사람=여럿이 함께}", (step, "먹는 사람")),
+            "bracket not closed": ("{먹는 사람!=혼자}", "{먹는 사람!=혼자", (step, "맨 앞")),
+            "condition in the middle": (bowl, "- 그릇을 {먹는 사람!=혼자} 준비합니다. [사이트 제안]", (step, "맨 앞")),
+            "condition in the middle of a request": ("재료를 알려 줘.", "재료를 {매운맛=매움} 알려 줘.", (step, "맨 앞")),
+            "condition with nothing after it": (bowl, bowl + "\n- {먹는 사람=잔치} [사이트 제안]", (step, "먹는 사람=잔치")),
+            "never possible": ("{도구=냄비, 매운맛=매움}", "{도구=오븐, 매운맛=매움}", (step, "도구=오븐, 매운맛=매움")),
+            "nothing left for some choice": ("- 재료 [사이트 제안]", "- {먹는 사람!=잔치} 재료 [사이트 제안]",
+                                             (step, "끝나면 남는 것", "먹는 사람=잔치")),
+            "request empty for some choice": ("재료를 알려 줘.", "{매운맛=매움} 재료를 알려 줘.",
+                                              (step, "AI에게 시키는 말", "매운맛=안 매움")),
+            "effect without a condition": (bowl, "- 그릇을 더 준비합니다. [사이트 제안]", (step, "그릇을 더")),
+            "effect of the default": ("{먹는 사람!=혼자}", "{먹는 사람=혼자}", (step, "기본값", "그릇을 더")),
+            "effect without a mark": (bowl, bowl.replace(" [사이트 제안]", "") + "\n\n[사이트 제안]", (step, "그릇을 더")),
+            "condition on one tool's name": ("- 냄비: 끓이기", "- {매운맛=매움} 냄비: 끓이기", (step, "용어와 도구별 이름")),
+            "second changed name": (bowl, bowl + "\n\n### 바뀌는 이름\n- {매운맛=매움} 고추 고르기\n- {먹는 사람=잔치} 장보기",
+                                    (step, "바뀌는 이름")),
+            "changed name without a condition": (bowl, bowl + "\n\n### 바뀌는 이름\n- 고추 고르기", (step, "바뀌는 이름")),
+            "condition in the job's own lines": ("- 소개: 1번부터", "- 소개: {매운맛=매움} 1번부터", ("요리", "소개")),
+            "conditions after a step": (bowl, bowl + "\n\n## 조건\n### 양\n- 기본: 적음", ("요리", "조건")),
+            "misspelled condition line": ("- 고정: 오븐", "- 고정 오븐", ("요리", "매운맛", "고정 오븐")),
+            "condition without a default": ("- 기본: 안 매움\n", "", ("요리", "매운맛", "기본")),
+            "condition with nothing to choose": ("- 매움: 매움 | 맵게 만들어요\n", "", ("요리", "매운맛")),
+            "choice without a sentence": (" | 맵게 만들어요", "", ("요리", "매운맛", "매움")),
+            "fixed for an unknown tool": ("고정: 오븐", "고정: 화로", ("요리", "매운맛", "화로")),
+            "fixed to an unknown value": ("오븐 = 안 매움", "오븐 = 달콤", ("요리", "매운맛", "달콤")),
+            "same condition declared twice": ("### 매운맛", "### 먹는 사람", ("요리", "먹는 사람")),
+            "text outside a condition": ("## 조건\n", "## 조건\n고르세요\n", ("요리", "고르세요")),
+        }
+        for name, (old, new, expected) in cases.items():
+            with self.subTest(name):
+                self.assertIn(old, CONDITIONED_JOB)
+                page, errors = self.build(CONDITIONED_JOB.replace(old, new))
+                self.assertEqual(page, "")
+                for text in expected:
+                    self.assertIn(text, errors)
+                self.assertNotIn("Traceback", errors)
+
     def test_broken_sources_fail_and_name_the_job_and_step(self) -> None:
         step = "요리 1번 「재료 고르기」"
         cases = {
@@ -362,6 +442,8 @@ class Element {
   get hidden() { return "hidden" in this.attrs; }
   set hidden(on) { if (on) this.attrs.hidden = ""; else delete this.attrs.hidden; }
   get id() { return this.attrs.id; }
+  get value() { return this.attrs.value; }
+  get parentNode() { return this.parent; }
   get textContent() { return this.own + this.children.map((c) => c.textContent).join(""); }
   set textContent(text) { this.children = []; this.own = text; }
   getAttribute(name) { return this.attrs[name] ?? null; }
@@ -385,18 +467,34 @@ for (const [, close, tag, attrs, text] of body.matchAll(/<(\/?)([a-z0-9]+)([^>]*
   if (close) node = node.parent;
   else { const e = new Element(tag, {}); const found = {};
     for (const [, k, v] of attrs.matchAll(/([\w-]+)(?:="([^"]*)")?/g)) found[k] = plain(v ?? "");
-    const el = new Element(tag, found); el.parent = node; node.children.push(el); if (tag !== "br") node = el; }
+    const el = new Element(tag, found); el.parent = node; node.children.push(el); if (!["br", "input"].includes(tag)) node = el; }
   if (text) { const t = new Element("#text", {}); t.own = plain(text); t.parent = node; node.children.push(t); }
 }
-const stored = {}, copied = [], windowListeners = {};
+const stored = {}, blocked = process.argv[3] === "blocked", copied = [], windowListeners = {};
 const location = { hash: process.argv[2] ?? "" };
 const window = { document, location, addEventListener: (type, fn) => (windowListeners[type] ??= []).push(fn),
-  localStorage: { getItem: (k) => { if (process.argv[3] === "blocked") throw new Error("blocked"); return process.argv[3] ?? null; } },
+  innerWidth: 1100,
+  localStorage: { getItem: (k) => { if (blocked) throw new Error("blocked"); return stored[k] ?? null; },
+    setItem: (k, v) => { if (blocked) throw new Error("blocked"); stored[k] = String(v); } },
   navigator: { clipboard: { writeText: async (t) => { copied.push(t); } } } };
 window.window = window;
+const JOB_KEY = "uxdict.job.game.v1";
+if (process.argv[3]) stored["uxdict.theme.v1"] = process.argv[3];
+if (process.argv[4]) stored[JOB_KEY] = process.argv[4];
+if (process.argv[5]) window.innerWidth = Number(process.argv[5]);
 vm.runInNewContext([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n"), window);
 const visit = (hash) => { location.hash = hash; for (const fn of windowListeners.hashchange ?? []) fn(); };
 const click = async (el) => { for (let e = el; e; e = e.parent) for (const fn of e.listeners.click ?? []) await fn({ target: el }); };
+const fire = (el, type) => { for (let e = el; e; e = e.parent) for (const fn of e.listeners[type] ?? []) fn({ target: el }); };
+const input = (label) => document.querySelectorAll("[data-condition]").find((e) => e.parent.textContent.trim() === label);
+const pick = (...labels) => { for (const label of labels) { const el = input(label); assert(el, label); assert(!el.disabled, label + " is disabled");
+  el.checked = el.attrs.type === "radio" || !el.checked; fire(el, "change"); } };
+const picked = () => document.querySelectorAll("[data-condition]").filter((e) => e.checked).map((e) => e.parent.textContent.trim());
+const seen = (el) => el.hidden ? "" : el.own + el.children.map(seen).join("");
+const status = () => seen(document.querySelector("[data-picker-status]"));
+const changed = () => document.querySelectorAll("[data-changed]").filter((t) => !t.hidden).map((t) => t.closest("[data-step-link]").dataset.stepLink);
+const effects = (n) => seen(step(n).querySelector('[data-part="내 상황 때문에 달라지는 것"]'));
+const request = async () => { await click(step(3).querySelector('[data-way-panel="ai"]').querySelector("[data-copy]")); return copied.at(-1); };
 const openSteps = () => document.querySelectorAll("[data-step]").filter((s) => !s.hidden).map((s) => s.dataset.step);
 const current = () => document.querySelectorAll('[aria-current="step"]').map((a) => a.dataset.stepLink);
 const step = (n) => document.querySelector(`[data-step="${n}"]`);
@@ -406,13 +504,14 @@ const step = (n) => document.querySelector(`[data-step="${n}"]`);
 class TestGamePageInUse(unittest.TestCase):
     """Runs the built page's own script against the elements of the built page."""
 
-    def use(self, code: str, *args: str) -> None:
+    def use(self, code: str, *args: str) -> str:
         program = BROWSER + "(async () => {" + code + "})().catch((e) => { console.error(e); process.exit(1); });"
         result = subprocess.run(
             ["node", "-e", program, str(GAME_HTML), *args],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout
 
     def test_first_visit_opens_step_one_without_moving_focus(self) -> None:
         self.use("""
@@ -471,6 +570,114 @@ assert.equal(document.activeElement.dataset.stepLink, "3");
         for stored in ('"system"', "{broken", "blocked"):
             with self.subTest(stored):
                 self.use('assert.equal(document.documentElement.getAttribute("data-theme"), null); assert.deepEqual(openSteps(), ["1"]);', "", stored)
+
+    def test_without_a_choice_everything_shows_for_the_default(self) -> None:
+        self.use("""
+assert.equal(document.querySelector("[data-picker]").hidden, false);
+assert.deepEqual(picked(), ["언리얼"]); assert.deepEqual(changed(), []);
+for (const s of document.querySelectorAll("[data-step]")) assert.equal(effects(s.dataset.step), "");
+assert.match(seen(step(3)), /움직임과 충돌/); assert.doesNotMatch(seen(step(3)), /핵심 조작 하나 만들기/);
+assert.match(await request(), /^언리얼 엔진 5\\.8에서 삼인칭\\(Third Person\\) 템플릿으로 3D 게임을/);
+assert.equal(document.querySelector("[data-clear]").hidden, true);
+""", "#step-3")
+
+    def test_a_choice_marks_the_steps_shows_the_effects_and_changes_the_request(self) -> None:
+        self.use("""
+pick("고도", "2D", "휴대폰", "AI가 직접 고침");
+assert.deepEqual(changed(), ["1", "2", "3", "6", "8"]); assert.match(status(), /1, 2, 3, 6, 8번 단계가 달라집니다/);
+assert.match(effects(1), /휴대폰판은 기획할 때부터.*근거 3개 보기/s); assert.match(effects(3), /사이트 제안/);
+const text = await request();
+assert.match(text, /^고도 \\[버전 적기\\]에서 2D 게임을 만들고 있어\\.\\n코드는 GDScript로 써 줘/);
+assert.match(text, /휴대폰에서 할 게임이야/); assert.match(text, /작업 기록 파일/); assert.doesNotMatch(text, /언리얼|한 번에 한 단계만/);
+assert.match(seen(step(3).querySelector('[data-part="용어와 도구별 이름"]')), /고도에서는 이렇게 부릅니다/);
+""", "#step-3")
+
+    def test_a_game_without_a_walking_character_renames_steps_two_and_three(self) -> None:
+        self.use("""
+pick("걷는 캐릭터 없음");
+assert.match(seen(step(2).querySelector("[data-step-heading]")), /^2\\. 임시 판 만들기$/);
+const link = document.querySelector('[data-step-link="3"]').querySelector("[data-step-title]"); assert.match(seen(link), /^3\\. 핵심 조작 하나 만들기$/);
+assert.match(seen(step(3)), /한 번만 반응한다/); assert.doesNotMatch(seen(step(3)), /벽마다 달려가도/);
+assert.match(await request(), /가장 많이 하는 조작 적기/); assert.doesNotMatch(copied.at(-1), /벽에 막힌다/);
+""", "#step-3")
+
+    def test_the_walkthrough_is_offered_only_where_it_applies(self) -> None:
+        self.use("""
+const panel = (way) => step(3).querySelector(`[data-way-panel="${way}"]`), choice = step(3).querySelector("[data-way-choice]");
+await click(step(3).querySelector('[data-way="self"]')); assert.equal(panel("ai").hidden, true);
+pick("유니티"); assert.equal(choice.hidden, true); assert.equal(panel("self").hidden, true); assert.equal(panel("ai").hidden, false);
+assert.match(seen(step(3)), /해 보기는 아직 없습니다/);
+pick("언리얼"); assert.equal(choice.hidden, false); assert.equal(panel("self").hidden, false); assert.equal(panel("ai").hidden, true);
+""", "#step-3")
+
+    def test_following_choices_and_fixed_screens(self) -> None:
+        self.use("""
+pick("판매"); assert.deepEqual(picked(), ["언리얼", "공개", "판매"]);
+pick("공개"); assert.deepEqual(picked(), ["언리얼"]);
+pick("플레이 중 AI", "플레이 중 AI"); assert.deepEqual(picked(), ["언리얼", "AI 그림·소리"]);
+for (const tool of ["쯔꾸르 MZ", "웹게임"]) { pick(tool); assert(input("2D").checked); assert(input("2D").disabled); assert.match(seen(document.querySelector("[data-picker]")), /2D만 다룹니다/); }
+pick("유니티"); assert(!input("2D").checked); assert(!input("2D").disabled);
+await click(document.querySelector("[data-clear]"));
+assert.deepEqual(picked(), ["유니티"]); assert.equal(document.activeElement, input("유니티"));
+""")
+
+    def test_combinations_nobody_confirmed_say_so(self) -> None:
+        self.use("""
+pick("쯔꾸르 MZ"); assert.doesNotMatch(status(), /확인하지 못한/);
+pick("여럿이 플레이"); assert.match(effects(1), /확인하지 못했습니다.*확인 못 함/s); assert.match(status(), /확인하지 못한 것이 있습니다: 1번/);
+pick("걷는 캐릭터 없음"); assert.match(effects(3), /확인하지 못했습니다.*확인 못 함/s); assert.match(status(), /1, 3번/);
+""")
+
+    def test_every_choice_explains_each_step_it_changes(self) -> None:
+        self.use("""
+for (const el of document.querySelectorAll("[data-condition]")) {
+  const label = el.parent.textContent.trim(); if (label === "언리얼") continue;
+  pick(label); assert.notDeepEqual(changed(), [], label);
+  for (const n of changed()) assert.match(effects(n), /사이트 제안|확인 못 함|근거 \\d+개/, `${label}: ${n}`);
+  pick("언리얼"); if (!document.querySelector("[data-clear]").hidden) await click(document.querySelector("[data-clear]"));
+}
+""")
+
+    def test_the_request_reads_whole_for_every_choice(self) -> None:
+        self.use("""
+for (const tool of ["언리얼", "유니티", "고도", "쯔꾸르 MZ", "웹게임"]) for (let bits = 0; bits < 16; bits += 1) {
+  if (!document.querySelector("[data-clear]").hidden) await click(document.querySelector("[data-clear]"));
+  pick(tool); ["2D", "경험 있음", "걷는 캐릭터 없음", "AI가 직접 고침"].forEach((label, i) => { if (bits & (1 << i) && !input(label).disabled) pick(label); });
+  const text = await request(), where = `${tool} ${bits}`;
+  assert.equal(text.match(/게임을 만들고 있어/g).length, 1, where); assert.match(text, input("2D").checked ? / 2D / : / 3D /, where);
+  assert.match(text, /만들 것\\n1\\. .+\\n2\\. .+\\n\\n지킬 것\\n- /, where); assert.doesNotMatch(text, /[{}]|\\n\\n\\n/, where);
+  assert.equal(/나는 처음이니/.test(text), !input("경험 있음").checked, where);
+}
+""", "#step-3")
+
+    def test_choices_stay_after_reopening(self) -> None:
+        saved = self.use("""pick("유니티", "2D", "판매"); console.log(stored[JOB_KEY]);""").strip()
+        self.use("""assert.deepEqual(picked(), ["유니티", "2D", "공개", "판매"]); assert(changed().includes("9"));""", "", "", saved)
+
+    def test_choosing_keeps_other_things_saved_for_the_job(self) -> None:
+        self.use("""pick("2D"); assert.deepEqual(JSON.parse(stored[JOB_KEY]).notes, { 3: "됐다" });""", "", "", '{"notes":{"3":"됐다"}}')
+
+    def test_broken_saved_choices_fall_back_to_the_default(self) -> None:
+        for saved in ("{broken", "null", "7", "[]", '{"conditions":null}', '{"conditions":{"도구":"없는 도구","화면":7,"모름":"2D"}}'):
+            with self.subTest(saved):
+                self.use("""assert.deepEqual(picked(), ["언리얼"]); pick("2D"); assert.deepEqual(picked(), ["언리얼", "2D"]);""", "", "", saved)
+
+    def test_blocked_storage_says_so_and_choices_still_work(self) -> None:
+        self.use("""
+pick("2D"); assert(changed().includes("2")); assert.match(seen(document.querySelector("[data-picker]")), /저장할 수 없습니다/);
+""", "", "blocked")
+
+    def test_a_phone_starts_with_the_choices_folded(self) -> None:
+        for width, is_open in (("360", "false"), ("1100", "true")):
+            with self.subTest(width):
+                self.use(f"""assert.equal(document.querySelector("[data-picker]").open, {is_open});
+assert.match(document.querySelector("[data-picked]").textContent, /언리얼, 2D/);""", "", "", '{"conditions":{"화면":"2D"}}', width)
+
+    def test_a_changed_request_clears_the_copied_message(self) -> None:
+        self.use("""
+await request(); assert.match(document.getElementById("prompt-3-2-status").textContent, /복사했습니다/);
+pick("유니티"); assert.equal(document.getElementById("prompt-3-2-status").textContent, "");
+""", "#step-3")
 
 
 if __name__ == "__main__":
