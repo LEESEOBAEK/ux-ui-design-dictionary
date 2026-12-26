@@ -163,7 +163,7 @@ def _load_expected_sources(repo_root: Path) -> tuple[list[str], dict[str, Any] |
     return errors, manifest, all_audits
 
 
-def _check_external_dependencies(html_text: str, html_label: str) -> list[str]:
+def check_external_dependencies(html_text: str, html_label: str) -> list[str]:
     errors: list[str] = []
     if EXTERNAL_SCRIPT_RE.search(html_text):
         errors.append(f"[{html_label}] Forbidden external <script src=...> dependency detected")
@@ -178,7 +178,7 @@ def _check_external_dependencies(html_text: str, html_label: str) -> list[str]:
     return errors
 
 
-def _check_inline_js_syntax(html_text: str, html_label: str) -> list[str]:
+def check_inline_js_syntax(html_text: str, html_label: str) -> list[str]:
     errors: list[str] = []
     js_blocks: list[str] = []
     for match in ANY_SCRIPT_RE.finditer(html_text):
@@ -429,15 +429,15 @@ def validate_data_mode(repo_root: Path) -> tuple[list[str], dict[str, Any] | Non
         )
 
     # 4. External network dependency check
-    errors.extend(_check_external_dependencies(html_text, html_label))
+    errors.extend(check_external_dependencies(html_text, html_label))
 
     # 5. Inline JS syntax check via node --check
-    errors.extend(_check_inline_js_syntax(html_text, html_label))
+    errors.extend(check_inline_js_syntax(html_text, html_label))
 
     return errors, payload, html_text
 
 
-def _extract_inline_js_blocks(html_text: str) -> list[str]:
+def extract_inline_js_blocks(html_text: str) -> list[str]:
     js_blocks: list[str] = []
     for match in ANY_SCRIPT_RE.finditer(html_text):
         attrs = match.group(1) or ""
@@ -512,7 +512,7 @@ def _check_visual_contracts(
                 )
                 break
 
-    js_blocks = _extract_inline_js_blocks(html_text)
+    js_blocks = extract_inline_js_blocks(html_text)
     if not js_blocks or "UXDictVisuals" not in html_text:
         return errors
 

@@ -1,0 +1,348 @@
+#!/usr/bin/env python3
+"""Build one self-contained work-order page per job source: docs/jobs/<id>.md -> _site/<id>.html."""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from html import escape
+from pathlib import Path
+
+try:
+    from build_dictionary_html import compact_css, compact_js
+    from job_source import (
+        CASE_TERMS, GATE, INTRO, NAMES, NCS, NEEDS, NONE, ORDER, PROMPT, RESULT, REVIEW, STUCK, SUMMARY, TASK,
+        TITLE, TRIED, WALKTHROUGH, WALKTHROUGH_NOTE, WALKTHROUGH_TOOL, Block, Evidence, Job, JobSourceError,
+        Line, Marks, Step, load_job,
+    )
+except ImportError:  # pragma: no cover
+    from scripts.build_dictionary_html import compact_css, compact_js
+    from scripts.job_source import (
+        CASE_TERMS, GATE, INTRO, NAMES, NCS, NEEDS, NONE, ORDER, PROMPT, RESULT, REVIEW, STUCK, SUMMARY, TASK,
+        TITLE, TRIED, WALKTHROUGH, WALKTHROUGH_NOTE, WALKTHROUGH_TOOL, Block, Evidence, Job, JobSourceError,
+        Line, Marks, Step, load_job,
+    )
+
+JOBS_DIR_REL = Path("docs/jobs")
+OUTPUT_DIR_REL = Path("_site")
+WEB_DIR_REL = Path("web/job-page")
+TOKENS_CSS_REL = Path("web/ux-ui-dictionary/styles/01-tokens.css")
+
+SUGGESTION_TAG = '<span class="tag">사이트 제안</span>'
+UNVERIFIED_TAG = '<span class="tag tag-warning">확인 못 함</span>'
+KEY_RE = re.compile(r"`([^`]+)`")
+PLACEHOLDER_RE = re.compile(r"\{\{(\w+)\}\}")
+
+
+def job_page_paths(repo_root: Path) -> list[tuple[Path, Path]]:
+    """Each job source with the page it builds."""
+    return [
+        (source, repo_root / OUTPUT_DIR_REL / f"{source.stem}.html")
+        for source in sorted((repo_root / JOBS_DIR_REL).glob("*.md"))
+    ]
+
+
+# --- pieces ----------------------------------------------------------------------
+
+
+def _inline(text: str) -> str:
+    """Escape text and show `키` as a keyboard key."""
+    return KEY_RE.sub(r"<kbd>\1</kbd>", escape(text))
+
+
+def _tags(marks: Marks) -> str:
+    return (f" {SUGGESTION_TAG}" if marks.suggestion else "") + (f" {UNVERIFIED_TAG}" if marks.unverified else "")
+
+
+def _evidence(rows: list[Evidence], label: str = "근거 {count}개 보기", css_class: str = "evidence") -> str:
+    rows = list(dict.fromkeys(rows))
+    if not rows:
+        return ""
+    items = []
+    for row in rows:
+        source = escape(row.source)
+        if row.url:
+            source = f'<a href="{escape(row.url)}" target="_blank" rel="noopener">{source}</a>'
+        items.append(
+            f"<li>{escape(row.claim)}<br><small>{source} · {escape(row.version)} · "
+            f"확인한 날 {escape(row.checked_on)} · “{escape(row.quote)}”</small></li>"
+        )
+    return (
+        f'<details class="{css_class}"><summary>{label.format(count=len(rows))}</summary>'
+        f'<ul>{"".join(items)}</ul></details>'
+    )
+
+
+def _marked(line: Line) -> str:
+    return _inline(line.text) + _tags(line.marks)
+
+
+def _list(lines: list[Line]) -> str:
+    items = "".join(f"<li>{_marked(line)}{_evidence(line.marks.evidence)}</li>" for line in lines)
+    return f"<ul>{items}</ul>"
+
+
+def _paragraph(line: Line) -> str:
+    return f"<p>{_marked(line)}</p>{_evidence(line.marks.evidence)}"
+
+
+def _heading(text: str, marks: Marks, level: int = 3) -> str:
+    return f"<h{level}>{escape(text)}{_tags(marks)}</h{level}>"
+
+
+def _part(name: str, body: str, css_class: str = "part", extra: str = "") -> str:
+    return f'<section class="{css_class}" data-part="{escape(name)}"{extra}>{body}</section>'
+
+
+def _plain_part(name: str, block: Block) -> str:
+    """A part that is only a list or only paragraphs."""
+    as_list = all(line.bullet for line in block.lines)
+    body = _list(block.lines) if as_list else "".join(map(_paragraph, block.lines))
+    return _part(name, _heading(name, block.marks) + body + _evidence(block.marks.evidence))
+
+
+def _prompt_box(text: str, box_id: str) -> str:
+    return (
+        f'<pre id="{box_id}">{escape(text)}</pre>'
+        f'<button type="button" data-copy="{box_id}">요청문 복사</button>'
+        f'<p class="status" role="status" id="{box_id}-status"></p>'
+    )
+
+
+# --- parts of a step ---------------------------------------------------------------
+
+
+def _prompt_part(step: Step) -> str:
+    block = step.parts[PROMPT]
+    body = [_heading("AI에게 이렇게 시키세요", block.marks)]
+    for index, line in enumerate(block.lines, start=1):
+        body.append(_prompt_box(line.text, f"prompt-{step.number}-{index}") if line.code else _paragraph(line))
+    return _part(PROMPT, "".join(body) + _evidence(block.marks.evidence), extra=' data-way-panel="ai"')
+
+
+def _way_choice() -> str:
+    return (
+        '<div class="part" data-way-choice hidden><h3>어떻게 할까요?</h3>'
+        "<p>둘 다 같은 일을 합니다. 하나만 고르세요.</p>"
+        '<div class="actions"><button type="button" data-way="ai">AI와 함께 하기</button>'
+        '<button type="button" data-way="self">직접 따라 하기</button></div></div>'
+    )
+
+
+def _walkthrough_part(block: Block) -> str:
+    intro = [f"{block.values(WALKTHROUGH_TOOL)[0]} 기준입니다.", *block.values(WALKTHROUGH_NOTE),
+             "다른 도구의 해 보기는 준비 중입니다."]
+    items = []
+    for entry in block.entries:
+        item = [_heading(entry.title, entry.marks, 4)]
+        item += [_paragraph(line) for line in entry.lines if not line.bullet]
+        item += [f'<p class="check"><strong>확인:</strong> {_marked(line)}</p>' for line in entry.named("확인")]
+        for line in entry.named("더 보기"):
+            question, _, answer = line.text.partition(" | ")
+            item.append(f"<details><summary>{_inline(question)}</summary><p>{_inline(answer)}</p></details>")
+        items.append(f'<li>{"".join(item)}{_evidence(entry.marks.evidence)}</li>')
+    body = f'<h3>직접 따라 하기</h3><p>{_inline(" ".join(intro))}</p><ol class="walkthrough">{"".join(items)}</ol>'
+    return _part(WALKTHROUGH, body, extra=' data-way-panel="self"')
+
+
+def _names_part(step: Step, tools: list[str]) -> str:
+    """The first tool's names come first. The full table opens on demand."""
+    first = tools[0]
+    pairs, table_rows, notes = [], [], []
+    for entry in step.parts[NAMES].entries:
+        title = escape(entry.title)
+        pairs.append(f"<div><dt>{title}</dt><dd>{escape(entry.values(first)[0])}</dd></div>")
+        cells = "".join(f"<td>{escape(entry.values(tool)[0])}</td>" for tool in tools)
+        table_rows.append(f'<tr><th scope="row">{title}</th>{cells}</tr>')
+        extra = "".join(map(_paragraph, entry.named("덧붙임")))
+        notes.append(f"{_heading(entry.title, entry.marks, 4)}{extra}{_evidence(entry.marks.evidence)}")
+    head = "".join(f'<th scope="col">{escape(tool)}</th>' for tool in tools)
+    return _part(
+        NAMES,
+        f'<h3>{escape(first)}에서는 이렇게 부릅니다</h3><dl class="names">{"".join(pairs)}</dl>'
+        "<details><summary>다른 도구의 이름과 근거 보기</summary>"
+        f'<div class="table-scroll" tabindex="0" role="region" aria-label="{step.number}번 단계의 도구별 이름 표">'
+        f'<table><thead><tr><th scope="col">하는 일</th>{head}</tr></thead>'
+        f'<tbody>{"".join(table_rows)}</tbody></table></div>{"".join(notes)}</details>',
+    )
+
+
+def _step_link(number: int, label: str, css_class: str = "button") -> str:
+    return f'<a class="{css_class}" href="#step-{number}">{escape(label)}</a>'
+
+
+def _moves(step: Step, last: int) -> str:
+    """Ways on and back. An unwritten step has no reasons to go back yet, so it offers the one before."""
+    links = []
+    if step.number < last:
+        label = f"{step.number + 1}번으로"
+        links.append(_step_link(step.number + 1, f"됐어요, {label}" if step.written else label, "button button-primary"))
+    if step.written:
+        links.append('<button type="button" data-go-stuck>막혔어요</button>')
+        links += [_step_link(back.target, f"{back.reason} → {back.target}번으로") for back in step.go_back]
+    elif step.number > 1:
+        links.append(_step_link(step.number - 1, f"{step.number - 1}번으로 돌아가기"))
+    links.append('<button type="button" data-go-order>전체 순서 보기</button>')
+    ending = "" if step.number < last else "<p>마지막 단계입니다. 고칠 것이 생기면 그 일이 있는 단계로 돌아갑니다.</p>"
+    return f'{ending}<div class="actions" data-moves>{"".join(links)}</div>'
+
+
+def _gate_part(step: Step, last: int) -> str:
+    block = step.parts[GATE]
+    body = _heading("다음으로 가도 되나요?", block.marks) + _list(block.named("넘어가기"))
+    return _part(GATE, body + _evidence(block.marks.evidence) + _moves(step, last), "part box")
+
+
+def _stuck_part(step: Step) -> str:
+    block = step.parts[STUCK]
+    body = [f'<h3 tabindex="-1" data-stuck-heading>막히는 곳{_tags(block.marks)}</h3>']
+    for label, reader in (("처음이라면", "처음"), ("해 본 적이 있다면", "익숙함")):
+        body.append(f"<h4>{label}</h4>{_list(block.named(reader))}")
+    for index, entry in enumerate(block.entries, start=1):
+        content = "".join(
+            _prompt_box(line.text, f"stuck-{step.number}-{index}") if line.code else _paragraph(line)
+            for line in entry.lines
+        )
+        body.append(
+            f"<details><summary>{escape(entry.title)}{_tags(entry.marks)}</summary>"
+            f"{content}{_evidence(entry.marks.evidence)}</details>"
+        )
+    return _part(STUCK, "".join(body) + _evidence(block.marks.evidence))
+
+
+def _references(step: Step, job: Job) -> str:
+    folded = []
+    for term, label in CASE_TERMS.items():
+        rows = [row for row in job.evidence if row.step == step.number and row.term == term]
+        folded.append(_evidence(rows, label + " {count}개", "reference"))
+    order = step.parts[ORDER]
+    folded.append(
+        f'<details class="reference"><summary>공식 과정에서 본 차례{_tags(order.marks)}</summary>'
+        f"{_list(order.lines)}{_evidence(order.marks.evidence)}</details>"
+    )
+    return f'<section class="part" data-references><h3>참고 자료</h3>{"".join(folded)}</section>'
+
+
+def _summary(step: Step) -> str:
+    return " ".join(_inline(line.text) for line in step.parts[SUMMARY].lines)
+
+
+def _written_body(step: Step, job: Job) -> str:
+    walkthrough = step.parts.get(WALKTHROUGH)
+    return "".join(
+        (
+            _plain_part(TASK, step.parts[TASK]),
+            f'<div class="pair">{_plain_part(NEEDS, step.parts[NEEDS])}{_plain_part(RESULT, step.parts[RESULT])}</div>',
+            _way_choice() if walkthrough else "",
+            _prompt_part(step),
+            _walkthrough_part(walkthrough) if walkthrough else "",
+            _names_part(step, job.tools),
+            _plain_part(REVIEW, step.parts[REVIEW]),
+            _gate_part(step, len(job.steps)),
+            _stuck_part(step),
+        )
+    )
+
+
+def _unwritten_body(step: Step, job: Job) -> str:
+    links = "".join(
+        " " + _step_link(other.number, f"{other.number}번 「{other.title}」 보기", "text-link")
+        for other in job.steps if other.written
+    )
+    return (
+        f'<p class="notice" data-unwritten>이 단계는 아직 채우지 않았습니다. 지금은 요약만 있습니다.{links}</p>'
+        f"{_plain_part(RESULT, step.parts[RESULT])}{_moves(step, len(job.steps))}"
+    )
+
+
+def _step(step: Step, job: Job) -> str:
+    heading_id = f"step-{step.number}-title"
+    body = _written_body(step, job) if step.written else _unwritten_body(step, job)
+    return (
+        f'<section class="step" id="step-{step.number}" data-step="{step.number}" aria-labelledby="{heading_id}">'
+        f'<h2 id="{heading_id}" tabindex="-1" data-step-heading>{step.number}. {escape(step.title)}</h2>'
+        f'<p class="lead">{_summary(step)}</p>{body}{_references(step, job)}</section>'
+    )
+
+
+# --- page --------------------------------------------------------------------------
+
+
+def _status(job: Job) -> str:
+    total = len(job.steps)
+    amount = f"{total}단계 가운데 {job.written_count}단계를 끝까지 채웠습니다."
+    tried = job.fields[TRIED]
+    tried_text = "자료로 확인함, 직접 해 본 기록 없음" if tried == NONE else f"직접 해 본 기록: {tried}"
+    return f'<p data-job-status><span class="tag">{job.status}</span> {amount} {escape(tried_text)}</p>'
+
+
+def _order_nav(job: Job) -> str:
+    items = []
+    for step in job.steps:
+        note = "" if step.written else '<span class="tag">요약만 있음</span>'
+        items.append(
+            f'<li><a href="#step-{step.number}" data-step-link="{step.number}">'
+            f"<strong data-step-title>{step.number}. {escape(step.title)}</strong>"
+            f"<span>{_summary(step)}</span>{note}</a></li>"
+        )
+    return f'<nav class="order" aria-label="전체 순서" data-order><ol>{"".join(items)}</ol></nav>'
+
+
+def render_job(job: Job, repo_root: Path) -> str:
+    web_dir = repo_root / WEB_DIR_REL
+    styles = (repo_root / TOKENS_CSS_REL, web_dir / "page.css")
+    values = {
+        "TITLE": escape(job.fields[TITLE]),
+        "NCS": escape(job.fields[NCS]),
+        "INTRO": _inline(job.fields[INTRO]),
+        "ORDER_NOTE": _paragraph(job.order_note),
+        "STATUS": _status(job),
+        "ORDER": _order_nav(job),
+        "STEPS": "".join(_step(step, job) for step in job.steps),
+        "STYLES": "\n".join(compact_css(path.read_text(encoding="utf-8")) for path in styles),
+        "SCRIPT": compact_js((web_dir / "page.js").read_text(encoding="utf-8")),
+    }
+    template = (web_dir / "template.html").read_text(encoding="utf-8")
+    return PLACEHOLDER_RE.sub(lambda match: values[match.group(1)], template)
+
+
+def build_job_pages(repo_root: Path) -> list[tuple[Path, Job]]:
+    """Write every job page, or none of them when any source breaks a rule."""
+    jobs: list[tuple[Path, Job]] = []
+    errors: list[str] = []
+    for source, page in job_page_paths(repo_root):
+        try:
+            jobs.append((page, load_job(source)))
+        except JobSourceError as exc:
+            errors.extend(exc.errors)
+    if errors:
+        raise JobSourceError(errors)
+    for page, job in jobs:
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(render_job(job, repo_root), encoding="utf-8", newline="\n")
+    return jobs
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build one self-contained work-order page per job.")
+    parser.add_argument(
+        "--repo-root", type=Path, default=Path(__file__).resolve().parent.parent, help="Repository root directory."
+    )
+    repo_root = parser.parse_args(argv).repo_root.resolve()
+    try:
+        jobs = build_job_pages(repo_root)
+    except JobSourceError as exc:
+        for message in exc.errors:
+            print(f"ERROR: {message}", file=sys.stderr)
+        return 1
+    for page, job in jobs:
+        print(
+            f"OK: Built {page.relative_to(repo_root).as_posix()} "
+            f"(steps={job.written_count}/{len(job.steps)}, evidence={len(job.evidence)})"
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
