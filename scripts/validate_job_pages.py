@@ -22,9 +22,10 @@ except ImportError:  # pragma: no cover
         check_external_dependencies, check_inline_js_syntax, extract_inline_js_blocks,
     )
 
-LOADING_ATTRIBUTES = ("src", "srcset", "poster", "data")
-EXTERNAL_URL_RE = re.compile(r"(?:https?:)?//", re.IGNORECASE)
-NETWORK_CALL_RE = re.compile(r"\b(?:fetch\s*\(|XMLHttpRequest\b|sendBeacon\b|WebSocket\b|EventSource\b|import\s*\()")
+# Attributes that make the page load or open something without a click. On <a>, href waits for one.
+LOADING_ATTRIBUTES = ("src", "srcset", "poster", "data", "style", "href", "xlink:href")
+EXTERNAL_URL_RE = re.compile(r"(?:^|[\s\"'(,=]|https?:)//", re.IGNORECASE)
+NETWORK_CALL_RE = re.compile(r"\b(?:fetch\s*\(|XMLHttpRequest\b|sendBeacon\b|WebSocket\b|EventSource\b|import\s*\(|new\s+Image\b)")
 
 
 class _PageLinks(HTMLParser):
@@ -37,13 +38,15 @@ class _PageLinks(HTMLParser):
         self.ids: set[str] = set()
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "meta" and dict(attrs).get("http-equiv", "").lower() == "refresh":
+            self.loads.append(dict(attrs).get("content") or "")
         for name, value in attrs:
-            if name in LOADING_ATTRIBUTES:
+            if name == "href" and tag == "a":
+                self.links.append(value or "")
+            elif name in LOADING_ATTRIBUTES:
                 self.loads.append(value or "")
             elif name == "id":
                 self.ids.add(value or "")
-            elif name == "href" and tag == "a":
-                self.links.append(value or "")
 
 
 def check_job_page(page: Path, label: str) -> list[str]:

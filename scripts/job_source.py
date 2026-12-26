@@ -47,6 +47,17 @@ PARTS = (TASK, NEEDS, PROMPT, REVIEW, RESULT, GATE, NAMES, STUCK)
 OUTLINE_PARTS = (SUMMARY, RESULT, ORDER)
 KNOWN_PARTS = {*OUTLINE_PARTS, *PARTS, WALKTHROUGH}
 GROUPED_PARTS = (NAMES, STUCK, WALKTHROUGH)
+LIST_PARTS = (NEEDS, REVIEW, RESULT, ORDER)
+
+# Labels of the ``- 이름: 값`` lines inside single parts.
+GO_ON = "넘어가기"
+GO_BACK = "돌아가기"
+FIRST_TIME = "처음"
+EXPERIENCED = "익숙함"
+NAME_NOTE = "덧붙임"
+CHECK = "확인"
+MORE = "더 보기"
+MORE_FIRST_TIME = "처음이라면"
 # Lines that describe a walkthrough itself, so they need no mark.
 WALKTHROUGH_TOOL = "도구"
 WALKTHROUGH_NOTE = "안내"
@@ -64,6 +75,7 @@ PART_RE = re.compile(r"^###\s+(.+)$")
 ENTRY_RE = re.compile(r"^####\s+(.+)$")
 FIELD_RE = re.compile(r"^-\s+([^:]+):\s*(.*)$")
 MARK_RE = re.compile(r"\s*\[(?:근거:\s*([^\]]+)|(사이트 제안)|(확인 못 함))\]\s*$")
+STRAY_MARK_RE = re.compile(r"\[(?:근거:|사이트 제안\]|확인 못 함\])")
 OTHER_STEP_TERM_RE = re.compile(r"^(\d+)번\s+(.+)$")
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -93,6 +105,11 @@ class Marks:
 
     def __bool__(self) -> bool:
         return bool(self.evidence or self.suggestion or self.unverified)
+
+    def add(self, other: Marks) -> None:
+        self.evidence += other.evidence
+        self.suggestion |= other.suggestion
+        self.unverified |= other.unverified
 
 
 @dataclass
@@ -129,6 +146,7 @@ class Block:
 class GoBack:
     target: int
     reason: str
+    marks: Marks
 
 
 @dataclass
@@ -145,8 +163,6 @@ class Step:
 
 @dataclass
 class Job:
-    id: str
-    name: str
     fields: dict[str, str]
     order_note: Line
     tools: list[str]
@@ -197,7 +213,7 @@ class _JobReader:
             self.errors.append(f"{self.job_name}: 단계 번호는 1번부터 빠짐없이 이어져야 합니다")
         if self.errors:
             raise JobSourceError(self.errors)
-        return Job(self.path.stem, self.job_name, fields, order_note, tools, steps, self.evidence)
+        return Job(fields, order_note, tools, steps, self.evidence)
 
     # --- structure ---------------------------------------------------------------
 
@@ -272,6 +288,8 @@ class _JobReader:
         for name, block in step.parts.items():
             if name != SUMMARY:
                 self._check_marks(block, where, name)
+            if name in LIST_PARTS:
+                self._check_lines(block, where, name)
 
         checks = {
             ORDER: self._check_order, PROMPT: self._check_prompt, STUCK: self._check_stuck,
@@ -309,7 +327,7 @@ class _JobReader:
                 if parsed.text:
                     block.lines.append(parsed)
                 else:
-                    block.marks = parsed.marks
+                    block.marks.add(parsed.marks)
         return root
 
     # --- marks and evidence --------------------------------------------------------
@@ -323,6 +341,8 @@ class _JobReader:
                     marks.evidence.extend(self._cited(term.strip(), step, where))
             marks.suggestion |= bool(match.group(2))
             marks.unverified |= bool(match.group(3))
+        if STRAY_MARK_RE.search(text):
+            self.errors.append(f"{where}: 근거와 「사이트 제안」 표시는 줄 끝에 적습니다: {text!r}")
         bullet = text.startswith("- ")
         return Line(text[2:].strip() if bullet else text, marks, bullet)
 
@@ -386,6 +406,17 @@ class _JobReader:
 
     # --- rules of single parts -------------------------------------------------------
 
+    def _check_lines(
+        self, block: Block, where: str, part: str, labels: tuple[str, ...] = (), *, text_allowed: bool = False
+    ) -> None:
+        """Reject lines the page would not show: text where a list belongs, or a label nobody reads."""
+        for line in block.lines:
+            if not line.bullet:
+                if not text_allowed:
+                    self.errors.append(f"{where}: '{part}'에는 '- '로 시작하는 줄만 적습니다: {line.text!r}")
+            elif labels and not line.text.startswith(tuple(f"{label}:" for label in labels)):
+                self.errors.append(f"{where}: '{part}'에 쓸 수 있는 줄은 {', '.join(labels)}입니다: {line.text!r}")
+
     def _check_order(self, block: Block, where: str) -> None:
         """Pages of one publisher count as one source, so sources are told apart by site."""
         cited = [row for marks in (block.marks, *(line.marks for line in block.lines)) for row in marks.evidence]
@@ -397,24 +428,32 @@ class _JobReader:
             self.errors.append(f"{where}: '{PROMPT}'에 ``` 로 감싼 글이 필요합니다")
 
     def _check_stuck(self, block: Block, where: str) -> None:
-        for reader in ("처음", "익숙함"):
+        readers = (FIRST_TIME, EXPERIENCED)
+        self._check_lines(block, where, STUCK, readers)
+        for reader in readers:
             if not block.values(reader):
                 self.errors.append(f"{where}: '{STUCK}'에 '- {reader}: …' 줄이 필요합니다")
-        for line in block.lines:
-            if not line.text.startswith(("처음:", "익숙함:")):
-                self.errors.append(f"{where}: '{STUCK}'은 '- 처음: …'이나 '- 익숙함: …'으로 적습니다: {line.text!r}")
 
     def _check_walkthrough(self, block: Block, where: str) -> None:
         if len(block.values(WALKTHROUGH_TOOL)) != 1 or not block.entries:
             self.errors.append(f"{where}: '{WALKTHROUGH}'에 '- {WALKTHROUGH_TOOL}: …' 한 줄과 '#### 제목'이 필요합니다")
+        self._check_lines(block, where, WALKTHROUGH, (WALKTHROUGH_TOOL, WALKTHROUGH_NOTE))
         for entry in block.entries:
-            if not entry.values("확인"):
-                self.errors.append(f"{where}: '{WALKTHROUGH}'의 「{entry.title}」에 '- 확인: …' 줄이 필요합니다")
+            self._check_lines(entry, where, WALKTHROUGH, (CHECK, MORE, MORE_FIRST_TIME), text_allowed=True)
+            if not entry.values(CHECK):
+                self.errors.append(f"{where}: '{WALKTHROUGH}'의 「{entry.title}」에 '- {CHECK}: …' 줄이 필요합니다")
+            for value in entry.values(MORE) + entry.values(MORE_FIRST_TIME):
+                question, _, answer = value.partition("|")
+                if not question.strip() or not answer.strip():
+                    self.errors.append(f"{where}: '물음 | 답' 형식이 아닙니다: {value!r}")
 
     def _check_names(self, block: Block, tools: list[str], where: str) -> None:
         if not block.entries:
             self.errors.append(f"{where}: '{NAMES}'에 '#### 하는 일'이 필요합니다")
+        for line in block.lines:
+            self.errors.append(f"{where}: '{NAMES}'의 줄은 '#### 하는 일' 아래에 적습니다: {line.text!r}")
         for entry in block.entries:
+            self._check_lines(entry, where, NAMES, (*tools, NAME_NOTE))
             for tool in tools:
                 if len(entry.values(tool)) != 1:
                     self.errors.append(
@@ -423,14 +462,15 @@ class _JobReader:
 
     def _read_gate(self, block: Block, number: int, where: str) -> list[GoBack]:
         go_back: list[GoBack] = []
-        if not block.values("넘어가기"):
-            self.errors.append(f"{where}: '{GATE}'에 '- 넘어가기: …' 줄이 필요합니다")
-        for value in block.values("돌아가기"):
-            target, _, reason = (piece.strip() for piece in value.partition("|"))
+        self._check_lines(block, where, GATE, (GO_ON, GO_BACK))
+        if not block.values(GO_ON):
+            self.errors.append(f"{where}: '{GATE}'에 '- {GO_ON}: …' 줄이 필요합니다")
+        for line in block.named(GO_BACK):
+            target, _, reason = (piece.strip() for piece in line.text.partition("|"))
             if reason and target.isdigit() and 1 <= int(target) < number:
-                go_back.append(GoBack(int(target), reason))
+                go_back.append(GoBack(int(target), reason, line.marks))
             else:
-                self.errors.append(f"{where}: '- 돌아가기: 앞 단계 번호 | 까닭' 형식이 아닙니다: {value!r}")
+                self.errors.append(f"{where}: '- {GO_BACK}: 앞 단계 번호 | 까닭' 형식이 아닙니다: {line.text!r}")
         if number > 1 and not go_back:
-            self.errors.append(f"{where}: '{GATE}'에 '- 돌아가기: 앞 단계 번호 | 까닭' 줄이 필요합니다")
+            self.errors.append(f"{where}: '{GATE}'에 '- {GO_BACK}: 앞 단계 번호 | 까닭' 줄이 필요합니다")
         return go_back

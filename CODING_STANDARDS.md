@@ -1,10 +1,10 @@
 # Coding Standards
 
-Review-time judgement calls for this multi-context repository (`/` dictionary app and `showcase/` visual preview album). Mechanical rules live in `scripts/validate_dictionary_html.py` and `showcase/scripts/validate-entries.mjs`; add new mechanical rules there rather than here.
+Review-time judgement calls for this multi-context repository (`/` dictionary app and `showcase/` visual preview album). Mechanical rules live in `scripts/validate_dictionary_html.py`, `scripts/validate_job_pages.py` and `showcase/scripts/validate-entries.mjs`; add new mechanical rules there rather than here.
 
 ## Context boundaries
 
-- **Dictionary app (`/`)**: Zero-dependency Python build (`CONTRIBUTING.md`). Keep all runtime assets self-contained in the single output HTML.
+- **Dictionary app (`/`)**: Zero-dependency Python build (`CONTRIBUTING.md`). Keep all runtime assets self-contained in each output HTML (ADR-0005: the dictionary app and one file per job).
 - **Showcase (`showcase/`)**: Static Vite + TypeScript shell with iframe-isolated entries (`showcase/docs/adr/0001-iframe-isolated-entries-static-shell.md`, `0002-entry-motion-and-theme-protocol.md`). Apply shared accessibility/motion discipline (no `transition: all`, honor `prefers-reduced-motion`). The dictionary bundle budget in ADR-0001 applies to `/`.
 
 ## Domain vocabulary

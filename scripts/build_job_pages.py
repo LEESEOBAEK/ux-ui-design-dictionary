@@ -12,16 +12,16 @@ from pathlib import Path
 try:
     from build_dictionary_html import compact_css, compact_js
     from job_source import (
-        CASE_TERMS, GATE, INTRO, NAMES, NCS, NEEDS, NONE, ORDER, PROMPT, RESULT, REVIEW, STUCK, SUMMARY, TASK,
-        TITLE, TRIED, WALKTHROUGH, WALKTHROUGH_NOTE, WALKTHROUGH_TOOL, Block, Evidence, Job, JobSourceError,
-        Line, Marks, Step, load_job,
+        CASE_TERMS, CHECK, EXPERIENCED, FIRST_TIME, GATE, GO_ON, INTRO, MORE, MORE_FIRST_TIME, NAME_NOTE, NAMES,
+        NCS, NEEDS, NONE, ORDER, PROMPT, RESULT, REVIEW, STUCK, SUMMARY, TASK, TITLE, TRIED, WALKTHROUGH,
+        WALKTHROUGH_NOTE, WALKTHROUGH_TOOL, Block, Evidence, Job, JobSourceError, Line, Marks, Step, load_job,
     )
 except ImportError:  # pragma: no cover
     from scripts.build_dictionary_html import compact_css, compact_js
     from scripts.job_source import (
-        CASE_TERMS, GATE, INTRO, NAMES, NCS, NEEDS, NONE, ORDER, PROMPT, RESULT, REVIEW, STUCK, SUMMARY, TASK,
-        TITLE, TRIED, WALKTHROUGH, WALKTHROUGH_NOTE, WALKTHROUGH_TOOL, Block, Evidence, Job, JobSourceError,
-        Line, Marks, Step, load_job,
+        CASE_TERMS, CHECK, EXPERIENCED, FIRST_TIME, GATE, GO_ON, INTRO, MORE, MORE_FIRST_TIME, NAME_NOTE, NAMES,
+        NCS, NEEDS, NONE, ORDER, PROMPT, RESULT, REVIEW, STUCK, SUMMARY, TASK, TITLE, TRIED, WALKTHROUGH,
+        WALKTHROUGH_NOTE, WALKTHROUGH_TOOL, Block, Evidence, Job, JobSourceError, Line, Marks, Step, load_job,
     )
 
 JOBS_DIR_REL = Path("docs/jobs")
@@ -110,15 +110,20 @@ def _prompt_box(text: str, box_id: str) -> str:
     )
 
 
+def _text_and_prompts(lines: list[Line], id_prefix: str) -> str:
+    return "".join(
+        _prompt_box(line.text, f"{id_prefix}-{index}") if line.code else _paragraph(line)
+        for index, line in enumerate(lines, start=1)
+    )
+
+
 # --- parts of a step ---------------------------------------------------------------
 
 
 def _prompt_part(step: Step) -> str:
     block = step.parts[PROMPT]
-    body = [_heading("AI에게 이렇게 시키세요", block.marks)]
-    for index, line in enumerate(block.lines, start=1):
-        body.append(_prompt_box(line.text, f"prompt-{step.number}-{index}") if line.code else _paragraph(line))
-    return _part(PROMPT, "".join(body) + _evidence(block.marks.evidence), extra=' data-way-panel="ai"')
+    body = _heading("AI에게 이렇게 시키세요", block.marks) + _text_and_prompts(block.lines, f"prompt-{step.number}")
+    return _part(PROMPT, body + _evidence(block.marks.evidence), extra=' data-way-panel="ai"')
 
 
 def _way_choice() -> str:
@@ -130,6 +135,14 @@ def _way_choice() -> str:
     )
 
 
+def _question(line: Line, state: str = "") -> str:
+    question, _, answer = (piece.strip() for piece in line.text.partition("|"))
+    return (
+        f"<details{state}><summary>{_inline(question)}</summary>"
+        f"{_paragraph(Line(answer, line.marks))}</details>"
+    )
+
+
 def _walkthrough_part(block: Block) -> str:
     intro = [f"{block.values(WALKTHROUGH_TOOL)[0]} 기준입니다.", *block.values(WALKTHROUGH_NOTE),
              "다른 도구의 해 보기는 준비 중입니다."]
@@ -137,10 +150,12 @@ def _walkthrough_part(block: Block) -> str:
     for entry in block.entries:
         item = [_heading(entry.title, entry.marks, 4)]
         item += [_paragraph(line) for line in entry.lines if not line.bullet]
-        item += [f'<p class="check"><strong>확인:</strong> {_marked(line)}</p>' for line in entry.named("확인")]
-        for line in entry.named("더 보기"):
-            question, _, answer = line.text.partition(" | ")
-            item.append(f"<details><summary>{_inline(question)}</summary><p>{_inline(answer)}</p></details>")
+        item += [
+            f'<p class="check"><strong>확인:</strong> {_marked(line)}</p>{_evidence(line.marks.evidence)}'
+            for line in entry.named(CHECK)
+        ]
+        item += [_question(line, " open") for line in entry.named(MORE_FIRST_TIME)]
+        item += [_question(line) for line in entry.named(MORE)]
         items.append(f'<li>{"".join(item)}{_evidence(entry.marks.evidence)}</li>')
     body = f'<h3>직접 따라 하기</h3><p>{_inline(" ".join(intro))}</p><ol class="walkthrough">{"".join(items)}</ol>'
     return _part(WALKTHROUGH, body, extra=' data-way-panel="self"')
@@ -148,19 +163,20 @@ def _walkthrough_part(block: Block) -> str:
 
 def _names_part(step: Step, tools: list[str]) -> str:
     """The first tool's names come first. The full table opens on demand."""
-    first = tools[0]
     pairs, table_rows, notes = [], [], []
     for entry in step.parts[NAMES].entries:
         title = escape(entry.title)
-        pairs.append(f"<div><dt>{title}</dt><dd>{escape(entry.values(first)[0])}</dd></div>")
-        cells = "".join(f"<td>{escape(entry.values(tool)[0])}</td>" for tool in tools)
+        names = [entry.named(tool)[0] for tool in tools]
+        pairs.append(f"<div><dt>{title}</dt><dd>{_marked(names[0])}</dd></div>")
+        cells = "".join(f"<td>{_marked(name)}</td>" for name in names)
         table_rows.append(f'<tr><th scope="row">{title}</th>{cells}</tr>')
-        extra = "".join(map(_paragraph, entry.named("덧붙임")))
-        notes.append(f"{_heading(entry.title, entry.marks, 4)}{extra}{_evidence(entry.marks.evidence)}")
+        extra = "".join(map(_paragraph, entry.named(NAME_NOTE)))
+        evidence = entry.marks.evidence + [row for name in names for row in name.marks.evidence]
+        notes.append(f"{_heading(entry.title, entry.marks, 4)}{extra}{_evidence(evidence)}")
     head = "".join(f'<th scope="col">{escape(tool)}</th>' for tool in tools)
     return _part(
         NAMES,
-        f'<h3>{escape(first)}에서는 이렇게 부릅니다</h3><dl class="names">{"".join(pairs)}</dl>'
+        f'<h3>{escape(tools[0])}에서는 이렇게 부릅니다</h3><dl class="names">{"".join(pairs)}</dl>'
         "<details><summary>다른 도구의 이름과 근거 보기</summary>"
         f'<div class="table-scroll" tabindex="0" role="region" aria-label="{step.number}번 단계의 도구별 이름 표">'
         f'<table><thead><tr><th scope="col">하는 일</th>{head}</tr></thead>'
@@ -168,8 +184,9 @@ def _names_part(step: Step, tools: list[str]) -> str:
     )
 
 
-def _step_link(number: int, label: str, css_class: str = "button") -> str:
-    return f'<a class="{css_class}" href="#step-{number}">{escape(label)}</a>'
+def _step_link(number: int, label: str, css_class: str = "button", marks: Marks | None = None) -> str:
+    tags = _tags(marks) if marks else ""
+    return f'<a class="{css_class}" href="#step-{number}">{escape(label)}{tags}</a>'
 
 
 def _moves(step: Step, last: int) -> str:
@@ -180,7 +197,9 @@ def _moves(step: Step, last: int) -> str:
         links.append(_step_link(step.number + 1, f"됐어요, {label}" if step.written else label, "button button-primary"))
     if step.written:
         links.append('<button type="button" data-go-stuck>막혔어요</button>')
-        links += [_step_link(back.target, f"{back.reason} → {back.target}번으로") for back in step.go_back]
+        links += [
+            _step_link(back.target, f"{back.reason} → {back.target}번으로", marks=back.marks) for back in step.go_back
+        ]
     elif step.number > 1:
         links.append(_step_link(step.number - 1, f"{step.number - 1}번으로 돌아가기"))
     links.append('<button type="button" data-go-order>전체 순서 보기</button>')
@@ -190,20 +209,18 @@ def _moves(step: Step, last: int) -> str:
 
 def _gate_part(step: Step, last: int) -> str:
     block = step.parts[GATE]
-    body = _heading("다음으로 가도 되나요?", block.marks) + _list(block.named("넘어가기"))
-    return _part(GATE, body + _evidence(block.marks.evidence) + _moves(step, last), "part box")
+    body = _heading("다음으로 가도 되나요?", block.marks) + _list(block.named(GO_ON))
+    evidence = block.marks.evidence + [row for back in step.go_back for row in back.marks.evidence]
+    return _part(GATE, body + _evidence(evidence) + _moves(step, last), "part box")
 
 
 def _stuck_part(step: Step) -> str:
     block = step.parts[STUCK]
     body = [f'<h3 tabindex="-1" data-stuck-heading>막히는 곳{_tags(block.marks)}</h3>']
-    for label, reader in (("처음이라면", "처음"), ("해 본 적이 있다면", "익숙함")):
+    for label, reader in (("처음이라면", FIRST_TIME), ("해 본 적이 있다면", EXPERIENCED)):
         body.append(f"<h4>{label}</h4>{_list(block.named(reader))}")
     for index, entry in enumerate(block.entries, start=1):
-        content = "".join(
-            _prompt_box(line.text, f"stuck-{step.number}-{index}") if line.code else _paragraph(line)
-            for line in entry.lines
-        )
+        content = _text_and_prompts(entry.lines, f"stuck-{step.number}-{index}")
         body.append(
             f"<details><summary>{escape(entry.title)}{_tags(entry.marks)}</summary>"
             f"{content}{_evidence(entry.marks.evidence)}</details>"

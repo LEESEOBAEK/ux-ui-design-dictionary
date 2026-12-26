@@ -148,6 +148,20 @@ UNWRITTEN_STEP = """
 """
 
 
+SAMPLE_WALKTHROUGH = """
+### 해 보기
+- 도구: 냄비
+
+#### 물 끓이기
+물을 붓습니다.
+
+- 확인: 김이 납니다. [근거: 재료]
+- 더 보기: 넘친다면 | 불을 줄입니다. [확인 못 함]
+
+[사이트 제안]
+"""
+
+
 def write_sample_repo(root: Path, job: str = SAMPLE_JOB, evidence: str = SAMPLE_EVIDENCE) -> Path:
     """A repo holding one made-up job, so the rules are seen working on something other than the game."""
     jobs_dir = root / "docs" / "jobs"
@@ -195,15 +209,17 @@ class TestGamePage(unittest.TestCase):
         self.assertIn("확인한 날 2026-12-26", walkthrough)
 
     def test_steps_that_are_not_written_yet_say_so(self) -> None:
-        for step in self.steps:
-            notice = step.find_all("data-unwritten")
-            self.assertEqual(bool(notice), step.attrs["data-step"] != "3", step.attrs["data-step"])
+        self.assertFalse(self.steps[2].find_all("data-unwritten"))
+        for step, link in zip(self.steps, self.page.find_all("data-step-link")):
+            answered = {part.attrs["data-part"] for part in step.find_all("data-part")} >= set(EIGHT_PARTS)
+            self.assertEqual(bool(step.find_all("data-unwritten")), not answered, link.text())
+            self.assertEqual("요약만 있음" in link.text(), not answered, link.text())
 
     def test_page_says_it_is_not_ready_and_nobody_has_tried_it(self) -> None:
         status = self.page.find_all("data-job-status")[0].text()
         self.assertIn("준비 중", status)
         self.assertNotIn("순서 준비됨", status)
-        self.assertIn("9단계 가운데 1단계", status)
+        self.assertRegex(status, r"9단계 가운데 \d단계")
         self.assertIn("자료로 확인함, 직접 해 본 기록 없음", status)
 
 
@@ -236,6 +252,24 @@ class TestJobSourceRules(unittest.TestCase):
         self.assertIn("직접 해 본 기록: 2027-01-02 처음인 사람 1명", shown)
         self.assertNotIn("기록 없음", shown)
 
+    def test_marks_of_a_single_line_are_shown_wherever_the_line_is(self) -> None:
+        page, errors = self.build(
+            SAMPLE_JOB.replace("- 오븐: 없음\n", "- 오븐: 굽기 [확인 못 함]\n").replace(
+                "[근거: 재료]\n\n### 막히는 곳", "[근거: 재료]\n[사이트 제안]\n\n### 막히는 곳"
+            )
+            + SAMPLE_WALKTHROUGH
+            + UNWRITTEN_STEP
+        )
+        self.assertEqual(errors, "")
+        step = parse_page(page).find_all("data-step", "1")[0]
+        names = step.find_all("data-part", "용어와 도구별 이름")[0].text()
+        self.assertIn("굽기 확인 못 함", names)
+        self.assertIn("끓이기 사이트 제안", names)
+        self.assertIn("재료부터 고른다", names)
+        walkthrough = step.find_all("data-part", "해 보기")[0].text()
+        self.assertIn("재료부터 고른다", walkthrough)
+        self.assertIn("불을 줄입니다. 확인 못 함", walkthrough)
+
     def test_broken_sources_fail_and_name_the_job_and_step(self) -> None:
         step = "요리 1번 「재료 고르기」"
         cases = {
@@ -252,6 +286,17 @@ class TestJobSourceRules(unittest.TestCase):
             "order from one publisher": (SAMPLE_JOB, SAMPLE_EVIDENCE.replace("b.example", "a.example"),
                                          (step, "차례", "2개 이상")),
             "empty evidence cell": (SAMPLE_JOB, SAMPLE_EVIDENCE.replace("buy first", ""), ("요리 1번 「재료」", "빈칸")),
+            "misspelled gate line": (SAMPLE_JOB.replace("- 넘어가기: 재료가 다 있다", "- 넘어가기: 다 있다 [사이트 제안]\n- 참고: 냉장고"),
+                                     SAMPLE_EVIDENCE, (step, "참고")),
+            "name for an undeclared tool": (SAMPLE_JOB.replace("- 오븐: 없음", "- 오븐: 없음\n- 화로: 굽기"),
+                                            SAMPLE_EVIDENCE, (step, "화로")),
+            "misspelled walkthrough line": (SAMPLE_JOB + SAMPLE_WALKTHROUGH.replace("- 더 보기:", "- 주의:"),
+                                            SAMPLE_EVIDENCE, (step, "주의")),
+            "question without an answer": (SAMPLE_JOB + SAMPLE_WALKTHROUGH.replace(" | 불을 줄입니다.", ""),
+                                           SAMPLE_EVIDENCE, (step, "넘친다면")),
+            "text where a list belongs": (SAMPLE_JOB.replace("- 장바구니", "장바구니"), SAMPLE_EVIDENCE, (step, "장바구니")),
+            "mark in the middle of a line": (SAMPLE_JOB.replace("- 신선한지 봅니다", "- 신선한지 [근거: 없는 말] 봅니다"),
+                                             SAMPLE_EVIDENCE, (step, "신선한지")),
             "going back to a later step": (
                 SAMPLE_JOB.replace("다 있다 [사이트 제안]", "다 있다 [사이트 제안]\n- 돌아가기: 3 | 짜다 [사이트 제안]"),
                 SAMPLE_EVIDENCE, (step, "돌아가기")),
@@ -289,6 +334,10 @@ class TestJobPageContract(unittest.TestCase):
             "page not built": (lambda html: "", "not built"),
             "outside script": (add('<script src="https://cdn.example/a.js"></script>'), "external"),
             "outside image": (add('<img alt="" src="https://cdn.example/a.png">'), "external"),
+            "outside image in a drawing": (add('<svg><image href="https://cdn.example/a.png"/></svg>'), "external"),
+            "outside image in a style": (add('<p style="background:url(https://cdn.example/a.png)">x</p>'), "external"),
+            "sending the reader away": (add('<meta http-equiv="refresh" content="0;url=https://x.example">'), "external"),
+            "image made by script": (add('<script>new Image().src = "https://x.example"</script>'), "network"),
             "request from script": (add('<script>fetch("https://api.example")</script>'), "network"),
             "broken script": (add("<script>function (</script>"), "syntax"),
             "too large": (add("<p>" + "a" * 3_145_728 + "</p>"), "3 MiB"),
@@ -403,10 +452,10 @@ const copy = (id) => document.querySelector(`[data-copy="${id}"]`), said = (id) 
 const [prompt] = step(3).querySelector('[data-way-panel="ai"]').querySelectorAll("[data-copy]");
 await click(prompt); assert.match(copied[0], /^언리얼 엔진 5\.8에서/); assert.match(copied[0], /"도착"이 나온다/);
 assert.equal(said(prompt.dataset.copy), "복사했습니다.");
-await click(copy("stuck-3-1")); assert.match(said("stuck-3-1"), /빈칸 4곳.*\[벽 이름\]/);
+await click(copy("stuck-3-1-1")); assert.match(said("stuck-3-1-1"), /빈칸 4곳.*\[벽 이름\]/);
 window.navigator.clipboard.writeText = async () => { throw new Error("denied"); };
 let selected; window.getSelection = () => ({ selectAllChildren: (e) => { selected = e; } });
-await click(copy("stuck-3-2")); assert.equal(selected.id, "stuck-3-2"); assert.match(said("stuck-3-2"), /Ctrl\+C/);
+await click(copy("stuck-3-2-1")); assert.equal(selected.id, "stuck-3-2-1"); assert.match(said("stuck-3-2-1"), /Ctrl\+C/);
 """, "#step-3")
 
     def test_stuck_and_whole_order_buttons_take_the_reader_there(self) -> None:
