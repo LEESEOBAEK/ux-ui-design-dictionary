@@ -539,7 +539,7 @@ def build_dictionary_html(repo_root: Path) -> tuple[Path, dict[str, Any], list[s
     html_text = assemble_html(repo_root, payload)
     out_path = repo_root / DEFAULT_OUTPUT_HTML_REL
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(html_text, encoding="utf-8")
+    out_path.write_text(html_text, encoding="utf-8", newline="\n")
     return out_path, payload, warnings
 
 
