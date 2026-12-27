@@ -19,6 +19,7 @@ RESEARCH_REL = Path("docs/references/research-dictionary.md")
 TEST_DICTIONARY_REL = Path("docs/references/test-dictionary.md")
 PLANNING_REL = Path("docs/references/planning-dictionary.md")
 VISIBILITY_REL = Path("docs/references/search-visibility-dictionary.md")
+AI_USE_REL = Path("docs/references/ai-use-dictionary.md")
 MANIFEST_REL = Path("data/audit/manifest.json")
 OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
 WEB_ROOT_REL = Path("web/ux-ui-dictionary")
@@ -152,6 +153,18 @@ def write_sample_dictionary_6stages(root: Path, card_extra_lines: dict[str, list
         "#### 상황 문장\n- 검색해도 홈페이지가 안 나와\n\n#### 지시 비교\n"
         "- 나쁜 지시 (구성 예문): 1등으로 만들어 줘.\n  - 결과: 약속할 수 없는 목표를 잡는다.\n"
         "- 좋은 지시 (구성 예문): 등록됐는지부터 봐 줘.\n\n"
+        "#### 함께 살필 상황\n"
+        "- UX/UI 사전 > Term 1A (용어 1A) | 보일 화면을 정한다\n"
+        "- UX/UI 사전 > Term 1B (용어 1B) | 다음 화면을 정한다\n"
+        "- 리서치 사전 > 출처 | 정한 근거를 찾는다\n",
+        encoding="utf-8",
+    )
+    (root / AI_USE_REL).write_text(
+        "# AI 활용 사전\n\n## 1. 이상하게 답할 때\n\n### 비위 맞추기 (Sycophancy)\n\n"
+        "#### 정의\n사용자 의견에 맞춰 답한다.\n\n#### 중요도\n핵심\n\n"
+        "#### 상황 문장\n- 틀렸는데도 AI가 맞다고만 해\n\n#### 지시 비교\n"
+        "- 나쁜 지시 (구성 예문): 내 생각 맞지?\n  - 결과: 맞장구만 돌아온다.\n"
+        "- 좋은 지시 (구성 예문): 틀린 곳부터 찾아 줘.\n\n"
         "#### 함께 살필 상황\n"
         "- UX/UI 사전 > Term 1A (용어 1A) | 보일 화면을 정한다\n"
         "- UX/UI 사전 > Term 1B (용어 1B) | 다음 화면을 정한다\n"
@@ -1016,10 +1029,10 @@ class TestCardSourceChecks(unittest.TestCase):
             html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
             payload_text = html.split('<script id="ux-dictionary-data" type="application/json">', 1)[1].split("</script>", 1)[0]
             dictionaries = json.loads(payload_text)["dictionaries"]
-            research, planning, ux, dev, testing, visibility = dictionaries
+            research, planning, ux, dev, testing, visibility, ai_use = dictionaries
             self.assertEqual(
                 [dictionary["name"] for dictionary in dictionaries],
-                ["리서치 사전", "기획 사전", "UX/UI 사전", "개발 사전", "테스트 사전", "검색 노출 사전"],
+                ["리서치 사전", "기획 사전", "UX/UI 사전", "개발 사전", "테스트 사전", "검색 노출 사전", "AI 활용 사전"],
             )
             self.assertEqual(len(ux["stages"]), 6)
             self.assertEqual(dev["stages"], [])
@@ -1036,7 +1049,8 @@ class TestCardSourceChecks(unittest.TestCase):
             field_list = re.search(r"data-field-dictionaries>(.*?)</div>", html, re.DOTALL).group(1)
             field_ids = re.findall(r'data-open-dictionary="([^"]+)"', field_list)
             self.assertEqual(tabs.tab_ids + field_ids, [dictionary["id"] for dictionary in dictionaries])
-            self.assertEqual(visibility["entries"][0]["fields"]["함께 살필 상황"][-1]["targetId"], "research:출처")
+            for field_dictionary in (visibility, ai_use):
+                self.assertEqual(field_dictionary["entries"][0]["fields"]["함께 살필 상황"][-1]["targetId"], "research:출처")
             for hook in ("data-dictionary-tabs", "data-card-detail", "data-copy-card-prompt", 'id="situation-results"'):
                 self.assertIn(hook, html)
 
@@ -1458,6 +1472,8 @@ for (const chapter of app.getDictionary("planning").chapters) {
 node("dictionary-tabs").querySelector = selector => tabMatches.some(id => selector.includes('"' + id + '"')) ? {} : null;
 app.selectDictionary("visibility");
 assert.equal(fieldButton.textContent, "검색 노출");
+app.selectDictionary("ai");
+assert.equal(fieldButton.textContent, "AI 활용");
 fieldButton.innerHTML = "바뀐 이름";
 app.selectDictionary("planning");
 assert.equal(fieldButton.innerHTML, "");
@@ -1495,6 +1511,7 @@ const examples = [
   ...relatedTerms.map(term => ["test", invariantQuery, "불변 조건 (Invariant)", term, "dev"]),
   ["planning", "하고 싶은 기능이 많은데 무엇부터 만들어야 할지 모르겠어", "우선순위 정하기 (Prioritisation)", "유저 스토리 (User Story)", "dev"],
   ["visibility", "새로 만든 홈페이지가 구글과 네이버에서 검색이 안 돼", "색인 (Indexing)", "HTTP 상태 코드 (HTTP Status Code)", "dev"],
+  ["ai", "내 말이 틀렸는데도 AI가 맞다고만 해", "비위 맞추기 (Sycophancy)", "할루시네이션 (Hallucination)", "research"],
   ["test", saveFailureQuery, "기대 결과 (Expected Result)", "오프라인 입력·동기화 (Offline Entry & Sync)", "dev"]
 ];
 for (const [sourceDictionary, query, source, term, dictionaryId] of examples) {
@@ -1539,7 +1556,7 @@ assert.ok(expectedResult, "Missing expected result card");
 assert.equal(expectedResult.chapter, 1);
 const expectedResultLinks = expectedResult.fields["함께 살필 상황"];
 assert.ok(expectedResultLinks.length >= 3 && expectedResultLinks.length <= 5);
-const cardIds = new Set(["ux", "dev", "research", "planning", "test", "visibility"].flatMap(id => app.getDictionary(id).entries.map(entry => entry.id)));
+const cardIds = new Set(["ux", "dev", "research", "planning", "test", "visibility", "ai"].flatMap(id => app.getDictionary(id).entries.map(entry => entry.id)));
 app.openCard(expectedResult);
 for (const { targetId } of expectedResultLinks) {
   assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
@@ -2315,7 +2332,7 @@ for (const { chapter, term, from, query, symptom, href, host, diagram, linkedFro
   assert.ok(node("inspector-body").innerHTML.includes('href="' + escapeHtmlText(href) + '"'), term + " does not show " + href);
   assert.ok(app.getFilteredEntries(host).some(entry => entry.id === card.id), term + " is not found by " + host);
   for (const { targetId } of card.fields["함께 살필 상황"]) {
-    const target = ["ux", "dev", "research", "planning", "test", "visibility"].flatMap(id => app.getDictionary(id).entries).find(entry => entry.id === targetId);
+    const target = ["ux", "dev", "research", "planning", "test", "visibility", "ai"].flatMap(id => app.getDictionary(id).entries).find(entry => entry.id === targetId);
     app.openCard(card);
     followLinkedCard(target);
   }

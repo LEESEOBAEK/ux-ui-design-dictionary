@@ -231,6 +231,48 @@
         }
       ]
     },
+    ai: {
+      label: "AI 활용 사전",
+      title: "AI 활용 사전 3분 사용법",
+      subtitle: "AI가 이상하게 답하는 까닭을 알고, 알아듣게 시키고, 비용과 안전을 챙기는 흐름",
+      steps: [
+        {
+          num: "1",
+          title: "이상한 답의 이름부터 찾기",
+          body: "맞장구만 치는지, 옛날 소식만 아는지, 앞에 한 말을 놓치는지에 따라 할 일이 다릅니다. 1장 카드에서 겪는 일과 같은 것을 고르세요."
+        },
+        {
+          num: "2",
+          title: "카드의 '이렇게 말하세요'를 내 일로 바꾸기",
+          body: "좋은 지시의 가게, 문서, 숫자를 내 상황으로 바꿔 쓰는 AI에 붙여 넣으세요. AI의 답은 같은 지시에도 달라질 수 있으니 결과는 꼭 확인하세요."
+        },
+        {
+          num: "3",
+          title: "자료를 넣기 전에 확인하기",
+          body: "회사 문서나 개인정보를 넣기 전에 회사 규칙과 서비스의 학습 설정을 먼저 보세요. 어느 회사의 설명인지와 확인한 날짜는 카드의 '실무 기준'에 있습니다."
+        }
+      ],
+      examples: [
+        {
+          situation: "내 말이 틀렸는데도 AI가 맞다고만 해",
+          term: "비위 맞추기 (Sycophancy)",
+          dictId: "ai",
+          id: "ai:비위 맞추기 (Sycophancy)"
+        },
+        {
+          situation: "대화가 길어지니까 AI가 처음에 한 말을 잊어버려",
+          term: "긴 대화에서 놓치기 (Context Rot)",
+          dictId: "ai",
+          id: "ai:긴 대화에서 놓치기 (Context Rot)"
+        },
+        {
+          situation: "우리 회사 문서를 보고 AI가 답하게 하고 싶어",
+          term: "RAG (Retrieval-Augmented Generation)",
+          dictId: "ai",
+          id: "ai:RAG (Retrieval-Augmented Generation)"
+        }
+      ]
+    },
     test: {
       label: "테스트 사전",
       title: "테스트 사전 3분 사용법",
