@@ -1,9 +1,9 @@
 <div align="center">
 
-# AI와 일하는 순서 사전
+# UX/UI 및 디자인 실무 용어 사전
 
-**Zero-dependency offline work-order & terminology dictionary for working with AI.**
-직무별 작업 순서(첫 공개: 게임 9단계) · NCS 전체 직무 1,096개 목록 · UX/UI 사전 176개 · 개발 사전 132개 · 리서치 사전 65개 · 테스트 사전 25개
+**Zero-dependency, single-file offline HTML reference for UX/UI design and developer collaboration.**
+UX/UI 사전 176개 · 개발 사전 132개 · 리서치 사전 65개 · 테스트 사전 25개 · 미니 UI 55개 + SVG 도식 318개 · 인터랙티브 랩 100개 · 언어화 연습 모드
 
 <p>
   <a href="https://leeseobaek.github.io/ux-ui-design-dictionary/">
@@ -18,7 +18,7 @@
   </a>
 </p>
 
-**[라이브 데모 바로 열기](https://leeseobaek.github.io/ux-ui-design-dictionary/)** &nbsp;·&nbsp; **[전체 직무 목록 1,096개](https://leeseobaek.github.io/ux-ui-design-dictionary/jobs.html)** &nbsp;·&nbsp; **[오프라인 전체 폴더 (.zip)](https://leeseobaek.github.io/ux-ui-design-dictionary/ai-work-order-dictionary-offline.zip)** &nbsp;·&nbsp; **[용어 사전 단일 HTML](https://leeseobaek.github.io/ux-ui-design-dictionary/ux-ui-design-dictionary.html)**
+**[라이브 데모 바로 열기](https://leeseobaek.github.io/ux-ui-design-dictionary/)** &nbsp;·&nbsp; **[오프라인 단일 HTML 다운로드](https://leeseobaek.github.io/ux-ui-design-dictionary/ux-ui-design-dictionary.html)** &nbsp;·&nbsp; **[용어 원문 (Markdown)](docs/references/ux-ui-design-dictionary.md)**
 
 <br />
 
@@ -34,9 +34,7 @@
 
 ---
 
-**AI와 일하는 순서 사전**은 직무별로 무엇부터 해야 하는지, 지금 어디쯤인지, 언제 다음 단계로 넘어가도 되는지 작업 순서·확인 기준·AI 요청문·근거를 안내합니다. 첫 공개에서는 **게임(NCS 08030205 게임콘텐츠제작) 9단계**와 **NCS 전체 직무 1,096개 목록**을 제공하며, 기존 4개 용어 사전(398개 카드)은 그대로 유지됩니다. 예전 카드 링크(`#dictionary=…&card=…`)는 기존 용어 사전의 같은 카드로 자동 연결됩니다.
-
-실무 UX/UI·프로덕트 디자인 용어 176개를 텍스트 정의로만 읽지 않고, **직접 만져보는 HTML/CSS 미니 UI 카드와 실시간 시뮬레이터 랩**으로 익힐 수 있는 오프라인 인터랙티브 레퍼런스입니다.
+실무 UX/UI·프로덕트 디자인 용어 176개를 텍스트 정의로만 읽지 않고, **직접 만져보는 HTML/CSS 미니 UI 카드와 실시간 시뮬레이터 랩**으로 익힐 수 있는 단일 파일 인터랙티브 레퍼런스입니다.
 
 상단 탭의 **개발 사전**에는 AI 코딩 에이전트·개발자와 협업할 때 쓰는 **132개 실무 용어**(8개 의도 챕터, 코어·AI·FE·보안·DB·BE·인프라·모바일)와 **132개 SVG 개념 도식**, **4종 인터랙티브 미니 랩**(14개 카드 연결), **언어화 연습 모드**, **3분 사용법 가이드**가 들어 있습니다.
 
@@ -52,7 +50,7 @@
 | **테스트 사전** | **25개** (6장) | — | — | 상황 검색 · 함께 살필 상황 · 근거 링크 | 단일 오프라인 HTML 통합 |
 
 > [!TIP]
-> **오프라인 사용 방법**: 첫 화면의 [ai-work-order-dictionary-offline.zip](https://leeseobaek.github.io/ux-ui-design-dictionary/ai-work-order-dictionary-offline.zip)을 받아 압축을 푼 뒤 폴더 안의 `index.html`을 열면 인터넷·서버 없이 네 종류 화면(첫 화면·전체 직무·게임 작업 순서·용어 사전)을 모두 오갈 수 있습니다. 용어 사전만 단독으로 보려면 [ux-ui-design-dictionary.html](https://leeseobaek.github.io/ux-ui-design-dictionary/ux-ui-design-dictionary.html) 하나만 저장해 `file://`로 열어도 됩니다.
+> **오프라인 사용 방법**: [ux-ui-design-dictionary.html](https://leeseobaek.github.io/ux-ui-design-dictionary/ux-ui-design-dictionary.html)을 저장한 뒤 브라우저로 열면 인터넷·서버 없이 `file://`로 즉시 실행됩니다.  
 > 앱 안에서 `⌘K` / `Ctrl+K`로 빠른 검색을 열고, Inspector에서는 `←` / `→` 키로 이전·다음 용어를 넘기며 랩 상단의 `1x` / `0.25x` 버튼으로 모션과 상태 전이를 느리게 관찰할 수 있습니다.
 
 ---
