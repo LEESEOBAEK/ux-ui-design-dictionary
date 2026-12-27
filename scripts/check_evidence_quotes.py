@@ -23,9 +23,9 @@ NO_ADDRESS = "없음"
 
 
 def normalize(text: str) -> str:
-    """Drop tags, entities and whitespace, including tags escaped inside embedded JSON."""
+    """Drop tags, entities, bold and code marks of downloaded markup, and whitespace, even in embedded JSON."""
     text = re.sub(r"\\u003e", ">", re.sub(r"\\u003c", "<", text, flags=re.IGNORECASE), flags=re.IGNORECASE)
-    return re.sub(r"\s+", "", html.unescape(re.sub(r"<[^<>]*>", "", text)))
+    return re.sub(r"\s+|\*\*|``", "", html.unescape(re.sub(r"<[^<>]*>", "", text)))
 
 
 def read_rows(path: Path) -> list[dict[str, str]]:

@@ -235,8 +235,8 @@ class TestGamePage(unittest.TestCase):
             ["#" + step.attrs["id"] for step in self.steps],
         )
 
-    def test_first_six_steps_show_all_eight_parts_in_the_order_of_the_work(self) -> None:
-        for step in self.steps[:6]:
+    def test_every_step_shows_all_eight_parts_in_the_order_of_the_work(self) -> None:
+        for step in self.steps:
             parts = [part.attrs["data-part"] for part in step.find_all("data-part")]
             for name in EIGHT_PARTS:
                 self.assertIn(name, parts)
@@ -258,7 +258,7 @@ class TestGamePage(unittest.TestCase):
             self.assertRegex(step.text(), r"언리얼 공식 과정은.*고도 공식 과정은")
 
     def test_walkthroughs_say_an_ai_not_a_person_tried_them(self) -> None:
-        for step in self.steps[3:6]:
+        for step in self.steps[3:8]:
             text = step.find_all("data-part", "해 보기")[0].text()
             self.assertIn("AI가 5.8에서", text)
             self.assertIn("사람이 마우스로 따라 해 본 기록은 아직 없습니다", text)
@@ -270,12 +270,15 @@ class TestGamePage(unittest.TestCase):
             self.assertEqual(bool(step.find_all("data-unwritten")), not answered, link.text())
             self.assertEqual("요약만 있음" in link.text(), not answered, link.text())
 
-    def test_page_says_it_is_not_ready_and_nobody_has_tried_it(self) -> None:
+    def test_page_says_it_is_ready_and_nobody_has_tried_it(self) -> None:
         status = self.page.find_all("data-job-status")[0].text()
-        self.assertIn("준비 중", status)
-        self.assertNotIn("순서 준비됨", status)
-        self.assertRegex(status, r"9단계 가운데 \d단계")
+        self.assertIn("순서 준비됨", status)
+        self.assertNotIn("준비 중", status)
         self.assertIn("자료로 확인함, 직접 해 본 기록 없음", status)
+
+    def test_step_eight_balances_the_game_and_step_nine_tells_people(self) -> None:
+        self.assertRegex(self.steps[7].text(), r"난이도를 낮춘 기록")
+        self.assertRegex(self.steps[8].text(), r"알리는 일이 더 어려웠다")
 
 
 class TestJobSourceRules(unittest.TestCase):
@@ -706,7 +709,7 @@ assert.equal(document.querySelector("[data-clear]").hidden, true);
     def test_a_choice_marks_the_steps_shows_the_effects_and_changes_the_request(self) -> None:
         self.use("""
 pick("고도", "2D", "휴대폰", "AI가 직접 고침");
-assert.deepEqual(changed(), ["1", "2", "3", "4", "5", "6", "8"]); assert.match(status(), /1, 2, 3, 4, 5, 6, 8번 단계가 달라집니다/);
+assert.deepEqual(changed(), ["1", "2", "3", "4", "5", "6", "7", "8", "9"]); assert.match(status(), /1, 2, 3, 4, 5, 6, 7, 8, 9번 단계가 달라집니다/);
 assert.match(effects(1), /휴대폰판은 기획할 때부터.*근거 3개 보기/s); assert.match(effects(3), /사이트 제안/);
 const text = await request();
 assert.match(text, /^고도 \\[버전 적기\\]에서 2D 게임을 만들고 있어\\.\\n코드는 GDScript로 써 줘/);
@@ -796,19 +799,19 @@ for (const tool of ["언리얼", "유니티", "고도", "쯔꾸르 MZ", "웹게�
 }
 """, "#step-3")
 
-    def test_steps_four_to_six_fit_every_tool_and_situation(self) -> None:
+    def test_steps_four_to_nine_fit_every_tool_and_situation(self) -> None:
         self.use("""
 const ask = async (n) => { await click(step(n).querySelector('[data-way-panel="ai"]').querySelector("[data-copy]")); return copied.at(-1); };
 for (const tool of ["언리얼", "유니티", "고도", "쯔꾸르 MZ", "웹게임"]) for (const bits of [0, 1, 4, 5, 10, 48, 52, 63]) {
   if (!document.querySelector("[data-clear]").hidden) await click(document.querySelector("[data-clear]"));
   pick(tool); ["2D", "경험 있음", "걷는 캐릭터 없음", "AI가 직접 고침", "휴대폰", "여럿이 플레이"].forEach((label, i) => { if (bits & (1 << i) && !input(label).disabled) pick(label); });
-  for (const n of [4, 5, 6]) { visit(`#step-${n}`);
+  for (const n of [4, 5, 6, 7, 8, 9]) { visit(`#step-${n}`);
     const text = await ask(n), where = `${n} ${tool} ${bits}`, walks = !input("걷는 캐릭터 없음").checked;
     assert.equal(text.match(/게임을 만들고 있어/g).length, 1, where); assert.match(text, input("2D").checked ? / 2D / : / 3D /, where);
     assert.match(text, /만들 것\\n1\\. .+\\n2\\. .+\\n(3\\. .+\\n)?\\n지킬 것\\n- /, where); assert.doesNotMatch(text, /[{}]|\\n\\n\\n/, where);
     const asked = step(n).querySelectorAll("[data-question]").filter((q) => !q.hidden).length; assert(asked >= 2 && asked <= 4, `${where}: ${asked}`);
     if (!walks) assert.doesNotMatch(text, /아이템|체력(?!과 점수를 화면)|적 하나/, where);
-    assert.equal(step(n).querySelector("[data-way-choice]").hidden, !(tool === "언리얼" && walks && !input("2D").checked), where);
+    if (n < 9) assert.equal(step(n).querySelector("[data-way-choice]").hidden, !(tool === "언리얼" && walks && !input("2D").checked), where);
   }
 }
 """)
