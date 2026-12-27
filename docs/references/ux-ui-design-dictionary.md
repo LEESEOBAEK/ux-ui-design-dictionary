@@ -144,7 +144,7 @@
 #### 함께 살필 상황
 - JTBD (Jobs To Be Done) | 어떤 사람인지 정했으면 그 사람이 끝내려는 일도 알아야 한다.
 - User Journey Map (사용자 여정 지도) | 그 사람이 어느 순간에 막히는지 이어서 본다.
-- Usability Testing (사용성 테스트) | 대표로 만든 인물이라 실제 사람도 그런지 확인한다.
+- Usability Testing (사용성 테스트) | 어떤 사람을 불러 무슨 일을 시켜 볼지 이 인물의 상황에 맞춰 정한다.
 
 ### User Journey Map (사용자 여정 지도)
 #### 정의
