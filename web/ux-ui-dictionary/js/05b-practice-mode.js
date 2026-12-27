@@ -44,7 +44,7 @@
     var recentIds = [];
 
     function getPool() {
-      var dictOrder = ["research", "dev", "ux", "test"];
+      var dictOrder = ["research", "planning", "dev", "ux", "test"];
       var dicts = ((appInstance.data && appInstance.data.dictionaries) || []).slice().sort(function (a, b) {
         var ia = dictOrder.indexOf(a.id);
         var ib = dictOrder.indexOf(b.id);
@@ -165,7 +165,7 @@
     function render() {
       var esc = appInstance.escapeHtml;
       var q = currentQ;
-      var dictOrder = ["research", "dev", "ux", "test"];
+      var dictOrder = ["research", "planning", "dev", "ux", "test"];
       var dicts = ((appInstance.data && appInstance.data.dictionaries) || []).slice().sort(function (a, b) {
         var ia = dictOrder.indexOf(a.id);
         var ib = dictOrder.indexOf(b.id);

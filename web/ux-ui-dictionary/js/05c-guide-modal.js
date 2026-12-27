@@ -147,6 +147,48 @@
         }
       ]
     },
+    planning: {
+      label: "기획 사전",
+      title: "기획 사전 3분 사용법",
+      subtitle: "무엇을 할지, 어디까지 할지, 잘됐는지 볼 기준을 정하는 흐름",
+      steps: [
+        {
+          num: "1",
+          title: "상황 검색으로 용어 찾기 (⌘K / 검색창)",
+          body: "\"무엇부터 할지 모르겠어\"처럼 막힌 일을 평소 말로 적으면 맞는 카드를 찾아 줍니다."
+        },
+        {
+          num: "2",
+          title: "만들기 전에 정할 것을 문장으로 적기",
+          body: "카드의 '이렇게 말하면 / 이렇게 말하세요'를 견주어, 만들어 달라는 말 대신 무엇을 알아보고 무엇을 뺄지 적으세요."
+        },
+        {
+          num: "3",
+          title: "함께 살필 상황으로 이어 보기",
+          body: "정한 것을 화면으로 그리거나 개발에 맡길 때 볼 카드가 UX/UI 사전과 개발 사전으로 이어집니다."
+        }
+      ],
+      examples: [
+        {
+          situation: "만들기 전에 정말 필요한 기능인지 확인하고 싶어",
+          term: "디스커버리 (Discovery)",
+          dictId: "planning",
+          id: "planning:디스커버리 (Discovery)"
+        },
+        {
+          situation: "하고 싶은 기능이 많은데 무엇부터 만들어야 할지 모르겠어",
+          term: "우선순위 정하기 (Prioritisation)",
+          dictId: "planning",
+          id: "planning:우선순위 정하기 (Prioritisation)"
+        },
+        {
+          situation: "만들고 나서 잘됐는지 무엇으로 봐야 할지 모르겠어",
+          term: "성공 지표 (Success Metrics)",
+          dictId: "planning",
+          id: "planning:성공 지표 (Success Metrics)"
+        }
+      ]
+    },
     test: {
       label: "테스트 사전",
       title: "테스트 사전 3분 사용법",
