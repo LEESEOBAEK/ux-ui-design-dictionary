@@ -294,12 +294,18 @@
 
     readRoute: function () {
       var params = new URLSearchParams(window.location.hash.slice(1));
-      var id = params.get("dictionary") || safeReadStorage(STORAGE_KEYS.DICTIONARY, "ux");
-      var dictionary = this.getDictionary(id) || this.getDictionary("ux");
       var term = params.get("card");
+      var holdsCard = function (dictionary) {
+        return dictionary.entries.some(function (entry) { return entry.id === term; });
+      };
+      // A link that names only the card opens the dictionary holding it; a first visit opens the leftmost one.
+      var dictionary = this.getDictionary(params.get("dictionary")) ||
+        (term && this.data.dictionaries.find(holdsCard)) ||
+        this.getDictionary(safeReadStorage(STORAGE_KEYS.DICTIONARY, null)) ||
+        this.data.dictionaries[0];
       return {
         dictionaryId: dictionary.id,
-        activeTermId: dictionary.entries.some(function (entry) { return entry.id === term; }) ? term : null
+        activeTermId: holdsCard(dictionary) ? term : null
       };
     },
 

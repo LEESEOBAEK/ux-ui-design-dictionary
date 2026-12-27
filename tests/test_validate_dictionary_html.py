@@ -990,10 +990,10 @@ class TestCardSourceChecks(unittest.TestCase):
             html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
             payload_text = html.split('<script id="ux-dictionary-data" type="application/json">', 1)[1].split("</script>", 1)[0]
             dictionaries = json.loads(payload_text)["dictionaries"]
-            research, dev, ux, testing = dictionaries
+            research, ux, dev, testing = dictionaries
             self.assertEqual(
                 [dictionary["name"] for dictionary in dictionaries],
-                ["리서치 사전", "개발 사전", "UX/UI 사전", "테스트 사전"],
+                ["리서치 사전", "UX/UI 사전", "개발 사전", "테스트 사전"],
             )
             self.assertEqual(len(ux["stages"]), 6)
             self.assertEqual(dev["stages"], [])
@@ -1172,7 +1172,7 @@ function node(id) {
   return nodes.get(id);
 }
 const staticMarkup = html.split(/<script\b/)[0].replace(/<!--[\s\S]*?-->/g, "");
-for (const id of ["app", "term-list", "inline-search", "situation-results", "inspector-root", "snb-nav", "stage-pills", "stage-brief", "dev-workflow-pills", "dev-domain-filters"]) {
+for (const id of ["app", "term-list", "inline-search", "situation-results", "inspector-root", "snb-nav", "stage-pills", "stage-brief", "dev-workflow-pills", "dev-domain-filters", "situation-examples"]) {
   assert.match(staticMarkup, new RegExp('<[^>]+\\sid="' + id + '"'), "Missing built markup for " + id);
   node(id);
 }
@@ -1344,9 +1344,27 @@ const clickSnb = (attrName, val) => snbNav.listeners.click({
   target: { closest: sel => sel === "[" + attrName + "]" ? { getAttribute: a => (a === attrName ? String(val) : null) } : null }
 });
 
-// Verify 4-dictionary tab order: research > dev > ux > test
+// Verify 4-dictionary tab order: research > ux > dev > test
 const tabMatches = [...staticMarkup.matchAll(/data-dictionary="([^"]+)"/g)].map(m => m[1]);
-assert.deepEqual(tabMatches, ["research", "dev", "ux", "test"]);
+assert.deepEqual(tabMatches, ["research", "ux", "dev", "test"]);
+
+// A first visit opens the leftmost dictionary; a link that names only a card opens the dictionary holding it
+location.hash = "";
+assert.equal(app.readRoute().dictionaryId, "research");
+location.hash = "#" + new URLSearchParams({ card: testing.entries[0].id });
+assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "test", activeTermId: testing.entries[0].id });
+location.hash = "";
+
+// Every example above the cards leads to at least one card
+const situationExamples = [...staticMarkup.matchAll(/data-situation-example="([^"]+)"/g)].map(m => m[1]);
+assert.equal(situationExamples.length, 3);
+for (const example of situationExamples) {
+  node("situation-examples").listeners.click({
+    target: { closest: () => ({ dataset: { situationExample: example } }) }
+  });
+  assert.equal(app.state.searchQuery, example);
+  assert.ok(!results.hidden && results.innerHTML.includes("data-situation-card="), "No card for example " + example);
+}
 
 app.selectDictionary("research");
 assert.equal(stagePills.hidden, true);

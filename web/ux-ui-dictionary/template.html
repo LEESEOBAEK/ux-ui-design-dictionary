@@ -71,10 +71,10 @@
       </div>
 
       <nav class="dictionary-tabs" aria-label="사전 선택" data-dictionary-tabs>
-        <button type="button" data-dictionary="research" aria-pressed="false">리서치 사전</button>
-        <button type="button" data-dictionary="dev" aria-pressed="false">개발 사전</button>
-        <button type="button" data-dictionary="ux" aria-pressed="true">UX/UI 사전</button>
-        <button type="button" data-dictionary="test" aria-pressed="false">테스트 사전</button>
+        <button type="button" data-dictionary="research" aria-pressed="true">리서치<span class="tab-suffix"> 사전</span></button>
+        <button type="button" data-dictionary="ux" aria-pressed="false">UX/UI<span class="tab-suffix"> 사전</span></button>
+        <button type="button" data-dictionary="dev" aria-pressed="false">개발<span class="tab-suffix"> 사전</span></button>
+        <button type="button" data-dictionary="test" aria-pressed="false">테스트<span class="tab-suffix"> 사전</span></button>
       </nav>
 
       <div class="header-right">
@@ -163,6 +163,16 @@
       </aside>
 
       <main id="main-content" class="app-canvas" tabindex="-1">
+        <section class="situation-start" aria-labelledby="situation-start-title">
+          <h2 id="situation-start-title" class="situation-start-title">지금 무엇이 막히나요?</h2>
+          <p class="situation-start-desc">이름을 몰라도 됩니다. 겪는 일을 그대로 적으면 맞는 말을 찾아 줍니다.</p>
+          <div id="situation-examples" class="situation-examples" role="group" aria-label="눌러 볼 예시">
+            <button type="button" data-situation-example="저장 버튼을 두 번 눌렀어">“저장 버튼을 두 번 눌렀어”</button>
+            <button type="button" data-situation-example="고쳤는데 다른 게 망가졌어">“고쳤는데 다른 게 망가졌어”</button>
+            <button type="button" data-situation-example="팝업 뒤에 어두운 배경">“팝업 뒤에 어두운 배경”</button>
+          </div>
+        </section>
+
         <section class="stage-hud" data-stage-hud aria-label="검색 및 필터">
           <div id="stage-pills" class="stage-pills-row" role="group" aria-label="개발 6단계 필터"></div>
 
@@ -183,7 +193,7 @@
                 id="inline-search"
                 class="search-input"
                 type="search"
-                placeholder="상황, 표제어, 정의, 출처 검색…"
+                placeholder="겪는 일을 그대로 적어 보세요"
                 autocomplete="off"
                 spellcheck="false"
               >
