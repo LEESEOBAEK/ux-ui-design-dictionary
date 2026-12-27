@@ -177,20 +177,31 @@
     var situationsEl = document.getElementById("situation-results");
     var resultsCountEl = document.getElementById("results-count");
 
+    /* A stuck reader does not know which dictionary to open, so the best matches lead whichever tab is open. */
+    var BEST_MATCH_COUNT = 3;
     function matchSituations(query, candidates = entries) {
-      return window.rankDictionarySituations(query, candidates, app.state.dictionaryId);
+      var matches = window.rankDictionarySituations(query, candidates, app.state.dictionaryId);
+      matches.bestIds = matches.results.slice().sort(function (a, b) {
+        return b.score - a.score || a.entry.id.localeCompare(b.entry.id);
+      }).slice(0, BEST_MATCH_COUNT).map(function (match) { return match.entry.id; });
+      return matches;
     }
 
-    function compareCardMatches(first, second, query) {
-      var active = app.state.dictionaryId;
-      var dictionaryOrder = Number(second.dictionary === active) - Number(first.dictionary === active);
-      if (dictionaryOrder) return dictionaryOrder;
+    function exactTitle(entry, query) {
+      var term = entry.term.toLowerCase().replace(/`/g, "");
+      return term === query || term.split(/[(),/]/).some(function (name) { return name.trim() === query; });
+    }
 
-      function exactTitle(entry) {
-        var term = entry.term.toLowerCase().replace(/`/g, "");
-        return term === query || term.split(/[(),/]/).some(function (name) { return name.trim() === query; });
+    /* Order: typed card name, best matches, then the open dictionary. */
+    function compareCardMatches(first, second, query, bestIds) {
+      function bestRank(entry) {
+        var index = bestIds.indexOf(entry.id);
+        return index < 0 ? bestIds.length : index;
       }
-      return Number(exactTitle(second)) - Number(exactTitle(first));
+      var active = app.state.dictionaryId;
+      return Number(exactTitle(second, query)) - Number(exactTitle(first, query)) ||
+        bestRank(first) - bestRank(second) ||
+        Number(second.dictionary === active) - Number(first.dictionary === active);
     }
 
     function renderMatch(match) {
@@ -236,7 +247,8 @@
       });
       var matches = matchSituations(query, candidates);
       var otherMatches = app.getOtherDictionaryMatches(query);
-      var useCombinedList = matches.results.length > 0 || otherMatches.length > 0;
+      var useCombinedList = matches.results.length > 0 || otherMatches.length > 0 ||
+        app.getFilteredEntries().some(function (entry) { return exactTitle(entry, query); });
       situationsEl.hidden = !useCombinedList;
       if (!useCombinedList) {
         situationsEl.innerHTML = "";
@@ -247,7 +259,7 @@
       var current = app.getFilteredEntries().filter(function (entry) { return !matchedIds.has(entry.id); });
       var other = otherMatches.filter(function (entry) { return !matchedIds.has(entry.id); });
       var results = matches.results.concat(current.concat(other).map(function (entry) { return { entry: entry }; }));
-      results.sort(function (a, b) { return compareCardMatches(a.entry, b.entry, query); });
+      results.sort(function (a, b) { return compareCardMatches(a.entry, b.entry, query, matches.bestIds); });
       if (termListEl) termListEl.hidden = true;
       if (resultsCountEl) resultsCountEl.textContent = "검색 결과 " + results.length + "개";
       situationsEl.innerHTML = results.map(function (match) {
@@ -467,7 +479,7 @@
           }
         }
         matchedTerms.sort(function (a, b) {
-          var priority = compareCardMatches(a.record.entry, b.record.entry, trimmed);
+          var priority = compareCardMatches(a.record.entry, b.record.entry, trimmed, situations.bestIds);
           if (priority) return priority;
           if (Boolean(a.match) !== Boolean(b.match)) return a.match ? -1 : 1;
           if (b.score !== a.score) return b.score - a.score;

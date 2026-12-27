@@ -2354,6 +2354,66 @@ assert.equal(app.state.activeTermId, "research-question");
         )
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
 
+    def test_best_three_cards_lead_from_every_dictionary_tab(self) -> None:
+        """The three best matches come first whichever dictionary is open; the rest keep the open dictionary first."""
+        result = subprocess.run(
+            ["node", "-e", r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const nodes = new Map();
+for (const id of ["ux-dictionary-data", "situation-results", "command-palette-root", "cmdk-input", "cmdk-listbox"]) {
+  nodes.set(id, {
+    innerHTML: "", listeners: {},
+    addEventListener(name, listener) { this.listeners[name] = listener; },
+    setAttribute() {}, removeAttribute() {}, querySelectorAll() { return []; }
+  });
+}
+const card = (dictionary, id, term, situation) => ({ id, dictionary, chapter: 1, term, fields: { "상황 문장": [situation] } });
+const query = "기능 목록이 자꾸 늘어나";
+// More words around the same sentence make a weaker match.
+const weak = " 그리고 격자 여백 글꼴 색상 그림자 아이콘 달력 지도 표지 목차 각주 번역 이야기도 함께 적는다";
+const dictionary = (id, name, cards) => ({ id, name, chapters: [], stages: [], entries: cards.map(item => card(id, ...item)) });
+nodes.get("ux-dictionary-data").textContent = JSON.stringify({ dictionaries: [
+  dictionary("research", "리서치 사전", [["r1", "가나", query + weak], ["r2", "다라", query + weak], ["same-r", "컨텍스트", "배경 설명"]]),
+  dictionary("ux", "UX/UI 사전", [["u1", "마바", query], ["u2", "사아", query + weak + " 덧붙임"]]),
+  dictionary("dev", "개발 사전", [["d1", "자차", query], ["d2", "카타", query], ["stop", "스톱 훅", "멈춤"], ["hook", "훅 (Hook)", "실행"], ["same-d", "컨텍스트 (Context)", "컨텍스트 컨텍스트 창이 가득 찼어"]])
+] });
+const context = vm.createContext({
+  window: { location: { hash: "" }, history: { pushState() {}, replaceState() {} } }, URL, URLSearchParams,
+  document: { getElementById: id => nodes.get(id), addEventListener() {} }
+});
+for (const name of ["01-state.js", "02b-situation-search.js", "03-filters-and-palette.js"]) {
+  vm.runInContext(fs.readFileSync(path.join(process.argv[1], name), "utf8"), context);
+}
+const app = context.window.UXDictApp;
+app.loadData();
+app.getModules().filtersAndPalette(app);
+const inlineOrder = (dictionaryId, searchQuery) => {
+  app.setState({ dictionaryId, searchQuery });
+  return [...nodes.get("situation-results").innerHTML.matchAll(/data-situation-card="([^"]+)"/g)].map(match => match[1]);
+};
+const paletteOrder = text => {
+  nodes.get("cmdk-input").value = text;
+  nodes.get("cmdk-input").listeners.input();
+  return [...nodes.get("cmdk-listbox").innerHTML.matchAll(/class="cmdk-option-title">(.*?)<\/span>/g)].map(match => match[1].replace(/<[^>]+>/g, ""));
+};
+for (const tab of ["research", "ux", "dev"]) {
+  const order = inlineOrder(tab, query);
+  assert.deepEqual(order.slice(0, 3), ["d1", "d2", "u1"], tab);
+  assert.deepEqual(paletteOrder(query).slice(0, 3), ["자차", "카타", "마바"], tab);
+  assert.equal(order.length, 6, tab);
+  assert.equal(order[3][0], tab === "ux" ? "u" : "r", tab);
+  assert.equal(inlineOrder(tab, "자차")[0], "d1", tab);
+  assert.equal(inlineOrder(tab, "훅")[0], "hook", tab);
+  assert.deepEqual(new Set(inlineOrder(tab, "컨텍스트").slice(0, 2)), new Set(["same-r", "same-d"]), tab);
+}
+""", str(REPO_ROOT / WEB_ROOT_REL / "js")],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
     def test_term_request_copies_the_situation_and_every_term(self) -> None:
         result = subprocess.run(
             ["node", "-e", r"""
