@@ -563,14 +563,18 @@ class Element {
   get hidden() { return "hidden" in this.attrs; }
   set hidden(on) { if (on) this.attrs.hidden = ""; else delete this.attrs.hidden; }
   get id() { return this.attrs.id; }
-  get value() { return this.attrs.value; }
+  get value() { return this.attrs.value ?? ""; }
+  set value(v) { this.attrs.value = String(v); }
+  get href() { return this.attrs.href ?? ""; }
+  set href(v) { this.attrs.href = String(v); }
   get parentNode() { return this.parent; }
   get textContent() { return this.own + this.children.map((c) => c.textContent).join(""); }
   set textContent(text) { this.children = []; this.own = text; }
   getAttribute(name) { return this.attrs[name] ?? null; }
   setAttribute(name, value) { this.attrs[name] = String(value); }
   removeAttribute(name) { delete this.attrs[name]; }
-  matches(selector) { const m = /^\[([\w-]+)(?:="(.*)")?\]$/.exec(selector); assert(m, selector);
+  matches(selector) { if (/^[a-z0-9]+$/i.test(selector)) return this.tag === selector.toLowerCase();
+    const m = /^\[([\w-]+)(?:="(.*)")?\]$/.exec(selector); assert(m, selector);
     return m[1] in this.attrs && (m[2] === undefined || this.attrs[m[1]] === m[2]); }
   closest(selector) { for (let e = this; e; e = e.parent) if (e.matches(selector)) return e; return null; }
   get descendants() { return this.children.flatMap((c) => [c, ...c.descendants]); }
@@ -874,6 +878,84 @@ const guide = document.getElementById("how-to-ask"); assert(step(3).querySelecto
 for (const word of ["말로 해도", "한 번에", "개인정보", "물어봐"]) assert(guide.textContent.includes(word), word);
 assert.equal(document.querySelectorAll('[id="how-to-ask"]').length, 1); visit("#how-to-ask"); assert.deepEqual(openSteps(), ["3"]);
 """, "#step-3")
+
+    def test_checks_done_button_and_last_step_stay_after_reopening(self) -> None:
+        saved = self.use("""
+const boxes = step(3).querySelectorAll("[data-check]").filter((b) => !b.closest("li").hidden);
+assert(boxes.length >= 2);
+boxes[0].checked = true; fire(boxes[0], "change");
+const link3 = document.querySelector('[data-step-link="3"]');
+assert.equal(link3.querySelector("[data-step-progress]").textContent, `${boxes.length}개 중 1개 함`);
+await click(step(3).querySelector("[data-mark-done]"));
+assert.deepEqual(openSteps(), ["4"]);
+assert.equal(link3.querySelector("[data-step-state]").textContent, "됐어요");
+assert.equal(document.activeElement, step(4).querySelector("[data-step-heading]"));
+console.log(stored[JOB_KEY]);
+""", "#step-3").strip()
+        self.use("""
+assert.deepEqual(openSteps(), ["4"]);
+const link3 = document.querySelector('[data-step-link="3"]');
+assert.equal(link3.querySelector("[data-step-state]").textContent, "됐어요");
+assert.match(link3.querySelector("[data-step-progress]").textContent, /개 중 1개 함/);
+""", "", "", saved)
+
+    def test_notes_are_plain_text_persist_and_clear_without_erasing_choices(self) -> None:
+        saved = self.use("""
+pick("2D");
+const ai = step(3).querySelector('[data-note-field="ai"]');
+const text = step(3).querySelector('[data-note-field="text"]');
+ai.value = "테스트 AI"; fire(ai, "input");
+text.value = '<img src=x onerror=alert(1)> 벽이 잘 막힘'; fire(text, "input");
+const pre = document.querySelector("[data-record-text]");
+assert.equal(pre.children.length, 0, "note HTML must not become DOM elements");
+assert.match(pre.textContent, /테스트 AI/);
+assert.match(pre.textContent, /<img src=x onerror=alert\\(1\\)> 벽이 잘 막힘/);
+const gh = document.querySelector("[data-github-send]");
+assert.match(gh.href, /^https:\\/\\/github\\.com\\/LEESEOBAEK\\/ux-ui-design-dictionary\\/issues\\/new\\?title=/);
+assert.match(decodeURIComponent(gh.href), /테스트 AI/);
+const recordSection = document.querySelector("[data-record-section]").textContent;
+assert.match(recordSection, /GitHub 계정이 필요/);
+assert.match(recordSection, /누구나 볼 수 있습니다/);
+console.log(stored[JOB_KEY]);
+""", "#step-3").strip()
+        self.use("""
+assert.equal(step(3).querySelector('[data-note-field="ai"]').value, "테스트 AI");
+await click(document.querySelector("[data-copy-record]"));
+assert.match(copied.at(-1), /벽이 잘 막힘/);
+await click(document.querySelector("[data-clear-record]"));
+assert.equal(step(3).querySelector('[data-note-field="ai"]').value, "");
+assert.match(document.querySelector("[data-record-text]").textContent, /아직 없음/);
+assert.deepEqual(picked(), ["언리얼", "2D"]);
+""", "#step-3", "", saved)
+
+    def test_blocked_storage_keeps_checks_and_notes_working(self) -> None:
+        self.use("""
+const box = step(3).querySelector("[data-check]");
+box.checked = true; fire(box, "change");
+const text = step(3).querySelector('[data-note-field="text"]');
+text.value = "막힌 저장에서도 기록됨"; fire(text, "input");
+assert.match(document.querySelector("[data-storage-notice]").textContent, /저장할 수 없습니다/);
+assert.match(document.querySelector("[data-record-text]").textContent, /막힌 저장에서도 기록됨/);
+await click(step(3).querySelector("[data-go-stuck]"));
+assert.equal(document.querySelector('[data-step-link="3"]').querySelector("[data-step-state]").textContent, "막혔어요");
+""", "#step-3", "blocked")
+
+    def test_curated_field_notes_in_source_show_on_that_step(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for rel in ("web", "scripts"):
+                shutil.copytree(REPO_ROOT / rel, root / rel)
+            jobs = root / "docs" / "jobs"
+            jobs.mkdir(parents=True)
+            note_section = "\n### 해 본 사람 후기\n- 언리얼 5.8에서 20분 만에 끝냈습니다.\n"
+            (jobs / "cooking.md").write_text(SAMPLE_JOB + note_section, encoding="utf-8")
+            (jobs / "cooking-evidence.csv").write_text(SAMPLE_EVIDENCE, encoding="utf-8")
+            result = run_script(BUILD_SCRIPT, root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            page = parse_page((root / "_site" / "cooking.html").read_text(encoding="utf-8"))
+            notes = page.find_all("data-field-notes")
+            self.assertEqual(len(notes), 1)
+            self.assertIn("언리얼 5.8에서 20분 만에 끝냈습니다.", notes[0].text())
 
 
 if __name__ == "__main__":

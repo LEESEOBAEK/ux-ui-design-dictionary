@@ -13,17 +13,17 @@ from pathlib import Path
 try:
     from build_dictionary_html import compact_css, compact_js
     from job_source import (
-        CASE_TERMS, CHECK, EFFECTS, EXPERIENCED, FIRST_TIME, GATE, GO_ON, INTRO, MORE, MORE_FIRST_TIME, NAME_NOTE,
-        NAMES, NCS, NEEDS, NONE, ORDER, OTHER_TITLE, PROMPT, RESULT, REVIEW, STUCK, SUMMARY, TASK, TITLE, TOOLS,
-        TRIED, WALKTHROUGH, WALKTHROUGH_NOTE, WALKTHROUGH_TOOL, Block, Condition, Evidence, Job, JobSourceError,
+        CASE_TERMS, CHECK, EFFECTS, EXPERIENCED, FIELD_NOTES, FIRST_TIME, GATE, GO_ON, INTRO, MORE, MORE_FIRST_TIME,
+        NAME_NOTE, NAMES, NCS, NEEDS, NONE, ORDER, OTHER_TITLE, PROMPT, RESULT, REVIEW, STUCK, SUMMARY, TASK, TITLE,
+        TOOLS, TRIED, WALKTHROUGH, WALKTHROUGH_NOTE, WALKTHROUGH_TOOL, Block, Condition, Evidence, Job, JobSourceError,
         Line, Marks, Step, When, load_job, read_answers,
     )
 except ImportError:  # pragma: no cover
     from scripts.build_dictionary_html import compact_css, compact_js
     from scripts.job_source import (
-        CASE_TERMS, CHECK, EFFECTS, EXPERIENCED, FIRST_TIME, GATE, GO_ON, INTRO, MORE, MORE_FIRST_TIME, NAME_NOTE,
-        NAMES, NCS, NEEDS, NONE, ORDER, OTHER_TITLE, PROMPT, RESULT, REVIEW, STUCK, SUMMARY, TASK, TITLE, TOOLS,
-        TRIED, WALKTHROUGH, WALKTHROUGH_NOTE, WALKTHROUGH_TOOL, Block, Condition, Evidence, Job, JobSourceError,
+        CASE_TERMS, CHECK, EFFECTS, EXPERIENCED, FIELD_NOTES, FIRST_TIME, GATE, GO_ON, INTRO, MORE, MORE_FIRST_TIME,
+        NAME_NOTE, NAMES, NCS, NEEDS, NONE, ORDER, OTHER_TITLE, PROMPT, RESULT, REVIEW, STUCK, SUMMARY, TASK, TITLE,
+        TOOLS, TRIED, WALKTHROUGH, WALKTHROUGH_NOTE, WALKTHROUGH_TOOL, Block, Condition, Evidence, Job, JobSourceError,
         Line, Marks, Step, When, load_job, read_answers,
     )
 
@@ -93,6 +93,19 @@ def _marked(line: Line) -> str:
 def _list(lines: list[Line]) -> str:
     items = "".join(f"<li{_shown_when(line.when)}>{_marked(line)}{_evidence(line.marks.evidence)}</li>" for line in lines)
     return f"<ul>{items}</ul>"
+
+
+def _check_list(lines: list[Line], step_number: int, kind: str) -> str:
+    """Checkable items for one step; hidden items do not count toward progress."""
+    items = []
+    for index, line in enumerate(lines, start=1):
+        check_id = f"{step_number}-{kind}-{index}"
+        items.append(
+            f"<li{_shown_when(line.when)}>"
+            f'<label class="check-item"><input type="checkbox" data-check="{check_id}">'
+            f"<span>{_marked(line)}</span></label>{_evidence(line.marks.evidence)}</li>"
+        )
+    return f'<ul class="checklist">{"".join(items)}</ul>'
 
 
 def _paragraph(line: Line) -> str:
@@ -269,27 +282,69 @@ def _step_link(number: int, label: str, css_class: str = "button", marks: Marks 
 def _moves(step: Step, last: int) -> str:
     """Ways on and back. An unwritten step has no reasons to go back yet, so it offers the one before."""
     links = []
-    if step.number < last:
-        label = f"{step.number + 1}번으로"
-        links.append(_step_link(step.number + 1, f"됐어요, {label}" if step.written else label, "button button-primary"))
     if step.written:
-        links.append('<button type="button" data-go-stuck>막혔어요</button>')
+        if step.number < last:
+            links.append(
+                f'<button type="button" class="button-primary" data-mark-done="{step.number}" '
+                f'data-next-step="{step.number + 1}">됐어요, {step.number + 1}번으로</button>'
+            )
+        else:
+            links.append(
+                f'<button type="button" class="button-primary" data-mark-done="{step.number}">'
+                "됐어요, 마지막 단계 끝</button>"
+            )
+        links.append(f'<button type="button" data-go-stuck="{step.number}">막혔어요</button>')
         links += [
             _step_link(back.target, f"{back.reason} → {back.target}번으로", marks=back.marks, when=back.when)
             for back in step.go_back
         ]
-    elif step.number > 1:
-        links.append(_step_link(step.number - 1, f"{step.number - 1}번으로 돌아가기"))
+    else:
+        if step.number < last:
+            links.append(_step_link(step.number + 1, f"{step.number + 1}번으로", "button button-primary"))
+        if step.number > 1:
+            links.append(_step_link(step.number - 1, f"{step.number - 1}번으로 돌아가기"))
     links.append('<button type="button" data-go-order>전체 순서 보기</button>')
     ending = "" if step.number < last else "<p>마지막 단계입니다. 고칠 것이 생기면 그 일이 있는 단계로 돌아갑니다.</p>"
-    return f'{ending}<div class="actions" data-moves>{"".join(links)}</div>'
+    return (
+        f'{ending}<div class="actions" data-moves>{"".join(links)}</div>'
+        '<p class="status" role="status" data-step-done-status></p>'
+    )
+
+
+def _review_part(step: Step) -> str:
+    block = step.parts[REVIEW]
+    return _part(REVIEW, _heading(REVIEW, block.marks) + _check_list(block.lines, step.number, "review") + _evidence(block.marks.evidence))
 
 
 def _gate_part(step: Step, last: int) -> str:
     block = step.parts[GATE]
-    body = _heading("다음으로 가도 되나요?", block.marks) + _list(block.named(GO_ON))
+    body = _heading("다음으로 가도 되나요?", block.marks) + _check_list(block.named(GO_ON), step.number, "gate")
     evidence = block.marks.evidence + [row for back in step.go_back for row in back.marks.evidence]
     return _part(GATE, body + _evidence(evidence) + _moves(step, last), "part box")
+
+
+def _field_notes_part(step: Step) -> str:
+    """Curated reader notes copied into the job source by a maintainer."""
+    block = step.parts.get(FIELD_NOTES)
+    if block is None or not block.lines:
+        return ""
+    return _part(FIELD_NOTES, f"<h3>{FIELD_NOTES}</h3>{_list(block.lines)}", "part box", " data-field-notes")
+
+
+def _note_form_part(step: Step) -> str:
+    """Optional local note for this step. Never sent until the reader clicks send."""
+    ai_id = f"note-ai-{step.number}"
+    text_id = f"note-text-{step.number}"
+    return (
+        f'<section class="part box note-form" data-note-form="{step.number}">'
+        '<h3>후기 남기기 <span class="muted">(선택)</span></h3>'
+        f'<label for="{ai_id}">쓴 AI</label>'
+        f'<input id="{ai_id}" type="text" maxlength="60" data-note-field="ai" data-note-step="{step.number}">'
+        f'<label for="{text_id}">무엇이 됐고 어디서 막혔는지</label>'
+        f'<textarea id="{text_id}" rows="3" maxlength="600" data-note-field="text" data-note-step="{step.number}"></textarea>'
+        '<p class="muted" role="status" data-note-status>적으면 바로 이 기기에 저장됩니다. 이름, 비밀번호, 회사 자료는 적지 마세요.</p>'
+        "</section>"
+    )
 
 
 def _stuck_part(step: Step) -> str:
@@ -353,9 +408,11 @@ def _written_body(step: Step, job: Job) -> str:
             _prompt_part(step),
             _walkthrough_part(walkthrough) if walkthrough else "",
             _names_part(step, job.tools),
-            _plain_part(REVIEW, step.parts[REVIEW]),
+            _review_part(step),
             _gate_part(step, len(job.steps)),
             _stuck_part(step),
+            _field_notes_part(step),
+            _note_form_part(step),
         )
     )
 
@@ -399,7 +456,10 @@ def _order_nav(job: Job) -> str:
         items.append(
             f'<li><a href="#step-{step.number}" data-step-link="{step.number}">'
             f"<strong data-step-title>{step.number}. {_title(step)}</strong>"
-            f'<span>{_summary(step)}</span>{note}<span class="tag tag-changed" data-changed hidden>내 상황에서 달라짐</span></a></li>'
+            f'<span>{_summary(step)}</span>{note}'
+            '<span class="tag tag-changed" data-changed hidden>내 상황에서 달라짐</span>'
+            '<span class="tag" data-step-state hidden></span>'
+            '<span class="tag" data-step-progress hidden></span></a></li>'
         )
     return f'<nav class="order" aria-label="전체 순서" data-order><ol>{"".join(items)}</ol></nav>'
 

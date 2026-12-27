@@ -51,16 +51,17 @@ STUCK = "막히는 곳"
 WALKTHROUGH = "해 보기"
 EFFECTS = "내 상황 때문에 달라지는 것"
 OTHER_TITLE = "바뀌는 이름"
+FIELD_NOTES = "해 본 사람 후기"
 
 # The eight parts every written step answers.
 PARTS = (TASK, NEEDS, PROMPT, REVIEW, RESULT, GATE, NAMES, STUCK)
 OUTLINE_PARTS = (SUMMARY, RESULT, ORDER)
 # Parts that say how the reader's situation changes a step. Any step may have them.
 SITUATION_PARTS = (OTHER_TITLE, EFFECTS)
-KNOWN_PARTS = {*OUTLINE_PARTS, *PARTS, *SITUATION_PARTS, WALKTHROUGH}
+KNOWN_PARTS = {*OUTLINE_PARTS, *PARTS, *SITUATION_PARTS, WALKTHROUGH, FIELD_NOTES}
 GROUPED_PARTS = (PROMPT, NAMES, STUCK, WALKTHROUGH)
 CODE_PARTS = (PROMPT, STUCK)
-LIST_PARTS = (NEEDS, REVIEW, RESULT, ORDER, *SITUATION_PARTS)
+LIST_PARTS = (NEEDS, REVIEW, RESULT, ORDER, *SITUATION_PARTS, FIELD_NOTES)
 
 CONDITIONS = "조건"
 # Labels of the lines that describe one condition. Any other label is a value of the condition.
@@ -502,7 +503,7 @@ class _JobReader:
             if block is None or not (block.lines or block.entries):
                 self.errors.append(f"{where}: '{name}' 내용이 필요합니다")
         for name, block in step.parts.items():
-            if name not in (SUMMARY, OTHER_TITLE):
+            if name not in (SUMMARY, OTHER_TITLE, FIELD_NOTES):
                 self._check_marks(block, where, name)
             if name in LIST_PARTS:
                 self._check_lines(block, where, name)

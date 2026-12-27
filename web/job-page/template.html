@@ -23,6 +23,19 @@
     {{PICKER}}
     {{ORDER}}
     {{STEPS}}
+    <section class="step" id="my-record" tabindex="-1" aria-labelledby="my-record-title" data-record-section>
+      <h2 id="my-record-title">내 기록</h2>
+      <p class="muted">단계마다 남긴 체크와 후기를 모았습니다. 이 기기에만 저장되고, 직접 보내기 전에는 아무 데도 전송되지 않습니다.</p>
+      <pre id="my-record-text" data-record-text></pre>
+      <div class="actions">
+        <button type="button" data-copy-record>기록 복사</button>
+        <button type="button" data-download-record>파일로 저장</button>
+        <a class="button" data-github-send href="https://github.com/LEESEOBAEK/ux-ui-design-dictionary/issues/new" target="_blank" rel="noopener">사이트에 의견 보내기</a>
+        <button type="button" data-clear-record>기록 지우기</button>
+      </div>
+      <p class="status" role="status" data-record-status></p>
+      <p class="muted">「사이트에 의견 보내기」를 누르면 GitHub 글쓰기 화면이 새 창으로 열리고 위 기록이 채워집니다. GitHub 계정이 필요하고, 그곳에서 등록하면 누구나 볼 수 있습니다.</p>
+    </section>
     <section class="step" id="how-to-ask" tabindex="-1" aria-labelledby="how-to-ask-title">
       <h2 id="how-to-ask-title">말로 시키는 방법과 주의할 점 <span class="tag">사이트 제안</span></h2>
       <ul>
