@@ -1,0 +1,62 @@
+/* 02b-situation-start.css — The question and example situations above the search field */
+.situation-start {
+  padding: var(--space-5) 0 var(--space-3);
+}
+
+.situation-start-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  color: var(--on-surface);
+  word-break: keep-all;
+}
+
+.situation-start-desc {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  word-break: keep-all;
+}
+
+.situation-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.situation-examples button {
+  min-height: 36px;
+  padding: var(--space-1) 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  font: 400 var(--text-sm)/1.4 var(--font-sans);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.situation-examples button:hover {
+  border-color: var(--primary);
+  background: var(--surface-hover);
+}
+
+/* The tabs share one row with the brand and tools here, so they drop the repeated word */
+@media (max-width: 767px), (min-width: 1025px) and (max-width: 1279px) {
+  .tab-suffix {
+    display: none;
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1279px) {
+  .brand-badge {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .situation-start {
+    padding-top: var(--space-4);
+  }
+}

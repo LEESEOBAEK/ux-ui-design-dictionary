@@ -348,8 +348,8 @@ def build_payload(repo_root: Path) -> tuple[dict[str, Any], list[str]]:
         },
         "dictionaries": [
             build_markdown_dictionary(repo_root / RESEARCH_SOURCE_REL, "research", "리서치 사전", RESEARCH_DICTIONARY),
-            build_markdown_dictionary(repo_root / DEV_SOURCE_REL, "dev", "개발 사전", DEV_DICTIONARY),
             {"id": "ux", "name": "UX/UI 사전", "stages": stages, "chapters": chapters, "entries": entries},
+            build_markdown_dictionary(repo_root / DEV_SOURCE_REL, "dev", "개발 사전", DEV_DICTIONARY),
             build_markdown_dictionary(repo_root / TEST_SOURCE_REL, "test", "테스트 사전", TEST_DICTIONARY),
         ],
     }
@@ -539,7 +539,7 @@ def build_dictionary_html(repo_root: Path) -> tuple[Path, dict[str, Any], list[s
     html_text = assemble_html(repo_root, payload)
     out_path = repo_root / DEFAULT_OUTPUT_HTML_REL
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(html_text, encoding="utf-8")
+    out_path.write_text(html_text, encoding="utf-8", newline="\n")
     return out_path, payload, warnings
 
 

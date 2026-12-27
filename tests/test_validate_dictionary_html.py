@@ -990,10 +990,10 @@ class TestCardSourceChecks(unittest.TestCase):
             html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
             payload_text = html.split('<script id="ux-dictionary-data" type="application/json">', 1)[1].split("</script>", 1)[0]
             dictionaries = json.loads(payload_text)["dictionaries"]
-            research, dev, ux, testing = dictionaries
+            research, ux, dev, testing = dictionaries
             self.assertEqual(
                 [dictionary["name"] for dictionary in dictionaries],
-                ["리서치 사전", "개발 사전", "UX/UI 사전", "테스트 사전"],
+                ["리서치 사전", "UX/UI 사전", "개발 사전", "테스트 사전"],
             )
             self.assertEqual(len(ux["stages"]), 6)
             self.assertEqual(dev["stages"], [])
@@ -1172,7 +1172,7 @@ function node(id) {
   return nodes.get(id);
 }
 const staticMarkup = html.split(/<script\b/)[0].replace(/<!--[\s\S]*?-->/g, "");
-for (const id of ["app", "term-list", "inline-search", "situation-results", "inspector-root", "snb-nav", "stage-pills", "stage-brief", "dev-workflow-pills", "dev-domain-filters"]) {
+for (const id of ["app", "term-list", "inline-search", "situation-results", "inspector-root", "snb-nav", "stage-pills", "stage-brief", "dev-workflow-pills", "dev-domain-filters", "situation-examples"]) {
   assert.match(staticMarkup, new RegExp('<[^>]+\\sid="' + id + '"'), "Missing built markup for " + id);
   node(id);
 }
@@ -1344,9 +1344,27 @@ const clickSnb = (attrName, val) => snbNav.listeners.click({
   target: { closest: sel => sel === "[" + attrName + "]" ? { getAttribute: a => (a === attrName ? String(val) : null) } : null }
 });
 
-// Verify 4-dictionary tab order: research > dev > ux > test
+// Verify 4-dictionary tab order: research > ux > dev > test
 const tabMatches = [...staticMarkup.matchAll(/data-dictionary="([^"]+)"/g)].map(m => m[1]);
-assert.deepEqual(tabMatches, ["research", "dev", "ux", "test"]);
+assert.deepEqual(tabMatches, ["research", "ux", "dev", "test"]);
+
+// A first visit opens the leftmost dictionary; a link that names only a card opens the dictionary holding it
+location.hash = "";
+assert.equal(app.readRoute().dictionaryId, "research");
+location.hash = "#" + new URLSearchParams({ card: testing.entries[0].id });
+assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "test", activeTermId: testing.entries[0].id });
+location.hash = "";
+
+// Every example above the cards leads to at least one card
+const situationExamples = [...staticMarkup.matchAll(/data-situation-example="([^"]+)"/g)].map(m => m[1]);
+assert.equal(situationExamples.length, 3);
+for (const example of situationExamples) {
+  node("situation-examples").listeners.click({
+    target: { closest: () => ({ dataset: { situationExample: example } }) }
+  });
+  assert.equal(app.state.searchQuery, example);
+  assert.ok(!results.hidden && results.innerHTML.includes("data-situation-card="), "No card for example " + example);
+}
 
 app.selectDictionary("research");
 assert.equal(stagePills.hidden, true);
@@ -2381,6 +2399,68 @@ nodes.get("ask-ai-copy-btn").listeners.click();
 assert.deepEqual(toasts, ["success", "info"]);
 app.setState({ searchQuery: " " });
 assert.equal(panel.hidden, true);
+""", str(REPO_ROOT / WEB_ROOT_REL / "js")],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
+    def test_field_and_solve_requests_copy_what_the_reader_chose(self) -> None:
+        result = subprocess.run(
+            ["node", "-e", r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const nodes = new Map();
+for (const id of ["ux-dictionary-data", "field-panel", "field-open-btn", "field-form", "field-input", "field-result",
+  "field-result-hint", "field-request-preview", "solve-with-ai-btn"]) {
+  nodes.set(id, { value: "", listeners: {}, addEventListener(name, listener) { this.listeners[name] = listener; } });
+}
+nodes.get("ux-dictionary-data").textContent = JSON.stringify({ dictionaries: [
+  { id: "research", name: "리서치 사전", chapters: [], stages: [], entries: [
+    { id: "source", dictionary: "research", chapter: 1, term: "출처 (Source)", fields: {} }] },
+  { id: "test", name: "테스트 사전", chapters: [], stages: [], entries: [
+    { id: "flaky", dictionary: "test", chapter: 1, term: "플레이키 테스트 (Flaky Test)", fields: {} }] }
+] });
+const context = vm.createContext({
+  window: { location: { hash: "" }, history: { pushState() {}, replaceState() {} } }, URL, URLSearchParams,
+  document: { getElementById: id => nodes.get(id), addEventListener() {} }
+});
+for (const name of ["01-state.js", "02e-field-request.js", "02f-solve-with-ai.js"]) {
+  vm.runInContext(fs.readFileSync(path.join(process.argv[1], name), "utf8"), context);
+}
+const app = context.window.UXDictApp;
+const copied = [];
+app.copyToClipboard = (text, done) => { copied.push(text); done(true); };
+app.showToast = () => {};
+app.loadData();
+app.getModules().fieldRequest(app);
+app.getModules().solveWithAi(app);
+
+const input = nodes.get("field-input");
+const submit = () => nodes.get("field-form").listeners.submit({ preventDefault() {} });
+assert.equal(nodes.get("field-result").hidden, true);
+input.value = "   ";
+submit();
+assert.equal(copied.length, 0);
+input.value = " 물류 <b>관리</b> ";
+input.listeners.input();
+assert.equal(nodes.get("field-result").hidden, false);
+submit();
+assert.ok(copied[0].includes("'물류 <b>관리</b>' 분야"));
+assert.ok(copied[0].includes("사이트가 확인하지 않았습니다") && copied[0].includes("확인 못 함"));
+assert.equal(nodes.get("field-request-preview").textContent, copied[0]);
+
+let closed = false;
+nodes.get("field-panel").hidePopover = () => { closed = true; };
+nodes.get("field-panel").listeners.click({ target: { closest: () => ({ dataset: { openDictionary: "test" } }) } });
+assert.equal(app.state.dictionaryId, "test");
+assert.equal(closed, true);
+
+nodes.get("solve-with-ai-btn").listeners.click();
+assert.ok(copied[1].includes("어떤 상황인가요? 없으면 제가 하나 만들게요."));
+assert.ok(copied[1].includes("[테스트 사전] 카드 이름:\n플레이키 테스트 (Flaky Test)\n"));
+assert.ok(!copied[1].includes("출처 (Source)"));
 """, str(REPO_ROOT / WEB_ROOT_REL / "js")],
             capture_output=True, text=True, encoding="utf-8",
         )
