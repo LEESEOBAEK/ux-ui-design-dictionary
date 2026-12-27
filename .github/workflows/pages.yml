@@ -45,7 +45,6 @@ jobs:
       - name: Prepare Pages artifact directory
         run: |
           mkdir -p _site/showcase
-          cp docs/references/ux-ui-design-dictionary.html _site/index.html
           cp docs/references/ux-ui-design-dictionary.html _site/ux-ui-design-dictionary.html
           cp -r showcase/dist/. _site/showcase/
           touch _site/.nojekyll

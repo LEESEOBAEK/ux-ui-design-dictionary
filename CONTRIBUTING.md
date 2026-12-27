@@ -1,7 +1,7 @@
 # 기여 가이드 (Contributing Guide)
 
-**UX/UI 및 디자인 실무 용어 사전**에 관심을 갖고 기여해 주셔서 감사합니다!
-이 저장소는 Python 3 표준 라이브러리로 단일 오프라인 HTML 앱을 빌드합니다. JavaScript 계약 검사와 검색 테스트에는 Node.js도 사용합니다.
+**AI와 일하는 순서 사전**(기존 UX/UI 및 디자인 실무 용어 사전 포함)에 관심을 갖고 기여해 주셔서 감사합니다!
+이 저장소는 Python 3 표준 라이브러리로 오프라인 HTML 화면들(첫 화면, 전체 직무 목록, 직무별 작업 순서, 용어 사전 앱)과 오프라인 압축 파일을 빌드합니다. JavaScript 계약 검사와 검색 테스트에는 Node.js도 사용합니다.
 
 ## 핵심 설계 계약 (반드시 유지)
 
@@ -147,7 +147,7 @@ DB에서 롤백은 트랜잭션 취소를 뜻한다.
 python scripts/check.py
 ```
 
-통합 테스트는 빌드된 HTML을 읽습니다. 테스트만 따로 돌리면 이전 빌드를 검사하게 되니, 위 명령으로 빌드부터 실행합니다. 단계별로 돌릴 때는 `scripts/build_dictionary_html.py`, `scripts/build_job_pages.py`, `scripts/validate_dictionary_html.py --mode all`, `scripts/validate_job_pages.py`, `python -m unittest discover -s tests -q` 순서를 지킵니다. 병합 중 빌드된 HTML(`docs/references/ux-ui-design-dictionary.html`)이 충돌하면 손으로 합치지 말고 카드 원본의 충돌을 먼저 푼 뒤 위 명령으로 다시 빌드합니다.
+통합 테스트는 빌드된 HTML을 읽습니다. 테스트만 따로 돌리면 이전 빌드를 검사하게 되니, 위 명령으로 빌드부터 실행합니다. 단계별로 돌릴 때는 `scripts/build_dictionary_html.py`, `scripts/build_job_pages.py`, `scripts/build_job_list.py`, `scripts/build_home_page.py`, `scripts/validate_dictionary_html.py --mode all`, `scripts/validate_job_pages.py`, `python -m unittest discover -s tests -q` 순서를 지킵니다. 병합 중 빌드된 HTML(`docs/references/ux-ui-design-dictionary.html`)이 충돌하면 손으로 합치지 말고 카드 원본의 충돌을 먼저 푼 뒤 위 명령으로 다시 빌드합니다.
 
 ## 기여 절차
 

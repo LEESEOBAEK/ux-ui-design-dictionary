@@ -7,6 +7,7 @@ import sys
 import tempfile
 import textwrap
 import unittest
+import zipfile
 from pathlib import Path
 
 from tests.test_job_pages import SAMPLE_EVIDENCE, SAMPLE_JOB, UNWRITTEN_STEP
@@ -120,6 +121,20 @@ class HomePageAndLinksTest(unittest.TestCase):
         self.assertIn('href="index.html"', dict_text)
         self.assertIn('href="index.html"', (SITE_DIR / "jobs.html").read_text(encoding="utf-8"))
         self.assertIn('href="index.html"', (SITE_DIR / "game.html").read_text(encoding="utf-8"))
+
+        # Offline zip archive contains all four HTML pages in one folder
+        zip_path = SITE_DIR / "ai-work-order-dictionary-offline.zip"
+        self.assertTrue(zip_path.is_file(), "Offline zip archive should be built in _site/")
+        self.assertIn('href="ai-work-order-dictionary-offline.zip"', home_text)
+        with zipfile.ZipFile(zip_path) as archive:
+            names = set(archive.namelist())
+            for expected in (
+                "ai-work-order-dictionary/index.html",
+                "ai-work-order-dictionary/jobs.html",
+                "ai-work-order-dictionary/game.html",
+                "ai-work-order-dictionary/ux-ui-design-dictionary.html",
+            ):
+                self.assertIn(expected, names)
 
     def test_old_links_redirect_with_replace_and_home_search_works(self) -> None:
         result = subprocess.run(

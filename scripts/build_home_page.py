@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 import sys
+import zipfile
 from html import escape
 from pathlib import Path
 
@@ -25,6 +26,9 @@ except ImportError:  # pragma: no cover
 WEB_DIR_REL = Path("web/home")
 OUTPUT_HTML_REL = Path("_site/index.html")
 SITE_DICT_REL = Path("_site/ux-ui-design-dictionary.html")
+OFFLINE_ZIP_NAME = "ai-work-order-dictionary-offline.zip"
+OFFLINE_ZIP_REL = Path("_site") / OFFLINE_ZIP_NAME
+OFFLINE_FOLDER = "ai-work-order-dictionary"
 GAME_CODE = "08030205"
 PLACEHOLDER_RE = re.compile(r"\{\{(\w+)\}\}")
 
@@ -102,6 +106,17 @@ def render_home_page(catalog: dict, repo_root: Path) -> str:
     return PLACEHOLDER_RE.sub(lambda match: values[match.group(1)], template)
 
 
+def _build_offline_zip(repo_root: Path) -> Path:
+    """Pack every built HTML page in _site/ into one offline folder archive."""
+    site_dir = repo_root / "_site"
+    zip_path = repo_root / OFFLINE_ZIP_REL
+    html_files = sorted(site_dir.glob("*.html"))
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for html_file in html_files:
+            archive.write(html_file, arcname=f"{OFFLINE_FOLDER}/{html_file.name}")
+    return zip_path
+
+
 def build_home_page(repo_root: Path) -> tuple[Path, dict]:
     catalog = compute_job_catalog(repo_root)
     output_path = repo_root / OUTPUT_HTML_REL
@@ -111,6 +126,7 @@ def build_home_page(repo_root: Path) -> tuple[Path, dict]:
     dict_src = repo_root / DEFAULT_OUTPUT_HTML_REL
     if dict_src.is_file():
         shutil.copy2(dict_src, repo_root / SITE_DICT_REL)
+    _build_offline_zip(repo_root)
     return output_path, catalog
 
 
