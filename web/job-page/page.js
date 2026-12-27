@@ -171,7 +171,11 @@
   function changeSituation() {
     saveChoices();
     showSituation();
-    // The requests may have changed, so "copied" no longer describes them.
+    clearCopied();
+  }
+
+  // The requests may have changed, so "copied" no longer describes them.
+  function clearCopied() {
     document.querySelectorAll("[data-copy]").forEach(function (button) {
       document.getElementById(button.dataset.copy + "-status").textContent = "";
     });
@@ -181,6 +185,14 @@
     chosen = chosen[TOOL] ? Object.fromEntries([[TOOL, chosen[TOOL]]]) : {};
     changeSituation();
     Array.from(picker.querySelectorAll("[data-condition]")).find(function (input) { return input.checked; }).focus();
+  }
+
+  // --- questions to settle before asking the AI ---
+
+  function showAnswer(input) {
+    document.querySelectorAll('[data-answer-row="' + input.dataset.answer + '"]').forEach(function (row) {
+      row.hidden = row.dataset.value !== input.value;
+    });
   }
 
   // --- steps ---
@@ -204,7 +216,8 @@
   async function copyRequest(id) {
     var request = document.getElementById(id);
     var text = Array.from(request.querySelectorAll("[data-row]")).map(function (row) {
-      return row.hidden ? "" : row.textContent;
+      // An answer's row sits inside its question's, which the situation may hide.
+      return row.hidden || row.parentNode.hidden ? "" : row.textContent;
     }).join("").trim();
     var status = document.getElementById(id + "-status");
     var blanks = text.match(/\[[^\]]+\]/g) || [];
@@ -248,6 +261,16 @@
     choose(name, event.target.checked ? event.target.value : values[values.indexOf(event.target.value) - 1]);
   });
 
+  document.addEventListener("change", function (event) {
+    if (!event.target.dataset.answer) return;
+    showAnswer(event.target);
+    clearCopied();
+  });
+
+  // A browser may bring back the answers picked before a reload.
+  document.querySelectorAll("[data-answer]").forEach(function (input) {
+    if (input.checked) showAnswer(input);
+  });
   loadChoices();
   picker.hidden = false;
   picker.open = window.innerWidth > 600;

@@ -5,7 +5,8 @@
 
 - ``- 이름: 값`` lines before the first step describe the job (``JOB_FIELDS``).
 - ``## N. 단계 이름`` opens a step, ``### 소제목`` one part of it (``PARTS`` and the outline parts).
-- ``#### 제목`` opens an entry inside the parts that hold several (``GROUPED_PARTS``).
+- ``#### 제목`` opens an entry inside the parts that hold several (``GROUPED_PARTS``). In ``AI에게 시키는 말``
+  an entry is one question to settle before asking, with ``- 답:`` lines and their ``- 용어:`` lines.
 
 A step with only the outline parts is an unwritten step. Once any other part appears, all eight
 ``PARTS`` are required. Every line of content must say where it comes from with a trailing mark:
@@ -57,7 +58,7 @@ OUTLINE_PARTS = (SUMMARY, RESULT, ORDER)
 # Parts that say how the reader's situation changes a step. Any step may have them.
 SITUATION_PARTS = (OTHER_TITLE, EFFECTS)
 KNOWN_PARTS = {*OUTLINE_PARTS, *PARTS, *SITUATION_PARTS, WALKTHROUGH}
-GROUPED_PARTS = (NAMES, STUCK, WALKTHROUGH)
+GROUPED_PARTS = (PROMPT, NAMES, STUCK, WALKTHROUGH)
 CODE_PARTS = (PROMPT, STUCK)
 LIST_PARTS = (NEEDS, REVIEW, RESULT, ORDER, *SITUATION_PARTS)
 
@@ -75,6 +76,11 @@ NAME_NOTE = "덧붙임"
 CHECK = "확인"
 MORE = "더 보기"
 MORE_FIRST_TIME = "처음이라면"
+# Lines of a question to settle before asking the AI: an answer, and the terms that name it.
+ANSWER = "답"
+TERM = "용어"
+MIN_ANSWERS = 2
+MIN_QUESTIONS, MAX_QUESTIONS = 2, 4
 # Lines that describe a walkthrough itself, so they need no mark.
 WALKTHROUGH_TOOL = "도구"
 WALKTHROUGH_NOTE = "안내"
@@ -200,6 +206,29 @@ class Block:
 
     def values(self, name: str) -> list[str]:
         return [line.text for line in self.named(name) if line.text]
+
+
+@dataclass(frozen=True)
+class Answer:
+    """One answer to a question: what the reader picks, and what the request then says."""
+
+    label: str
+    request: str
+    marks: Marks
+    terms: list[Line] = field(default_factory=list)
+
+
+def read_answers(question: Block) -> list[Answer]:
+    """A ``- 용어:`` line belongs to the answer above it."""
+    answers: list[Answer] = []
+    for line in question.lines:
+        name, _, value = (piece.strip() for piece in line.text.partition(":"))
+        if name == ANSWER:
+            label, _, request = (piece.strip() for piece in value.partition("|"))
+            answers.append(Answer(label, request, line.marks))
+        elif name == TERM and answers:
+            answers[-1].terms.append(Line(value, line.marks, when=line.when))
+    return answers
 
 
 @dataclass(frozen=True)
@@ -629,6 +658,39 @@ class _JobReader:
         if not any(line.code and line.text.strip() for line in block.lines):
             self.errors.append(f"{where}: '{PROMPT}'에 ``` 로 감싼 글이 필요합니다")
         self._check_code_shown(block, where, PROMPT)
+        for question in block.entries:
+            self._check_question(question, where)
+        whens = [question.when for question in block.entries]
+        for chosen in self._combinations([when for when in whens if when]) if whens else ():
+            count = sum(when is None or when.matches(chosen) for when in whens)
+            if not MIN_QUESTIONS <= count <= MAX_QUESTIONS:
+                shown = ", ".join(f"{name}={value}" for name, value in chosen.items())
+                self.errors.append(
+                    f"{where}: '{PROMPT}'의 물음은 언제나 {MIN_QUESTIONS}~{MAX_QUESTIONS}개가 보여야 합니다. {count}개인 조건: {shown}"
+                )
+                break
+
+    def _check_question(self, question: Block, where: str) -> None:
+        what = f"'{PROMPT}'의 물음 「{question.title}」"
+        if any(line.code for line in question.lines):
+            self.errors.append(f"{where}: ``` 로 감싼 글은 첫 물음 앞에 적습니다: 「{question.title}」")
+            return
+        self._check_lines(question, where, PROMPT, (ANSWER, TERM))
+        self._check_reachable(question, question.when, where)
+        for line in question.named(ANSWER):
+            self._reject_condition(line.when, where, f"{what}의 답")
+        for line in question.named(TERM):
+            if not line.text or not line.marks.evidence:
+                self.errors.append(f"{where}: {what}의 용어에는 근거가 필요합니다: {line.text!r}")
+        if question.lines and question.lines[0].text.startswith(f"{TERM}:"):
+            self.errors.append(f"{where}: {what}의 '- {TERM}: …'은 답 아래에 적습니다")
+        answers = read_answers(question)
+        if len(answers) < MIN_ANSWERS:
+            self.errors.append(f"{where}: {what}에는 '- {ANSWER}: 짧은 답 | AI에게 할 말'이 {MIN_ANSWERS}개 이상 필요합니다")
+        if not all(answer.label and answer.request for answer in answers):
+            self.errors.append(f"{where}: {what}의 답은 '짧은 답 | AI에게 할 말'로 적습니다")
+        if len({answer.label for answer in answers}) < len(answers):
+            self.errors.append(f"{where}: {what}에 같은 답이 두 번 나옵니다")
 
     def _check_code_shown(self, block: Block, where: str, part: str) -> None:
         for line in block.lines:

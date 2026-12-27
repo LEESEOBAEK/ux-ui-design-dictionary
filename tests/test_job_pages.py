@@ -187,6 +187,26 @@ SAMPLE_EFFECTS = """
 CONDITIONED_JOB = SAMPLE_JOB.replace("\n## 1. 재료 고르기\n", SAMPLE_CONDITIONS + "\n## 1. 재료 고르기\n") + SAMPLE_EFFECTS
 
 
+SAMPLE_QUESTIONS = """```
+
+[사이트 제안]
+
+#### 물은 언제 끓일까요?
+- 답: 재료를 넣기 전에 | 물이 끓은 뒤에 재료를 넣는다.
+- {도구=냄비} 용어: 끓는점 [근거: 재료]
+- 답: 재료와 함께 | 찬물에 재료를 함께 넣는다.
+
+[사이트 제안]
+
+#### 이번에 뺄 것은 무엇인가요?
+- 답: 간 맞추기 | 간은 맞추지 않는다.
+- 답: 없음 | 빼는 것 없이 끝까지 한다.
+
+[사이트 제안]
+"""
+QUESTIONED_JOB = SAMPLE_JOB.replace("```\n\n[사이트 제안]\n", SAMPLE_QUESTIONS)
+
+
 def write_sample_repo(root: Path, job: str = SAMPLE_JOB, evidence: str = SAMPLE_EVIDENCE) -> Path:
     """A repo holding one made-up job, so the rules are seen working on something other than the game."""
     jobs_dir = root / "docs" / "jobs"
@@ -401,6 +421,43 @@ class TestJobSourceRules(unittest.TestCase):
                 self.assertIn(step, errors)
                 self.assertIn(expected, errors)
 
+    def test_questions_to_settle_show_their_answers_terms_and_evidence(self) -> None:
+        page, errors = self.build(QUESTIONED_JOB)
+        self.assertEqual(errors, "")
+        questions = parse_page(page).find_all("data-question")
+        self.assertEqual(len(questions), 2)
+        for word in ("물은 언제 끓일까요?", "재료를 넣기 전에", "(끓는점)", "재료부터 고른다", "사이트 제안"):
+            self.assertIn(word, questions[0].text())
+        self.assertNotIn("(", questions[1].text())
+        request = parse_page(page).find_all("id", "prompt-1-1")[0].text()
+        self.assertIn("물은 언제 끓일까요? 아직 못 정했어", request)
+        self.assertNotIn("물이 끓은 뒤에", request)
+
+    def test_broken_questions_fail_and_name_the_job_and_step(self) -> None:
+        step = "요리 1번 「재료 고르기」"
+        second = QUESTIONED_JOB[QUESTIONED_JOB.index("#### 이번에"):QUESTIONED_JOB.index("### 사람이 확인하고")]
+        cases = {
+            "only one question": (QUESTIONED_JOB.replace(second, ""), "2~4개"),
+            "too many questions": (QUESTIONED_JOB.replace(second, second + second * 3), "2~4개"),
+            "too few for one tool": (QUESTIONED_JOB.replace("#### 이번에", "#### {도구=냄비} 이번에"), "도구=오븐"),
+            "only one answer": (QUESTIONED_JOB.replace("- 답: 없음 | 빼는 것 없이 끝까지 한다.\n", ""), "'- 답:"),
+            "answer without what to say": (QUESTIONED_JOB.replace("없음 | 빼는 것 없이 끝까지 한다.", "없음"), "'짧은 답 | AI에게 할 말'"),
+            "same answer twice": (QUESTIONED_JOB.replace("- 답: 없음 |", "- 답: 간 맞추기 |"), "두 번"),
+            "answer for one situation": (QUESTIONED_JOB.replace("- 답: 없음 |", "- {도구=냄비} 답: 없음 |"), "조건을 쓰지 않습니다"),
+            "term without evidence": (QUESTIONED_JOB.replace("끓는점 [근거: 재료]", "끓는점"), "용어에는 근거"),
+            "suggested term": (QUESTIONED_JOB.replace("끓는점 [근거: 재료]", "끓는점 [사이트 제안]"), "용어에는 근거"),
+            "term before any answer": (QUESTIONED_JOB.replace("- 답: 간 맞추기", "- 용어: 간 [근거: 재료]\n- 답: 간 맞추기"), "답 아래"),
+            "unknown line": (QUESTIONED_JOB.replace("- 답: 없음 |", "- 대답: 없음 |"), "대답"),
+            "request inside a question": (QUESTIONED_JOB.replace("- 답: 없음 |", "```\n글\n```\n- 답: 없음 |"), "첫 물음 앞"),
+        }
+        for name, (job, expected) in cases.items():
+            with self.subTest(name):
+                self.assertNotEqual(job, QUESTIONED_JOB)
+                page, errors = self.build(job)
+                self.assertEqual(page, "")
+                self.assertIn(step, errors)
+                self.assertIn(expected, errors)
+
     def test_broken_sources_fail_and_name_the_job_and_step(self) -> None:
         step = "요리 1번 「재료 고르기」"
         cases = {
@@ -546,6 +603,9 @@ const status = () => seen(document.querySelector("[data-picker-status]"));
 const changed = () => document.querySelectorAll("[data-changed]").filter((t) => !t.hidden).map((t) => t.closest("[data-step-link]").dataset.stepLink);
 const effects = (n) => seen(step(n).querySelector('[data-part="내 상황 때문에 달라지는 것"]'));
 const request = async () => { await click(step(3).querySelector('[data-way-panel="ai"]').querySelector("[data-copy]")); return copied.at(-1); };
+const questions = () => step(3).querySelectorAll("[data-question]").filter((q) => !q.hidden);
+const answer = (question, label) => { const q = questions().find((e) => e.textContent.includes(question)); assert(q, question);
+  const el = q.querySelectorAll("[data-answer]").find((e) => e.parent.textContent.includes(label)); assert(el, label); el.checked = true; fire(el, "change"); };
 const openSteps = () => document.querySelectorAll("[data-step]").filter((s) => !s.hidden).map((s) => s.dataset.step);
 const current = () => document.querySelectorAll('[aria-current="step"]').map((a) => a.dataset.stepLink);
 const step = (n) => document.querySelector(`[data-step="${n}"]`);
@@ -737,6 +797,35 @@ assert.match(document.querySelector("[data-picked]").textContent, /언리얼, 2D
         self.use("""
 await request(); assert.match(document.getElementById("prompt-3-2-status").textContent, /복사했습니다/);
 pick("유니티"); assert.equal(document.getElementById("prompt-3-2-status").textContent, "");
+""", "#step-3")
+
+    def test_an_answer_goes_into_the_request_and_an_open_question_is_asked(self) -> None:
+        self.use("""
+assert.equal(questions().length, 2);
+assert.match(await request(), /정한 것과 물어볼 것\\n- .*「도착」.*아직 못 정했어/); assert.doesNotMatch(copied.at(-1), /들어온 순간 한 번/);
+answer("「도착」", "들어온 순간 한 번"); assert.equal(document.getElementById("prompt-3-2-status").textContent, "");
+assert.match(await request(), /들어온 순간 한 번/); assert.doesNotMatch(copied.at(-1), /「도착」.*아직 못 정했어/);
+assert.match(copied.at(-1), /어디까지.*아직 못 정했어/);
+""", "#step-3")
+
+    def test_questions_and_terms_follow_the_tool_and_the_situation(self) -> None:
+        self.use("""
+const all = () => questions().map(seen).join(" ");
+answer("「도착」", "들어온 순간 한 번");
+assert.match(all(), /OnComponentBeginOverlap/); assert.doesNotMatch(all(), /OnTriggerEnter|비스듬히/);
+pick("유니티"); assert.match(all(), /OnTriggerEnter/); assert.match(all(), /비스듬히/); assert.doesNotMatch(all(), /OnComponentBeginOverlap|move_and_slide/);
+assert.match(await request(), /들어온 순간 한 번/);
+pick("고도"); assert.match(all(), /body_entered/); assert.match(all(), /move_and_slide/);
+pick("휴대폰"); assert.match(all(), /손가락/);
+pick("걷는 캐릭터 없음"); assert.doesNotMatch(all(), /「도착」|비스듬히/); assert.match(all(), /button_down/); assert.doesNotMatch(await request(), /「도착」|들어온 순간/);
+""", "#step-3")
+
+    def test_the_page_never_says_terms_make_the_result_better(self) -> None:
+        self.use("""
+const text = seen(step(3).querySelector('[data-part="AI에게 시키는 말"]')); assert.match(text, /용어는 몰라도 됩니다/);
+const guide = document.getElementById("how-to-ask"); assert(step(3).querySelector('[href="#how-to-ask"]'));
+for (const word of ["말로 해도", "한 번에", "개인정보", "물어봐"]) assert(guide.textContent.includes(word), word);
+assert.equal(document.querySelectorAll('[id="how-to-ask"]').length, 1); visit("#how-to-ask"); assert.deepEqual(openSteps(), ["3"]);
 """, "#step-3")
 
 

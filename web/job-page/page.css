@@ -316,6 +316,40 @@ button:hover,
   background: var(--primary-hover);
 }
 
+/* A question to settle before asking the AI */
+.question {
+  min-width: 0;
+  margin: var(--space-2) 0 var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.question legend {
+  padding: 0 var(--space-1);
+  font-weight: 600;
+}
+
+.question label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.question input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+@media (pointer: coarse) {
+  .question label {
+    min-height: var(--touch-min);
+  }
+}
+
 pre {
   margin: 0 0 var(--space-2);
   padding: var(--space-4);

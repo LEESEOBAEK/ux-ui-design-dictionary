@@ -16,7 +16,7 @@ try:
         CASE_TERMS, CHECK, EFFECTS, EXPERIENCED, FIRST_TIME, GATE, GO_ON, INTRO, MORE, MORE_FIRST_TIME, NAME_NOTE,
         NAMES, NCS, NEEDS, NONE, ORDER, OTHER_TITLE, PROMPT, RESULT, REVIEW, STUCK, SUMMARY, TASK, TITLE, TOOLS,
         TRIED, WALKTHROUGH, WALKTHROUGH_NOTE, WALKTHROUGH_TOOL, Block, Condition, Evidence, Job, JobSourceError,
-        Line, Marks, Step, When, load_job,
+        Line, Marks, Step, When, load_job, read_answers,
     )
 except ImportError:  # pragma: no cover
     from scripts.build_dictionary_html import compact_css, compact_js
@@ -24,7 +24,7 @@ except ImportError:  # pragma: no cover
         CASE_TERMS, CHECK, EFFECTS, EXPERIENCED, FIRST_TIME, GATE, GO_ON, INTRO, MORE, MORE_FIRST_TIME, NAME_NOTE,
         NAMES, NCS, NEEDS, NONE, ORDER, OTHER_TITLE, PROMPT, RESULT, REVIEW, STUCK, SUMMARY, TASK, TITLE, TOOLS,
         TRIED, WALKTHROUGH, WALKTHROUGH_NOTE, WALKTHROUGH_TOOL, Block, Condition, Evidence, Job, JobSourceError,
-        Line, Marks, Step, When, load_job,
+        Line, Marks, Step, When, load_job, read_answers,
     )
 
 JOBS_DIR_REL = Path("docs/jobs")
@@ -115,29 +115,80 @@ def _plain_part(name: str, block: Block) -> str:
     return _part(name, _heading(name, block.marks) + body + _evidence(block.marks.evidence))
 
 
-def _prompt_box(line: Line, box_id: str) -> str:
+def _prompt_box(line: Line, box_id: str, extra_rows: str = "") -> str:
     """Each row is its own element, so the copy holds only the rows on screen."""
     rows = "".join(f"<span data-row{_shown_when(when)}>{escape(text)}\n</span>" for when, text in line.rows)
     return (
-        f'<pre id="{box_id}">{rows}</pre>'
+        f'<pre id="{box_id}">{rows}{extra_rows}</pre>'
         f'<button type="button" data-copy="{box_id}">요청문 복사</button>'
         f'<p class="status" role="status" id="{box_id}-status"></p>'
     )
 
 
-def _text_and_prompts(lines: list[Line], id_prefix: str) -> str:
-    return "".join(
-        _prompt_box(line, f"{id_prefix}-{index}") if line.code else _paragraph(line)
-        for index, line in enumerate(lines, start=1)
-    )
+def _text_and_prompts(lines: list[Line], id_prefix: str, first_request_rows: str = "") -> str:
+    pieces = []
+    for index, line in enumerate(lines, start=1):
+        if line.code:
+            pieces.append(_prompt_box(line, f"{id_prefix}-{index}", first_request_rows))
+            first_request_rows = ""
+        else:
+            pieces.append(_paragraph(line))
+    return "".join(pieces)
 
 
 # --- parts of a step ---------------------------------------------------------------
 
 
+def _question_set(question: Block, name: str) -> str:
+    """One question to settle. Until it is answered, the request tells the AI to ask."""
+    options = [f'<label><input type="radio" name="{name}" data-answer="{name}" value="0" checked>아직 못 정했어요</label>']
+    evidence, term_evidence = list(question.marks.evidence), []
+    for value, answer in enumerate(read_answers(question), start=1):
+        terms = "".join(
+            f'<span class="muted"{_shown_when(term.when)}> ({_inline(term.text)})</span>' for term in answer.terms
+        )
+        options.append(
+            f'<label><input type="radio" name="{name}" data-answer="{name}" value="{value}">'
+            f"<span>{_inline(answer.label)}{_tags(answer.marks)}{terms}</span></label>"
+        )
+        evidence += answer.marks.evidence
+        term_evidence += [
+            f"<div{_shown_when(term.when)}>{_evidence(term.marks.evidence, escape(term.text) + ' 근거 {count}개 보기')}</div>"
+            for term in answer.terms
+        ]
+    return (
+        f'<fieldset class="question" data-question{_shown_when(question.when)}>'
+        f'<legend>{_inline(question.title)}{_tags(question.marks)}</legend>{"".join(options)}{_evidence(evidence)}{"".join(term_evidence)}</fieldset>'
+    )
+
+
+def _question_rows(question: Block, name: str) -> str:
+    """What the request says for each answer. The script shows the row of the picked one."""
+    texts = [f"{question.title} 아직 못 정했어. 만들기 전에 나에게 물어봐 줘."]
+    texts += [answer.request for answer in read_answers(question)]
+    rows = "".join(
+        f'<span data-row data-answer-row="{name}" data-value="{value}"{" hidden" if value else ""}>- {escape(text)}\n</span>'
+        for value, text in enumerate(texts)
+    )
+    return f"<span{_shown_when(question.when)}>{rows}</span>"
+
+
 def _prompt_part(step: Step) -> str:
+    """The questions come first, and their answers end the first request."""
     block = step.parts[PROMPT]
-    body = _heading("AI에게 이렇게 시키세요", block.marks) + _text_and_prompts(block.lines, f"prompt-{step.number}")
+    named = [(question, f"ask-{step.number}-{index}") for index, question in enumerate(block.entries, start=1)]
+    questions = answer_rows = ""
+    if named:
+        questions = (
+            "<h4>먼저 정할 것</h4><p>고른 답이 아래 요청문에 들어갑니다. 못 정한 것은 AI가 먼저 물어보게 합니다. "
+            "괄호 안의 용어는 몰라도 됩니다.</p>" + "".join(_question_set(*pair) for pair in named)
+        )
+        answer_rows = "<span data-row>\n정한 것과 물어볼 것\n</span>" + "".join(_question_rows(*pair) for pair in named)
+    body = (
+        _heading("AI에게 이렇게 시키세요", block.marks) + questions
+        + _text_and_prompts(block.lines, f"prompt-{step.number}", answer_rows)
+        + '<p><a href="#how-to-ask">말로 시키는 방법과 주의할 점</a></p>'
+    )
     return _part(PROMPT, body + _evidence(block.marks.evidence), extra=' data-way-panel="ai"')
 
 
