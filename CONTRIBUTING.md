@@ -91,7 +91,7 @@ DB에서 롤백은 트랜잭션 취소를 뜻한다.
 - 알 수 없는 소제목, 중복 소제목, 잘못된 중요도나 목록 형식, 비어 있는 정의가 있으면 빌드가 실패하고 카드 이름을 알려 줍니다.
 - UX/UI 카드 보강을 마쳤습니다. 현재 카드와 새 카드 모두 공용 필수 항목과 예문 출처 표시를 채웁니다. 이전에 누락을 경고로 처리하던 `<!-- 기존 UX/UI 카드 -->` 표시는 새 카드에 붙이지 않습니다.
 - 개발 사전 원본은 `docs/references/developer-dictionary.md`입니다. 챕터 아래에 표제어를 쓰고 `정의`, `중요도`, `상황 문장`, `지시 비교`를 채웁니다. 지시 비교에는 나쁜 지시와 좋은 지시가 필요합니다. 각 예문에 `사례` 또는 `구성 예문`을 표시합니다.
-- 리서치 사전 원본은 `docs/references/research-dictionary.md`, 기획 사전 원본은 `docs/references/planning-dictionary.md`, 테스트 사전 원본은 `docs/references/test-dictionary.md`입니다. 세 사전 모두 공용 필수 항목과 `함께 살필 상황` 3~5개를 채웁니다. 연결은 앱에 있는 카드를 가리켜야 합니다.
+- 리서치 사전 원본은 `docs/references/research-dictionary.md`, 기획 사전 원본은 `docs/references/planning-dictionary.md`, 테스트 사전 원본은 `docs/references/test-dictionary.md`, 검색 노출 사전 원본은 `docs/references/search-visibility-dictionary.md`입니다. 네 사전 모두 공용 필수 항목과 `함께 살필 상황` 3~5개를 채웁니다. 연결은 앱에 있는 카드를 가리켜야 합니다.
 - 헷갈리는 말에 이미 카드가 있는 말은 양쪽 카드에 서로 적어야 합니다. 같은 표제어가 두 사전에 있으면 `표제어 [개발 사전]` 또는 `표제어 [UX/UI 사전]`처럼 사전을 지정합니다. 카드가 없는 말은 텍스트로 표시합니다.
 
 > 주의: `scripts/extract_dictionary_manifest.py`를 다시 돌리면 `data/audit/manifest.json`을 통째로 새로 쓰면서 검수 전 원문(`original_description`)이 지금 정의로 덮입니다. 기존 카드의 검수 기록을 지키려면 새 카드 항목만 매니페스트에 직접 더하세요.
@@ -112,7 +112,7 @@ DB에서 롤백은 트랜잭션 취소를 뜻한다.
 
 1. [ADR-0004](docs/adr/0004-situation-card-encyclopedia.md)에 따라 챕터 순서를 정합니다. 상황 문장, 근거 링크, 기존 사전으로 이어지는 `함께 살필 상황`이 있는 대표 카드 한 장으로 연동을 시작합니다.
 2. `docs/references/`에 Markdown 원본을 만들고, [카드 파서](scripts/card_source.py)에 필수 항목을, [빌더](scripts/build_dictionary_html.py)에 원본 경로와 사전 ID를 등록합니다. [HTML 검증기](scripts/validate_dictionary_html.py)에 사전의 데이터 계약을 반영합니다.
-3. [HTML 템플릿](web/ux-ui-dictionary/template.html)에 탭을 추가합니다. 빌드된 탭의 ID와 순서가 데이터의 사전 목록과 일치하고, 새 탭에서 해당 사전의 챕터와 카드가 보이는지 확인합니다.
+3. [HTML 템플릿](web/ux-ui-dictionary/template.html)에 활동 사전이면 탭을, 분야 사전이면 「분야 찾기」 목록(`data-field-dictionaries`)의 버튼을 추가합니다. 빌드된 탭과 목록의 ID와 순서가 데이터의 사전 목록과 일치하고, 새 사전에서 해당 사전의 챕터와 카드가 보이는지 확인합니다.
 4. [기존 통합 테스트](tests/test_validate_dictionary_html.py)에서 빌드된 HTML의 검색 입력란에 대표 상황을 입력합니다. 결과를 선택하면 새 사전의 카드가 열리고, `함께 살필 상황`을 따라가면 연결된 사전과 카드가 열려야 합니다. 근거가 있는 카드는 출처 검색과 링크 표시도 확인합니다.
 5. 나머지 카드를 추가한 뒤 아래의 HTML 빌드, 계약 검증, 전체 테스트를 실행합니다.
 
