@@ -91,6 +91,7 @@ SAMPLE_JOB = """# 요리
 - 순서 안내: 이 사이트의 제안입니다. [사이트 제안]
 - 도구: 냄비, 오븐
 - 해 본 기록: 없음
+- 안전 확인: 식품위생법 조리 기준 확인 | 2026-12-26
 
 ## 1. 재료 고르기
 
@@ -956,6 +957,52 @@ assert.equal(document.querySelector('[data-step-link="3"]').querySelector("[data
             notes = page.find_all("data-field-notes")
             self.assertEqual(len(notes), 1)
             self.assertIn("언리얼 5.8에서 20분 만에 끝냈습니다.", notes[0].text())
+
+    def test_expert_and_safety_checks_gate_ready_status(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Safety-check job (1301) without confirmation stays 준비 중
+            no_safety = SAMPLE_JOB.replace("- 안전 확인: 식품위생법 조리 기준 확인 | 2026-12-26\n", "")
+            page_path = write_sample_repo(root, no_safety)
+            result = run_script(BUILD_SCRIPT, root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            status = parse_page(page_path.read_text(encoding="utf-8")).find_all("data-job-status")[0].text()
+            self.assertIn("준비 중", status)
+            self.assertIn("안전 확인 기록이 없어", status)
+
+            # Expert-check job (0601) without confirmation stays 준비 중, with confirmation becomes 순서 준비됨
+            expert_no_check = no_safety.replace("- NCS: 13010101 한식조리", "- NCS: 06010101 보건지원")
+            (root / "docs" / "jobs" / "cooking.md").write_text(expert_no_check, encoding="utf-8")
+            result = run_script(BUILD_SCRIPT, root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            status = parse_page(page_path.read_text(encoding="utf-8")).find_all("data-job-status")[0].text()
+            self.assertIn("준비 중", status)
+            self.assertIn("전문가 확인 기록이 없어", status)
+
+            expert_checked = expert_no_check.replace(
+                "- 해 본 기록: 없음", "- 해 본 기록: 없음\n- 전문가 확인: 김전문 | 2026-12-26"
+            )
+            (root / "docs" / "jobs" / "cooking.md").write_text(expert_checked, encoding="utf-8")
+            result = run_script(BUILD_SCRIPT, root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            status = parse_page(page_path.read_text(encoding="utf-8")).find_all("data-job-status")[0].text()
+            self.assertIn("순서 준비됨", status)
+            self.assertIn("김전문 (2026-12-26)", status)
+
+    def test_malformed_confirmation_fields_fail_build(self) -> None:
+        bad_lines = (
+            "- 전문가 확인: 김전문",
+            "- 전문가 확인: 김전문 | 2026/12/26",
+            "- 안전 확인: | 2026-12-26",
+            "- {도구=냄비} 안전 확인: 기준 | 2026-12-26",
+        )
+        for bad in bad_lines:
+            with self.subTest(line=bad), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                broken = SAMPLE_JOB.replace("- 안전 확인: 식품위생법 조리 기준 확인 | 2026-12-26", bad)
+                write_sample_repo(root, broken)
+                result = run_script(BUILD_SCRIPT, root)
+                self.assertNotEqual(result.returncode, 0, f"expected failure for: {bad}")
 
 
 if __name__ == "__main__":

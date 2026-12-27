@@ -35,8 +35,19 @@ INTRO = "소개"
 ORDER_NOTE = "순서 안내"
 TOOLS = "도구"
 TRIED = "해 본 기록"
+EXPERT_CHECK = "전문가 확인"
+SAFETY_CHECK = "안전 확인"
 JOB_FIELDS = (TITLE, NCS, INTRO, ORDER_NOTE, TOOLS, TRIED)
+OPTIONAL_JOB_FIELDS = (EXPERT_CHECK, SAFETY_CHECK)
 NONE = "없음"
+
+# 4번 차례(전문가 확인 102개)와 안전 확인(269개)에 해당하는 NCS 중분류 코드
+EXPERT_MID_CODES = frozenset({"0301", "0302", "0501", "0502", "0601", "0701", "0702", "0703", "2302", "2306"})
+SAFETY_MID_CODES = frozenset({
+    "0901", "0902", "0903", "0904", "1101", "1301", "1407", "1408", "1505",
+    "1506", "1701", "1702", "1703", "1901", "2101", "2102", "2301", "2305",
+})
+NCS_CODE_RE = re.compile(r"^(\d{8})\b")
 
 SUMMARY = "요약"
 ORDER = "차례"
@@ -261,6 +272,31 @@ class Job:
     conditions: list[Condition]  # the tools come first
     steps: list[Step]
     evidence: list[Evidence]
+    expert_check: tuple[str, str] | None = None
+    safety_check: tuple[str, str] | None = None
+
+    @property
+    def ncs_code(self) -> str:
+        match = NCS_CODE_RE.match(self.fields.get(NCS, "").strip())
+        return match.group(1) if match else ""
+
+    @property
+    def required_gate(self) -> str:
+        mid = self.ncs_code[:4]
+        if mid in EXPERT_MID_CODES:
+            return "expert"
+        if mid in SAFETY_MID_CODES:
+            return "safety"
+        return ""
+
+    @property
+    def has_required_confirmation(self) -> bool:
+        gate = self.required_gate
+        if gate == "expert":
+            return self.expert_check is not None
+        if gate == "safety":
+            return self.safety_check is not None
+        return True
 
     @property
     def written_count(self) -> int:
@@ -268,8 +304,10 @@ class Job:
 
     @property
     def status(self) -> str:
-        """순서 준비됨 means every step is written. It says nothing about anyone having tried it."""
-        return "순서 준비됨" if self.written_count == len(self.steps) else "준비 중"
+        """순서 준비됨 means every step is written and any required expert/safety check is recorded."""
+        if self.written_count == len(self.steps) and self.has_required_confirmation:
+            return "순서 준비됨"
+        return "준비 중"
 
 
 class JobSourceError(ValueError):
@@ -299,6 +337,8 @@ class _JobReader:
         head, raw_steps = self._split(self.path.read_text(encoding="utf-8"))
         self.evidence = self._read_evidence()
         fields = self._read_job_fields(head)
+        expert_check = self._parse_confirmation(fields, EXPERT_CHECK)
+        safety_check = self._parse_confirmation(fields, SAFETY_CHECK)
         tools = [tool.strip() for tool in fields.get(TOOLS, "").split(",") if tool.strip()]
         self._read_conditions(tools)
         order_note = self._read_line(fields.get(ORDER_NOTE, ""), self.job_name, WHOLE_JOB)
@@ -310,7 +350,8 @@ class _JobReader:
         if self.errors:
             raise JobSourceError(self.errors)
         return Job(
-            self.path.stem, fields, order_note, tools, list(self.conditions.values()), steps, self.evidence
+            self.path.stem, fields, order_note, tools, list(self.conditions.values()), steps, self.evidence,
+            expert_check=expert_check, safety_check=safety_check,
         )
 
     # --- structure ---------------------------------------------------------------
@@ -362,18 +403,34 @@ class _JobReader:
 
     def _read_job_fields(self, head: list[str]) -> dict[str, str]:
         fields: dict[str, str] = {}
+        allowed = (*JOB_FIELDS, *OPTIONAL_JOB_FIELDS)
         for line in filter(str.strip, head):
             match = FIELD_RE.match(line)
-            if match is None or match.group(1).strip() not in JOB_FIELDS:
+            if match is None or match.group(1).strip() not in allowed:
                 self.errors.append(f"{self.job_name}: 알 수 없는 줄입니다: {line!r}")
                 continue
+            key = match.group(1).strip()
             if re.search(r"[{}]", line):
-                self.errors.append(f"{self.job_name}: '{match.group(1).strip()}' 줄에는 조건을 쓰지 않습니다: {line!r}")
-            fields[match.group(1).strip()] = match.group(2).strip()
+                self.errors.append(f"{self.job_name}: '{key}' 줄에는 조건을 쓰지 않습니다: {line!r}")
+            if key in fields:
+                self.errors.append(f"{self.job_name}: '{key}' 줄이 두 번 나옵니다")
+            fields[key] = match.group(2).strip()
         for name in JOB_FIELDS:
             if not fields.get(name):
                 self.errors.append(f"{self.job_name}: '{name}' 줄이 필요합니다")
         return fields
+
+    def _parse_confirmation(self, fields: dict[str, str], field_name: str) -> tuple[str, str] | None:
+        raw = fields.get(field_name)
+        if raw is None or raw == NONE:
+            return None
+        who, sep, checked_on = (piece.strip() for piece in raw.partition("|"))
+        if not sep or not who or not ISO_DATE_RE.match(checked_on):
+            self.errors.append(
+                f"{self.job_name}: '{field_name}'은 '{NONE}' 또는 '확인한 사람·기준 | YYYY-MM-DD' 형식으로 적습니다: {raw!r}"
+            )
+            return None
+        return (who, checked_on)
 
     # --- conditions --------------------------------------------------------------------
 

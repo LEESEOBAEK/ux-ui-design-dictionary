@@ -446,7 +446,16 @@ def _status(job: Job) -> str:
     amount = f"{total}단계 가운데 {job.written_count}단계를 끝까지 채웠습니다."
     tried = job.fields[TRIED]
     tried_text = "자료로 확인함, 직접 해 본 기록 없음" if tried == NONE else f"직접 해 본 기록: {tried}"
-    return f'<p data-job-status><span class="tag">{job.status}</span> {amount} {escape(tried_text)}</p>'
+    notes = [amount, tried_text]
+    if job.expert_check:
+        notes.append(f"전문가 확인: {job.expert_check[0]} ({job.expert_check[1]})")
+    elif job.required_gate == "expert":
+        notes.append("전문가 확인 기록이 없어 준비 중입니다.")
+    if job.safety_check:
+        notes.append(f"안전 확인: {job.safety_check[0]} ({job.safety_check[1]})")
+    elif job.required_gate == "safety":
+        notes.append("안전 확인 기록이 없어 준비 중입니다.")
+    return f'<p data-job-status><span class="tag">{job.status}</span> {escape(" ".join(notes))}</p>'
 
 
 def _order_nav(job: Job) -> str:
