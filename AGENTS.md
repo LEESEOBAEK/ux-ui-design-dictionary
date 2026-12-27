@@ -12,10 +12,6 @@ Uses the five default canonical triage labels (`needs-triage`, `needs-info`, `re
 
 Multi-context layout (`GLOSSARY-MAP.md` at repo root: `/` dictionary app and `showcase/` visual preview album). See `docs/agents/domain.md`.
 
-### Job research
-
-Researching or writing a job's work order (`docs/jobs/`): follow `docs/agents/job-research.md`.
-
 ### Verification & standards
 
 - Coding standards (review judgement calls): `CODING_STANDARDS.md`.
