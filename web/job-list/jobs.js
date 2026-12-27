@@ -2,11 +2,29 @@
   "use strict";
 
   var THEME_KEY = "uxdict.theme.v1";
+  var currentTheme = "";
   try {
     var theme = JSON.parse(window.localStorage.getItem(THEME_KEY));
-    if (theme === "light" || theme === "dark") document.documentElement.setAttribute("data-theme", theme);
+    if (theme === "light" || theme === "dark") {
+      currentTheme = theme;
+      document.documentElement.setAttribute("data-theme", theme);
+    }
   } catch (error) {
     // Blocked or broken storage: keep following the device.
+  }
+
+  var themeBtn = document.querySelector("[data-theme-toggle]");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = currentTheme === "dark" ? "light" : "dark";
+      currentTheme = next;
+      document.documentElement.setAttribute("data-theme", next);
+      try {
+        window.localStorage.setItem(THEME_KEY, JSON.stringify(next));
+      } catch (error) {
+        // Ignore storage block.
+      }
+    });
   }
 
   var dataEl = document.getElementById("ncs-jobs-data");
@@ -216,10 +234,10 @@
       subParts.push(TAX.big[job.code.slice(0, 2)] || "");
       var current = state.selected === job.code ? ' aria-current="true"' : "";
       return (
-        '<li><a class="job-item-link" href="#job=' + escapeHtml(job.code) + '" data-job-link="' + escapeHtml(job.code) + '"' + current + ">" +
+        '<li><a class="job-item-link" href="#job=' + escapeHtml(job.code) + '" data-job-link="' + escapeHtml(job.code) + '" data-status="' + escapeHtml(job.status) + '"' + current + ">" +
         '<span class="job-item-title"><strong>' + escapeHtml(job._display) + "</strong>" +
         '<span class="job-item-sub">' + escapeHtml(subParts.filter(Boolean).join(" · ")) + "</span></span>" +
-        '<span class="' + statusClass(job.status) + '">' + escapeHtml(job.status) + "</span>" +
+        '<span class="job-item-foot"><span class="' + statusClass(job.status) + '">' + escapeHtml(job.status) + '</span><span class="job-item-sub">할 일 ' + (job.tasks ? job.tasks.length : 0) + "</span></span>" +
         "</a></li>"
       );
     }).join("");

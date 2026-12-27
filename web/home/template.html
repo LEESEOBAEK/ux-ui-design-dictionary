@@ -15,83 +15,163 @@
 </head>
 <body>
   <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
-  <main id="main-content" tabindex="-1">
-    <header class="hero">
-      <nav class="top-nav" aria-label="사이트 이동">
-        <span class="site-brand">AI와 일하는 순서 사전</span>
-        <div class="nav-links">
-          <a href="jobs.html">전체 직무 1,096개</a>
-          <a href="ux-ui-design-dictionary.html">용어 사전</a>
-        </div>
-      </nav>
-      <h1>무엇부터 해야 할지, 직무별 작업 순서로 시작하세요</h1>
-      <p class="lead">AI와 함께 무언가를 만들 때 지금 어디쯤인지, 무엇을 확인하고 다음으로 넘어가야 하는지 단계마다 할 일·AI 요청문·근거를 안내합니다.</p>
 
-      <div class="hero-search">
-        <label class="sr-only" for="home-job-search">직무 찾기</label>
-        <input id="home-job-search" type="search" autocomplete="off" placeholder="평소 쓰는 이름이나 NCS 직무 이름으로 찾기 (예: 게임, 개발, 디자인)" data-home-search>
-        <a class="button" href="jobs.html">전체 직무 목록</a>
+  <div class="app-shell">
+    <header class="app-header" role="banner">
+      <div class="header-left">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </span>
+          <span class="brand-title">AI와 일하는 순서 사전</span>
+        </a>
       </div>
-      <div class="search-results box" data-home-results hidden aria-live="polite"></div>
+
+      <nav class="header-tabs" aria-label="사이트 이동">
+        <a class="header-tab" href="index.html" aria-current="page">첫 화면</a>
+        <a class="header-tab" href="game.html">게임 작업 순서</a>
+        <a class="header-tab" href="jobs.html">전체 직무 1,096</a>
+        <a class="header-tab" href="ux-ui-design-dictionary.html">용어 사전</a>
+      </nav>
+
+      <div class="header-right">
+        <div class="header-search">
+          <label class="sr-only" for="home-job-search">직무 찾기</label>
+          <input id="home-job-search" type="search" autocomplete="off" placeholder="직무 찾기 (예: 게임, 개발, 디자인)" data-home-search>
+        </div>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="어두운 화면 전환">테마</button>
+      </div>
     </header>
 
-    <section class="section" aria-labelledby="featured-heading" data-featured-jobs>
-      <h2 id="featured-heading">지금 바로 따라갈 수 있는 작업 순서</h2>
-      {{FEATURED_HTML}}
-    </section>
+    <div class="app-body">
+      <aside class="snb" aria-label="큰 순서와 바로가기">
+        <div class="snb-group">
+          <p class="snb-heading">게임 제작 큰 순서</p>
+          {{SIDEBAR_STEPS_HTML}}
+        </div>
 
-    <section class="section" id="dictionaries" aria-labelledby="dict-heading">
-      <h2 id="dict-heading">기존 용어 사전</h2>
-      <p class="muted">상황에 맞는 실무 용어, 지시 비교, 시각 도해와 연습 모드를 바로 열 수 있습니다.</p>
-      <div class="card-grid">
-        <a class="card" href="ux-ui-design-dictionary.html#dictionary=dev">
-          <div class="card-head">
-            <strong>개발 사전</strong>
-            <span class="tag tag-terms">용어만 있음</span>
-          </div>
-          <p class="muted">만들기·고치기·확인하기·배포까지 AI와 개발할 때 쓰는 용어와 지시 비교.</p>
-        </a>
-        <a class="card" href="ux-ui-design-dictionary.html#dictionary=ux">
-          <div class="card-head">
-            <strong>UX/UI 사전</strong>
-            <span class="tag tag-terms">용어만 있음</span>
-          </div>
-          <p class="muted">레이아웃·인터랙션·모션·접근성 실무 용어와 인터랙티브 랩.</p>
-        </a>
-        <a class="card" href="ux-ui-design-dictionary.html#dictionary=test">
-          <div class="card-head">
-            <strong>테스트 사전</strong>
-            <span class="tag tag-terms">용어만 있음</span>
-          </div>
-          <p class="muted">오류 재현, 경계값, 회귀 점검 등 깨 보기 활동에 필요한 용어.</p>
-        </a>
-        <a class="card" href="ux-ui-design-dictionary.html#dictionary=research">
-          <div class="card-head">
-            <strong>리서치 사전</strong>
-            <span class="tag">공용</span>
-          </div>
-          <p class="muted">특정 직무 하나가 아니라 모든 직무가 함께 쓰는 조사·분석 용어.</p>
-        </a>
-      </div>
-    </section>
+        <div class="snb-group">
+          <p class="snb-heading">기존 용어 사전</p>
+          <ul class="snb-list">
+            <li><a class="snb-link" href="ux-ui-design-dictionary.html#dictionary=dev"><span>개발 사전</span><span class="snb-count">132</span></a></li>
+            <li><a class="snb-link" href="ux-ui-design-dictionary.html#dictionary=ux"><span>UX/UI 사전</span><span class="snb-count">176</span></a></li>
+            <li><a class="snb-link" href="ux-ui-design-dictionary.html#dictionary=test"><span>테스트 사전</span><span class="snb-count">25</span></a></li>
+            <li><a class="snb-link" href="ux-ui-design-dictionary.html#dictionary=research"><span>리서치 (공용)</span><span class="snb-count">65</span></a></li>
+          </ul>
+        </div>
 
-    <section class="section box" aria-labelledby="all-jobs-heading">
-      <h2 id="all-jobs-heading">NCS 전체 직무 1,096개</h2>
-      <p class="muted" data-catalog-summary>{{STATUS_SUMMARY}}</p>
-      <p class="muted">아직 작업 순서가 없는 직무도 NCS 설명, 하는 일(능력단위), 관련 직무를 확인할 수 있습니다. 모든 직무는 고유 주소로 공유할 수 있습니다.</p>
-      <div class="actions">
-        <a class="button button-primary" href="jobs.html">전체 직무 목록 열기</a>
-      </div>
-    </section>
+        <div class="snb-group">
+          <p class="snb-heading">직무 묶음</p>
+          <ul class="snb-list">
+            <li><a class="snb-link" href="jobs.html"><span>전체 NCS 직무</span><span class="snb-count">1,096</span></a></li>
+          </ul>
+        </div>
+      </aside>
 
-    <footer class="home-footer">
-      <div class="actions">
-        <a class="button" href="ai-work-order-dictionary-offline.zip" download>오프라인 전체 폴더 받기 (.zip)</a>
-      </div>
-      <p class="muted">오프라인으로 보려면 압축을 푼 뒤 폴더 전체를 함께 두고 <code>index.html</code>을 여세요. 파일 하나만 저장하면 다른 직무 화면과 용어 사전으로 이동할 수 없습니다.</p>
-      <p class="muted">직무 작업 순서는 NCS 공식 순서가 아니라 근거를 모아 정리한 이 사이트의 제안입니다.</p>
-    </footer>
-  </main>
+      <main id="main-content" class="main-pane" tabindex="-1">
+        <div class="search-results box" data-home-results hidden aria-live="polite"></div>
+
+        <section class="hud-strip" aria-labelledby="hud-title">
+          <div class="hud-head">
+            <div>
+              <h1 id="hud-title">직무별 작업 순서와 실무 용어 사전</h1>
+              <p class="muted">큰 순서를 먼저 보고, 지금 필요한 단계나 상황에 맞는 용어를 바로 골라 쓰세요.</p>
+            </div>
+            <span class="hud-stats" data-catalog-summary>{{STATUS_SUMMARY}}</span>
+          </div>
+          {{HUD_STEPS_HTML}}
+        </section>
+
+        <section class="gallery-section" aria-labelledby="featured-heading" data-featured-jobs>
+          <div class="section-head">
+            <h2 id="featured-heading">작업 순서가 준비된 직무</h2>
+            <a class="text-link" href="jobs.html">전체 직무 1,096개 보기 →</a>
+          </div>
+          <div class="featured-grid">
+            {{FEATURED_HTML}}
+          </div>
+        </section>
+
+        <section class="gallery-section" id="dictionaries" aria-labelledby="dict-heading">
+          <div class="section-head">
+            <h2 id="dict-heading">상황별 실무 용어 사전 (4개 · 398카드)</h2>
+            <a class="text-link" href="ux-ui-design-dictionary.html">용어 사전 앱 열기 →</a>
+          </div>
+          <div class="card-grid">
+            <a class="gallery-card" href="ux-ui-design-dictionary.html#dictionary=dev">
+              <div class="card-stage stage-dev" aria-hidden="true">
+                <span class="stage-label">만들기 · 고치기 · 배포</span>
+                <span class="stage-num">132</span>
+              </div>
+              <div class="card-body">
+                <div class="card-head">
+                  <strong>개발 사전</strong>
+                  <span class="tag tag-terms">용어만 있음</span>
+                </div>
+                <p class="muted">AI 코딩 에이전트와 협업할 때 쓰는 8개 의도 챕터, SVG 도식과 지시 비교.</p>
+              </div>
+            </a>
+
+            <a class="gallery-card" href="ux-ui-design-dictionary.html#dictionary=ux">
+              <div class="card-stage stage-ux" aria-hidden="true">
+                <span class="stage-label">레이아웃 · 모션 · 접근성</span>
+                <span class="stage-num">176</span>
+              </div>
+              <div class="card-body">
+                <div class="card-head">
+                  <strong>UX/UI 사전</strong>
+                  <span class="tag tag-terms">용어만 있음</span>
+                </div>
+                <p class="muted">6단계 프로세스 HUD, 미니 UI 55개, 인터랙티브 시뮬레이터 랩 96개.</p>
+              </div>
+            </a>
+
+            <a class="gallery-card" href="ux-ui-design-dictionary.html#dictionary=test">
+              <div class="card-stage stage-test" aria-hidden="true">
+                <span class="stage-label">재현 · 경계값 · 회귀</span>
+                <span class="stage-num">25</span>
+              </div>
+              <div class="card-body">
+                <div class="card-head">
+                  <strong>테스트 사전</strong>
+                  <span class="tag tag-terms">용어만 있음</span>
+                </div>
+                <p class="muted">지킬 기준을 세우고 깨 보기 활동으로 검증할 때 쓰는 실무 용어.</p>
+              </div>
+            </a>
+
+            <a class="gallery-card" href="ux-ui-design-dictionary.html#dictionary=research">
+              <div class="card-stage stage-research" aria-hidden="true">
+                <span class="stage-label">질문 · 출처 · 검증</span>
+                <span class="stage-num">65</span>
+              </div>
+              <div class="card-body">
+                <div class="card-head">
+                  <strong>리서치 사전</strong>
+                  <span class="tag">공용</span>
+                </div>
+                <p class="muted">특정 직무 하나가 아니라 모든 직무가 함께 쓰는 조사·근거 확인 용어.</p>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <footer class="home-footer">
+          <div class="footer-row">
+            <div>
+              <strong>오프라인 전체 폴더 받기</strong>
+              <p class="muted">압축을 푼 뒤 폴더 안의 <code>index.html</code>을 열면 인터넷 없이 네 종류 화면을 모두 오갈 수 있습니다.</p>
+            </div>
+            <a class="button" href="ai-work-order-dictionary-offline.zip" download>전체 폴더 받기 (.zip)</a>
+          </div>
+          <p class="muted">직무 작업 순서는 NCS 공식 순서가 아니라 근거를 모아 정리한 이 사이트의 제안입니다.</p>
+        </footer>
+      </main>
+    </div>
+  </div>
 
   <script type="application/json" id="home-jobs-index">{{INDEX_JSON}}</script>
   <script>

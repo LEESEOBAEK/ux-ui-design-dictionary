@@ -15,13 +15,13 @@ from pathlib import Path
 try:
     from build_dictionary_html import DEFAULT_OUTPUT_HTML_REL, compact_css, compact_js
     from build_job_list import compute_job_catalog
-    from build_job_pages import TOKENS_CSS_REL
-    from job_source import JobSourceError
+    from build_job_pages import JOBS_DIR_REL, TOKENS_CSS_REL
+    from job_source import Job, JobSourceError, load_job
 except ImportError:  # pragma: no cover
     from scripts.build_dictionary_html import DEFAULT_OUTPUT_HTML_REL, compact_css, compact_js
     from scripts.build_job_list import compute_job_catalog
-    from scripts.build_job_pages import TOKENS_CSS_REL
-    from scripts.job_source import JobSourceError
+    from scripts.build_job_pages import JOBS_DIR_REL, TOKENS_CSS_REL
+    from scripts.job_source import Job, JobSourceError, load_job
 
 WEB_DIR_REL = Path("web/home")
 OUTPUT_HTML_REL = Path("_site/index.html")
@@ -73,9 +73,40 @@ def _render_featured(catalog: dict) -> str:
     return "".join(_featured_card(job) for job in featured)
 
 
+def _load_game_job(repo_root: Path) -> Job | None:
+    game_md = repo_root / JOBS_DIR_REL / "game.md"
+    if not game_md.is_file():
+        return None
+    return load_job(game_md)
+
+
+def _render_sidebar_steps(game_job: Job | None) -> str:
+    if game_job is None:
+        return '<ul class="snb-list"><li><a class="snb-link" href="jobs.html"><span>전체 직무 보기</span></a></li></ul>'
+    items = "".join(
+        f'<li><a class="snb-link" href="game.html#step-{step.number}">'
+        f'<span class="snb-step-num">{step.number}</span>'
+        f'<span class="snb-step-label">{escape(step.title)}</span></a></li>'
+        for step in game_job.steps
+    )
+    return f'<ul class="snb-list">{items}</ul>'
+
+
+def _render_hud_steps(game_job: Job | None) -> str:
+    if game_job is None:
+        return ""
+    items = "".join(
+        f'<li><a class="hud-step-link" href="game.html#step-{step.number}">'
+        f'<span>{step.number}단계</span><strong>{escape(step.title)}</strong></a></li>'
+        for step in game_job.steps
+    )
+    return f'<ol class="hud-steps" aria-label="게임 제작 단계">{items}</ol>'
+
+
 def render_home_page(catalog: dict, repo_root: Path) -> str:
     web_dir = repo_root / WEB_DIR_REL
     styles = (repo_root / TOKENS_CSS_REL, web_dir / "home.css")
+    game_job = _load_game_job(repo_root)
     counts = catalog["counts"]
     summary = (
         f"전체 {len(catalog['jobs']):,}개 · "
@@ -97,6 +128,8 @@ def render_home_page(catalog: dict, repo_root: Path) -> str:
     index_json = json.dumps(compact_index, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     values = {
         "STYLES": "\n".join(compact_css(path.read_text(encoding="utf-8")) for path in styles),
+        "SIDEBAR_STEPS_HTML": _render_sidebar_steps(game_job),
+        "HUD_STEPS_HTML": _render_hud_steps(game_job),
         "FEATURED_HTML": _render_featured(catalog),
         "STATUS_SUMMARY": escape(summary),
         "INDEX_JSON": index_json,

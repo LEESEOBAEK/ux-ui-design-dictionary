@@ -2,11 +2,29 @@
   "use strict";
 
   var THEME_KEY = "uxdict.theme.v1";
+  var currentTheme = "";
   try {
     var theme = JSON.parse(window.localStorage.getItem(THEME_KEY));
-    if (theme === "light" || theme === "dark") document.documentElement.setAttribute("data-theme", theme);
+    if (theme === "light" || theme === "dark") {
+      currentTheme = theme;
+      document.documentElement.setAttribute("data-theme", theme);
+    }
   } catch (error) {
     // Blocked or broken storage: keep following the device.
+  }
+
+  var themeBtn = document.querySelector("[data-theme-toggle]");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = currentTheme === "dark" ? "light" : "dark";
+      currentTheme = next;
+      document.documentElement.setAttribute("data-theme", next);
+      try {
+        window.localStorage.setItem(THEME_KEY, JSON.stringify(next));
+      } catch (error) {
+        // Ignore storage block.
+      }
+    });
   }
 
   var indexEl = document.getElementById("home-jobs-index");
