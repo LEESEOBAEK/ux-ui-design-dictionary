@@ -235,12 +235,12 @@ class TestGamePage(unittest.TestCase):
             ["#" + step.attrs["id"] for step in self.steps],
         )
 
-    def test_step_three_shows_all_eight_parts_in_the_order_of_the_work(self) -> None:
-        step = self.steps[2]
-        parts = [part.attrs["data-part"] for part in step.find_all("data-part")]
-        for name in EIGHT_PARTS:
-            self.assertIn(name, parts)
-        self.assertLess(parts.index("사람이 확인하고 정할 것"), parts.index("넘어가는 기준과 돌아가는 때"))
+    def test_first_three_steps_show_all_eight_parts_in_the_order_of_the_work(self) -> None:
+        for step in self.steps[:3]:
+            parts = [part.attrs["data-part"] for part in step.find_all("data-part")]
+            for name in EIGHT_PARTS:
+                self.assertIn(name, parts)
+            self.assertLess(parts.index("사람이 확인하고 정할 것"), parts.index("넘어가는 기준과 돌아가는 때"))
 
     def test_step_three_names_five_tools_the_walkthrough_and_its_sources(self) -> None:
         step = self.steps[2]
@@ -744,7 +744,24 @@ assert.deepEqual(picked(), ["유니티"]); assert.equal(document.activeElement, 
         self.use("""
 pick("쯔꾸르 MZ"); assert.doesNotMatch(status(), /확인하지 못한/);
 pick("여럿이 플레이"); assert.match(effects(1), /확인하지 못했습니다.*확인 못 함/s); assert.match(status(), /확인하지 못한 것이 있습니다: 1번/);
-pick("걷는 캐릭터 없음"); assert.match(effects(3), /확인하지 못했습니다.*확인 못 함/s); assert.match(status(), /1, 3번/);
+pick("걷는 캐릭터 없음"); assert.match(effects(3), /확인하지 못했습니다.*확인 못 함/s); assert.match(status(), /1, 2, 3번/);
+""")
+
+    def test_step_one_tells_how_to_install_only_the_chosen_tool(self) -> None:
+        self.use("""
+const starts = {"언리얼": "에픽게임즈 런처를 내려받아", "유니티": "유니티 허브를 내려받아", "고도": "압축을 풀고 실행", "쯔꾸르 MZ": "무료 체험판으로 먼저", "웹게임": "설치할 것이 없습니다"};
+for (const tool of Object.keys(starts)) {
+  pick(tool); const task = seen(step(1).querySelector('[data-part="할 일과 지금 하는 까닭"]'));
+  for (const [other, words] of Object.entries(starts)) assert.equal(task.includes(words), other === tool, `${tool}: ${words}`);
+}
+""")
+
+    def test_step_two_makes_a_character_first_when_there_is_none_to_walk_with(self) -> None:
+        self.use("""
+visit("#step-2"); const first = () => /네모 하나가 방향키로 움직이게만 먼저/.test(seen(step(2)));
+assert(!first()); pick("2D"); assert(first()); pick("걷는 캐릭터 없음"); assert(!first());
+await click(document.querySelector("[data-clear]"));
+for (const [tool, needed] of [["유니티", true], ["고도", true], ["웹게임", true], ["쯔꾸르 MZ", false]]) { pick(tool); assert.equal(first(), needed, tool); }
 """)
 
     def test_every_choice_explains_each_step_it_changes(self) -> None:
