@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 try:
     from card_source import (
         ALIASES, CONFUSABLES, DEFINITION, PRACTICE_RULE, RELATED, DEV_DICTIONARY, RESEARCH_DICTIONARY,
-        TEST_DICTIONARY, UX_UI_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
+        PLANNING_DICTIONARY, TEST_DICTIONARY, UX_UI_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
     )
     from extract_dictionary_manifest import (
         DEFAULT_DICTIONARY_REL,
@@ -26,7 +26,7 @@ try:
 except ImportError:  # pragma: no cover
     from scripts.card_source import (
         ALIASES, CONFUSABLES, DEFINITION, PRACTICE_RULE, RELATED, DEV_DICTIONARY, RESEARCH_DICTIONARY,
-        TEST_DICTIONARY, UX_UI_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
+        PLANNING_DICTIONARY, TEST_DICTIONARY, UX_UI_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
     )
     from scripts.extract_dictionary_manifest import (
         DEFAULT_DICTIONARY_REL,
@@ -41,6 +41,7 @@ DEFAULT_OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
 DEV_SOURCE_REL = Path("docs/references/developer-dictionary.md")
 RESEARCH_SOURCE_REL = Path("docs/references/research-dictionary.md")
 TEST_SOURCE_REL = Path("docs/references/test-dictionary.md")
+PLANNING_SOURCE_REL = Path("docs/references/planning-dictionary.md")
 
 STAGE_NUM_RE = re.compile(r"^(\d+)단계\.")
 CHAPTER_REF_RE = re.compile(r"(\d+)장")
@@ -348,6 +349,7 @@ def build_payload(repo_root: Path) -> tuple[dict[str, Any], list[str]]:
         },
         "dictionaries": [
             build_markdown_dictionary(repo_root / RESEARCH_SOURCE_REL, "research", "리서치 사전", RESEARCH_DICTIONARY),
+            build_markdown_dictionary(repo_root / PLANNING_SOURCE_REL, "planning", "기획 사전", PLANNING_DICTIONARY),
             {"id": "ux", "name": "UX/UI 사전", "stages": stages, "chapters": chapters, "entries": entries},
             build_markdown_dictionary(repo_root / DEV_SOURCE_REL, "dev", "개발 사전", DEV_DICTIONARY),
             build_markdown_dictionary(repo_root / TEST_SOURCE_REL, "test", "테스트 사전", TEST_DICTIONARY),
@@ -376,7 +378,7 @@ def build_markdown_dictionary(path: Path, dictionary_id: str, name: str, config:
     ]
     if len({entry["id"] for entry in entries}) != len(entries):
         raise ValueError(f"{name}에 중복 표제어가 있습니다")
-    if dictionary_id in ("research", "test"):
+    if dictionary_id in ("research", "planning", "test"):
         for entry in entries:
             notes = entry["fields"].get(PRACTICE_RULE, "")
             entry["sources"] = list(dict.fromkeys(REFERENCE_URL_RE.findall(notes)))

@@ -120,6 +120,7 @@ RESEARCH_DICTIONARY = DictionaryConfig(
     related_range=(3, 5),
 )
 TEST_DICTIONARY = replace(RESEARCH_DICTIONARY, label="테스트")
+PLANNING_DICTIONARY = replace(RESEARCH_DICTIONARY, label="기획")
 
 
 @dataclass
