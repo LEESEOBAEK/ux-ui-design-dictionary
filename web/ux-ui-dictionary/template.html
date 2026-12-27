@@ -75,7 +75,31 @@
         <button type="button" data-dictionary="ux" aria-pressed="false">UX/UI<span class="tab-suffix"> 사전</span></button>
         <button type="button" data-dictionary="dev" aria-pressed="false">개발<span class="tab-suffix"> 사전</span></button>
         <button type="button" data-dictionary="test" aria-pressed="false">테스트<span class="tab-suffix"> 사전</span></button>
+        <button type="button" id="field-open-btn" class="field-open-btn" popovertarget="field-panel">분야<span class="tab-suffix"> 찾기</span></button>
       </nav>
+
+      <div id="field-panel" class="field-panel" popover role="dialog" aria-labelledby="field-label">
+        <form id="field-form">
+          <label id="field-label" for="field-input">어떤 분야나 일인가요?</label>
+          <input id="field-input" type="text" maxlength="60" autocomplete="off" placeholder="예: 전세, 물류 관리" autofocus>
+          <div id="field-result" class="field-result" hidden>
+            <p id="field-result-hint"></p>
+            <button type="submit" class="primary-btn">요청문 복사</button>
+            <p class="field-warning">AI가 틀릴 수 있으니 링크를 직접 확인하세요.</p>
+            <details>
+              <summary>요청문 미리 보기</summary>
+              <pre id="field-request-preview"></pre>
+            </details>
+          </div>
+        </form>
+        <p class="field-also">어느 분야에서나 쓰는 사전</p>
+        <div class="field-also-list">
+          <button type="button" data-open-dictionary="research">리서치</button>
+          <button type="button" data-open-dictionary="ux">UX/UI</button>
+          <button type="button" data-open-dictionary="dev">개발</button>
+          <button type="button" data-open-dictionary="test">테스트</button>
+        </div>
+      </div>
 
       <div class="header-right">
         <button
@@ -258,6 +282,7 @@
           <span id="results-count"></span>
           <div id="active-filter-chips" class="active-filter-chips" role="group" aria-label="적용된 필터" hidden></div>
           <button id="meta-reset-btn" class="meta-reset-btn" type="button" hidden>필터 초기화</button>
+          <button id="solve-with-ai-btn" class="secondary-btn solve-with-ai-btn" type="button">AI와 상황 풀기</button>
         </div>
 
         <section id="situation-results" aria-label="검색 결과" hidden></section>

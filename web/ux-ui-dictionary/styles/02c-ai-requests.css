@@ -1,0 +1,117 @@
+/* 02c-ai-requests.css — Field request panel in the header and the "AI와 상황 풀기" button */
+.dictionary-tabs .field-open-btn {
+  position: relative;
+  margin-left: 9px;
+}
+
+.dictionary-tabs .field-open-btn::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 25%;
+  height: 50%;
+  border-left: 1px solid var(--border-subtle);
+}
+
+.field-panel {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-height: 75%;
+  overflow: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-elevated);
+  color: var(--on-surface);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  word-break: keep-all;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+}
+
+.field-panel label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+
+.field-panel input {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--on-surface);
+  font: 400 var(--text-md) var(--font-sans);
+}
+
+.field-result {
+  margin-top: var(--space-3);
+}
+
+.field-result p {
+  margin: 0 0 var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.field-panel .field-warning {
+  margin: var(--space-2) 0;
+  color: var(--on-surface-muted);
+}
+
+.field-panel summary {
+  padding: var(--space-1) 0;
+  color: var(--on-surface-muted);
+  cursor: pointer;
+}
+
+.field-panel pre {
+  max-height: 200px;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-3);
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: var(--surface-container);
+  font: 400 var(--text-xs)/1.6 var(--font-sans);
+  white-space: pre-wrap;
+}
+
+.field-also {
+  margin: var(--space-4) 0 var(--space-2);
+  color: var(--on-surface-muted);
+}
+
+.field-also-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.field-also-list button {
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--surface-container);
+  color: var(--primary);
+  font: 600 var(--text-sm) var(--font-sans);
+  cursor: pointer;
+}
+
+.field-also-list button:hover {
+  border-color: var(--primary);
+}
+
+.solve-with-ai-btn {
+  margin-left: auto;
+}
+
+/* Without popover support the panel would sit open in the page */
+@supports not selector(:popover-open) {
+  .field-panel,
+  .dictionary-tabs .field-open-btn {
+    display: none;
+  }
+}

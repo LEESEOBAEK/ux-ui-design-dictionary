@@ -42,11 +42,20 @@
   background: var(--surface-hover);
 }
 
-@media (max-width: 767px) {
+/* The tabs share one row with the brand and tools here, so they drop the repeated word */
+@media (max-width: 767px), (min-width: 1025px) and (max-width: 1279px) {
   .tab-suffix {
     display: none;
   }
+}
 
+@media (min-width: 1025px) and (max-width: 1279px) {
+  .brand-badge {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
   .situation-start {
     padding-top: var(--space-4);
   }
