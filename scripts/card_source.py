@@ -121,6 +121,7 @@ RESEARCH_DICTIONARY = DictionaryConfig(
 )
 TEST_DICTIONARY = replace(RESEARCH_DICTIONARY, label="테스트")
 PLANNING_DICTIONARY = replace(RESEARCH_DICTIONARY, label="기획")
+VISIBILITY_DICTIONARY = replace(RESEARCH_DICTIONARY, label="검색 노출")
 
 
 @dataclass

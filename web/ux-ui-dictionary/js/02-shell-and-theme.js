@@ -996,6 +996,25 @@
       }
     });
 
+    /* A field dictionary has no tab, so the 「분야 찾기」 button carries its name while it is open. */
+    var fieldButton = document.getElementById("field-open-btn");
+    var fieldButtonHtml = fieldButton ? fieldButton.innerHTML : "";
+    function syncFieldButton(dictionary) {
+      if (!fieldButton) return;
+      var isField = !tabs.querySelector('[data-dictionary="' + dictionary.id + '"]');
+      fieldButton.classList.toggle("is-current", isField);
+      if (isField) {
+        fieldButton.textContent = dictionary.name.replace(/ 사전$/, "");
+        fieldButton.setAttribute("aria-label", "분야 찾기 (지금 " + dictionary.name + ")");
+      } else {
+        fieldButton.innerHTML = fieldButtonHtml;
+        fieldButton.removeAttribute("aria-label");
+      }
+      document.querySelectorAll("[data-open-dictionary]").forEach(function (button) {
+        button.setAttribute("aria-current", String(button.dataset.openDictionary === dictionary.id));
+      });
+    }
+
     /* Reactive Store Subscription */
     function renderAll() {
       var dictionary = app.getActiveDictionary();
@@ -1007,6 +1026,7 @@
       tabs.querySelectorAll("[data-dictionary]").forEach(function (button) {
         button.setAttribute("aria-pressed", String(button.dataset.dictionary === app.state.dictionaryId));
       });
+      syncFieldButton(dictionary);
       syncThemeUI();
       renderSnb();
       renderStages();

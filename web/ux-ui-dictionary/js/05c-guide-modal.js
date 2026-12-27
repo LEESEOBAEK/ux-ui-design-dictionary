@@ -189,6 +189,48 @@
         }
       ]
     },
+    visibility: {
+      label: "검색 노출 사전",
+      title: "검색 노출 사전 3분 사용법",
+      subtitle: "검색과 AI 답변에서 찾히게 하고, 들어온 사람이 할 일을 마치게 하는 흐름",
+      steps: [
+        {
+          num: "1",
+          title: "다섯 말부터 구별하기",
+          body: "SEO, AEO, GEO, AIO, SXO 카드의 '헷갈리는 말'을 견주어 지금 필요한 일이 어느 쪽인지 고르세요."
+        },
+        {
+          num: "2",
+          title: "상황 검색으로 용어 찾기 (⌘K / 검색창)",
+          body: "\"구글에 우리 사이트가 안 나와\"처럼 막힌 일을 평소 말로 적으면 맞는 카드를 찾아 줍니다."
+        },
+        {
+          num: "3",
+          title: "어느 회사의 규칙인지, 언제 확인했는지 보기",
+          body: "검색 서비스의 규칙은 자주 바뀝니다. 카드의 '실무 기준'에 적힌 회사와 확인한 날짜를 보고, 링크에서 지금 규칙을 다시 확인하세요."
+        }
+      ],
+      examples: [
+        {
+          situation: "검색에 잘 나오게 하고 싶은데 무엇부터 해야 할지 모르겠어",
+          term: "SEO (Search Engine Optimization)",
+          dictId: "visibility",
+          id: "visibility:SEO (Search Engine Optimization)"
+        },
+        {
+          situation: "새로 만든 홈페이지가 구글과 네이버에서 검색이 안 돼",
+          term: "색인 (Indexing)",
+          dictId: "visibility",
+          id: "visibility:색인 (Indexing)"
+        },
+        {
+          situation: "챗GPT한테 물어보면 우리 회사를 모른다고 해",
+          term: "GEO (Generative Engine Optimization)",
+          dictId: "visibility",
+          id: "visibility:GEO (Generative Engine Optimization)"
+        }
+      ]
+    },
     test: {
       label: "테스트 사전",
       title: "테스트 사전 3분 사용법",
