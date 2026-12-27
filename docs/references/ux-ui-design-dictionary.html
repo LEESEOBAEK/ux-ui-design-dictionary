@@ -1679,6 +1679,42 @@ color: var(--on-surface);
 display: block;
 margin-block-start: 3px;
 }
+.ask-back {
+margin-block: var(--space-4);
+padding: var(--space-4);
+border: 1px solid var(--border-subtle);
+border-radius: var(--radius-lg);
+background: var(--surface-container);
+color: var(--on-surface);
+word-break: keep-all;
+}
+.ask-back[hidden] {
+display: none;
+}
+.ask-back-step {
+margin: 0 0 4px;
+font-size: var(--text-sm);
+color: var(--on-surface-muted);
+}
+.ask-back-title {
+margin: 0;
+font-size: var(--text-md);
+font-weight: 700;
+}
+.ask-back-situations {
+margin: var(--space-3) 0;
+padding-inline-start: 20px;
+line-height: 1.7;
+}
+.ask-back-actions {
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+margin-block-start: var(--space-3);
+}
+.ask-back-actions > [hidden] {
+display: none;
+}
 .ask-ai-panel {
 display: flex;
 flex-wrap: wrap;
@@ -13991,6 +14027,15 @@ body.is-modal-open{overflow:hidden}
           </div>
         </section>
 
+        <section id="ask-back" class="ask-back" aria-label="비슷한 상황 확인" hidden>
+          <div id="ask-back-question" aria-live="polite"></div>
+          <div class="ask-back-actions">
+            <button id="ask-back-yes" class="primary-btn" type="button">네, 카드 보기</button>
+            <button id="ask-back-no" class="secondary-btn" type="button">아니에요</button>
+            <button id="ask-back-again" class="secondary-btn" type="button" hidden>처음부터 다시 보기</button>
+          </div>
+        </section>
+
         <section id="ask-ai-panel" class="ask-ai-panel" aria-labelledby="ask-ai-title" hidden>
           <div>
             <h2 id="ask-ai-title" class="ask-ai-title">찾는 용어가 없나요? 쓰는 AI에게 물어보세요</h2>
@@ -14565,6 +14610,14 @@ var active = this.state.dictionaryId;
 return this.data.dictionaries.flatMap(function (dictionary) {
 if (dictionary.id === active) return [];
 return dictionary.entries.filter(function (entry) { return matchesEntryText(entry, tokens); });
+});
+},
+/* What a search looks through: the open dictionary within its filters, plus every other dictionary. */
+getSearchableEntries: function () {
+var active = this.state.dictionaryId;
+var inFilters = new Set(this.getFilteredEntries(""));
+return this.data.dictionaries.flatMap(function (dictionary) { return dictionary.entries; }).filter(function (entry) {
+return entry.dictionary !== active || inFilters.has(entry);
 });
 },
 getFilteredEntries: function (searchQuery = this.state.searchQuery) {
@@ -15657,6 +15710,8 @@ renderAll();
 (function (root) {
 "use strict";
 var MIN_SCORE = 0.3;
+var ASK_BACK_MIN_SCORE = 0.15;
+var TOP_COUNT = 3;
 var RELATIVE_CUTOFF = 0.5;
 var NAME_BONUS = 0.3;
 var FIRST_SYLLABLE_WEIGHT = 0.3;
@@ -15740,7 +15795,7 @@ for (var i = 0; i + 1 < part.length; i += 1) pairs.add(part.slice(i, i + 2));
 });
 return Array.from(pairs);
 }
-function rankSituations(query, entries, activeDictionary) {
+function rankSituations(query, entries, activeDictionary, minScore = MIN_SCORE) {
 var queryText = compact(query);
 if (!queryText) return { results: [], neighbors: [] };
 var queryLatin = latinWords(query);
@@ -15771,7 +15826,7 @@ var score = queryParts.reduce(function (sum, part) {
 return sum + rarity.get(part) * (card.weights.get(part) || 0);
 }, 0) / queryTotal / (1 - LENGTH_PENALTY + LENGTH_PENALTY * card.weights.size / averageSize);
 if (name) score += NAME_BONUS;
-if (score < MIN_SCORE) return;
+if (score < minScore) return;
 var best = null;
 card.texts.forEach(function (item) {
 var overlap = queryParts.filter(function (part) { return item.parts.has(part); });
@@ -15802,6 +15857,16 @@ neighbors.push(item);
 });
 return { results: results, neighbors: neighbors };
 }
+/* The best matches whichever dictionary is open. */
+rankSituations.topMatches = function (results) {
+return results.slice().sort(function (a, b) {
+return b.score - a.score || a.entry.id.localeCompare(b.entry.id);
+}).slice(0, TOP_COUNT);
+};
+rankSituations.askBackCards = function (query, entries) {
+return rankSituations.topMatches(rankSituations(query, entries, "", ASK_BACK_MIN_SCORE).results)
+.map(function (match) { return match.entry; });
+};
 if (typeof module === "object" && module.exports) module.exports = rankSituations;
 else root.rankDictionarySituations = rankSituations;
 })(typeof window === "undefined" ? globalThis : window);
@@ -16152,12 +16217,9 @@ var indexedById = new Map(entryIndex.map(function (record) { return [record.entr
 var situationsEl = document.getElementById("situation-results");
 var resultsCountEl = document.getElementById("results-count");
 /* A stuck reader does not know which dictionary to open, so the best matches lead whichever tab is open. */
-var BEST_MATCH_COUNT = 3;
 function matchSituations(query, candidates = entries) {
 var matches = window.rankDictionarySituations(query, candidates, app.state.dictionaryId);
-matches.bestIds = matches.results.slice().sort(function (a, b) {
-return b.score - a.score || a.entry.id.localeCompare(b.entry.id);
-}).slice(0, BEST_MATCH_COUNT).map(function (match) { return match.entry.id; });
+matches.bestIds = window.rankDictionarySituations.topMatches(matches.results).map(function (match) { return match.entry.id; });
 return matches;
 }
 function exactTitle(entry, query) {
@@ -16208,12 +16270,7 @@ neighbors.map(function (item) { return escapeHtml(item.term); }).join(" · ") + 
 }
 function renderSituationResults() {
 var query = app.state.searchQuery.trim().toLowerCase();
-var activeId = app.state.dictionaryId;
-var eligibleIds = new Set(app.getFilteredEntries("").map(function (entry) { return entry.id; }));
-var candidates = entries.filter(function (entry) {
-return entry.dictionary !== activeId || eligibleIds.has(entry.id);
-});
-var matches = matchSituations(query, candidates);
+var matches = matchSituations(query, app.getSearchableEntries());
 var otherMatches = app.getOtherDictionaryMatches(query);
 var useCombinedList = matches.results.length > 0 || otherMatches.length > 0 ||
 app.getFilteredEntries().some(function (entry) { return exactTitle(entry, query); });
@@ -17117,6 +17174,83 @@ appInstance.subscribe(render);
 render();
 }
 app.registerModule("devFilters", initDevFilters);
+})();
+/* 03c-ask-back.js — When a search finds no card, ask about the closest situations one at a time */
+(function () {
+"use strict";
+if (!window.UXDictApp) return;
+var TYPING_PAUSE_MS = 400;
+var SITUATIONS_SHOWN = 2;
+window.UXDictApp.registerModule("askBack", function (app) {
+var panel = document.getElementById("ask-back");
+var question = document.getElementById("ask-back-question");
+var yesBtn = document.getElementById("ask-back-yes");
+var noBtn = document.getElementById("ask-back-no");
+var againBtn = document.getElementById("ask-back-again");
+var resultsEl = document.getElementById("situation-results");
+var emptyStateEl = document.getElementById("empty-state");
+if (!panel || !question || !yesBtn || !noBtn || !againBtn || !resultsEl || !emptyStateEl) return;
+var askedQuery = "";
+var cards = [];
+var step = 0;
+var timer = null;
+function renderQuestion() {
+var card = cards[step];
+yesBtn.hidden = !card;
+noBtn.hidden = !card;
+againBtn.hidden = Boolean(card);
+if (!card) {
+question.innerHTML = '<h2 class="ask-back-title">맞는 카드를 찾지 못했어요</h2>' +
+'<p class="ask-back-step">아래 요청문으로 쓰는 AI에게 물어보거나, 상황을 다르게 적어 보세요.</p>';
+return;
+}
+question.innerHTML = '<p class="ask-back-step">딱 맞는 카드는 없어서 하나씩 여쭤볼게요 · ' + (step + 1) + " / " + cards.length + "</p>" +
+'<h2 class="ask-back-title">혹시 이런 상황인가요?</h2><ul class="ask-back-situations">' +
+card.fields["상황 문장"].slice(0, SITUATIONS_SHOWN).map(function (text) {
+return "<li>" + app.renderInlineMarkdown(text) + "</li>";
+}).join("") + "</ul>";
+}
+function show(query) {
+var next = window.rankDictionarySituations.askBackCards(query, app.getSearchableEntries());
+var same = query === askedQuery && next.length === cards.length && next.every(function (card, index) { return card === cards[index]; });
+askedQuery = query;
+if (!same) {
+cards = next;
+step = 0;
+if (cards.length) renderQuestion();
+}
+panel.hidden = !cards.length;
+if (cards.length) emptyStateEl.hidden = true;
+}
+function sync() {
+window.clearTimeout(timer);
+var query = (app.state.searchQuery || "").trim();
+if (!query || !resultsEl.hidden || app.getFilteredEntries().length) {
+panel.hidden = true;
+askedQuery = "";
+return;
+}
+if (query === askedQuery) {
+show(query);
+return;
+}
+panel.hidden = true;
+timer = window.setTimeout(function () { show(query); }, TYPING_PAUSE_MS);
+}
+yesBtn.addEventListener("click", function () { app.openCard(cards[step]); });
+noBtn.addEventListener("click", function () {
+step += 1;
+renderQuestion();
+if (!cards[step]) againBtn.focus();
+});
+againBtn.addEventListener("click", function () {
+step = 0;
+renderQuestion();
+noBtn.focus();
+});
+app.subscribe(sync);
+sync();
+});
 })();
 /* 04-inspector.js — Right Inspector Drawer / Mobile Bottom Sheet & Sources/Diff View */
 (function () {

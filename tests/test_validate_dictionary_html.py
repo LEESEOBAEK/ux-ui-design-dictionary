@@ -1155,6 +1155,9 @@ const unrelated = [
 ];
 const answered = unrelated.filter(query => rank(query, entries, "ux").results.length);
 assert.ok(answered.length <= 6, answered.length + "/20 unrelated questions got results: " + answered.join(" / "));
+// A question asked back is a weaker claim than a result, but it still wastes a reader's time when no card fits.
+const askedBack = unrelated.filter(query => !answered.includes(query) && rank.askBackCards(query, entries).length);
+assert.ok(askedBack.length <= 8, askedBack.length + "/20 unrelated questions got asked back: " + askedBack.join(" / "));
 """, str(REPO_ROOT / WEB_ROOT_REL / "js/02b-situation-search.js"),
              str(REPO_ROOT / "docs/references/ux-ui-design-dictionary.html")],
             capture_output=True, text=True, encoding="utf-8",
@@ -2432,6 +2435,105 @@ for (const tab of ["research", "ux", "dev"]) {
   assert.deepEqual(new Set(inlineOrder(tab, "컨텍스트").slice(0, 2)), new Set(["same-r", "same-d"]), tab);
 }
 """, str(REPO_ROOT / WEB_ROOT_REL / "js")],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
+    def test_search_without_results_asks_about_close_situations_one_at_a_time(self) -> None:
+        result = subprocess.run(
+            ["node", "-e", r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const data = fs.readFileSync(process.argv[2], "utf8").match(/<script id="ux-dictionary-data" type="application\/json">([\s\S]*?)<\/script>/)[1];
+const nodes = new Map();
+let focused = null;
+for (const id of ["ux-dictionary-data", "situation-results", "command-palette-root", "empty-state",
+  "ask-back", "ask-back-question", "ask-back-yes", "ask-back-no", "ask-back-again"]) {
+  nodes.set(id, {
+    id, innerHTML: "", hidden: false, listeners: {},
+    addEventListener(name, listener) { this.listeners[name] = listener; }, focus() { focused = id; },
+    insertBefore() {}, appendChild() {}, setAttribute() {}, removeAttribute() {}, querySelector() { return null; }, querySelectorAll() { return []; }
+  });
+}
+nodes.get("ux-dictionary-data").textContent = data;
+let pending = new Map();
+let timerId = 0;
+const context = vm.createContext({
+  window: { location: { hash: "" }, history: { pushState() {}, replaceState() {} },
+    setTimeout(run) { pending.set(++timerId, run); return timerId; }, clearTimeout(id) { pending.delete(id); } },
+  URL, URLSearchParams,
+  document: { getElementById: id => nodes.get(id), addEventListener() {}, createElement: () => ({ setAttribute() {} }) }
+});
+for (const name of ["01-state.js", "02b-situation-search.js", "03-filters-and-palette.js", "03c-ask-back.js"]) {
+  vm.runInContext(fs.readFileSync(path.join(process.argv[1], name), "utf8"), context);
+}
+const app = context.window.UXDictApp;
+app.loadData();
+// The shell shows the empty state whenever the open dictionary has nothing to list.
+app.subscribe(() => { nodes.get("empty-state").hidden = app.getFilteredEntries().length > 0; });
+app.getModules().filtersAndPalette(app);
+app.getModules().askBack(app);
+const panel = nodes.get("ask-back");
+const question = nodes.get("ask-back-question");
+const click = id => nodes.get(id).listeners.click();
+const stopTyping = () => { const runs = [...pending.values()]; pending.clear(); runs.forEach(run => run()); };
+const query = "예전 버튼을 이제 그만 쓰게 하고 싶은데 갑자기 없애면 다른 팀 화면이 다 망가질 것 같아요";
+
+assert.equal(panel.hidden, true);
+// Nothing is asked while the reader is still typing.
+app.setState({ dictionaryId: "ux", searchQuery: query.slice(0, -3) });
+app.setState({ searchQuery: query });
+assert.equal(pending.size, 1);
+assert.equal(panel.hidden, true);
+stopTyping();
+assert.equal(panel.hidden, false);
+assert.equal(nodes.get("empty-state").hidden, true);
+assert.equal(nodes.get("situation-results").hidden, true);
+const cards = context.window.rankDictionarySituations.askBackCards(query, app.getSearchableEntries());
+assert.equal(cards.length, 3);
+assert.ok(question.innerHTML.includes("1 / 3"));
+assert.ok(question.innerHTML.includes("딱 맞는 카드는 없어서"));
+assert.ok(question.innerHTML.includes(app.renderInlineMarkdown(cards[0].fields["상황 문장"][0])));
+assert.ok(!question.innerHTML.includes(cards[0].term));
+
+click("ask-back-no");
+assert.ok(question.innerHTML.includes("2 / 3"));
+// Opening the card keeps the reader at the same question.
+click("ask-back-yes");
+assert.equal(app.state.activeTermId, cards[1].id);
+assert.equal(panel.hidden, false);
+assert.ok(question.innerHTML.includes("2 / 3"));
+click("ask-back-no");
+click("ask-back-no");
+assert.ok(question.innerHTML.includes("찾지 못했어요"));
+assert.equal(nodes.get("ask-back-no").hidden, true);
+assert.equal(focused, "ask-back-again");
+click("ask-back-again");
+assert.ok(question.innerHTML.includes("1 / 3"));
+assert.equal(focused, "ask-back-no");
+
+// Filters narrow the open dictionary, for questions as for results.
+const chapter = cards[0].chapter === 1 ? 2 : 1;
+app.setState({ dictionaryId: cards[0].dictionary, selectedChapter: chapter });
+stopTyping();
+assert.ok(panel.hidden || !question.innerHTML.includes(app.renderInlineMarkdown(cards[0].fields["상황 문장"][0])));
+app.setState({ selectedChapter: null });
+
+// With results, or with nothing close, the screen stays as it was.
+app.setState({ searchQuery: "모달" });
+stopTyping();
+assert.equal(panel.hidden, true);
+assert.equal(nodes.get("situation-results").hidden, false);
+app.setState({ searchQuery: "계란 반숙은 몇 분 삶아야 하지" });
+stopTyping();
+assert.equal(panel.hidden, true);
+assert.equal(nodes.get("empty-state").hidden, false);
+app.setState({ searchQuery: "" });
+assert.equal(pending.size, 0);
+assert.equal(panel.hidden, true);
+""", str(REPO_ROOT / WEB_ROOT_REL / "js"), str(REPO_ROOT / "docs/references/ux-ui-design-dictionary.html")],
             capture_output=True, text=True, encoding="utf-8",
         )
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)

@@ -178,12 +178,9 @@
     var resultsCountEl = document.getElementById("results-count");
 
     /* A stuck reader does not know which dictionary to open, so the best matches lead whichever tab is open. */
-    var BEST_MATCH_COUNT = 3;
     function matchSituations(query, candidates = entries) {
       var matches = window.rankDictionarySituations(query, candidates, app.state.dictionaryId);
-      matches.bestIds = matches.results.slice().sort(function (a, b) {
-        return b.score - a.score || a.entry.id.localeCompare(b.entry.id);
-      }).slice(0, BEST_MATCH_COUNT).map(function (match) { return match.entry.id; });
+      matches.bestIds = window.rankDictionarySituations.topMatches(matches.results).map(function (match) { return match.entry.id; });
       return matches;
     }
 
@@ -240,12 +237,7 @@
 
     function renderSituationResults() {
       var query = app.state.searchQuery.trim().toLowerCase();
-      var activeId = app.state.dictionaryId;
-      var eligibleIds = new Set(app.getFilteredEntries("").map(function (entry) { return entry.id; }));
-      var candidates = entries.filter(function (entry) {
-        return entry.dictionary !== activeId || eligibleIds.has(entry.id);
-      });
-      var matches = matchSituations(query, candidates);
+      var matches = matchSituations(query, app.getSearchableEntries());
       var otherMatches = app.getOtherDictionaryMatches(query);
       var useCombinedList = matches.results.length > 0 || otherMatches.length > 0 ||
         app.getFilteredEntries().some(function (entry) { return exactTitle(entry, query); });
