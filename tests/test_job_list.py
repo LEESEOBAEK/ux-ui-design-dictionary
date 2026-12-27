@@ -227,7 +227,7 @@ NODE_HARNESS = textwrap.dedent(
     assert.match(elements["[data-detail-content]"].innerHTML, /작업 순서 열기/);
 
     openHash("#job=20010202");
-    assert.match(elements["[data-detail-content]"].innerHTML, /ux-ui-design-dictionary\.html#dictionary=developer/);
+    assert.match(elements["[data-detail-content]"].innerHTML, /ux-ui-design-dictionary\.html#dictionary=dev/);
     assert.match(elements["[data-detail-content]"].innerHTML, /용어만 있음/);
 
     const emptyDescJob = payload.jobs.find(j => !j.description);
@@ -253,7 +253,7 @@ class BuiltJobListTest(unittest.TestCase):
         # Computed statuses: game is ready, dev/ux/test are 용어만 있음
         self.assertEqual(by_code["08030205"]["status"], "순서 준비됨")
         self.assertEqual(by_code["08030205"]["page"], "game.html")
-        for code, dict_id in (("20010202", "developer"), ("20010207", "ux"), ("20010403", "test")):
+        for code, dict_id in (("20010202", "dev"), ("20010207", "ux"), ("20010403", "test")):
             self.assertEqual(by_code[code]["status"], "용어만 있음")
             self.assertEqual(by_code[code]["dictionary"]["id"], dict_id)
 

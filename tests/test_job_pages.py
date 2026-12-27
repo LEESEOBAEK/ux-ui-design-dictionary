@@ -216,7 +216,11 @@ def write_sample_repo(root: Path, job: str = SAMPLE_JOB, evidence: str = SAMPLE_
     (jobs_dir / "cooking-evidence.csv").write_text(evidence, encoding="utf-8")
     for rel in ("web/job-page", "web/ux-ui-dictionary/styles"):
         shutil.copytree(REPO_ROOT / rel, root / rel)
-    return root / "_site" / "cooking.html"
+    site_dir = root / "_site"
+    site_dir.mkdir(parents=True, exist_ok=True)
+    for sibling in ("index.html", "jobs.html", "ux-ui-design-dictionary.html"):
+        (site_dir / sibling).write_text("<!doctype html><html><body></body></html>", encoding="utf-8")
+    return site_dir / "cooking.html"
 
 
 class TestGamePage(unittest.TestCase):

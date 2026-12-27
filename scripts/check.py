@@ -17,6 +17,7 @@ STEPS = (
     ("Build single-file dictionary HTML", ["scripts/build_dictionary_html.py"]),
     ("Build job pages", ["scripts/build_job_pages.py"]),
     ("Build job list page", ["scripts/build_job_list.py"]),
+    ("Build home page", ["scripts/build_home_page.py"]),
     ("Validate HTML contracts", ["scripts/validate_dictionary_html.py", "--mode", "all"]),
     ("Validate job page contracts", ["scripts/validate_job_pages.py"]),
     ("Run unit tests", ["-m", "unittest", "discover", "-s", "tests", "-q"]),

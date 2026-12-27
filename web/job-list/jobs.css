@@ -89,6 +89,14 @@ h3 { font-size: var(--text-md); margin-top: var(--space-4); }
   font-weight: 700;
   font-size: var(--text-sm);
   color: var(--primary);
+  text-decoration: none;
+}
+
+.top-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
 }
 
 .status-summary {
