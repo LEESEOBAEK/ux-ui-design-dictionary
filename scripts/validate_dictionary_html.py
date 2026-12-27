@@ -308,14 +308,14 @@ def validate_data_mode(repo_root: Path) -> tuple[list[str], dict[str, Any] | Non
     if (
         not isinstance(dictionaries, list)
         or any(not isinstance(item, dict) for item in dictionaries)
-        or [item.get("id") for item in dictionaries] != ["research", "planning", "ux", "dev", "test", "visibility"]
+        or [item.get("id") for item in dictionaries] != ["research", "planning", "ux", "dev", "test", "visibility", "ai"]
     ):
-        errors.append(f"[{html_label}] Expected research, planning, UX/UI, developer, testing, and search visibility dictionaries")
+        errors.append(f"[{html_label}] Expected research, planning, UX/UI, developer, testing, search visibility, and AI use dictionaries")
         return errors, None, html_text
-    research, planning, ux, dev, testing, visibility = dictionaries
+    research, planning, ux, dev, testing, visibility, ai_use = dictionaries
     if dev.get("stages") != [] or not dev.get("chapters") or not dev.get("entries"):
         errors.append(f"[{html_label}] Invalid developer dictionary data")
-    for dictionary in (research, planning, testing, visibility):
+    for dictionary in (research, planning, testing, visibility, ai_use):
         errors.extend(check_related_dictionary_data(dictionary, dictionaries, html_label))
     payload.update({key: ux.get(key) for key in ("entries", "chapters", "stages")})
 
