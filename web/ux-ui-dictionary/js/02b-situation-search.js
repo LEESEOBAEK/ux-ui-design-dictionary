@@ -3,6 +3,9 @@
   "use strict";
 
   var MIN_SCORE = 0.3;
+  // Too weak to show as a result, but close enough to ask "is this your situation?" about. About half of these are wrong.
+  var ASK_BACK_MIN_SCORE = 0.15;
+  var TOP_COUNT = 3;
   var RELATIVE_CUTOFF = 0.5;
   var NAME_BONUS = 0.3;
   var FIRST_SYLLABLE_WEIGHT = 0.3;
@@ -98,7 +101,7 @@
     return Array.from(pairs);
   }
 
-  function rankSituations(query, entries, activeDictionary) {
+  function rankSituations(query, entries, activeDictionary, minScore = MIN_SCORE) {
     var queryText = compact(query);
     if (!queryText) return { results: [], neighbors: [] };
     var queryLatin = latinWords(query);
@@ -134,7 +137,7 @@
         return sum + rarity.get(part) * (card.weights.get(part) || 0);
       }, 0) / queryTotal / (1 - LENGTH_PENALTY + LENGTH_PENALTY * card.weights.size / averageSize);
       if (name) score += NAME_BONUS;
-      if (score < MIN_SCORE) return;
+      if (score < minScore) return;
 
       var best = null;
       card.texts.forEach(function (item) {
@@ -168,6 +171,18 @@
     });
     return { results: results, neighbors: neighbors };
   }
+
+  /* The best matches whichever dictionary is open. */
+  rankSituations.topMatches = function (results) {
+    return results.slice().sort(function (a, b) {
+      return b.score - a.score || a.entry.id.localeCompare(b.entry.id);
+    }).slice(0, TOP_COUNT);
+  };
+
+  rankSituations.askBackCards = function (query, entries) {
+    return rankSituations.topMatches(rankSituations(query, entries, "", ASK_BACK_MIN_SCORE).results)
+      .map(function (match) { return match.entry; });
+  };
 
   if (typeof module === "object" && module.exports) module.exports = rankSituations;
   else root.rankDictionarySituations = rankSituations;

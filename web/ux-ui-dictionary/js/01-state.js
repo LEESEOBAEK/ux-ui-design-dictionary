@@ -586,6 +586,15 @@
       });
     },
 
+    /* What a search looks through: the open dictionary within its filters, plus every other dictionary. */
+    getSearchableEntries: function () {
+      var active = this.state.dictionaryId;
+      var inFilters = new Set(this.getFilteredEntries(""));
+      return this.data.dictionaries.flatMap(function (dictionary) { return dictionary.entries; }).filter(function (entry) {
+        return entry.dictionary !== active || inFilters.has(entry);
+      });
+    },
+
     getFilteredEntries: function (searchQuery = this.state.searchQuery) {
       var entries = this.getActiveDictionary().entries;
       var st = this.state;
