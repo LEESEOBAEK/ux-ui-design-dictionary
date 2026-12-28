@@ -4539,6 +4539,8 @@ web.dev [Largest Contentful Paint (LCP)](https://web.dev/articles/lcp)(Philip Wa
 - Prefetching / Optimistic Navigation | 곧 쓸 것 같은 자료를 필요해지기 전에 미리 받는 기법 | 지금 필요 없는 것을 나중으로 미룰 땐 Lazy Loading, 다음에 쓸 것을 앞당겨 받을 땐 Prefetching을 쓴다.
 - Virtualized List (가상화 리스트) | 긴 목록에서 보이는 항목만 화면에 그리는 기법 | 이미지나 코드를 받는 때를 미룰 땐 Lazy Loading, 이미 가진 데이터에서 그릴 행 수를 줄일 땐 Virtualized List를 쓴다.
 - Progressive Rendering / Streaming (점진 렌더링) | 화면을 준비된 부분부터 보내고 그리는 방식 | 첫 화면에 필요 없는 것을 나중으로 미룰 땐 Lazy Loading, 어차피 보여 줄 화면을 준비된 부분부터 내보낼 땐 Progressive Rendering을 쓴다.
+- 어드레서블 (Addressables) | 유니티에서 자료에 이름표를 붙여 필요할 때 불러오는 패키지 | 웹 페이지에서 나중에 받을 땐 Lazy Loading, 유니티에서 자료를 묶고 불러올 땐 어드레서블을 쓴다.
+- 소프트 레퍼런스 (Soft Reference) | 언리얼에서 자료를 바로 올리지 않고 경로로만 가리키는 방법 | 웹 페이지에서 나중에 받을 땐 Lazy Loading, 언리얼에서 자료를 필요할 때 불러올 땐 소프트 레퍼런스를 쓴다.
 
 #### 함께 살필 상황
 - LCP (Largest Contentful Paint) | 첫 화면에서 가장 큰 이미지는 지연 로딩에서 빼고 LCP가 늦어지지 않았는지 잰다.
