@@ -481,6 +481,32 @@ display: grid;
 grid-template-columns: minmax(0, 1fr);
 gap: var(--space-3);
 }
+@media (min-width: 900px) {
+.browse-bar {
+grid-template-columns: minmax(0, 1fr) auto;
+column-gap: var(--space-6);
+}
+.browse-bar > * {
+grid-column: 1 / -1;
+}
+.browse-bar > .group-areas,
+.browse-bar > .situation-examples {
+grid-column: 1;
+grid-row: 2;
+align-content: center;
+}
+.browse-bar > .browse-row {
+grid-column: 2;
+grid-row: 2;
+align-self: start;
+}
+.browse-row .browse-control {
+flex: none;
+}
+.browse-row #product-select {
+width: 150px;
+}
+}
 .group-bar {
 display: flex;
 min-width: 0;
@@ -505,6 +531,12 @@ color: var(--on-surface-muted);
 font-size: var(--text-sm);
 font-weight: 600;
 white-space: nowrap;
+}
+.group-tabs button:first-child {
+padding-left: 0;
+}
+.group-bar .group-all {
+padding-right: 0;
 }
 .group-tabs button:hover:not(:disabled) {
 color: var(--on-surface);
@@ -876,7 +908,7 @@ margin: 4px 0 0;
 }
 .browse-split {
 margin-top: var(--space-4);
-padding-top: var(--space-3);
+padding-top: var(--space-4);
 border-top: 1px solid var(--border-subtle);
 }
 .results-meta {
@@ -920,6 +952,7 @@ line-height: var(--leading-tight);
 flex: none;
 }
 .result-topic .result-desc {
+margin-top: 3px;
 color: var(--on-surface);
 line-height: 1.6;
 }
@@ -1041,6 +1074,15 @@ top: 0;
 z-index: 1;
 padding: var(--space-3);
 background: var(--surface);
+}
+.results-meta {
+padding-inline: var(--space-3);
+}
+.result-topic h2 + .result-card {
+margin-top: var(--space-2);
+}
+.result-topic .result-card:has(+ .result-more) {
+border-bottom-color: transparent;
 }
 .result-topic .result-card {
 padding-block: 14px;
@@ -1724,7 +1766,7 @@ display: inline-flex;
 align-items: center;
 justify-content: center;
 gap: 6px;
-min-height: 36px;
+min-height: var(--touch-min);
 padding: var(--space-2) var(--space-3);
 border-radius: var(--radius-sm);
 border: 1px solid var(--border-subtle);
@@ -12590,6 +12632,12 @@ body.is-modal-open{overflow:hidden}
           <button id="field-picker-btn" class="group-all" type="button" aria-haspopup="dialog" data-open-field-picker>모든 분야</button>
         </div>
         <div id="group-areas" class="group-areas" role="group" aria-label="세부 분야" hidden></div>
+        <div id="situation-examples" class="situation-examples" role="group" aria-label="눌러 볼 상황 예시">
+          <span>이렇게 찾아요</span>
+          <button type="button" data-situation-example="저장 버튼을 두 번 눌렀어">“저장 버튼을 두 번 눌렀어”</button>
+          <button type="button" data-situation-example="고쳤는데 다른 게 망가졌어">“고쳤는데 다른 게 망가졌어”</button>
+          <button type="button" data-situation-example="팝업 뒤에 어두운 배경">“팝업 뒤에 어두운 배경”</button>
+        </div>
         <div class="browse-row">
           <label class="sr-only" for="product-select">만들 것</label>
           <select id="product-select" class="browse-control"></select>
@@ -12599,12 +12647,6 @@ body.is-modal-open{overflow:hidden}
         <div id="filter-panel" class="filter-panel" data-filter-panel hidden></div>
         <div id="active-filter-chips" class="active-filter-chips" role="group" aria-label="고른 조건" hidden></div>
 
-        <div id="situation-examples" class="situation-examples" role="group" aria-label="눌러 볼 상황 예시">
-          <span>이렇게 찾아요</span>
-          <button type="button" data-situation-example="저장 버튼을 두 번 눌렀어">“저장 버튼을 두 번 눌렀어”</button>
-          <button type="button" data-situation-example="고쳤는데 다른 게 망가졌어">“고쳤는데 다른 게 망가졌어”</button>
-          <button type="button" data-situation-example="팝업 뒤에 어두운 배경">“팝업 뒤에 어두운 배경”</button>
-        </div>
         <div id="product-guide" class="product-guide" hidden></div>
         <div id="stage-brief" class="stage-brief" hidden aria-live="polite"></div>
       </section>
@@ -14895,12 +14937,11 @@ var demo = visuals && visuals.getLiveDemo(entry.id);
 var diagram = visuals ? visuals.renderDiagram(entry) : "";
 headerEl.innerHTML =
 '<div class="inspector-header-top">' + app.renderAreaLine(entry) +
-'<div class="inspector-header-controls">' +
+'<div class="inspector-header-controls">' + renderBasketButtonHtml(entry.id) +
 '<button type="button" class="inspector-expand-btn" data-action="toggle-inspector-expand"></button>' +
 '<button type="button" class="inspector-close-btn" data-inspector-close aria-label="카드 닫기" title="닫기 (Esc)">' + CLOSE_SVG + "</button>" +
 "</div></div>" +
-'<div class="inspector-title-row"><h2 id="inspector-term-title" class="inspector-title" tabindex="-1">' + app.renderTermTitle(entry) + "</h2>" +
-renderBasketButtonHtml(entry.id) + "</div>";
+'<div class="inspector-title-row"><h2 id="inspector-term-title" class="inspector-title" tabindex="-1">' + app.renderTermTitle(entry) + "</h2></div>";
 syncExpand();
 bodyEl.innerHTML =
 '<p class="inspector-desc">' + renderInlineMarkdown(entry.description) + "</p>" +

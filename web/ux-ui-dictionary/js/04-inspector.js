@@ -341,12 +341,11 @@
 
       headerEl.innerHTML =
         '<div class="inspector-header-top">' + app.renderAreaLine(entry) +
-        '<div class="inspector-header-controls">' +
+        '<div class="inspector-header-controls">' + renderBasketButtonHtml(entry.id) +
         '<button type="button" class="inspector-expand-btn" data-action="toggle-inspector-expand"></button>' +
         '<button type="button" class="inspector-close-btn" data-inspector-close aria-label="카드 닫기" title="닫기 (Esc)">' + CLOSE_SVG + "</button>" +
         "</div></div>" +
-        '<div class="inspector-title-row"><h2 id="inspector-term-title" class="inspector-title" tabindex="-1">' + app.renderTermTitle(entry) + "</h2>" +
-        renderBasketButtonHtml(entry.id) + "</div>";
+        '<div class="inspector-title-row"><h2 id="inspector-term-title" class="inspector-title" tabindex="-1">' + app.renderTermTitle(entry) + "</h2></div>";
       syncExpand();
 
       bodyEl.innerHTML =
