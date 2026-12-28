@@ -21,6 +21,7 @@ PLANNING_REL = Path("docs/references/planning-dictionary.md")
 VISIBILITY_REL = Path("docs/references/search-visibility-dictionary.md")
 AI_USE_REL = Path("docs/references/ai-use-dictionary.md")
 MARKETING_REL = Path("docs/references/marketing-dictionary.md")
+GAME_REL = Path("docs/references/game-dictionary.md")
 MANIFEST_REL = Path("data/audit/manifest.json")
 OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
 WEB_ROOT_REL = Path("web/ux-ui-dictionary")
@@ -178,6 +179,18 @@ def write_sample_dictionary_6stages(root: Path, card_extra_lines: dict[str, list
         "#### 상황 문장\n- 들어오는 사람은 많은데 사는 사람이 없어\n\n#### 지시 비교\n"
         "- 나쁜 지시 (구성 예문): 광고를 더 돌려 줘.\n  - 결과: 광고비만 더 든다.\n"
         "- 좋은 지시 (구성 예문): 방문과 구매를 나눠 계산해 줘.\n\n"
+        "#### 함께 살필 상황\n"
+        "- UX/UI 사전 > Term 1A (용어 1A) | 보일 화면을 정한다\n"
+        "- UX/UI 사전 > Term 1B (용어 1B) | 다음 화면을 정한다\n"
+        "- 리서치 사전 > 출처 | 정한 근거를 찾는다\n",
+        encoding="utf-8",
+    )
+    (root / GAME_REL).write_text(
+        "# 게임 제작 사전\n\n## 1. 움직임과 충돌\n\n### 델타 타임 (Delta Time)\n\n"
+        "#### 정의\n앞 화면을 그린 뒤 흐른 시간.\n\n#### 중요도\n핵심\n\n"
+        "#### 상황 문장\n- 컴퓨터가 좋으면 캐릭터가 더 빨리 움직여\n\n#### 지시 비교\n"
+        "- 나쁜 지시 (구성 예문): 속도 숫자를 줄여 줘.\n  - 결과: 다른 기기에서는 느려진다.\n"
+        "- 좋은 지시 (구성 예문): 속도에 흐른 시간을 곱해 줘.\n\n"
         "#### 함께 살필 상황\n"
         "- UX/UI 사전 > Term 1A (용어 1A) | 보일 화면을 정한다\n"
         "- UX/UI 사전 > Term 1B (용어 1B) | 다음 화면을 정한다\n"
@@ -1042,10 +1055,10 @@ class TestCardSourceChecks(unittest.TestCase):
             html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
             payload_text = html.split('<script id="ux-dictionary-data" type="application/json">', 1)[1].split("</script>", 1)[0]
             dictionaries = json.loads(payload_text)["dictionaries"]
-            research, planning, ux, dev, testing, visibility, ai_use, marketing = dictionaries
+            research, planning, ux, dev, testing, visibility, ai_use, marketing, game = dictionaries
             self.assertEqual(
                 [dictionary["name"] for dictionary in dictionaries],
-                ["리서치 사전", "기획 사전", "UX/UI 사전", "개발 사전", "테스트 사전", "검색 노출 사전", "AI 활용 사전", "광고·마케팅 사전"],
+                ["리서치 사전", "기획 사전", "UX/UI 사전", "개발 사전", "테스트 사전", "검색 노출 사전", "AI 활용 사전", "광고·마케팅 사전", "게임 제작 사전"],
             )
             self.assertEqual(len(ux["stages"]), 6)
             self.assertEqual(dev["stages"], [])
@@ -1062,7 +1075,7 @@ class TestCardSourceChecks(unittest.TestCase):
             field_list = re.search(r"data-field-dictionaries>(.*?)</div>", html, re.DOTALL).group(1)
             field_ids = re.findall(r'data-open-dictionary="([^"]+)"', field_list)
             self.assertEqual(tabs.tab_ids + field_ids, [dictionary["id"] for dictionary in dictionaries])
-            for field_dictionary in (visibility, ai_use, marketing):
+            for field_dictionary in (visibility, ai_use, marketing, game):
                 self.assertEqual(field_dictionary["entries"][0]["fields"]["함께 살필 상황"][-1]["targetId"], "research:출처")
             for hook in ("data-dictionary-tabs", "data-card-detail", "data-copy-card-prompt", 'id="situation-results"'):
                 self.assertIn(hook, html)
@@ -1195,7 +1208,7 @@ const unrelated = [
   "유튜브 영상을 자동 재생하고 싶은데 소리가 안 나요", "문자열에서 이메일 주소만 정규식으로 뽑고 싶어요",
   "npm install을 하면 권한 오류가 나요", "소셜 로그인 뒤에 원래 주소로 돌아가지 않아요",
   "그래프 라이브러리에서 축 간격을 바꾸고 싶어요", "브라우저에서 마이크 녹음 파일을 mp3로 저장하고 싶어요",
-  "스프링 서버에서 CORS 오류가 납니다", "구글 검색 결과에 내 사이트가 안 나와요"
+  "스프링 서버에서 CORS 오류가 납니다", "깃허브 액션에서 캐시가 안 먹어서 매번 패키지를 새로 설치해요"
 ];
 const answered = unrelated.filter(query => rank(query, entries, "ux").results.length);
 assert.ok(answered.length <= 6, answered.length + "/20 unrelated questions got results: " + answered.join(" / "));
@@ -1489,6 +1502,8 @@ app.selectDictionary("ai");
 assert.equal(fieldButton.textContent, "AI 활용");
 app.selectDictionary("marketing");
 assert.equal(fieldButton.textContent, "광고·마케팅");
+app.selectDictionary("game");
+assert.equal(fieldButton.textContent, "게임 제작");
 fieldButton.innerHTML = "바뀐 이름";
 app.selectDictionary("planning");
 assert.equal(fieldButton.innerHTML, "");
@@ -1528,6 +1543,7 @@ const examples = [
   ["visibility", "새로 만든 홈페이지가 구글과 네이버에서 검색이 안 돼", "색인 (Indexing)", "HTTP 상태 코드 (HTTP Status Code)", "dev"],
   ["ai", "내 말이 틀렸는데도 AI가 맞다고만 해", "비위 맞추기 (Sycophancy)", "할루시네이션 (Hallucination)", "research"],
   ["marketing", "들어오는 사람은 많은데 사는 사람이 없어", "전환율 (Conversion Rate)", "Funnel / Drop-off (퍼널 / 이탈)", "ux"],
+  ["game", "컴퓨터가 좋으면 캐릭터가 더 빨리 움직여", "델타 타임 (Delta Time)", "Jank / Frame Drop", "ux"],
   ["test", saveFailureQuery, "기대 결과 (Expected Result)", "오프라인 입력·동기화 (Offline Entry & Sync)", "dev"]
 ];
 for (const [sourceDictionary, query, source, term, dictionaryId] of examples) {
@@ -1572,7 +1588,7 @@ assert.ok(expectedResult, "Missing expected result card");
 assert.equal(expectedResult.chapter, 1);
 const expectedResultLinks = expectedResult.fields["함께 살필 상황"];
 assert.ok(expectedResultLinks.length >= 3 && expectedResultLinks.length <= 5);
-const cardIds = new Set(["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing"].flatMap(id => app.getDictionary(id).entries.map(entry => entry.id)));
+const cardIds = new Set(["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing", "game"].flatMap(id => app.getDictionary(id).entries.map(entry => entry.id)));
 app.openCard(expectedResult);
 for (const { targetId } of expectedResultLinks) {
   assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
@@ -2348,7 +2364,7 @@ for (const { chapter, term, from, query, symptom, href, host, diagram, linkedFro
   assert.ok(node("inspector-body").innerHTML.includes('href="' + escapeHtmlText(href) + '"'), term + " does not show " + href);
   assert.ok(app.getFilteredEntries(host).some(entry => entry.id === card.id), term + " is not found by " + host);
   for (const { targetId } of card.fields["함께 살필 상황"]) {
-    const target = ["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing"].flatMap(id => app.getDictionary(id).entries).find(entry => entry.id === targetId);
+    const target = ["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing", "game"].flatMap(id => app.getDictionary(id).entries).find(entry => entry.id === targetId);
     app.openCard(card);
     followLinkedCard(target);
   }
