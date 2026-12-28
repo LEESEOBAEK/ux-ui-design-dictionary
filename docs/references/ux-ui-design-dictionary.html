@@ -896,6 +896,27 @@ color: var(--primary);
 display: grid;
 gap: 10px;
 }
+.result-topic {
+display: grid;
+gap: 10px;
+}
+.result-topic + .result-topic {
+margin-top: var(--space-3);
+}
+.result-topic h2 {
+margin: 0;
+font-size: var(--text-base);
+font-weight: 700;
+line-height: var(--leading-tight);
+}
+.result-topic h2 small {
+color: var(--on-surface-muted);
+font-size: var(--text-sm);
+font-weight: 500;
+}
+.result-topic .result-more {
+justify-self: start;
+}
 .result-card {
 display: grid;
 gap: 3px;
@@ -987,6 +1008,14 @@ gap: 0;
 overflow-y: auto;
 overscroll-behavior: contain;
 scrollbar-width: thin;
+}
+.result-topic {
+gap: 0;
+}
+.result-topic h2 {
+padding: var(--space-3);
+border-radius: var(--radius-sm);
+background: var(--surface-container);
 }
 .result-card {
 padding: var(--space-3);
@@ -13150,7 +13179,7 @@ if (entry) return entry;
 }
 return null;
 },
-/* What the list shows now: { entries, pool, hits, neighbors }. `pool` ignores the conditions, so the page can say
+/* What the list shows now: { entries, topics, pool, hits, neighbors }. `topics` is null for a plain list. `pool` ignores the conditions, so the page can say
 what taking one off would bring back. `hits` holds the matched sentence of each card a situation search found. */
 getResults: function () {
 var filters = this.state.filters;
@@ -13162,6 +13191,8 @@ results = Object.assign({ query: query }, query ? searchCards(query, this.browse
 if (results.filters !== filters) {
 results.filters = filters;
 results.entries = this.browse.select(results.pool, filters, Boolean(query));
+results.topics = this.browse.topics(results.entries, filters, Boolean(query));
+if (results.topics) results.entries = results.topics.flatMap(function (topic) { return topic.entries; });
 }
 return results;
 },
@@ -13201,6 +13232,8 @@ group: ["area"],
 dictionary: ["chapter", "devStage", "workflow", "domain"]
 };
 var FIRST_DICTIONARIES = ["ux", "game", "ai", "dev", "research", "marketing"];
+var TOPIC_FIELD_CARDS = 60;
+var TOPIC_CARDS = 4;
 function mixDictionaries(dictionaries) {
 function rank(dictionary) {
 var index = FIRST_DICTIONARIES.indexOf(dictionary.id);
@@ -13286,6 +13319,22 @@ return kept.map(function (entry) { return { entry: entry, rank: rank(entry) }; }
 .sort(function (a, b) { return a.rank - b.rank; })
 .map(function (item) { return item.entry; });
 }
+/* The chapters of a large field, in their dictionary's order, or null when the list stays one run of cards.
+Chapters too small to head a topic share the last one. */
+function topics(entries, filters, searching) {
+var onlyField = Object.keys(filters).every(function (key) { return key === "group" || key === "area"; });
+if (searching || !filters.area || !onlyField || entries.length < TOPIC_FIELD_CARDS) return null;
+var found = [];
+var rest = [];
+data.dictionaries.forEach(function (dictionary) {
+dictionary.chapters.forEach(function (chapter) {
+var inside = entries.filter(function (entry) { return entry.dictionary === dictionary.id && entry.chapter === chapter.id; });
+if (inside.length >= TOPIC_CARDS) found.push({ title: chapter.title, entries: inside });
+else rest = rest.concat(inside);
+});
+});
+return rest.length ? found.concat({ title: "그 밖", entries: rest }) : found;
+}
 /* How many cards each choice would leave, with every other condition kept. */
 function count(pool, filters, key, values) {
 var others = without(filters, key);
@@ -13302,6 +13351,7 @@ accepts: accepts,
 closestArea: closestArea,
 isCommon: isCommon,
 select: select,
+topics: topics,
 count: count,
 area: function (id) { return areaById.get(id) || null; },
 hasSteps: function (product) { return axes.tasks.some(function (task) { return task.product === product; }); }
@@ -14286,7 +14336,7 @@ app.subscribe(sync);
 sync();
 });
 })();
-/* 03d-results.js — The card list, and what to try when nothing fits */
+/* 03d-results.js — The card list, by topic in a large field, and what to try when nothing fits */
 (function () {
 "use strict";
 if (!window.UXDictApp) return;
@@ -14302,6 +14352,8 @@ var emptyDesc = document.getElementById("empty-state-desc");
 var emptyActions = document.getElementById("empty-state-actions");
 if (!list) return;
 var limit = PAGE;
+var openTopics = new Set();
+var lastOpenId = null;
 var drawnEntries = null;
 var drawnHits = null;
 /* The matched words of a situation, marked. Overlaps come as letter pairs from the situation search. */
@@ -14343,6 +14395,23 @@ return '<button type="button" class="result-card" data-card-id="' + escapeHtml(e
 "<strong>" + app.renderTermTitle(entry) + '</strong><span class="result-desc">' +
 (match ? matchHtml(match) : app.renderInlineMarkdown(entry.description)) + "</span></button>";
 }
+/* Folding one card away saves nothing, so a topic folds only when it hides two or more. */
+function foldedLength(topic) {
+var shown = app.isWide() ? 3 : 1;
+return topic.entries.length > shown + 1 ? shown : topic.entries.length;
+}
+function shownLength(topic, index) {
+return openTopics.has(index) ? topic.entries.length : foldedLength(topic);
+}
+function topicHtml(topic, index) {
+var folded = foldedLength(topic);
+var open = openTopics.has(index);
+var id = "topic-" + index;
+return '<section class="result-topic" aria-labelledby="' + id + '"><h2 id="' + id + '">' + escapeHtml(topic.title) +
+" <small>" + topic.entries.length + "장</small></h2>" + topic.entries.slice(0, shownLength(topic, index)).map(cardHtml).join("") +
+(folded < topic.entries.length ? '<button type="button" class="text-btn result-more" data-topic="' + index + '" aria-expanded="' + open +
+'" aria-describedby="' + id + '">' + (open ? "접기" : topic.entries.length - folded + "장 더 보기") + "</button>" : "") + "</section>";
+}
 function neighborsHtml(neighbors) {
 return neighbors.length ? '<p class="result-neighbors">이웃 말 · ' +
 neighbors.map(function (item) { return escapeHtml(item.term); }).join(" · ") + "</p>" : "";
@@ -14369,12 +14438,19 @@ var results = app.getResults();
 var entries = results.entries;
 split.toggleAttribute("data-empty", !entries.length);
 countEl.textContent = (results.query ? "검색 결과 " : Object.keys(app.state.filters).length ? "관련 카드 " : "전체 카드 ") + entries.length + "장";
-shownEl.textContent = entries.length > limit ? limit + "장 표시" : "";
+var shown = results.topics
+? results.topics.reduce(function (sum, topic, index) { return sum + shownLength(topic, index); }, 0)
+: Math.min(limit, entries.length);
+shownEl.textContent = entries.length > shown ? shown + "장 표시" : "";
 list.hidden = !entries.length;
 emptyEl.hidden = entries.length > 0;
 if (!entries.length) {
 list.innerHTML = "";
 renderEmpty(results);
+return;
+}
+if (results.topics) {
+list.innerHTML = results.topics.map(topicHtml).join("");
 return;
 }
 list.innerHTML = entries.slice(0, limit).map(cardHtml).join("") +
@@ -14388,17 +14464,52 @@ if (button.dataset.cardId === openId) button.setAttribute("aria-current", "true"
 else button.removeAttribute("aria-current");
 });
 }
+/* Redraws in place: same scroll position, and focus stays on the same card. */
+function redraw() {
+var focused = list.contains(document.activeElement) ? document.activeElement.dataset.cardId : "";
+var scrollTop = list.scrollTop;
+render();
+markOpen();
+list.scrollTop = scrollTop;
+var card = focused && cardButton(focused);
+if (card) card.focus({ preventScroll: true });
+}
+function cardButton(id) {
+return Array.from(list.querySelectorAll("[data-card-id]")).find(function (button) { return button.dataset.cardId === id; });
+}
+/* Unfolds the topic that hides this card. Returns whether the list has to be drawn again. */
+function unfoldFor(id) {
+var topics = app.getResults().topics;
+if (!topics || !id) return false;
+return topics.some(function (topic, index) {
+var place = topic.entries.findIndex(function (entry) { return entry.id === id; });
+if (place < shownLength(topic, index)) return false;
+openTopics.add(index);
+return true;
+});
+}
+/* The list's button for a card, brought out of a folded topic if need be. */
+app.findListCard = function (id) {
+if (unfoldFor(id)) redraw();
+return cardButton(id);
+};
 function sync() {
 var results = app.getResults();
 var changed = results.entries !== drawnEntries || results.hits !== drawnHits;
 if (changed) {
 limit = PAGE;
+openTopics.clear();
+lastOpenId = null;
 list.scrollTop = 0;
 }
 var openIndex = results.entries.findIndex(function (entry) { return entry.id === app.state.activeTermId; });
-if (openIndex >= limit) {
+if (!results.topics && openIndex >= limit) {
 limit = Math.ceil((openIndex + 1) / PAGE) * PAGE;
 changed = true;
+}
+if (app.state.activeTermId !== lastOpenId) {
+lastOpenId = app.state.activeTermId;
+if (unfoldFor(lastOpenId)) changed = true;
 }
 if (changed) {
 drawnEntries = results.entries;
@@ -14413,6 +14524,16 @@ if (card) {
 var alreadyShown = app.isWide() && card.dataset.cardId === app.getShownId();
 app.openCard(app.getEntryById(card.dataset.cardId));
 if (alreadyShown) app.emit("detail:focus");
+} else if (event.target.closest("[data-topic]")) {
+var index = Number(event.target.closest("[data-topic]").dataset.topic);
+var topic = app.getResults().topics[index];
+var opening = !openTopics.has(index);
+if (opening) openTopics.add(index);
+else openTopics.delete(index);
+redraw();
+var next = opening ? cardButton(topic.entries[foldedLength(topic)].id) : list.querySelector('[data-topic="' + index + '"]');
+next.focus({ preventScroll: opening });
+if (!opening) next.scrollIntoView({ block: "nearest" });
 } else if (event.target.closest("[data-more]")) {
 var before = limit;
 var scrollTop = list.scrollTop;
@@ -14430,7 +14551,10 @@ else if (event.target.closest("[data-clear-search]")) app.search("");
 else return;
 document.getElementById("inline-search").focus();
 });
-app.on("layout:change", markOpen);
+app.on("layout:change", function () {
+if (app.getResults().topics) redraw();
+else markOpen();
+});
 app.subscribe(sync);
 sync();
 });
@@ -14797,11 +14921,6 @@ window.requestAnimationFrame(function () {
 if (isOpen && document.contains(target)) focusWhenVisible(target, framesLeft - 1);
 });
 }
-function findCardButton(cardId) {
-return Array.from(document.querySelectorAll("#result-list [data-card-id]")).find(function (button) {
-return button.dataset.cardId === cardId;
-});
-}
 function focusTitle() {
 focusWhenVisible(document.getElementById("inspector-term-title"));
 }
@@ -14832,14 +14951,14 @@ panelEl.setAttribute("aria-hidden", "true");
 applyMode();
 if (!restoreFocus) return;
 var opener = openerEl && document.contains(openerEl) ? openerEl : null; // a tap does not always focus the card it opens
-var target = findCardButton(openedCardId) || opener || findCardButton(lastCardId) || document.getElementById("inline-search");
+var target = app.findListCard(openedCardId) || opener || app.findListCard(lastCardId) || document.getElementById("inline-search");
 openerEl = null;
 if (target) target.focus();
 }
 /* Moves focus only when the reader chose a card, never while they type or change a condition. */
 function placeFocus(hint) {
 if (hint === "list") {
-var button = findCardButton(renderedTermId);
+var button = app.findListCard(renderedTermId);
 if (button) button.focus();
 } else if (hint) {
 var nav = footerEl.querySelector(".inspector-nav-btn--" + hint);
@@ -14924,7 +15043,7 @@ event.preventDefault();
 event.stopPropagation();
 app.closeCard();
 } else if (inPanel) {
-var button = findCardButton(renderedTermId);
+var button = app.findListCard(renderedTermId);
 if (button) button.focus();
 }
 return;

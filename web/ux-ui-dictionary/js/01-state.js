@@ -586,7 +586,7 @@
       return null;
     },
 
-    /* What the list shows now: { entries, pool, hits, neighbors }. `pool` ignores the conditions, so the page can say
+    /* What the list shows now: { entries, topics, pool, hits, neighbors }. `topics` is null for a plain list. `pool` ignores the conditions, so the page can say
        what taking one off would bring back. `hits` holds the matched sentence of each card a situation search found. */
     getResults: function () {
       var filters = this.state.filters;
@@ -598,6 +598,9 @@
       if (results.filters !== filters) {
         results.filters = filters;
         results.entries = this.browse.select(results.pool, filters, Boolean(query));
+        results.topics = this.browse.topics(results.entries, filters, Boolean(query));
+        // Previous and next follow the list, so the cards run in topic order too.
+        if (results.topics) results.entries = results.topics.flatMap(function (topic) { return topic.entries; });
       }
       return results;
     },

@@ -1,4 +1,4 @@
-/* 03d-results.js — The card list, and what to try when nothing fits */
+/* 03d-results.js — The card list, by topic in a large field, and what to try when nothing fits */
 (function () {
   "use strict";
 
@@ -18,6 +18,8 @@
     if (!list) return;
 
     var limit = PAGE;
+    var openTopics = new Set();
+    var lastOpenId = null;
     var drawnEntries = null;
     var drawnHits = null;
 
@@ -65,6 +67,26 @@
         (match ? matchHtml(match) : app.renderInlineMarkdown(entry.description)) + "</span></button>";
     }
 
+    /* Folding one card away saves nothing, so a topic folds only when it hides two or more. */
+    function foldedLength(topic) {
+      var shown = app.isWide() ? 3 : 1;
+      return topic.entries.length > shown + 1 ? shown : topic.entries.length;
+    }
+
+    function shownLength(topic, index) {
+      return openTopics.has(index) ? topic.entries.length : foldedLength(topic);
+    }
+
+    function topicHtml(topic, index) {
+      var folded = foldedLength(topic);
+      var open = openTopics.has(index);
+      var id = "topic-" + index;
+      return '<section class="result-topic" aria-labelledby="' + id + '"><h2 id="' + id + '">' + escapeHtml(topic.title) +
+        " <small>" + topic.entries.length + "장</small></h2>" + topic.entries.slice(0, shownLength(topic, index)).map(cardHtml).join("") +
+        (folded < topic.entries.length ? '<button type="button" class="text-btn result-more" data-topic="' + index + '" aria-expanded="' + open +
+          '" aria-describedby="' + id + '">' + (open ? "접기" : topic.entries.length - folded + "장 더 보기") + "</button>" : "") + "</section>";
+    }
+
     function neighborsHtml(neighbors) {
       return neighbors.length ? '<p class="result-neighbors">이웃 말 · ' +
         neighbors.map(function (item) { return escapeHtml(item.term); }).join(" · ") + "</p>" : "";
@@ -93,12 +115,19 @@
       var entries = results.entries;
       split.toggleAttribute("data-empty", !entries.length);
       countEl.textContent = (results.query ? "검색 결과 " : Object.keys(app.state.filters).length ? "관련 카드 " : "전체 카드 ") + entries.length + "장";
-      shownEl.textContent = entries.length > limit ? limit + "장 표시" : "";
+      var shown = results.topics
+        ? results.topics.reduce(function (sum, topic, index) { return sum + shownLength(topic, index); }, 0)
+        : Math.min(limit, entries.length);
+      shownEl.textContent = entries.length > shown ? shown + "장 표시" : "";
       list.hidden = !entries.length;
       emptyEl.hidden = entries.length > 0;
       if (!entries.length) {
         list.innerHTML = "";
         renderEmpty(results);
+        return;
+      }
+      if (results.topics) {
+        list.innerHTML = results.topics.map(topicHtml).join("");
         return;
       }
       list.innerHTML = entries.slice(0, limit).map(cardHtml).join("") +
@@ -114,18 +143,57 @@
       });
     }
 
+    /* Redraws in place: same scroll position, and focus stays on the same card. */
+    function redraw() {
+      var focused = list.contains(document.activeElement) ? document.activeElement.dataset.cardId : "";
+      var scrollTop = list.scrollTop;
+      render();
+      markOpen();
+      list.scrollTop = scrollTop;
+      var card = focused && cardButton(focused);
+      if (card) card.focus({ preventScroll: true });
+    }
+
+    function cardButton(id) {
+      return Array.from(list.querySelectorAll("[data-card-id]")).find(function (button) { return button.dataset.cardId === id; });
+    }
+
+    /* Unfolds the topic that hides this card. Returns whether the list has to be drawn again. */
+    function unfoldFor(id) {
+      var topics = app.getResults().topics;
+      if (!topics || !id) return false;
+      return topics.some(function (topic, index) {
+        var place = topic.entries.findIndex(function (entry) { return entry.id === id; });
+        if (place < shownLength(topic, index)) return false;
+        openTopics.add(index);
+        return true;
+      });
+    }
+
+    /* The list's button for a card, brought out of a folded topic if need be. */
+    app.findListCard = function (id) {
+      if (unfoldFor(id)) redraw();
+      return cardButton(id);
+    };
+
     function sync() {
       var results = app.getResults();
       var changed = results.entries !== drawnEntries || results.hits !== drawnHits;
       if (changed) {
         limit = PAGE;
+        openTopics.clear();
+        lastOpenId = null;
         list.scrollTop = 0;
       }
       // Stepping to a card past the drawn part draws up to it, so the list can show it and take focus back.
       var openIndex = results.entries.findIndex(function (entry) { return entry.id === app.state.activeTermId; });
-      if (openIndex >= limit) {
+      if (!results.topics && openIndex >= limit) {
         limit = Math.ceil((openIndex + 1) / PAGE) * PAGE;
         changed = true;
+      }
+      if (app.state.activeTermId !== lastOpenId) {
+        lastOpenId = app.state.activeTermId;
+        if (unfoldFor(lastOpenId)) changed = true;
       }
       if (changed) {
         drawnEntries = results.entries;
@@ -142,6 +210,17 @@
         var alreadyShown = app.isWide() && card.dataset.cardId === app.getShownId();
         app.openCard(app.getEntryById(card.dataset.cardId));
         if (alreadyShown) app.emit("detail:focus");
+      } else if (event.target.closest("[data-topic]")) {
+        var index = Number(event.target.closest("[data-topic]").dataset.topic);
+        var topic = app.getResults().topics[index];
+        var opening = !openTopics.has(index);
+        if (opening) openTopics.add(index);
+        else openTopics.delete(index);
+        redraw();
+        // Unfolding moves on to the first card that appeared; folding goes back to the topic's button.
+        var next = opening ? cardButton(topic.entries[foldedLength(topic)].id) : list.querySelector('[data-topic="' + index + '"]');
+        next.focus({ preventScroll: opening });
+        if (!opening) next.scrollIntoView({ block: "nearest" });
       } else if (event.target.closest("[data-more]")) {
         var before = limit;
         var scrollTop = list.scrollTop;
@@ -160,7 +239,10 @@
       document.getElementById("inline-search").focus();
     });
 
-    app.on("layout:change", markOpen);
+    app.on("layout:change", function () {
+      if (app.getResults().topics) redraw();
+      else markOpen();
+    });
     app.subscribe(sync);
     sync();
   });

@@ -749,6 +749,32 @@ button.browse-control > span:first-child {
   gap: 10px;
 }
 
+.result-topic {
+  display: grid;
+  gap: 10px;
+}
+
+.result-topic + .result-topic {
+  margin-top: var(--space-3);
+}
+
+.result-topic h2 {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+
+.result-topic h2 small {
+  color: var(--on-surface-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.result-topic .result-more {
+  justify-self: start;
+}
+
 .result-card {
   display: grid;
   gap: 3px;
@@ -853,6 +879,16 @@ button.browse-control > span:first-child {
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
+  }
+
+  .result-topic {
+    gap: 0;
+  }
+
+  .result-topic h2 {
+    padding: var(--space-3);
+    border-radius: var(--radius-sm);
+    background: var(--surface-container);
   }
 
   .result-card {

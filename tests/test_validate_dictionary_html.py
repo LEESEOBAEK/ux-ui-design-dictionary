@@ -2572,6 +2572,20 @@ check({ group: "design-art" }, "area", areas.map(area => area.id));
 assert.ok(accepted({ area: "frontend-web" }).length);
 assert.equal(accepted({ group: "design-art", area: "frontend-web" }).length, 0);
 assert.deepEqual(createBrowse.without({ group: "design-art", area: "ux-ui", core: true }, "group"), { core: true });
+// Large fields split into topics that hold every card once; any other condition, a search or a small field keeps one run.
+const topicCount = {};
+for (const area of areas) {
+  const entries = accepted({ area: area.id });
+  const topics = browse.topics(entries, { group: area.group, area: area.id }, false);
+  assert.equal(Boolean(topics), entries.length >= 60, area.id);
+  if (!topics) continue;
+  topicCount[area.id] = topics.length;
+  assert.deepEqual(ids(topics.flatMap(topic => topic.entries)).sort(), ids(entries).sort());
+  assert.ok(topics.every(topic => topic.title === "그 밖" || topic.entries.length >= 4));
+  assert.equal(browse.topics(entries, { area: area.id }, true), null);
+  assert.equal(browse.topics(entries, { area: area.id, core: true }, false), null);
+}
+assert.deepEqual(topicCount, { "ux-ui": 10, "frontend-web": 8, "dev-common": 8, research: 10 });
 assert.deepEqual(createBrowse.without({ product: "game", step: "decide", tool: "unity" }, "product"), { tool: "unity" });
 """, str(REPO_ROOT / WEB_ROOT_REL / "js/01b-browse.js"), str(REPO_ROOT / OUTPUT_HTML_REL)],
             capture_output=True, text=True, encoding="utf-8",

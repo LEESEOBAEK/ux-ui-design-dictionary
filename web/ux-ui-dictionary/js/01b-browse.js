@@ -12,6 +12,10 @@
   // The first screen mixes the dictionaries instead of listing one to its end.
   var FIRST_DICTIONARIES = ["ux", "game", "ai", "dev", "research", "marketing"];
 
+  // A field this large is shown topic by topic; a smaller one would fold away too little to be worth it.
+  var TOPIC_FIELD_CARDS = 60;
+  var TOPIC_CARDS = 4;
+
   function mixDictionaries(dictionaries) {
     function rank(dictionary) {
       var index = FIRST_DICTIONARIES.indexOf(dictionary.id);
@@ -108,6 +112,23 @@
         .map(function (item) { return item.entry; });
     }
 
+    /* The chapters of a large field, in their dictionary's order, or null when the list stays one run of cards.
+       Chapters too small to head a topic share the last one. */
+    function topics(entries, filters, searching) {
+      var onlyField = Object.keys(filters).every(function (key) { return key === "group" || key === "area"; });
+      if (searching || !filters.area || !onlyField || entries.length < TOPIC_FIELD_CARDS) return null;
+      var found = [];
+      var rest = [];
+      data.dictionaries.forEach(function (dictionary) {
+        dictionary.chapters.forEach(function (chapter) {
+          var inside = entries.filter(function (entry) { return entry.dictionary === dictionary.id && entry.chapter === chapter.id; });
+          if (inside.length >= TOPIC_CARDS) found.push({ title: chapter.title, entries: inside });
+          else rest = rest.concat(inside);
+        });
+      });
+      return rest.length ? found.concat({ title: "그 밖", entries: rest }) : found;
+    }
+
     /* How many cards each choice would leave, with every other condition kept. */
     function count(pool, filters, key, values) {
       var others = without(filters, key);
@@ -126,6 +147,7 @@
       closestArea: closestArea,
       isCommon: isCommon,
       select: select,
+      topics: topics,
       count: count,
       area: function (id) { return areaById.get(id) || null; },
       hasSteps: function (product) { return axes.tasks.some(function (task) { return task.product === product; }); }
