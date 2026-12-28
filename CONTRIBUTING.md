@@ -125,7 +125,7 @@ DB에서 롤백은 트랜잭션 취소를 뜻한다.
 python scripts/check.py
 ```
 
-통합 테스트는 빌드된 HTML을 읽습니다. 테스트만 따로 돌리면 이전 빌드를 검사하게 되니, 위 명령으로 빌드부터 실행합니다. 단계별로 돌릴 때는 `scripts/build_dictionary_html.py`, `scripts/validate_dictionary_html.py --mode all`, `scripts/check_classification.py`, `python -m unittest discover -s tests -q`, `node scripts/check_layout.mjs` 순서를 지킵니다. 병합 중 빌드된 HTML(`docs/references/ux-ui-design-dictionary.html`)이 충돌하면 손으로 합치지 말고 카드 원본의 충돌을 먼저 푼 뒤 위 명령으로 다시 빌드합니다.
+통합 테스트는 빌드된 HTML을 읽습니다. 테스트만 따로 돌리면 이전 빌드를 검사하게 되니, 위 명령으로 빌드부터 실행합니다. 단계별로 돌릴 때는 `scripts/build_dictionary_html.py`, `scripts/validate_dictionary_html.py --mode all`, `scripts/check_classification.py`, `scripts/check_card_care.py`, `python -m unittest discover -s tests -q`, `node scripts/check_layout.mjs` 순서를 지킵니다. 병합 중 빌드된 HTML(`docs/references/ux-ui-design-dictionary.html`)이 충돌하면 손으로 합치지 말고 카드 원본의 충돌을 먼저 푼 뒤 위 명령으로 다시 빌드합니다.
 
 화면 검사는 크롬으로 주요 상태를 여섯 폭에서 열어 옆으로 넘침, 가려진 버튼, 꺾인 버튼 글자를 찾습니다. 화면을 고쳤으면 그림도 봅니다. `node scripts/check_layout.mjs --shots 폴더 --state topics,card --width 390,1280`처럼 상태와 폭을 고릅니다(어두운 화면은 `--dark`). 화면에 새 상태가 생기면 스크립트의 `STATES`에 더합니다. 크롬이 없으면 내 컴퓨터에서는 건너뛰고 CI에서는 실패합니다.
 

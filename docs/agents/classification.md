@@ -7,7 +7,8 @@
 1. 카드의 상황 문장에서 **막힌 사람이 그때 하던 일**을 한 구절로 적는다. 이 구절이 `reason`이다.
 2. `homeRules`를 읽고, 그 일에 가까운 분야 두세 개의 `definition`, `includes`, `excludes`를 견주어 `home`을 하나 고른다. 말의 출신이나 말이 다루는 물건이 아니라 하던 일로 고른다.
 3. 다른 분야에서도 분명히 쓰면 `alsoIn`에, 특정 도구에서만 쓰면 `tools`에 적는다. 도구를 적어도 `home`은 있어야 한다.
-4. `python scripts/check_classification.py`가 통과하면 끝이다.
+4. `card-care.md`대로 `data/card-care.json`에 확인일을 적는다.
+5. `python scripts/check_classification.py`와 `python scripts/check_card_care.py`가 통과하면 끝이다.
 
 맞는 분야가 없으면 가장 가까운 곳에 넣지 말고 아래 「분야 더하기」로 간다. 상황 문장이 여러 일에 걸쳐 고르기 어려우면 카드가 두 장이어야 하는지 먼저 본다.
 
