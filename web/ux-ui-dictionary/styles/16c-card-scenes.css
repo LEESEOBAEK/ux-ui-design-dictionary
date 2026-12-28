@@ -338,6 +338,16 @@
     flex-direction: column;
   }
 
+  /* Stacked, the space between groups has to say what the columns said: wider than any space inside a group. */
+  .scene-groups {
+    gap: var(--space-10);
+  }
+
+  .scene-group,
+  .scene-items {
+    gap: var(--space-5);
+  }
+
   .scene-group-title {
     text-align: left;
   }
@@ -348,9 +358,15 @@
     grid-template-columns: 132px minmax(0, 1fr);
     align-items: center;
     gap: var(--space-3);
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .scene-item:not(.is-current) {
+    border-color: var(--border-subtle);
   }
 
   .scene-item figcaption {
+    gap: var(--space-2);
     margin-top: 0;
   }
 
@@ -361,5 +377,22 @@
 
   .scene-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-4);
+  }
+
+  .scene-steps > li:nth-child(n + 3) {
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border);
+  }
+
+  .scene .scene-note {
+    margin-top: var(--space-6);
+  }
+}
+
+/* Phones up to about 360px wide: words beside a picture would break after every one or two. */
+@container scene (max-width: 290px) {
+  .scene-item {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
