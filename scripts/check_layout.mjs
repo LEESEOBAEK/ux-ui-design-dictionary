@@ -195,9 +195,13 @@ try {
   }
   await send("Browser.close").catch(() => {});
 } finally {
+  await Promise.race([closed, wait(5000)]); // asked to close above; killing it at once leaves helpers still writing
   browser.kill();
-  await Promise.race([closed, wait(5000)]);
-  rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  try {
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  } catch (error) {
+    console.warn(`임시 폴더를 지우지 못했습니다(검사 결과와 관계없음): ${error.message}`);
+  }
 }
 
 if (failures) {
