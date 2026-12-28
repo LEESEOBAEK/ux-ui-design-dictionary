@@ -19,4 +19,4 @@ Every card has one home field. Before adding, renaming or moving a card, or addi
 ### Verification & standards
 
 - Coding standards (review judgement calls): `CODING_STANDARDS.md`.
-- Dictionary checks: `python scripts/check.py` (build → contract → classification → tests; tests read the built HTML). Details in `CONTRIBUTING.md`. Showcase checks: `cd showcase && npm run build` (entry validation, typecheck, state tests, Vite build; entry protocol in `showcase/docs/adr/`).
+- Dictionary checks: `python scripts/check.py` (build → contract → classification → tests → screens in Chrome; the last two read the built HTML). Details in `CONTRIBUTING.md`. Showcase checks: `cd showcase && npm run build` (entry validation, typecheck, state tests, Vite build; entry protocol in `showcase/docs/adr/`).

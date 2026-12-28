@@ -1,6 +1,6 @@
 # Coding Standards
 
-Review-time judgement calls for this multi-context repository (`/` dictionary app and `showcase/` visual preview album). Mechanical rules live in `scripts/validate_dictionary_html.py` (built HTML), `scripts/check_classification.py` (fields and card homes) and `showcase/scripts/validate-entries.mjs`; add new mechanical rules there rather than here.
+Review-time judgement calls for this multi-context repository (`/` dictionary app and `showcase/` visual preview album). Mechanical rules live in `scripts/validate_dictionary_html.py` (built HTML), `scripts/check_classification.py` (fields and card homes), `scripts/check_layout.mjs` (overflow, covered controls, broken labels) and `showcase/scripts/validate-entries.mjs`; add new mechanical rules there rather than here.
 
 ## Context boundaries
 
@@ -21,6 +21,8 @@ Review-time judgement calls for this multi-context repository (`/` dictionary ap
 - **`[hidden]` must win over `display`**: An element that is toggled with the `hidden` attribute and also gets `display: flex` or `grid` needs a matching `[hidden] { display: none }` rule; otherwise it stays on screen.
 - **Shared UI asks the app which dictionary is open**: Features that work in every dictionary read `app.state.dictionaryId` and switch with `app.selectDictionary(...)`. They keep no second copy of the current dictionary and do not assume UX is open.
 - **Re-rendering keeps keyboard focus**: Code that replaces the markup holding the focused element moves focus to the matching new element (or to the part that just appeared). Panels that are off screen are `inert`. Look for this whenever a change assigns `innerHTML` from a click or key handler.
+- **A chosen filter shows in one place**: The current choice appears once, on the control that sets it (a selected tab, the button that names it). A heading, chip or card line that repeats it is a review finding.
+- **Side-by-side groups share a start line**: Blocks next to each other (list and detail, fields and filters) begin at the same height, and stacked blocks begin at the same left edge. Compare pictures from `check_layout.mjs --shots` at 390 and 1280.
 - **Test behaviour, not source shape**: Tests that check what the JS registers or renders run it in `node:vm` (see the developer 1:1 visuals test). Reading a JS file as text and matching a regex breaks when the code is refactored without changing behaviour.
 
 ## Showcase shell (`showcase/src/`)
