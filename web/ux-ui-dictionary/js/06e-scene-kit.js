@@ -11,11 +11,12 @@
   }
 
   /* groups: [{ title, items: [{ id, name, picture, text, action }] }], in the order things happen; the last group is the outcome.
-     Every card in the comparison shows the same scene with its own picture marked. */
-  function registerComparison(groups) {
+     Every card in the comparison shows the same scene with its own picture marked.
+     isRows: the groups are kinds, not an order — one row each, none of them the outcome. Also what four pictures need to stay readable. */
+  function registerComparison(groups, isRows) {
     var ids = groups.flatMap(function (group) { return group.items.map(function (item) { return item.id; }); });
     visuals.registerCardVisual(ids, function (entry) {
-      return rootHtml(entry, '<div class="scene-groups">' + groups.map(function (group) {
+      return rootHtml(entry, '<div class="scene-groups' + (isRows ? " is-rows" : "") + '">' + groups.map(function (group) {
         return '<div class="scene-group" style="--scene-items:' + group.items.length + '"><p class="scene-group-title">' + group.title + '</p><div class="scene-items">' +
           group.items.map(function (item) {
             var isCurrent = item.id === entry.id;

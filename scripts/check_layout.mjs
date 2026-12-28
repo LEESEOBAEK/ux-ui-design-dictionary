@@ -30,6 +30,7 @@ const STATES = {
   picker: "document.querySelector('#field-picker-btn').click()",
   card: "app.openCard(app.getDictionary('dev').entries[0])",
   comparison: "app.openCard(app.getEntryById('ch05-01-empty-state'))",
+  "comparison-rows": "app.openCard(app.getEntryById('ch03-06-modal-dialog'))",
   sequence: "app.openCard(app.getEntryById('game:오브젝트 풀링 (Object Pooling)')); document.querySelector('[data-card-lab]').open = true",
   basket: "app.openCard(app.getDictionary('dev').entries[0]); document.querySelector('.inspector-basket-btn').click(); app.closeCard()",
   "basket-card": "app.openCard(app.getDictionary('dev').entries[0]); document.querySelector('.inspector-basket-btn').click()",
