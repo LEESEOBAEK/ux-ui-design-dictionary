@@ -432,6 +432,7 @@ PR/FAQ는 기획서를 쓰는 여러 방법 가운데 하나다. 회사에 정�
 - 테스트 사전 > 기준선 (Baseline) | 바꾸기 전 숫자를 남겨야 나아졌는지 견줄 수 있다.
 - 개발 사전 > 인수 조건 (Acceptance Criteria) | 약속대로 다 만들었는지와 만든 것이 도움이 됐는지를 나눠 본다.
 - 디스커버리 (Discovery) | 숫자가 나쁜 까닭을 모르면 쓰는 사람에게 다시 묻는다.
+- 광고·마케팅 사전 > 전환율 (Conversion Rate) | 구매나 가입을 목표로 정했다면 방문에 견준 비율로 본다.
 
 #### 실무 기준
 [GOV.UK 성과 지표 안내](https://www.gov.uk/service-manual/measuring-success/how-to-set-performance-metrics-for-your-service)(2017년 12월 5일 게시)는 먼저 서비스의 목적을 한 줄로 적고, 거기서 잴 것을 고르라고 한다. 대표 지표는 "이 서비스가 제 역할을 하고 있나?"에 답하는 3~4개로 줄이고, 지금 값을 기준선으로 남긴 뒤 언제까지 얼마가 되기를 바라는지 정한다. 숫자는 사용자 조사와 함께 본다. [Google의 HEART 논문](https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/)(CHI 2010, Rodden·Hutchinson·Fu)은 목표, 목표를 이뤘을 때 나타나는 신호, 그 신호를 재는 지표 순서로 정한다. 일주일 동안 쓴 사람 수 같은 숫자는 전체 규모만 알려 줄 뿐이다. 이론상 매주 사용자가 모두 바뀌어도 이 숫자는 늘 수 있다. 사용자가 늘면 단순한 횟수도 따라 늘기 때문에 비율이나 한 사람당 평균이 더 쓸모 있을 때가 많다고 설명한다.
