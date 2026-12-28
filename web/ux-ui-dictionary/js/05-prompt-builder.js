@@ -428,7 +428,7 @@
 
       if (action === "inspect-chip") {
         var inspectId = btn.getAttribute("data-term-id");
-        if (inspectId) app.setState({ activeTermId: inspectId });
+        if (inspectId) app.openCard(app.getEntryById(inspectId));
         return;
       }
 
@@ -457,6 +457,12 @@
       if (action === "copy-prompt") {
         handleCopyPrompt();
       }
+    });
+
+    app.on("prompt:open", function () {
+      isPreviewOpen = true;
+      renderTray();
+      trayRoot.querySelector('[data-action="close-preview"]').focus();
     });
 
     /* Escape closes the preview panel if open */

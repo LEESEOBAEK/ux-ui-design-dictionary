@@ -4,10 +4,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from html.parser import HTMLParser
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+from build_dictionary_html import CardSourceError, build_payload  # noqa: E402
+
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 EXTRACT_SCRIPT = SCRIPTS_DIR / "extract_dictionary_manifest.py"
 BUILD_SCRIPT = SCRIPTS_DIR / "build_dictionary_html.py"
@@ -30,25 +32,25 @@ OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
 WEB_ROOT_REL = Path("web/ux-ui-dictionary")
 
 
-class DictionaryTabsParser(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.nav_depth = 0
-        self.tab_ids: list[str | None] = []
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        attributes = dict(attrs)
-        if tag == "nav" and (self.nav_depth or "data-dictionary-tabs" in attributes):
-            self.nav_depth += 1
-        elif self.nav_depth and tag == "button" and "data-dictionary" in attributes:
-            self.tab_ids.append(attributes["data-dictionary"])
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag == "nav" and self.nav_depth:
-            self.nav_depth -= 1
+def write_sample_classification(root: Path) -> None:
+    """Give every card of a sample repo the same home field, so tests about cards need not classify them."""
+    try:
+        payload, _warnings = build_payload(root)
+    except (CardSourceError, OSError, ValueError):
+        return  # the build reports what is wrong with the cards before it reads the classification
+    folder = root / "data/classification"
+    folder.mkdir(parents=True, exist_ok=True)
+    field = {"id": "everything", "name": "모든 일", "group": "all", "products": "all", "definition": "시험용 분야."}
+    ontology = {"products": [], "groups": [{"id": "all", "name": "전체"}], "fields": [field], "stages": [], "tools": [], "flows": []}
+    cards = [{"dictionary": entry["dictionary"], "term": entry["term"], "home": "everything", "alsoIn": [], "tools": []}
+             for dictionary in payload["dictionaries"] for entry in dictionary["entries"]]
+    (folder / "ontology.json").write_text(json.dumps(ontology, ensure_ascii=False), encoding="utf-8")
+    (folder / "card-map.json").write_text(json.dumps({"cards": cards}, ensure_ascii=False), encoding="utf-8")
 
 
 def run_cli(script: Path, repo_root: Path, *extra_args: str) -> subprocess.CompletedProcess[str]:
+    if script == BUILD_SCRIPT and repo_root != REPO_ROOT:
+        write_sample_classification(repo_root)
     cmd = [sys.executable, "-X", "utf8", str(script), "--repo-root", str(repo_root), *extra_args]
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
@@ -359,11 +361,11 @@ def write_web_scaffold(
             else ""
         )
         extra_markup = (
-            '\n  <header data-stage-hud></header>'
-            '\n  <div data-view-toggle></div>'
+            '\n  <section data-browse-bar></section>'
+            '\n  <div data-filter-panel hidden></div>'
             '\n  <div data-empty-state hidden></div>'
             '\n  <aside data-inspector-drawer role="dialog" aria-modal="true" hidden></aside>'
-            '\n  <div data-command-palette role="dialog" aria-modal="true" hidden></div>'
+            '\n  <dialog data-field-picker></dialog>'
             '\n  <div data-prompt-tray></div>'
             '\n  <div data-toast-region aria-live="polite"></div>'
             + visual_hooks
@@ -621,7 +623,7 @@ class TestDictionaryHtmlValidator(unittest.TestCase):
             fail_res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")
             self.assertEqual(fail_res.returncode, 1)
             combined = fail_res.stdout + fail_res.stderr
-            self.assertIn("data-stage-hud", combined)
+            self.assertIn("data-browse-bar", combined)
             self.assertIn("prefers-reduced-motion", combined)
 
             # Adding full accessibility contracts, 5 feature hooks & visual contracts should pass --mode all
@@ -1108,15 +1110,11 @@ class TestCardSourceChecks(unittest.TestCase):
             self.assertEqual(related[-1]["targetId"], ux_target["id"])
             self.assertEqual(planning["entries"][0]["fields"]["함께 살필 상황"][-1]["targetId"], "research:출처")
             self.assertEqual(testing["entries"][0]["fields"]["함께 살필 상황"][-1]["targetId"], "research:출처")
-            tabs = DictionaryTabsParser()
-            tabs.feed(html)
-            # Every dictionary opens from exactly one place: activity dictionaries from a tab, field dictionaries from the panel
-            field_list = re.search(r"data-field-dictionaries>(.*?)</div>", html, re.DOTALL).group(1)
-            field_ids = re.findall(r'data-open-dictionary="([^"]+)"', field_list)
-            self.assertEqual(tabs.tab_ids + field_ids, [dictionary["id"] for dictionary in dictionaries])
             for field_dictionary in (visibility, ai_use, marketing, game, unity, godot, unreal):
                 self.assertEqual(field_dictionary["entries"][0]["fields"]["함께 살필 상황"][-1]["targetId"], "research:출처")
-            for hook in ("data-dictionary-tabs", "data-card-detail", "data-copy-card-prompt", 'id="situation-results"'):
+            for entry in (entry for dictionary in dictionaries for entry in dictionary["entries"]):
+                self.assertEqual((entry["areas"], entry["tools"]), (["everything"], []))
+            for hook in ("data-browse-bar", "data-card-detail", "data-copy-card-prompt", 'id="result-list"'):
                 self.assertIn(hook, html)
 
     def test_confusable_qualifier_links_identical_headings_across_dictionaries(self) -> None:
@@ -1275,35 +1273,41 @@ const nodes = new Map();
 function node(id) {
   if (!nodes.has(id)) {
     nodes.set(id, {
-      innerHTML: "", listeners: {},
+      id, innerHTML: "", textContent: "", value: "", hidden: false, style: {}, dataset: {}, listeners: {}, attributes: {},
+      classList: { toggle() {}, add() {}, remove() {} },
       addEventListener(name, listener) { this.listeners[name] = listener; },
-      setAttribute() {}, removeAttribute() {}, focus() {},
-      querySelector(selector) { return selector === ".inspector-panel" ? node("panel") : null; },
-      querySelectorAll() { return []; }
+      setAttribute(name, value) { this.attributes[name] = value; }, removeAttribute(name) { delete this.attributes[name]; },
+      toggleAttribute() {}, focus() { focused = id; }, contains: () => false,
+      querySelector(selector) {
+        return selector === ".inspector-panel" ? node("panel") : selector === "[data-inspector-close]" ? node("close") : null;
+      },
+      querySelectorAll: selector => id === "result-list" && selector === "[data-card-id]" ? cardButtons : []
     });
   }
   return nodes.get(id);
 }
+let focused = "";
+let cardButtons = [];
 const staticMarkup = html.split(/<script\b/)[0].replace(/<!--[\s\S]*?-->/g, "");
-for (const id of ["app", "term-list", "inline-search", "situation-results", "inspector-root", "snb-nav", "stage-pills", "stage-brief", "dev-workflow-pills", "dev-domain-filters", "situation-examples", "field-open-btn"]) {
-  assert.match(staticMarkup, new RegExp('<[^>]+\\sid="' + id + '"'), "Missing built markup for " + id);
-  node(id);
+const staticIds = new Set([...staticMarkup.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]));
+for (const id of ["app", "result-list", "inline-search", "inspector-root", "product-select", "filter-panel", "stage-brief", "situation-examples", "field-open-btn"]) {
+  assert.ok(staticIds.has(id), "Missing built markup for " + id);
 }
-const fieldButton = node("field-open-btn");
-fieldButton.classList = { toggle() {} };
-assert.match(staticMarkup, /<nav\b[^>]*\sdata-dictionary-tabs[\s>]/);
+for (const id of ["practice-trigger", "guide-trigger"]) staticIds.delete(id); // their windows need a real page
 node("ux-dictionary-data").textContent = payload;
 const searchInput = node("inline-search");
-const results = node("situation-results");
-const location = { hash: "" };
+const results = node("result-list");
+const location = { hash: "", pathname: "/", search: "" };
 const documentEvents = {};
 let pendingSearch;
-let inspectorVisualSlotMounted = false;
-let cardButtons = [];
 const context = vm.createContext({
   window: {
     location,
-    history: { pushState(_state, _title, hash) { location.hash = hash; } },
+    history: {
+      state: null,
+      pushState(state, _title, hash) { this.state = state; location.hash = hash; },
+      replaceState(state, _title, hash) { this.state = state; location.hash = hash.startsWith("#") ? hash : ""; }
+    },
     addEventListener() {},
     setTimeout(callback) { pendingSearch = callback; return 1; },
     clearTimeout() { pendingSearch = null; }
@@ -1312,17 +1316,10 @@ const context = vm.createContext({
   document: {
     readyState: "loading",
     documentElement: node("html"),
-    body: { classList: { add() {}, remove() {} } },
-    getElementById(id) {
-      if (id === "inspector-visual-slot") {
-        return inspectorVisualSlotMounted && node("inspector-body").innerHTML.includes('id="' + id + '"') ? node(id) : null;
-      }
-      if (nodes.has(id)) return nodes.get(id);
-      if (node("inspector-root").innerHTML.includes('id="' + id + '"')) return node(id);
-      return null;
-    },
-    querySelector: selector => selector === "[data-dictionary-tabs]" ? node("dictionary-tabs") : null,
-    querySelectorAll: selector => selector.includes("[data-situation-card]") ? cardButtons : [],
+    body: { classList: { add() {}, remove() {}, toggle() {} } },
+    getElementById: id => staticIds.has(id) || nodes.has(id) || node("inspector-root").innerHTML.includes('id="' + id + '"') ? node(id) : null,
+    querySelector: () => null,
+    querySelectorAll: selector => selector === "#result-list [data-card-id]" ? cardButtons : [],
     contains: () => false,
     addEventListener(name, listener) { documentEvents[name] = listener; }
   }
@@ -1331,6 +1328,8 @@ vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], context);
 const app = context.window.UXDictApp;
 assert.equal(typeof documentEvents.DOMContentLoaded, "function");
 documentEvents.DOMContentLoaded();
+const find = query => { app.setState({ filters: {}, searchQuery: query, activeTermId: null }); return app.getResults().entries; };
+const listIn = filters => { app.setState({ filters, searchQuery: "", activeTermId: null }); return app.getResults().entries; };
 const research = app.getDictionary("research");
 assert.equal(research.entries.length, 65);
 assert.equal(research.chapters.length, 9);
@@ -1408,7 +1407,6 @@ const cardsWithDiagrams = research.entries.filter(entry => visuals.hasCardVisual
 assert.equal(diagrams.length, research.entries.length);
 assert.deepEqual(Array.from(cardsWithDiagrams, entry => entry.term), Array.from(research.entries, entry => entry.term));
 assert.deepEqual(Array.from(cardsWithDiagrams, entry => entry.term), diagrams.map(([term]) => term));
-inspectorVisualSlotMounted = true;
 for (const [term, labels, sourceKind] of diagrams) {
   const entry = research.entries.find(card => card.term === term);
   const svg = visuals.renderCardVisual(entry);
@@ -1429,19 +1427,13 @@ for (const [term, labels, sourceKind] of diagrams) {
     assert.ok(!svg.includes("예시 ·"), term + " should not have a source mark");
     assert.ok(!ariaLabel.includes("예시 ·"), term + " aria-label should not have a source mark");
   }
-  const cardMarkup = node("term-list").innerHTML.split('data-term-id="' + entry.id + '"')[1];
-  assert.match(cardMarkup, /class="term-card-visual"[^>]*data-static-visual/);
-  assert.ok(cardMarkup.includes(svg));
   app.openCard(entry);
-  assert.match(node("inspector-body").innerHTML, /id="inspector-visual-slot"[\s\S]*?>정의</);
-  assert.ok(node("inspector-visual-slot").innerHTML.includes(svg));
-  assert.match(node("inspector-visual-slot").innerHTML, /data-static-visual/);
+  assert.match(node("inspector-body").innerHTML, /class="term-card-visual"[^>]*data-static-visual/);
+  assert.ok(node("inspector-body").innerHTML.includes(svg));
 }
-inspectorVisualSlotMounted = false;
 app.setState({ activeTermId: null });
-assert.ok(app.getFilteredEntries("libguides.murdoch.edu.au").some(entry => entry.term === "리서치 퀘스천 (Research Question)"));
-app.setState({ selectedChapter: 9 });
-const entries = app.getFilteredEntries();
+assert.ok(find("libguides.murdoch.edu.au").some(entry => entry.term === "리서치 퀘스천 (Research Question)"));
+const entries = listIn({ dictionary: "research", chapter: 9 });
 assert.equal(entries.length, 6);
 assert.ok(entries.every(entry => entry.chapter === 9));
 
@@ -1449,27 +1441,16 @@ const testing = app.getDictionary("test");
 assert.equal(testing.chapters[0].title, "지킬 기준");
 assert.equal(testing.entries[0].term, "불변 조건 (Invariant)");
 
-// Variant B 2-level situational tree SNB across all 4 dictionaries (top stage/workflow bars hidden; all 4 show stage-brief)
-const snbNav = node("snb-nav");
-const stagePills = node("stage-pills");
-const wfPills = node("dev-workflow-pills");
-const devDomainBar = node("dev-domain-filters");
-const brief = node("stage-brief");
-const clickSnb = (attrName, val) => snbNav.listeners.click({
-  target: { closest: sel => sel === "[" + attrName + "]" ? { getAttribute: a => (a === attrName ? String(val) : null) } : null }
-});
-
-// Verify tab order: research > planning > ux > dev > test
-const tabMatches = [...staticMarkup.matchAll(/data-dictionary="([^"]+)"/g)].map(m => m[1]);
-assert.deepEqual(tabMatches, ["research", "planning", "ux", "dev", "test"]);
-
-// A first visit opens the leftmost dictionary; a link that names only a card opens the dictionary holding it
+// An address opens what it opened before the redesign: a dictionary, or one card whatever else it names.
 location.hash = "";
-assert.equal(app.readRoute().dictionaryId, "research");
+assert.deepEqual({ ...app.readRoute() }, { dictionaryId: null, activeTermId: null });
+location.hash = "#dictionary=test";
+assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "test", activeTermId: null });
 location.hash = "#" + new URLSearchParams({ card: testing.entries[0].id });
-assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "test", activeTermId: testing.entries[0].id });
+assert.deepEqual({ ...app.readRoute() }, { dictionaryId: null, activeTermId: testing.entries[0].id });
 location.hash = "";
 
+app.resetFilters();
 // Every example above the cards leads to at least one card
 const situationExamples = [...staticMarkup.matchAll(/data-situation-example="([^"]+)"/g)].map(m => m[1]);
 assert.equal(situationExamples.length, 3);
@@ -1478,103 +1459,46 @@ for (const example of situationExamples) {
     target: { closest: () => ({ dataset: { situationExample: example } }) }
   });
   assert.equal(app.state.searchQuery, example);
-  assert.ok(!results.hidden && results.innerHTML.includes("data-situation-card="), "No card for example " + example);
+  assert.ok(!results.hidden && results.innerHTML.includes("data-card-id="), "No card for example " + example);
 }
 
-app.selectDictionary("research");
-assert.equal(stagePills.hidden, true);
-assert.equal(wfPills.hidden, true);
-assert.equal(devDomainBar.hidden, true);
-for (const label of ["질문·출처", "찾기·거르기", "검증·정제", "종합·기록", "다시 보기"]) {
-  assert.ok(snbNav.innerHTML.includes(label), "research 2-level SNB missing " + label);
+// Every dictionary's own order: situations for three of them, development stages for UX/UI.
+const brief = node("stage-brief");
+const filterPanel = node("filter-panel");
+filterPanel.hidden = false;
+const choose = (key, value) => filterPanel.listeners.change({ target: { dataset: { filter: key }, value: String(value) } });
+const workflowTitles = {
+  research: ["질문·출처", "찾기·거르기", "검증·정제", "종합·기록", "다시 보기"],
+  test: ["지킬 기준", "깨질 곳 찾기", "시험 설계", "시험하기", "판정·보고", "고친 뒤 다시 확인"],
+  dev: ["요청·설계", "구현·수정", "검증·리뷰", "배포·복구", "지시 규칙·뜻이 갈리는 말"]
+};
+for (const [id, titles] of Object.entries(workflowTitles)) {
+  app.selectDictionary(id);
+  assert.equal(brief.hidden, true);
+  for (const title of titles) assert.ok(filterPanel.innerHTML.includes(title), id + " filter is missing " + title);
+  choose("workflow", 1);
+  assert.equal(brief.hidden, false);
+  assert.ok(brief.innerHTML.includes(titles[0]) && brief.innerHTML.includes("막히는 순간"));
+  const chapters = { research: [1, 2], test: [1], dev: [1, 6] }[id];
+  assert.ok(app.getResults().entries.length && app.getResults().entries.every(entry => entry.dictionary === id && chapters.includes(entry.chapter)));
 }
-assert.equal(brief.hidden, true);
-clickSnb("data-snb-workflow", 1);
-assert.equal(app.state.selectedWorkflow, 1);
-assert.equal(app.getFilteredEntries().length, 14);
-assert.ok(app.getFilteredEntries().every(entry => entry.chapter === 1 || entry.chapter === 2));
-assert.equal(brief.hidden, false);
-assert.ok(brief.innerHTML.includes("01 · 질문·출처"));
-assert.ok(brief.innerHTML.includes("막히는 순간"));
-// Mutual exclusion with chapter selection
-app.setState({ selectedChapter: 9 });
-assert.equal(app.state.selectedWorkflow, null);
-assert.equal(brief.hidden, true);
-// Clicking a step clears selectedChapter; clicking again toggles it off
-clickSnb("data-snb-workflow", 5);
-assert.equal(app.state.selectedChapter, null);
-assert.equal(app.state.selectedWorkflow, 5);
-assert.equal(app.getFilteredEntries().length, 6);
-clickSnb("data-snb-workflow", 5);
-assert.equal(app.state.selectedWorkflow, null);
-assert.equal(app.getFilteredEntries().length, 65);
-assert.equal(brief.hidden, true);
-
-app.selectDictionary("test");
-assert.equal(stagePills.hidden, true);
-assert.equal(wfPills.hidden, true);
-assert.equal(devDomainBar.hidden, true);
-for (const label of ["지킬 기준", "깨질 곳 찾기", "시험 설계", "시험하기", "판정·보고", "고친 뒤 다시 확인"]) {
-  assert.ok(snbNav.innerHTML.includes(label), "test SNB missing " + label);
-}
-clickSnb("data-snb-workflow", 1);
-assert.equal(app.state.selectedWorkflow, 1);
-assert.equal(app.getFilteredEntries().length, testing.chapters[0].count);
-assert.ok(app.getFilteredEntries().every(entry => entry.chapter === 1));
-assert.equal(brief.hidden, false);
-assert.ok(brief.innerHTML.includes("01 · 지킬 기준"));
-app.resetFilters();
-assert.equal(app.state.selectedWorkflow, null);
-assert.equal(brief.hidden, true);
-
-app.selectDictionary("planning");
-assert.equal(brief.hidden, true);
-assert.equal(devDomainBar.hidden, true);
-for (const chapter of app.getDictionary("planning").chapters) {
-  assert.ok(snbNav.innerHTML.includes(chapter.title), "planning SNB missing " + chapter.title);
-}
-
-node("dictionary-tabs").querySelector = selector => tabMatches.some(id => selector.includes('"' + id + '"')) ? {} : null;
-app.selectDictionary("visibility");
-assert.equal(fieldButton.textContent, "검색 노출");
-app.selectDictionary("ai");
-assert.equal(fieldButton.textContent, "AI 활용");
-app.selectDictionary("marketing");
-assert.equal(fieldButton.textContent, "광고·마케팅");
-app.selectDictionary("game");
-assert.equal(fieldButton.textContent, "게임 제작");
-app.selectDictionary("unity");
-assert.equal(fieldButton.textContent, "유니티");
-app.selectDictionary("godot");
-assert.equal(fieldButton.textContent, "고도");
-app.selectDictionary("unreal");
-assert.equal(fieldButton.textContent, "언리얼");
-fieldButton.innerHTML = "바뀐 이름";
-app.selectDictionary("planning");
-assert.equal(fieldButton.innerHTML, "");
-
-app.selectDictionary("dev");
-assert.equal(stagePills.hidden, true);
-assert.equal(wfPills.hidden, true);
-assert.equal(devDomainBar.hidden, false);
-clickSnb("data-snb-workflow", 1);
-assert.equal(app.state.selectedWorkflow, 1);
-assert.equal(app.state.selectedDevWorkflow, 1);
-assert.ok(app.getFilteredEntries().every(entry => entry.chapter === 1 || entry.chapter === 6));
-assert.equal(brief.hidden, false);
-assert.ok(brief.innerHTML.includes("01 · 요청·설계"));
-assert.ok(brief.innerHTML.includes("막히는 순간"));
-app.resetFilters();
-
+assert.equal(listIn({ dictionary: "research", workflow: 1 }).length, 14);
+assert.equal(listIn({ dictionary: "research", workflow: 5 }).length, 6);
 app.selectDictionary("ux");
-assert.equal(stagePills.hidden, true);
-assert.equal(wfPills.hidden, true);
-clickSnb("data-snb-stage", 1);
-assert.equal(app.state.selectedStage, 1);
+choose("devStage", 1);
 assert.equal(brief.hidden, false);
+assert.ok(app.getResults().entries.every(entry => entry.stages.includes(1)));
+app.selectDictionary("planning");
+for (const chapter of app.getDictionary("planning").chapters) {
+  assert.ok(filterPanel.innerHTML.includes(chapter.title), "planning filter is missing " + chapter.title);
+}
+// Leaving a dictionary drops the chapter and order chosen inside it.
+app.setFilter("chapter", 1);
+app.setFilter("dictionary", "test");
+assert.deepEqual({ ...app.state.filters }, { dictionary: "test" });
 app.resetFilters();
+filterPanel.hidden = true;
 
-app.selectDictionary("dev");
 const invariantQuery = "저장 버튼을 두 번 눌렀어. 저장이 끝났을 때 같은 기록이 두 개 생기면 안 돼.";
 const relatedTerms = ["인수 조건 (Acceptance Criteria)", "패스/페일 기준·체크 (Pass/Fail)", "멱등성 (Idempotency)"];
 const escapeAmpersand = text => text.replace(/&/g, "&amp;");
@@ -1594,41 +1518,37 @@ const examples = [
   ["unreal", "에디터에서는 보이던 게 패키징하면 안 보여", "쿠킹과 패키징 (Cooking / Packaging)", "재현 절차 (Steps to Reproduce)", "dev"],
   ["test", saveFailureQuery, "기대 결과 (Expected Result)", "오프라인 입력·동기화 (Offline Entry & Sync)", "dev"]
 ];
+const titleOf = card => app.renderTermTitle(card);
+const clickResult = id => results.listeners.click({
+  target: { closest: selector => selector === "[data-card-id]" ? { dataset: { cardId: id } } : null }
+});
+const clickLink = id => node("inspector-root").listeners.click({
+  target: { closest: () => ({ dataset: { linkedCard: id } }) }, preventDefault() {}
+});
 for (const [sourceDictionary, query, source, term, dictionaryId] of examples) {
-  assert.notEqual(app.state.dictionaryId, sourceDictionary);
   searchInput.value = query;
   searchInput.listeners.input();
   assert.equal(typeof pendingSearch, "function");
   pendingSearch();
   const sourceCard = app.getDictionary(sourceDictionary).entries.find(entry => entry.term === source);
   assert.ok(sourceCard, "Missing " + sourceDictionary + " card " + source);
-  const resultIds = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"/g)];
-  const match = resultIds.find(([, id]) => id === sourceCard.id);
-  assert.ok(!results.hidden && match, 'Missing situation result for "' + query + '"');
-  results.listeners.click({
-    target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: match[1] } } : null }
-  });
-  assert.equal(app.state.dictionaryId, sourceDictionary);
+  assert.ok(!results.hidden && results.innerHTML.includes('data-card-id="' + escapeAmpersand(sourceCard.id) + '"'), 'Missing situation result for "' + query + '"');
+  clickResult(sourceCard.id);
   assert.equal(app.state.activeTermId, sourceCard.id);
-  assert.ok(node("inspector-header").innerHTML.includes(source));
+  assert.ok(node("inspector-header").innerHTML.includes(titleOf(sourceCard)));
   const detail = node("inspector-body").innerHTML;
   const target = app.getDictionary(dictionaryId).entries.find(entry => entry.term === term);
   assert.ok(target, "Missing " + dictionaryId + " card " + term);
   assert.match(detail, /함께 살필 상황/);
   assert.match(detail, /href="https?:\/\//);
   assert.ok(detail.includes(linkedCardAttr(target.id)));
-  const link = { dataset: { linkedCard: target.id } };
-  node("inspector-root").listeners.click({
-    target: { closest: selector => selector === "[data-linked-card]" ? link : null },
-    preventDefault() {}
-  });
-  assert.equal(app.state.dictionaryId, dictionaryId);
+  clickLink(target.id);
+  assert.equal(app.getContextDictionary().id, dictionaryId);
   assert.equal(app.state.activeTermId, target.id);
-  assert.deepEqual({ ...app.readRoute() }, { dictionaryId, activeTermId: target.id });
-  assert.ok(node("inspector-header").innerHTML.includes(escapeAmpersand(term)));
+  assert.equal(app.readRoute().activeTermId, target.id);
+  assert.ok(node("inspector-header").innerHTML.includes(titleOf(target)));
 }
-app.selectDictionary("test");
-assert.ok(app.getFilteredEntries("lamport.azurewebsites.net").some(entry => entry.term === "불변 조건 (Invariant)"));
+assert.ok(find("lamport.azurewebsites.net").some(entry => entry.term === "불변 조건 (Invariant)"));
 app.openCard(testing.entries[0]);
 assert.match(node("inspector-body").innerHTML, /href="https:\/\/lamport\.azurewebsites\.net\/tla\/tutorial\/session6\.html"/);
 const expectedResult = testing.entries.find(entry => entry.term === "기대 결과 (Expected Result)");
@@ -1645,16 +1565,13 @@ for (const { targetId } of expectedResultLinks) {
 for (const promise of ["같은 화면의 입력 보존", "탭을 닫은 뒤 초안 복원", "연결이 돌아온 뒤 서버 반영"]) {
   assert.ok(expectedResult.fields["실무 기준"].includes(promise), "Expected result card is missing " + promise);
 }
-assert.ok(app.getFilteredEntries("developer.mozilla.org").some(entry => entry.id === expectedResult.id));
+assert.ok(find("developer.mozilla.org").some(entry => entry.id === expectedResult.id));
 const expectedActual = app.getDictionary("dev").entries.find(entry => entry.term === "기대 동작 / 실제 동작 (Expected / Actual)");
 assert.ok(expectedActual, "Missing expected/actual card");
 app.openCard(expectedActual);
 assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(expectedResult.id)));
-node("inspector-root").listeners.click({
-  target: { closest: selector => selector === "[data-linked-card]" ? { dataset: { linkedCard: expectedResult.id } } : null },
-  preventDefault() {}
-});
-assert.deepEqual({ ...app.readRoute() }, { dictionaryId: "test", activeTermId: expectedResult.id });
+clickLink(expectedResult.id);
+assert.equal(app.readRoute().activeTermId, expectedResult.id);
 const escapeHtmlText = text => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const findCard = (dictionaryId, term) => {
   const card = app.getDictionary(dictionaryId).entries.find(entry => entry.term === term);
@@ -1663,32 +1580,25 @@ const findCard = (dictionaryId, term) => {
 };
 const followLinkedCard = target => {
   assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(target.id)), "Missing link to " + target.term);
-  node("inspector-root").listeners.click({
-    target: { closest: selector => selector === "[data-linked-card]" ? { dataset: { linkedCard: target.id } } : null },
-    preventDefault() {}
-  });
-  assert.equal(app.state.dictionaryId, target.dictionary);
+  clickLink(target.id);
   assert.equal(app.state.activeTermId, target.id);
-  assert.deepEqual({ ...app.readRoute() }, { dictionaryId: target.dictionary, activeTermId: target.id });
-  assert.ok(node("inspector-header").innerHTML.includes(escapeAmpersand(target.term)));
+  assert.equal(app.readRoute().activeTermId, target.id);
+  assert.ok(node("inspector-header").innerHTML.includes(titleOf(target)));
 };
-const openFromSituation = (fromDictionary, query, card) => {
-  app.selectDictionary(fromDictionary);
+const openFromSituation = (query, card) => {
+  app.resetFilters();
   searchInput.value = query;
   searchInput.listeners.input();
   pendingSearch();
-  const button = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-situation-card="([^"]+)"[\s\S]*?<\/button>/g)]
+  const button = [...results.innerHTML.matchAll(/<button\b[^>]*\sdata-card-id="([^"]+)"[\s\S]*?<\/button>/g)]
     .find(([, id]) => id === escapeAmpersand(card.id));
   assert.ok(!results.hidden && button, 'Missing situation result for "' + query + '"');
-  assert.ok(button[0].includes(escapeAmpersand(card.term)), "Situation result does not name " + card.term);
-  const dictionaryName = app.getDictionary(card.dictionary).name;
-  assert.ok(button[0].includes(dictionaryName), "Situation result for " + card.term + " does not name " + dictionaryName);
-  results.listeners.click({
-    target: { closest: selector => selector === "[data-situation-card]" ? { dataset: { situationCard: card.id } } : null }
-  });
-  assert.equal(app.state.dictionaryId, card.dictionary);
+  assert.ok(button[0].includes(titleOf(card)), "Situation result does not name " + card.term);
+  const areaName = app.browse.area(card.areas[0]).name;
+  assert.ok(button[0].includes(escapeHtmlText(areaName)), "Situation result for " + card.term + " does not name " + areaName);
+  clickResult(card.id);
   assert.equal(app.state.activeTermId, card.id);
-  assert.ok(node("inspector-header").innerHTML.includes(escapeAmpersand(card.term)));
+  assert.ok(node("inspector-header").innerHTML.includes(titleOf(card)));
 };
 const assertRelatedRendered = card => {
   const related = card.fields["함께 살필 상황"];
@@ -1714,138 +1624,138 @@ const testChapters = [
 // One row per card, so a chapter may have several rows. `query` may be words the card does not contain verbatim.
 // `linkedFrom` lists [dictionary, term] cards that must link back to this card.
 const chapterCases = [
-  { chapter: 1, term: "기준선 (Baseline)", from: "dev",
+  { chapter: 1, term: "기준선 (Baseline)",
     query: "업데이트하고 나서 느려진 건지 원래 이랬는지 비교할 값이 없어",
     practice: ["잰 조건", "비교 규칙", "바꾸는 절차", "중앙값"],
     host: "playwright.dev", href: "https://playwright.dev/docs/test-snapshots",
     links: [["test", "기대 결과 (Expected Result)"], ["dev", "리그레션 (Regression)"]],
     linkedFrom: [["test", "기대 결과 (Expected Result)"]] },
-  { chapter: 1, term: "계약 테스트 (Contract Testing)", from: "ux",
+  { chapter: 1, term: "계약 테스트 (Contract Testing)",
     query: "백엔드가 배포될 때마다 우리 앱이 깨지는데 같이 띄우지 않고 미리 알 방법이 있어?",
     practice: ["앱 쪽 확인", "서버 쪽 확인", "버전", "부수 효과"],
     host: "docs.pact.io", href: "https://docs.pact.io/getting_started/how_pact_works",
     links: [["dev", "API 계약 (API Contract)"], ["dev", "브레이킹 체인지 (Breaking Change)"]],
     linkedFrom: [["dev", "API 계약 (API Contract)"]] },
-  { chapter: 2, term: "리스크 기반 테스트 (Risk-Based Testing)", from: "ux",
+  { chapter: 2, term: "리스크 기반 테스트 (Risk-Based Testing)",
     query: "한 번 누르면 되는데, 두 번 누르거나 저장 중에 화면을 나가면 어디부터 봐야 할까?",
     practice: ["중복 저장", "저장 중 화면 이탈", "연결 끊김의 시점"],
     host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=52",
     links: [["dev", "엣지 케이스 (Edge Case)"]] },
-  { chapter: 2, term: "경계값 분석 (Boundary Value Analysis)", from: "ux",
+  { chapter: 2, term: "경계값 분석 (Boundary Value Analysis)",
     query: "최댓값을 넣을 때만 깨져",
     practice: ["경계 바로 안쪽", "경계 바로 바깥쪽", "2값", "3값", "UTF-16"],
     host: "cwe.mitre.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=40",
     links: [["dev", "엣지 케이스 (Edge Case)"], ["test", "테스트 케이스 (Test Case)"]],
     linkedFrom: [["dev", "엣지 케이스 (Edge Case)"]] },
-  { chapter: 2, term: "동등 분할 (Equivalence Partitioning)", from: "research",
+  { chapter: 2, term: "동등 분할 (Equivalence Partitioning)",
     query: "파일 종류가 수십 가지인데 하나씩 다 올려 봐야 해?",
     practice: ["맞는 묶음", "틀린 묶음", "겹치지 않", "묶음의 조합"],
     host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=39",
     links: [["dev", "엣지 케이스 (Edge Case)"], ["test", "경계값 분석 (Boundary Value Analysis)"]],
     linkedFrom: [["test", "경계값 분석 (Boundary Value Analysis)"], ["dev", "엣지 케이스 (Edge Case)"]] },
-  { chapter: 2, term: "상태 전이 테스트 (State Transition Testing)", from: "dev",
+  { chapter: 2, term: "상태 전이 테스트 (State Transition Testing)",
     query: "환불까지 끝난 건인데 배송 버튼이 살아 있어. 단계가 꼬이는 경우를 다 찾고 싶어",
     practice: ["상태표", "빈칸", "허용하지 않은 이동은 한 케이스에 하나씩", "저장 중"],
     host: "w3.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=42",
     links: [["test", "불변 조건 (Invariant)"], ["test", "리스크 기반 테스트 (Risk-Based Testing)"]],
     linkedFrom: [["test", "불변 조건 (Invariant)"]] },
-  { chapter: 2, term: "부정 경로 (Negative Testing)", from: "ux",
+  { chapter: 2, term: "부정 경로 (Negative Testing)",
     query: "이상한 값 넣으면 막아야 하는데 에러만 뜨고 데이터는 들어가 버렸어",
     practice: ["거부하는지", "원래 상태", "이유를 알리는지", "서버", "정상 경로"],
     host: "cheatsheetseries.owasp.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=46",
     links: [["test", "동등 분할 (Equivalence Partitioning)"], ["ux", "Error State & Fallback UI"]],
     linkedFrom: [["dev", "엣지 케이스 (Edge Case)"]] },
-  { chapter: 3, term: "테스트 케이스 (Test Case)", from: "dev",
+  { chapter: 3, term: "테스트 케이스 (Test Case)",
     query: "저장 중 끊기는 경우와 저장됐는데 응답만 못 받은 경우를 어떻게 나눠서 확인하지?",
     practice: ["시작 상태", "조작 또는 사건", "기대 결과", "근거:", "반영 전 끊김", "반영 뒤 응답 유실"], avoid: ["판단 근거"],
     host: "docs.stripe.com", href: "https://docs.stripe.com/error-low-level#network-errors",
     links: [["test", "불변 조건 (Invariant)"]],
     linkedFrom: [["dev", "재현 절차 (Steps to Reproduce)"]] },
-  { chapter: 3, term: "테스트 피라미드 (Test Pyramid)", from: "dev",
+  { chapter: 3, term: "테스트 피라미드 (Test Pyramid)",
     query: "유닛 테스트랑 E2E 비율을 어떻게 잡아야 하는지 감이 안 와",
     practice: ["단위 테스트", "통합 테스트", "대표 흐름", "출발점", "한두 개만"],
     host: "testing.googleblog.com", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=51",
     links: [["test", "리스크 기반 테스트 (Risk-Based Testing)"], ["dev", "회귀 테스트 (Regression Test)"]],
     linkedFrom: [["test", "동등 분할 (Equivalence Partitioning)"]] },
-  { chapter: 3, term: "테스트 더블 (Test Double)", from: "ux",
+  { chapter: 3, term: "테스트 더블 (Test Double)",
     query: "mock 했는데 왜 진짜 서버에 붙으려고 하지?",
     practice: ["Stub", "Mock", "Fake", "진짜를 먼저", "연결된다는 증거가 아니다"],
     host: "abseil.io", href: "https://martinfowler.com/bliki/TestDouble.html",
     links: [["test", "테스트 케이스 (Test Case)"], ["test", "계약 테스트 (Contract Testing)"]],
     linkedFrom: [["test", "계약 테스트 (Contract Testing)"], ["test", "테스트 피라미드 (Test Pyramid)"]] },
-  { chapter: 3, term: "픽스처 (Fixture)", from: "dev",
+  { chapter: 3, term: "픽스처 (Fixture)",
     query: "테스트할 때마다 DB에 더미 데이터 넣고 지우는 게 번거로워",
     practice: ["무엇을 만드는지", "누구와 나눠 쓰는지", "언제 치우는지", "실행 불가"],
     host: "playwright.dev", href: "https://docs.pytest.org/en/stable/how-to/fixtures.html",
     links: [["test", "테스트 케이스 (Test Case)"], ["test", "실행 기록 (Test Log)"]],
     linkedFrom: [["test", "테스트 케이스 (Test Case)"], ["test", "테스트 더블 (Test Double)"]] },
-  { chapter: 4, term: "실행 기록 (Test Log)", from: "ux",
+  { chapter: 4, term: "실행 기록 (Test Log)",
     query: "테스트 환경에서 연결을 끊었다가 다시 붙였어. 무엇을 기록해야 다른 사람도 확인하지?",
     practice: ["계획한 조건", "실제 환경", "수행한 조작", "관찰 결과", "실행 불가", "확인하지 못"],
     host: "playwright.dev", href: "https://playwright.dev/docs/api/class-browsercontext#browser-context-set-offline",
     links: [["dev", "재현 절차 (Steps to Reproduce)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]],
     linkedFrom: [["dev", "검증 내역 (Validation) / 테스트 방법"]] },
-  { chapter: 4, term: "스모크/새니티 테스트 (Smoke/Sanity Testing)", from: "dev",
+  { chapter: 4, term: "스모크/새니티 테스트 (Smoke/Sanity Testing)",
     query: "서버에 새로 올렸는데 제일 기본적인 것만 후딱 확인하려면 뭐 봐야 돼?",
     practice: ["앱이 열린다", "하나라도 실패하면", "새니티", "아직 보지 않은 범위"],
     host: "sre.google", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=49",
     links: [["test", "리스크 기반 테스트 (Risk-Based Testing)"], ["dev", "회귀 테스트 (Regression Test)"]],
     linkedFrom: [["test", "수정 확인 테스트 (Confirmation Testing)"]] },
-  { chapter: 4, term: "탐색적 테스트 (Exploratory Testing)", from: "research",
+  { chapter: 4, term: "탐색적 테스트 (Exploratory Testing)",
     query: "체크리스트는 끝냈는데 그냥 이것저것 만져 보면서 버그 찾아도 되나?",
     practice: ["무엇을 알아내려는지", "언제 멈출지", "차터", "살펴보지 못한 곳"],
     host: "martinfowler.com", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=44",
     links: [["test", "실행 기록 (Test Log)"], ["dev", "재현 절차 (Steps to Reproduce)"]],
     linkedFrom: [["test", "부정 경로 (Negative Testing)"]] },
-  { chapter: 4, term: "플레이키 테스트 (Flaky Test)", from: "ux",
+  { chapter: 4, term: "플레이키 테스트 (Flaky Test)",
     query: "돌릴 때마다 결과가 달라",
     practice: ["같은 코드로 다시", "첫 실패를 지우지", "실행 환경", "재시도는 원인을 고치는 일이 아니다", "담당자"],
     host: "docs.pytest.org", href: "https://playwright.dev/docs/test-retries",
     links: [["test", "판정 보류 (Inconclusive)"], ["test", "픽스처 (Fixture)"]],
     linkedFrom: [["test", "판정 보류 (Inconclusive)"], ["dev", "간헐적 (Intermittent)"]] },
-  { chapter: 5, term: "판정 보류 (Inconclusive)", from: "ux",
+  { chapter: 5, term: "판정 보류 (Inconclusive)",
     query: "서버 응답을 못 받았고 화면에도 기록이 안 보여. 실패로 적어도 될까?",
     practice: ["적용 조건", "기대 결과", "아직 확인하지 못한", "사용자 영향", "실행 불가", "제품의 시험 기준"],
     host: "etsi.org", href: "https://www.etsi.org/deliver/etsi_es/201800_201899/20187301/04.16.01_60/es_20187301v041601p.pdf",
     links: [["dev", "패스/페일 기준·체크 (Pass/Fail)"], ["dev", "검증 내역 (Validation) / 테스트 방법"]],
     linkedFrom: [["dev", "재현 안 됨 (Cannot Reproduce)"]] },
-  { chapter: 5, term: "거짓 양성·음성 (False Positive / False Negative)", from: "ux",
+  { chapter: 5, term: "거짓 양성·음성 (False Positive / False Negative)",
     query: "다 초록불이라 안심하고 올렸는데 손님 화면에선 안 되고 있었어",
     practice: ["거짓 양성", "거짓 음성", "비용", "incomplete", "고치기 전"],
     host: "w3.org", href: "https://www.w3.org/TR/act-rules-format-1.1/",
     links: [["test", "기대 결과 (Expected Result)"], ["dev", "회귀 테스트 (Regression Test)"]],
     linkedFrom: [["test", "판정 보류 (Inconclusive)"]] },
-  { chapter: 5, term: "테스트 오라클 (Test Oracle)", from: "dev",
+  { chapter: 5, term: "테스트 오라클 (Test Oracle)",
     query: "계산 결과가 맞는지 틀린지 판단할 기준이 없어. 뭘 보고 정답이라고 하지?",
     practice: ["요구사항", "이전 시스템", "따로 만든 계산", "그 일을 잘 아는 사람", "지켜야 할 성질"],
     host: "hypothesis.readthedocs.io", href: "https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TA_Syllabus_v3.1.2.pdf#page=16",
     links: [["test", "기대 결과 (Expected Result)"], ["test", "거짓 양성·음성 (False Positive / False Negative)"]],
     linkedFrom: [["test", "기대 결과 (Expected Result)"]] },
-  { chapter: 5, term: "결함 보고서 (Defect Report)", from: "ux",
+  { chapter: 5, term: "결함 보고서 (Defect Report)",
     query: "버그를 찾았는데 개발자한테 뭐라고 적어 보내야 다시 안 물어볼까?",
     practice: ["결함 하나에 보고서 하나", "재현 순서", "심각도", "우선순위", "추정"],
     host: "bugzilla.mozilla.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=57",
     links: [["dev", "재현 절차 (Steps to Reproduce)"], ["dev", "심각도 / SEV (Severity)"], ["dev", "P0/P1 우선순위 (Priority)"]],
     linkedFrom: [["dev", "재현 절차 (Steps to Reproduce)"], ["dev", "심각도 / SEV (Severity)"], ["dev", "P0/P1 우선순위 (Priority)"]] },
-  { chapter: 6, term: "수정 확인 테스트 (Confirmation Testing)", from: "ux",
+  { chapter: 6, term: "수정 확인 테스트 (Confirmation Testing)",
     query: "중복 저장을 고쳤대. 전에는 실패했던 경우가 이제 되고, 정상 저장도 계속 되는지 확인하고 싶어.",
     practice: ["실행한 범위", "남은 범위", "Visual Studio Test 작업 v2", ".NET Core는 지원하지 않는다"],
     host: "istqb.org", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=30",
     links: [["dev", "회귀 테스트 (Regression Test)"]],
     linkedFrom: [["dev", "회귀 테스트 (Regression Test)"]] },
-  { chapter: 6, term: "뮤테이션 테스트 (Mutation Testing)", from: "research",
+  { chapter: 6, term: "뮤테이션 테스트 (Mutation Testing)",
     query: "로직을 엉터리로 고쳐 놨는데 왜 테스트가 하나도 안 깨지지?",
     practice: ["살아남", "커버리지", "똑같이 동작", "--force"],
     host: "pitest.org", href: "https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/",
     links: [["test", "거짓 양성·음성 (False Positive / False Negative)"], ["test", "경계값 분석 (Boundary Value Analysis)"]],
     linkedFrom: [["test", "거짓 양성·음성 (False Positive / False Negative)"]] },
-  { chapter: 6, term: "릴리스 게이트 (Release Gate)", from: "ux",
+  { chapter: 6, term: "릴리스 게이트 (Release Gate)",
     query: "출시 직전인데 내보낼지 말지 누가 뭘 보고 결정해야 해?",
     practice: ["종료 기준", "예외", "건너뜀", "되돌리는 연습"],
     host: "learn.microsoft.com", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=49",
     links: [["dev", "인수 조건 (Acceptance Criteria)"], ["dev", "패스/페일 기준·체크 (Pass/Fail)"]],
     linkedFrom: [["dev", "인수 조건 (Acceptance Criteria)"], ["dev", "DoD (Definition of Done) / 던던 (DONE-done)"]] },
-  { chapter: 6, term: "회귀 범위 선택 (Impact Analysis)", from: "ux",
+  { chapter: 6, term: "회귀 범위 선택 (Impact Analysis)",
     query: "한 군데 고쳤는데 어디까지 다시 테스트해야 할지 감이 안 와",
     practice: ["직접 영향", "간접 영향", "항상 돌릴 것", "돌리지 않은 범위"],
     host: "jestjs.io", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=31",
@@ -1858,29 +1768,27 @@ assert.deepEqual(
   testChapters.map(({ chapter, title }) => [chapter, title])
 );
 for (const chapter of testing.chapters) {
-  app.setState({ selectedChapter: chapter.id });
-  const chapterEntries = app.getFilteredEntries();
+  const chapterEntries = listIn({ dictionary: "test", chapter: chapter.id });
   const { terms } = testChapters.find(expected => expected.chapter === chapter.id);
   assert.deepEqual(Array.from(chapterEntries, entry => entry.term), terms, "Chapter " + chapter.id + " cards or order differ");
   assert.equal(chapter.count, terms.length);
 }
-app.setState({ selectedChapter: null });
 // The two oldest cards are checked above; every other card needs its own row.
 assert.deepEqual(
   testChapters.flatMap(({ terms }) => terms).filter(term => !chapterCases.some(row => row.term === term)),
   ["불변 조건 (Invariant)", "기대 결과 (Expected Result)"]
 );
-for (const { chapter, term, from, query, practice, avoid = [], host, href, links, linkedFrom = [] } of chapterCases) {
+for (const { chapter, term, query, practice, avoid = [], host, href, links, linkedFrom = [] } of chapterCases) {
   const card = findCard("test", term);
   assert.equal(card.chapter, chapter);
-  openFromSituation(from, query, card);
+  openFromSituation(query, card);
   assertRelatedRendered(card);
   for (const part of practice) {
     assert.ok(card.fields["실무 기준"].includes(part), term + " is missing " + part);
   }
   for (const word of avoid) assert.ok(!JSON.stringify(card.fields).includes(word), term + " still uses " + word);
   assert.ok(node("inspector-body").innerHTML.includes('href="' + escapeHtmlText(href) + '"'), term + " does not show " + href);
-  assert.ok(app.getFilteredEntries(host).some(entry => entry.id === card.id), term + " is not found by " + host);
+  assert.ok(find(host).some(entry => entry.id === card.id), term + " is not found by " + host);
   for (const [dictionaryId, linkedTerm] of links) {
     const target = findCard(dictionaryId, linkedTerm);
     assert.ok(card.fields["함께 살필 상황"].some(link => link.targetId === target.id), term + " does not link " + linkedTerm);
@@ -1897,412 +1805,412 @@ for (const { chapter, term, from, query, practice, avoid = [], host, href, links
 const devSymptomLinks = [["dev", "레이아웃 깨짐 (Layout Breakage)"], ["dev", "반응형 깨짐 (Responsive Breakage)"]];
 const perfLinks = [["ux", "INP (Interaction to Next Paint)"], ["ux", "Jank / Frame Drop"]];
 const uxChapterCases = [
-  { chapter: 6, term: "Flexbox vs Grid (플렉스박스 vs 그리드)", from: "dev",
+  { chapter: 6, term: "Flexbox vs Grid (플렉스박스 vs 그리드)",
     query: "버튼을 가로로 늘어놓을지 격자로 놓을지 모르겠어",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Relationship_of_grid_layout_with_other_layout_methods",
     host: "developer.mozilla.org", diagram: true },
-  { chapter: 6, term: "Auto-fit Grid (자동 맞춤 그리드)", from: "research",
+  { chapter: 6, term: "Auto-fit Grid (자동 맞춤 그리드)",
     query: "카드 칸 수를 화면 너비에 맞춰 알아서 바꾸고 싶어",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/repeat",
     host: "developer.mozilla.org", diagram: true },
-  { chapter: 6, term: "Container Query (컨테이너 쿼리)", from: "test",
+  { chapter: 6, term: "Container Query (컨테이너 쿼리)",
     query: "같은 카드 컴포넌트가 본문과 사이드바에서 다르게 보여야 해",
     symptom: "사이드바 안에서만 카드가 좁아져서 글자가 넘쳐",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries",
     host: "developer.mozilla.org", diagram: true,
     linkedFrom: devSymptomLinks },
-  { chapter: 6, term: "Grid System (Column / Gutter / Margin)", from: "dev",
+  { chapter: 6, term: "Grid System (Column / Gutter / Margin)",
     query: "섹션마다 왼쪽 시작선이 조금씩 어긋나 보여",
     href: "https://m3.material.io/foundations/layout/grids-spacing/grids",
     host: "m3.material.io" },
-  { chapter: 6, term: "4px / 8px Spacing Scale", from: "research",
+  { chapter: 6, term: "4px / 8px Spacing Scale",
     query: "버튼 안 여백과 카드 사이 간격이 화면마다 달라",
     href: "https://m3.material.io/styles/spacing/overview",
     host: "m3.material.io" },
-  { chapter: 6, term: "Mobile-First (모바일 우선)", from: "test",
+  { chapter: 6, term: "Mobile-First (모바일 우선)",
     query: "데스크톱 시안부터 만들었더니 모바일에서 버튼이 잘려",
     href: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
     host: "developer.mozilla.org" },
-  { chapter: 6, term: "Bento Grid (벤토 그리드)", from: "ux",
+  { chapter: 6, term: "Bento Grid (벤토 그리드)",
     query: "기능 소개 타일이 전부 같은 크기라 뭐가 중요한지 안 보여",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Grid_layout_using_line-based_placement",
     host: "developer.mozilla.org" },
-  { chapter: 6, term: "Masonry Grid (메이슨리 그리드)", from: "dev",
+  { chapter: 6, term: "Masonry Grid (메이슨리 그리드)",
     query: "사진 카드 아래마다 빈 공간이 뚫려 보여",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Grid_lanes",
     host: "developer.mozilla.org" },
-  { chapter: 6, term: "Aspect Ratio (종횡비)", from: "research",
+  { chapter: 6, term: "Aspect Ratio (종횡비)",
     query: "이미지가 늦게 뜨면서 읽던 글이 아래로 밀려",
     href: "https://web.dev/articles/optimize-cls",
     host: "web.dev" },
-  { chapter: 6, term: "Responsive vs Adaptive Design", from: "dev",
+  { chapter: 6, term: "Responsive vs Adaptive Design",
     query: "태블릿용으로 따로 만든 화면이 그 사이 폭에서 어색해",
     href: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
     host: "developer.mozilla.org" },
-  { chapter: 6, term: "Breakpoint (브레이크포인트)", from: "test",
+  { chapter: 6, term: "Breakpoint (브레이크포인트)",
     query: "어느 폭에서 레이아웃을 바꿀지 기준을 못 정하겠어",
     symptom: "창을 줄이면 두 열의 제목이 겹치는 지점이 있어",
     href: "https://web.dev/learn/design/media-queries",
     host: "web.dev" },
-  { chapter: 6, term: "Safe Area (안전 영역)", from: "research",
+  { chapter: 6, term: "Safe Area (안전 영역)",
     query: "휴대폰을 가로로 돌리면 노치 쪽 글자가 잘려",
     symptom: "아이폰 아래 고정 버튼이 홈 표시줄에 가려져",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/env",
     host: "developer.mozilla.org" },
-  { chapter: 6, term: "Full-bleed", from: "dev",
+  { chapter: 6, term: "Full-bleed",
     query: "배경색 띠는 화면 끝까지 채우고 글은 본문 폭에 맞추고 싶어",
     href: "https://developer.apple.com/design/human-interface-guidelines/layout",
     host: "developer.apple.com" },
-  { chapter: 6, term: "Sticky / Fixed Positioning", from: "test",
+  { chapter: 6, term: "Sticky / Fixed Positioning",
     query: "표를 아래로 내려도 열 제목은 보이고 표가 끝나면 사라졌으면 좋겠어",
     symptom: "목차 링크로 이동하면 상단 고정 헤더가 제목을 가려",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/position",
     host: "developer.mozilla.org" },
-  { chapter: 6, term: "Z-index / Stacking Context", from: "research",
+  { chapter: 6, term: "Z-index / Stacking Context",
     query: "모달, 토스트, 드롭다운 중 무엇이 위에 와야 할지 정하고 싶어",
     symptom: "드롭다운이 옆 패널 뒤로 숨어",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_positioned_layout/Stacking_context",
     host: "developer.mozilla.org" },
-  { chapter: 6, term: "Fluid Size (유동 크기)", from: "dev",
+  { chapter: 6, term: "Fluid Size (유동 크기)",
     query: "제목 크기를 화면에 따라 부드럽게 바꾸고 싶어",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/clamp",
     host: "developer.mozilla.org", diagram: true },
-  { chapter: 6, term: "Viewport Units (뷰포트 단위)", from: "research",
+  { chapter: 6, term: "Viewport Units (뷰포트 단위)",
     query: "꽉 찬 화면 높이를 vh, svh, dvh 중 뭘로 잡을지 모르겠어",
     symptom: "모바일 주소창 때문에 아래 버튼이 가려져",
     href: "https://web.dev/blog/viewport-units",
     host: "web.dev", diagram: true,
     linkedFrom: devSymptomLinks },
-  { chapter: 6, term: "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)", from: "test",
+  { chapter: 6, term: "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)",
     query: "모달 안 목록만 스크롤되게 하고 싶어",
     symptom: "휴대폰에서 가로 스크롤바가 생겨",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/overflow",
     host: "developer.mozilla.org", diagram: true,
     linkedFrom: devSymptomLinks },
-  { chapter: 8, term: "Micro-interaction (마이크로 인터랙션)", from: "dev",
+  { chapter: 8, term: "Micro-interaction (마이크로 인터랙션)",
     query: "버튼을 눌러도 아무 반응이 없어서 또 누르게 돼",
     href: "https://www.nngroup.com/articles/microinteractions/",
     host: "nngroup.com", diagram: true,
     linkedFrom: [["ux", "Duration & Motion Token (지속 시간 · 모션 토큰)"], ["ux", "Haptic Feedback (햅틱 피드백)"]] },
-  { chapter: 8, term: "Easing / Timing Function", from: "research",
+  { chapter: 8, term: "Easing / Timing Function",
     query: "애니메이션이 기계적으로 딱딱하게 움직여",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function",
     host: "developer.mozilla.org", diagram: true,
     linkedFrom: [["ux", "Duration & Motion Token (지속 시간 · 모션 토큰)"], ["ux", "Spring Physics (스프링 물리)"]] },
-  { chapter: 8, term: "Spring Physics (스프링 물리)", from: "test",
+  { chapter: 8, term: "Spring Physics (스프링 물리)",
     query: "끌다 놓은 카드가 손을 뗀 속도와 상관없이 똑같이 돌아가서 어색해",
     href: "https://developer.android.com/develop/ui/views/animations/spring-animation",
     host: "developer.android.com", diagram: true,
     linkedFrom: [["ux", "Easing / Timing Function"]] },
-  { chapter: 8, term: "Choreography & Stagger", from: "ux",
+  { chapter: 8, term: "Choreography & Stagger",
     query: "카드가 하나씩 나타나는데 마지막 카드까지 너무 오래 기다려",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/sibling-index",
     host: "developer.mozilla.org", diagram: true,
     linkedFrom: [["ux", "View Transition (화면 전환)"]] },
-  { chapter: 8, term: "Haptic Feedback (햅틱 피드백)", from: "dev",
+  { chapter: 8, term: "Haptic Feedback (햅틱 피드백)",
     query: "진동이 너무 자주 울려서 오히려 거슬려",
     href: "https://developer.apple.com/design/human-interface-guidelines/playing-haptics",
     host: "developer.apple.com", diagram: true,
     linkedFrom: [["ux", "Micro-interaction (마이크로 인터랙션)"]] },
-  { chapter: 8, term: "Duration & Motion Token (지속 시간 · 모션 토큰)", from: "dev",
+  { chapter: 8, term: "Duration & Motion Token (지속 시간 · 모션 토큰)",
     query: "애니메이션을 얼마나 길게 해야 할지 모르겠어",
     href: "https://www.nngroup.com/articles/animation-duration/",
     host: "nngroup.com", diagram: true },
-  { chapter: 8, term: "View Transition (화면 전환)", from: "research",
+  { chapter: 8, term: "View Transition (화면 전환)",
     query: "화면을 넘길 때 요소가 끊기지 않고 이어졌으면 좋겠어",
     href: "https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API",
     host: "developer.mozilla.org", diagram: true,
     linkedFrom: perfLinks },
-  { chapter: 8, term: "Scroll-driven Animation (스크롤 연동 애니메이션)", from: "test",
+  { chapter: 8, term: "Scroll-driven Animation (스크롤 연동 애니메이션)",
     query: "스크롤하면 따라 움직이는 효과를 넣고 싶어",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations/Timelines",
     host: "developer.mozilla.org", diagram: true,
     linkedFrom: [...perfLinks, ["ux", "Overflow / Scroll Container (넘침 · 스크롤 컨테이너)"]] },
-  { chapter: 8, term: "Hover vs Touch Input (호버와 터치 입력)", from: "dev",
+  { chapter: 8, term: "Hover vs Touch Input (호버와 터치 입력)",
     query: "호버 메뉴가 휴대폰에서 안 열려",
     symptom: "마우스를 올려야만 버튼이 보여서 휴대폰에서는 누를 수가 없어",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover",
     host: "developer.mozilla.org", diagram: true,
     linkedFrom: [["ux", "Focus Ring & `:focus-visible`"]] },
-  { chapter: 8, term: "Drag and Drop (끌어 놓기)", from: "research",
+  { chapter: 8, term: "Drag and Drop (끌어 놓기)",
     query: "목록 순서를 끌어서 바꾸고 싶어",
     href: "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html",
     host: "w3.org", diagram: true },
-  { chapter: 8, term: "Swipe Action / Pull-to-Refresh (스와이프 동작 · 당겨서 새로고침)", from: "test",
+  { chapter: 8, term: "Swipe Action / Pull-to-Refresh (스와이프 동작 · 당겨서 새로고침)",
     query: "스크롤하려다 새로고침돼",
     symptom: "행을 밀어서 지우려는데 자꾸 뒤로 가기가 돼",
     href: "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "Touch Target Size"]] },
-  { chapter: 8, term: "Affordance & Signifier", from: "dev",
+  { chapter: 8, term: "Affordance & Signifier",
     query: "어느 부분을 끌면 카드 순서를 바꿀 수 있는지 모르겠어",
     symptom: "버튼인지 그냥 글자인지 구분이 안 돼서 못 누르겠대",
     href: "https://www.nngroup.com/articles/flat-ui-less-attention-cause-uncertainty/",
     host: "nngroup.com", diagram: true },
-  { chapter: 8, term: "Gesture (제스처)", from: "research",
+  { chapter: 8, term: "Gesture (제스처)",
     query: "휴대폰에서 행을 옆으로 밀어서 보관하고 싶어",
     symptom: "두 손가락으로 벌려야만 확대돼서 한 손으로는 못 써",
     href: "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "Touch Target Size"]] },
-  { chapter: 8, term: "Debounce / Throttle", from: "test",
+  { chapter: 8, term: "Debounce / Throttle",
     query: "검색창에 한 글자씩 입력할 때마다 요청이 나가",
     symptom: "두 번 눌렀더니 두 번 저장돼",
     href: "https://developer.mozilla.org/en-US/docs/Glossary/Debounce",
     host: "developer.mozilla.org", diagram: true,
     linkedFrom: [["dev", "멱등성 (Idempotency)"], ...perfLinks] },
-  { chapter: 8, term: "Reduced Motion (`prefers-reduced-motion`)", from: "ux",
+  { chapter: 8, term: "Reduced Motion (`prefers-reduced-motion`)",
     query: "움직임을 줄인 기기 설정에서도 카드가 크게 날아와",
     symptom: "움직임 때문에 어지러워",
     href: "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "A11y (Accessibility, 접근성)"], ["ux", "WCAG (A / AA / AAA)"]] },
-  { chapter: 9, term: "Design System (디자인 시스템)", from: "dev",
+  { chapter: 9, term: "Design System (디자인 시스템)",
     query: "새 화면을 만들 때마다 어떤 버튼을 써야 하는지 찾아볼 데가 없어서 매번 물어봐",
     symptom: "디자인 시스템을 만들어 놨는데 개발할 때 귀찮다고 안 쓰고 그냥 새로 만들어",
     href: "https://www.nngroup.com/articles/design-systems-101/",
     host: "nngroup.com", diagram: true,
     linkedFrom: [["ux", "Component Deprecation (컴포넌트 폐기 · 버전 관리)"], ["ux", "Storybook"],
       ["ux", "Atomic Design (아토믹 디자인)"]] },
-  { chapter: 9, term: "Design Token (디자인 토큰)", from: "research",
+  { chapter: 9, term: "Design Token (디자인 토큰)",
     query: "색이랑 글자 크기를 다 이름 붙여 정리해 뒀는데, AI한테 화면을 만들어 달라고 할 때 이걸 어떻게 넘겨야 할지 모르겠어",
     symptom: "웹이랑 앱에서 같은 회색을 쓴다고 했는데 코드를 보니 값이 조금씩 달라",
     href: "https://styledictionary.com/info/tokens/",
     host: "styledictionary.com", diagram: true,
     linkedFrom: [["ux", "Semantic Color (의미론적 컬러)"], ["ux", "Design System (디자인 시스템)"]] },
-  { chapter: 9, term: "Token Tier (Primitive · Semantic · Component 토큰)", from: "dev",
+  { chapter: 9, term: "Token Tier (Primitive · Semantic · Component 토큰)",
     query: "다크 모드를 넣으려니 파란색을 쓴 버튼이랑 링크를 하나하나 찾아서 바꿔야 해",
     symptom: "버튼 색만 살짝 바꾸려고 값을 고쳤는데 링크랑 배지 색까지 같이 변했어",
     href: "https://www.designtokens.org/TR/2025.10/format/",
     host: "designtokens.org", diagram: true,
     linkedFrom: [["ux", "Design Token (디자인 토큰)"], ["ux", "Semantic Color (의미론적 컬러)"]] },
-  { chapter: 9, term: "Variant & Prop", from: "test",
+  { chapter: 9, term: "Variant & Prop",
     query: "버튼 하나에 크기, 색, 아이콘 있고 없고를 다 따로 그리다 보니 수십 개가 됐어",
     symptom: "목록 글자가 이 화면에선 너무 커서, 항목마다 스타일을 덮어써서 억지로 줄여 쓰고 있어",
     href: "https://help.figma.com/hc/en-us/articles/360056440594-Create-and-use-variants",
     host: "help.figma.com", diagram: true,
     linkedFrom: [["ux", "Slot (슬롯)"]] },
-  { chapter: 9, term: "Slot (슬롯)", from: "dev",
+  { chapter: 9, term: "Slot (슬롯)",
     query: "카드 귀퉁이에 배지 하나 넣고 싶은데 넣을 자리가 없어서 카드를 통째로 복사했어",
     symptom: "버튼 모양을 링크에 입히려고 안에 넣었는데, 오류도 없이 버튼이 통째로 안 보여",
     href: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/slot",
     host: "developer.mozilla.org", diagram: true,
     linkedFrom: [["ux", "Variant & Prop"], ["ux", "Headless Component (헤드리스 컴포넌트)"]] },
-  { chapter: 9, term: "Headless Component (헤드리스 컴포넌트)", from: "research",
+  { chapter: 9, term: "Headless Component (헤드리스 컴포넌트)",
     query: "드롭다운 라이브러리를 깔았더니 화면에 꾸밈 하나 없이 글자만 나와",
     href: "https://www.radix-ui.com/primitives/docs/overview/introduction",
     host: "radix-ui.com", diagram: true,
     linkedFrom: [["ux", "Slot (슬롯)"], ["ux", "ARIA (`aria-label`, `role`, `aria-live`)"],
       ["ux", "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)"]] },
-  { chapter: 9, term: "Atomic Design (아토믹 디자인)", from: "research",
+  { chapter: 9, term: "Atomic Design (아토믹 디자인)",
     query: "이 검색창을 부품 하나로 볼지 여러 개 묶음으로 볼지 팀원마다 말이 달라",
     symptom: "버튼이랑 입력칸은 하나씩 보면 괜찮은데, 한 화면에 모아 놓으면 따로 놀아",
     href: "https://atomicdesign.bradfrost.com/chapter-2/",
     host: "atomicdesign.bradfrost.com", diagram: true,
     linkedFrom: [["ux", "Design System (디자인 시스템)"]] },
-  { chapter: 9, term: "Design Handoff (핸드오프)", from: "test",
+  { chapter: 9, term: "Design Handoff (핸드오프)",
     query: "시안이 자꾸 바뀌는데 어디가 바뀌었는지, 지금 만들어도 되는 건지 개발자가 매번 물어봐",
     symptom: "시안대로 만들었다는데 내 휴대폰에서 열어 보면 디자인이랑 딴판이야",
     href: "https://primer.style/accessibility/annotation-toolkit/deep-dives/best-practices-for-hand-off",
     host: "primer.style", diagram: true,
     linkedFrom: [["ux", "Redline / Spec (레드라인)"]] },
-  { chapter: 9, term: "Redline / Spec (레드라인)", from: "ux",
+  { chapter: 9, term: "Redline / Spec (레드라인)",
     query: "시안 위에 숫자랑 선이 빽빽해서 뭐가 어디 간격인지 알아볼 수가 없어",
     symptom: "간격이 8이라고 적혀 있어서 그대로 넣었는데 휴대폰마다 크기가 다르게 보여",
     href: "https://developer.android.com/training/multiscreen/screendensities",
     host: "developer.android.com", diagram: true,
     linkedFrom: [["ux", "Design Handoff (핸드오프)"]] },
-  { chapter: 9, term: "Design-Code Parity / Drift", from: "dev",
+  { chapter: 9, term: "Design-Code Parity / Drift",
     query: "디자인이랑 화면 색이 달라",
     symptom: "디자인 파일에는 성공이랑 오류 모양이 있는데 스토리북을 열어 보면 그런 상태가 없어",
     href: "https://help.figma.com/hc/en-us/articles/23920389749655-Code-Connect",
     host: "help.figma.com", diagram: true,
     linkedFrom: [["ux", "Component Deprecation (컴포넌트 폐기 · 버전 관리)"], ["ux", "Design System (디자인 시스템)"],
       ["ux", "Variant & Prop"]] },
-  { chapter: 9, term: "Component Deprecation (컴포넌트 폐기 · 버전 관리)", from: "test",
+  { chapter: 9, term: "Component Deprecation (컴포넌트 폐기 · 버전 관리)",
     query: "쓰던 스타일 방식이 줄줄이 지원이 끝난다는데 이제 뭘로 꾸며야 맞는지 모르겠어",
     symptom: "쓰지 말라고 공지한 옛날 버튼이 새로 만드는 화면에 계속 들어와",
     href: "https://semver.org/",
     host: "semver.org", diagram: true,
     linkedFrom: [["dev", "디프리케이티드 (Deprecated)"], ["ux", "Design-Code Parity / Drift"],
       ["ux", "Token Tier (Primitive · Semantic · Component 토큰)"]] },
-  { chapter: 9, term: "Storybook", from: "research",
+  { chapter: 9, term: "Storybook",
     query: "이미 만들어 둔 부품이 있는지 한눈에 볼 데가 없어서 비슷한 걸 또 만들었어",
     symptom: "서버가 실패했을 때 나오는 모양을 고치려는데, 일부러 실패시킬 방법이 없어서 확인을 못 해",
     href: "https://storybook.js.org/docs/get-started/why-storybook",
     host: "storybook.js.org", diagram: true,
     linkedFrom: [["ux", "Component Deprecation (컴포넌트 폐기 · 버전 관리)"], ["ux", "Slot (슬롯)"],
       ["ux", "Design System (디자인 시스템)"], ["ux", "Design-Code Parity / Drift"]] },
-  { chapter: 10, term: "Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트)", from: "dev",
+  { chapter: 10, term: "Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트)",
     query: "스크린 리더가 그냥 버튼이라고 읽어",
     href: "https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "ARIA (`aria-label`, `role`, `aria-live`)"]] },
-  { chapter: 10, term: "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)", from: "research",
+  { chapter: 10, term: "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)",
     query: "탭 키로 버튼에 안 가져",
     symptom: "Tab을 누르면 포커스가 화면 위아래로 뒤죽박죽 튀어",
     href: "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "Gesture (제스처)"], ["ux", "Swipe Action / Pull-to-Refresh (스와이프 동작 · 당겨서 새로고침)"]] },
-  { chapter: 10, term: "Reflow & Zoom (리플로 · 확대)", from: "test",
+  { chapter: 10, term: "Reflow & Zoom (리플로 · 확대)",
     query: "확대하면 가로 스크롤이 생겨",
     symptom: "브라우저를 200%로 키우니 버튼 글자가 잘려",
     href: "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "Fluid Size (유동 크기)"], ["ux", "Viewport Units (뷰포트 단위)"]] },
-  { chapter: 10, term: "A11y (Accessibility, 접근성)", from: "dev",
+  { chapter: 10, term: "A11y (Accessibility, 접근성)",
     query: "스크린 리더 사용자가 결제 단계에서 막힌다는 문의가 왔어",
     href: "https://www.w3.org/WAI/fundamentals/accessibility-intro/",
     host: "w3.org", diagram: true,
     linkedFrom: [["dev", "비기능 요구사항 (Non-functional Requirements)"], ["ux", "WCAG (A / AA / AAA)"],
       ["ux", "Reduced Motion (`prefers-reduced-motion`)"]] },
-  { chapter: 10, term: "WCAG (A / AA / AAA)", from: "research",
+  { chapter: 10, term: "WCAG (A / AA / AAA)",
     query: "고객사가 WCAG 2.1 AA를 요구하는데 2.2로 맞춰도 되는지 모르겠어",
     href: "https://www.w3.org/WAI/standards-guidelines/wcag/",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "A11y (Accessibility, 접근성)"], ["ux", "Reduced Motion (`prefers-reduced-motion`)"]] },
-  { chapter: 10, term: "Contrast Ratio (명도 대비)", from: "test",
+  { chapter: 10, term: "Contrast Ratio (명도 대비)",
     query: "다크 모드에서 보조 문구 대비가 기준을 넘는지 모르겠어",
     symptom: "입력란 테두리가 너무 연해서 어디를 눌러야 할지 모르겠대",
     href: "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "WCAG (A / AA / AAA)"], ["ux", "Semantic Color (의미론적 컬러)"]] },
-  { chapter: 10, term: "Semantic HTML", from: "ux",
+  { chapter: 10, term: "Semantic HTML",
     query: "스크린 리더로 들으면 페이지 전체가 제목 없이 한 덩어리로 읽혀",
     href: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/HTML",
     host: "developer.mozilla.org", diagram: true,
     linkedFrom: [["ux", "ARIA (`aria-label`, `role`, `aria-live`)"],
       ["ux", "Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트)"]] },
-  { chapter: 10, term: "ARIA (`aria-label`, `role`, `aria-live`)", from: "dev",
+  { chapter: 10, term: "ARIA (`aria-label`, `role`, `aria-live`)",
     query: "음소거 버튼이 켜졌는지 꺼졌는지 스크린 리더로는 알 수 없어",
     href: "https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "Semantic HTML"], ["ux", "Accessible Name & Alt Text (접근 가능한 이름 · 대체 텍스트)"]] },
-  { chapter: 10, term: "Skip Link", from: "research",
+  { chapter: 10, term: "Skip Link",
     query: "본문 바로가기 링크를 눌렀는데 다음 Tab이 다시 메뉴로 가",
     href: "https://www.w3.org/WAI/WCAG22/Techniques/general/G1",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "Semantic HTML"], ["ux", "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)"]] },
-  { chapter: 10, term: "Locale Formatting (지역 형식)", from: "dev",
+  { chapter: 10, term: "Locale Formatting (지역 형식)",
     query: "해외에서 날짜가 다른 날로 보여",
     symptom: "독일 사용자에게 가격 소수점이 쉼표 대신 점으로 나와",
     href: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat",
     host: "developer.mozilla.org", diagram: true,
     linkedFrom: [["ux", "i18n / l10n (국제화 / 현지화)"]] },
-  { chapter: 10, term: "Pluralization & Message Format (복수형 · 메시지 형식)", from: "test",
+  { chapter: 10, term: "Pluralization & Message Format (복수형 · 메시지 형식)",
     query: "1 items라고 나와",
     href: "https://cldr.unicode.org/index/cldr-spec/plural-rules",
     host: "cldr.unicode.org", diagram: true,
     linkedFrom: [["ux", "i18n / l10n (국제화 / 현지화)"], ["ux", "Locale Formatting (지역 형식)"]] },
-  { chapter: 10, term: "Logical Properties (논리 속성)", from: "research",
+  { chapter: 10, term: "Logical Properties (논리 속성)",
     query: "아랍어에서 여백이 반대로 붙어",
     href: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Logical_properties_and_values",
     host: "developer.mozilla.org", diagram: true,
     linkedFrom: [["ux", "RTL (Right-to-Left)"], ["ux", "Safe Area (안전 영역)"]] },
-  { chapter: 10, term: "Focus Ring & `:focus-visible`", from: "test",
+  { chapter: 10, term: "Focus Ring & `:focus-visible`",
     query: "포커스가 어디 있는지 안 보여",
     symptom: "Tab으로 내려가면 포커스된 버튼이 고정 헤더 뒤에 가려져",
     href: "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "Hover vs Touch Input (호버와 터치 입력)"], ["ux", "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)"]] },
-  { chapter: 10, term: "Focus Trap (포커스 트랩)", from: "dev",
+  { chapter: 10, term: "Focus Trap (포커스 트랩)",
     query: "모달을 열었는데 포커스가 대화 상자 밖으로 새",
     symptom: "모달을 닫았더니 포커스가 페이지 맨 위로 돌아가 버려",
     href: "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "Keyboard Navigation & Tab Order (키보드 탐색 · 탭 순서)"]] },
-  { chapter: 10, term: "Touch Target Size", from: "research",
+  { chapter: 10, term: "Touch Target Size",
     query: "버튼을 자꾸 잘못 눌러",
     symptom: "아이콘 버튼이 너무 작아서 손가락으로 몇 번씩 눌러야 해",
     href: "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "Gesture (제스처)"], ["ux", "Swipe Action / Pull-to-Refresh (스와이프 동작 · 당겨서 새로고침)"], ["ux", "Hover vs Touch Input (호버와 터치 입력)"]] },
-  { chapter: 10, term: "i18n / l10n (국제화 / 현지화)", from: "dev",
+  { chapter: 10, term: "i18n / l10n (국제화 / 현지화)",
     query: "번역을 넣으려니 문구가 코드 곳곳에 박혀 있어",
     href: "https://www.w3.org/International/questions/qa-i18n",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "Locale Formatting (지역 형식)"], ["ux", "Pluralization & Message Format (복수형 · 메시지 형식)"]] },
-  { chapter: 10, term: "RTL (Right-to-Left)", from: "research",
+  { chapter: 10, term: "RTL (Right-to-Left)",
     query: "아랍어로 바꿨는데 뒤로 가기 화살표가 여전히 왼쪽을 가리켜",
     symptom: "히브리어 화면에서 전화번호 숫자 순서까지 뒤집혀 보여",
     href: "https://www.w3.org/International/questions/qa-html-dir",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "Logical Properties (논리 속성)"], ["ux", "i18n / l10n (국제화 / 현지화)"]] },
-  { chapter: 10, term: "Text Expansion", from: "test",
+  { chapter: 10, term: "Text Expansion",
     query: "번역하니 글자가 넘쳐",
     symptom: "독일어 탭 이름이 한 단어로 길어서 줄이 안 바뀌어",
     href: "https://www.w3.org/International/articles/article-text-size",
     host: "w3.org", diagram: true,
     linkedFrom: [["ux", "Locale Formatting (지역 형식)"], ["ux", "Pluralization & Message Format (복수형 · 메시지 형식)"], ["ux", "i18n / l10n (국제화 / 현지화)"]] },
-  { chapter: 12, term: "Lazy Loading (지연 로딩 · 코드 분할)", from: "research",
+  { chapter: 12, term: "Lazy Loading (지연 로딩 · 코드 분할)",
     query: "아래로 내려야 보이는 사진까지 처음부터 다 받아서 페이지가 늦게 열려",
     symptom: "첫 화면에 필요 없는 이미지와 코드까지 다 받아",
     href: "https://web.dev/articles/browser-level-image-lazy-loading",
     host: "web.dev", diagram: true,
     linkedFrom: [["ux", "LCP (Largest Contentful Paint)"], ["ux", "CLS (Cumulative Layout Shift)"],
       ["ux", "Prefetching / Optimistic Navigation"], ["ux", "Virtualized List (가상화 리스트)"]] },
-  { chapter: 12, term: "Long Task (긴 작업 · 메인 스레드 막힘)", from: "dev",
+  { chapter: 12, term: "Long Task (긴 작업 · 메인 스레드 막힘)",
     query: "눌렀는데 한참 뒤에 반응해",
     symptom: "파일을 올려 계산하는 동안 취소 버튼도 안 눌리고 스크롤도 안 돼",
     href: "https://web.dev/articles/optimize-long-tasks",
     host: "web.dev", diagram: true,
     linkedFrom: perfLinks },
-  { chapter: 12, term: "Stale-While-Revalidate", from: "test",
+  { chapter: 12, term: "Stale-While-Revalidate",
     query: "목록을 다시 열면 예전 숫자가 잠깐 보였다가 새 숫자로 바뀌어",
     symptom: "최신 값을 달라고 불렀는데 저장된 옛날 값이 먼저 와",
     href: "https://www.rfc-editor.org/rfc/rfc5861.txt",
     host: "rfc-editor.org", diagram: true,
     linkedFrom: [["ux", "Prefetching / Optimistic Navigation"], ["ux", "Optimistic UI (낙관적 업데이트)"]] },
-  { chapter: 12, term: "Progressive Rendering / Streaming (점진 렌더링)", from: "dev",
+  { chapter: 12, term: "Progressive Rendering / Streaming (점진 렌더링)",
     query: "느린 추천 목록 하나 때문에 제목이랑 메뉴까지 몇 초 동안 빈 화면이야",
     symptom: "긴 페이지가 다 받아질 때까지 빈 화면이야",
     href: "https://nextjs.org/docs/app/guides/streaming",
     host: "nextjs.org", diagram: true,
     linkedFrom: [["ux", "Stale-While-Revalidate"], ["ux", "Perceived Performance (체감 성능)"]] },
-  { chapter: 12, term: "Performance Budget (성능 예산)", from: "research",
+  { chapter: 12, term: "Performance Budget (성능 예산)",
     query: "기능을 하나씩 붙일 때마다 페이지가 조금씩 느려지는데 언제부터 나빠졌는지 모르겠어",
     symptom: "빌드할 때 파일이 너무 크다는 경고가 떠",
     href: "https://web.dev/articles/performance-budgets-101",
     host: "web.dev", diagram: true,
     linkedFrom: [["test", "릴리스 게이트 (Release Gate)"], ["ux", "LCP (Largest Contentful Paint)"]] },
-  { chapter: 12, term: "LCP (Largest Contentful Paint)", from: "test",
+  { chapter: 12, term: "LCP (Largest Contentful Paint)",
     query: "흐릿한 사진을 먼저 띄워 뒀는데도 첫 화면이 늦게 뜬다는 점수가 나와",
     symptom: "글은 먼저 나왔는데 맨 위 큰 사진 자리만 한참 비어 있어",
     href: "https://web.dev/articles/lcp",
     host: "web.dev", diagram: true,
     linkedFrom: [["ux", "Lazy Loading (지연 로딩 · 코드 분할)"], ["ux", "Performance Budget (성능 예산)"]] },
-  { chapter: 12, term: "INP (Interaction to Next Paint)", from: "research",
+  { chapter: 12, term: "INP (Interaction to Next Paint)",
     query: "체크박스를 누르면 한 박자 늦게 표시돼서 안 눌린 줄 알고 또 누르게 돼",
     symptom: "필터 버튼을 눌러도 화면이 한참 뒤에 바뀌어",
     href: "https://web.dev/articles/inp",
     host: "web.dev", diagram: true,
     linkedFrom: [["ux", "Long Task (긴 작업 · 메인 스레드 막힘)"], ["ux", "Performance Budget (성능 예산)"], ["ux", "Debounce / Throttle"]] },
-  { chapter: 12, term: "CLS (Cumulative Layout Shift)", from: "dev",
+  { chapter: 12, term: "CLS (Cumulative Layout Shift)",
     query: "달력에서 다음 달로 넘기면 줄 수가 달라져서 화살표 버튼이 위아래로 움직여",
     symptom: "읽던 글이 갑자기 밀려 내려가",
     href: "https://web.dev/articles/cls",
     host: "web.dev", diagram: true,
     linkedFrom: [["ux", "LCP (Largest Contentful Paint)"], ["ux", "Lazy Loading (지연 로딩 · 코드 분할)"], ["ux", "Aspect Ratio (종횡비)"]] },
-  { chapter: 12, term: "Perceived Performance (체감 성능)", from: "research",
+  { chapter: 12, term: "Perceived Performance (체감 성능)",
     query: "메뉴를 누르면 2~3초 동안 아무 표시도 없어서 눌린 건지 모르겠어",
     symptom: "기다리는 동안 화면이 멈춘 것 같아서 답답해",
     href: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Performance/Perceived_performance",
     host: "developer.mozilla.org", diagram: true,
     linkedFrom: [["ux", "Prefetching / Optimistic Navigation"], ["ux", "Stale-While-Revalidate"],
       ["ux", "Progressive Rendering / Streaming (점진 렌더링)"]] },
-  { chapter: 12, term: "Prefetching / Optimistic Navigation", from: "test",
+  { chapter: 12, term: "Prefetching / Optimistic Navigation",
     query: "링크에 마우스만 올려도 요청이 나가는데, 끄는 설정을 넣었는데도 계속 나가",
     symptom: "누르지도 않은 페이지까지 미리 받아서 데이터가 많이 나가",
     href: "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Speculative_loading",
     host: "developer.mozilla.org", diagram: true,
     linkedFrom: [["ux", "Lazy Loading (지연 로딩 · 코드 분할)"], ["ux", "Stale-While-Revalidate"], ["ux", "Perceived Performance (체감 성능)"]] },
-  { chapter: 12, term: "FOUC / FOUT", from: "dev",
+  { chapter: 12, term: "FOUC / FOUT",
     query: "다른 페이지에서 처음 넘어올 때만 꾸밈 없는 화면이 번쩍하고, 두 번째부터는 괜찮아",
     symptom: "글꼴이 바뀌면서 글자가 깜빡여",
     href: "https://web.dev/articles/font-best-practices",
     host: "web.dev", diagram: true,
     linkedFrom: [["ux", "CLS (Cumulative Layout Shift)"]] },
-  { chapter: 12, term: "Jank / Frame Drop", from: "research",
+  { chapter: 12, term: "Jank / Frame Drop",
     query: "항목이 500개일 때는 괜찮은데 1000개가 되면 스크롤이 버벅거려",
     symptom: "애니메이션이 부드럽지 않고 뚝뚝 끊겨",
     href: "https://web.dev/articles/rendering-performance",
@@ -2402,15 +2310,15 @@ for (const [chapter, terms] of Object.entries(uxChapterOrder)) {
   assert.deepEqual(Array.from(ux.entries.filter(entry => entry.chapter === Number(chapter)), entry => entry.term), terms,
     "UX chapter " + chapter + " card order");
 }
-for (const { chapter, term, from, query, symptom, href, host, diagram, linkedFrom = [] } of uxChapterCases) {
+for (const { chapter, term, query, symptom, href, host, diagram, linkedFrom = [] } of uxChapterCases) {
   const card = findCard("ux", term);
   assert.equal(card.chapter, chapter, term + " is not in UX chapter " + chapter);
   // `host` is the search query that must find the card: the domain of its cited `href`.
   assert.equal(new URL(href).hostname.replace(/^www\./, ""), host, term + " host is not the domain of its href");
-  for (const situation of symptom ? [query, symptom] : [query]) openFromSituation(from, situation, card);
+  for (const situation of symptom ? [query, symptom] : [query]) openFromSituation(situation, card);
   assertRelatedRendered(card);
   assert.ok(node("inspector-body").innerHTML.includes('href="' + escapeHtmlText(href) + '"'), term + " does not show " + href);
-  assert.ok(app.getFilteredEntries(host).some(entry => entry.id === card.id), term + " is not found by " + host);
+  assert.ok(find(host).some(entry => entry.id === card.id), term + " is not found by " + host);
   for (const { targetId } of card.fields["함께 살필 상황"]) {
     const target = ["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing", "game", "unity", "godot", "unreal"].flatMap(id => app.getDictionary(id).entries).find(entry => entry.id === targetId);
     app.openCard(card);
@@ -2420,24 +2328,23 @@ for (const { chapter, term, from, query, symptom, href, host, diagram, linkedFro
     assert.ok(visuals.hasCardVisual(card.id), term + " has no card diagram");
     const svg = visuals.renderCardVisual(card);
     assert.match(svg, /<svg [^>]*role="img" aria-label="[^"]+"/, term + " diagram is not an accessible SVG");
-    app.selectDictionary("ux");
-    app.resetFilters();
-    const cardMarkup = node("term-list").innerHTML.split('data-term-id="' + escapeAmpersand(card.id) + '"')[1];
-    assert.ok(cardMarkup && cardMarkup.includes(svg), term + " card list does not render its diagram");
+    app.openCard(card);
+    assert.ok(node("inspector-body").innerHTML.includes(svg), term + " does not render its diagram");
   }
   for (const [dictionaryId, linkedTerm] of linkedFrom) {
     app.openCard(findCard(dictionaryId, linkedTerm));
     followLinkedCard(card);
   }
 }
-// Closing a card returns focus to its button in the redrawn list, not to the replaced element.
-app.setState({ activeTermId: null });
-let returnedTo = "";
-const cardButton = id => ({ dataset: { situationCard: id }, offsetParent: {}, focus() { returnedTo = id; } });
-cardButtons = [cardButton(research.entries[0].id), cardButton(research.entries[1].id)];
+// Closing a card returns focus to its button in the list, also after stepping to the next card.
+app.resetFilters();
+cardButtons = [0, 1].map(index => ({
+  dataset: { cardId: research.entries[index].id }, setAttribute() {}, removeAttribute() {}, focus() { focused = this.dataset.cardId; }
+}));
 app.openCard(research.entries[1]);
+assert.equal(focused, "close");
 app.setState({ activeTermId: null });
-assert.equal(returnedTo, research.entries[1].id);
+assert.equal(focused, research.entries[1].id);
 cardButtons = [];
 app.openCard(research.entries.find(entry => entry.term === "식 ([sic])"));
 assert.match(node("inspector-body").innerHTML, /href="https:\/\/m\.blog\.naver\.com\/zaza_u\/222760685585"/);
@@ -2446,7 +2353,7 @@ assert.match(node("inspector-body").innerHTML, /href="https:\/\/m\.blog\.naver\.
         )
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
 
-    def test_exact_heading_beats_partial_situation_and_inline_respects_chapter(self) -> None:
+    def test_exact_heading_beats_partial_situation_and_filters_narrow_the_search(self) -> None:
         result = subprocess.run(
             ["node", "-e", r"""
 const assert = require("node:assert/strict");
@@ -2454,13 +2361,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const nodes = new Map();
-for (const id of ["ux-dictionary-data", "situation-results", "command-palette-root", "cmdk-input", "cmdk-listbox"]) {
-  nodes.set(id, {
-    innerHTML: "", listeners: {},
-    addEventListener(name, listener) { this.listeners[name] = listener; },
-    setAttribute() {}, removeAttribute() {}, querySelectorAll() { return []; }
-  });
-}
+nodes.set("ux-dictionary-data", {});
 nodes.get("ux-dictionary-data").textContent = JSON.stringify({ dictionaries: [{
   id: "ux", name: "UX/UI 사전", chapters: [], stages: [], entries: [
     { id: "stacking", dictionary: "ux", chapter: 6, term: "Stacking Context",
@@ -2477,34 +2378,31 @@ const context = vm.createContext({
   window: { location: { hash: "" }, history: { pushState() {}, replaceState() {} } }, URL, URLSearchParams,
   document: { getElementById: id => nodes.get(id), addEventListener() {} }
 });
-for (const name of ["01-state.js", "02b-situation-search.js", "03-filters-and-palette.js"]) {
+for (const name of ["01-state.js", "01b-browse.js", "02b-situation-search.js"]) {
   vm.runInContext(fs.readFileSync(path.join(process.argv[1], name), "utf8"), context);
 }
 const app = context.window.UXDictApp;
 app.loadData();
-app.getModules().filtersAndPalette(app);
-app.setState({ searchQuery: "툴팁" });
-const inline = nodes.get("situation-results");
-assert.equal(inline.innerHTML.match(/data-situation-card="([^"]+)"/)[1], "tooltip");
-const input = nodes.get("cmdk-input");
-input.value = "툴팁";
-input.listeners.input();
-const palette = nodes.get("cmdk-listbox");
-assert.equal(palette.innerHTML.match(/class="cmdk-option-title">(.*?)<\/span>/)[1], "Tooltip (툴팁)");
-app.setState({ selectedChapter: 1 });
-assert.equal(inline.hidden, true);
-app.setState({ searchQuery: "조사할 주제는 있는데 뭘 물어봐야 할지 모르겠어" });
-assert.match(inline.innerHTML, /data-situation-card="research-question".*리서치 사전/);
-inline.listeners.click({ target: { closest: () => ({ dataset: { situationCard: "research-question" } }) } });
-assert.equal(app.state.dictionaryId, "research");
-assert.equal(app.state.activeTermId, "research-question");
+const order = () => [...app.getResults().entries].map(entry => entry.id);
+app.search("툴팁");
+assert.deepEqual(order(), ["tooltip", "stacking"]);
+app.setFilter("chapter", 1);
+assert.deepEqual(order(), []);
+assert.equal(app.getResults().pool.length, 2); // what taking the chapter off would bring back
+app.resetFilters();
+app.search("조사할 주제는 있는데 뭘 물어봐야 할지 모르겠어");
+assert.equal(order()[0], "research-question");
+assert.equal(app.getResults().hits.get(app.getEntryById("research-question")).kind, "상황 문장");
+// "ia" is a word here, not a part of "media".
+app.search("ti");
+assert.deepEqual(order(), []);
 """, str(REPO_ROOT / WEB_ROOT_REL / "js")],
             capture_output=True, text=True, encoding="utf-8",
         )
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
 
-    def test_best_three_cards_lead_from_every_dictionary_tab(self) -> None:
-        """The three best matches come first whichever dictionary is open; the rest keep the open dictionary first."""
+    def test_best_three_situations_lead_and_exact_names_come_first(self) -> None:
+        """The best three situations come first, and a typed card name comes before any situation."""
         result = subprocess.run(
             ["node", "-e", r"""
 const assert = require("node:assert/strict");
@@ -2512,13 +2410,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const nodes = new Map();
-for (const id of ["ux-dictionary-data", "situation-results", "command-palette-root", "cmdk-input", "cmdk-listbox"]) {
-  nodes.set(id, {
-    innerHTML: "", listeners: {},
-    addEventListener(name, listener) { this.listeners[name] = listener; },
-    setAttribute() {}, removeAttribute() {}, querySelectorAll() { return []; }
-  });
-}
+nodes.set("ux-dictionary-data", {});
 const card = (dictionary, id, term, situation) => ({ id, dictionary, chapter: 1, term, fields: { "상황 문장": [situation] } });
 const query = "기능 목록이 자꾸 늘어나";
 // More words around the same sentence make a weaker match.
@@ -2533,31 +2425,18 @@ const context = vm.createContext({
   window: { location: { hash: "" }, history: { pushState() {}, replaceState() {} } }, URL, URLSearchParams,
   document: { getElementById: id => nodes.get(id), addEventListener() {} }
 });
-for (const name of ["01-state.js", "02b-situation-search.js", "03-filters-and-palette.js"]) {
+for (const name of ["01-state.js", "01b-browse.js", "02b-situation-search.js"]) {
   vm.runInContext(fs.readFileSync(path.join(process.argv[1], name), "utf8"), context);
 }
 const app = context.window.UXDictApp;
 app.loadData();
-app.getModules().filtersAndPalette(app);
-const inlineOrder = (dictionaryId, searchQuery) => {
-  app.setState({ dictionaryId, searchQuery });
-  return [...nodes.get("situation-results").innerHTML.matchAll(/data-situation-card="([^"]+)"/g)].map(match => match[1]);
-};
-const paletteOrder = text => {
-  nodes.get("cmdk-input").value = text;
-  nodes.get("cmdk-input").listeners.input();
-  return [...nodes.get("cmdk-listbox").innerHTML.matchAll(/class="cmdk-option-title">(.*?)<\/span>/g)].map(match => match[1].replace(/<[^>]+>/g, ""));
-};
-for (const tab of ["research", "ux", "dev"]) {
-  const order = inlineOrder(tab, query);
-  assert.deepEqual(order.slice(0, 3), ["d1", "d2", "u1"], tab);
-  assert.deepEqual(paletteOrder(query).slice(0, 3), ["자차", "카타", "마바"], tab);
-  assert.equal(order.length, 6, tab);
-  assert.equal(order[3][0], tab === "ux" ? "u" : "r", tab);
-  assert.equal(inlineOrder(tab, "자차")[0], "d1", tab);
-  assert.equal(inlineOrder(tab, "훅")[0], "hook", tab);
-  assert.deepEqual(new Set(inlineOrder(tab, "컨텍스트").slice(0, 2)), new Set(["same-r", "same-d"]), tab);
-}
+const order = text => { app.search(text); return [...app.getResults().entries].map(entry => entry.id); };
+const found = order(query);
+assert.deepEqual(new Set(found.slice(0, 3)), new Set(["d1", "d2", "u1"]));
+assert.equal(found.length, 6);
+assert.equal(order("자차")[0], "d1");
+assert.equal(order("훅")[0], "hook");
+assert.deepEqual(new Set(order("컨텍스트").slice(0, 2)), new Set(["same-r", "same-d"]));
 """, str(REPO_ROOT / WEB_ROOT_REL / "js")],
             capture_output=True, text=True, encoding="utf-8",
         )
@@ -2573,8 +2452,7 @@ const vm = require("node:vm");
 const data = fs.readFileSync(process.argv[2], "utf8").match(/<script id="ux-dictionary-data" type="application\/json">([\s\S]*?)<\/script>/)[1];
 const nodes = new Map();
 let focused = null;
-for (const id of ["ux-dictionary-data", "situation-results", "command-palette-root", "empty-state",
-  "ask-back", "ask-back-question", "ask-back-yes", "ask-back-no", "ask-back-again"]) {
+for (const id of ["ux-dictionary-data", "ask-back", "ask-back-question", "ask-back-yes", "ask-back-no", "ask-back-again"]) {
   nodes.set(id, {
     id, innerHTML: "", hidden: false, listeners: {},
     addEventListener(name, listener) { this.listeners[name] = listener; }, focus() { focused = id; },
@@ -2590,14 +2468,11 @@ const context = vm.createContext({
   URL, URLSearchParams,
   document: { getElementById: id => nodes.get(id), addEventListener() {}, createElement: () => ({ setAttribute() {} }) }
 });
-for (const name of ["01-state.js", "02b-situation-search.js", "03-filters-and-palette.js", "03c-ask-back.js"]) {
+for (const name of ["01-state.js", "01b-browse.js", "02b-situation-search.js", "03c-ask-back.js"]) {
   vm.runInContext(fs.readFileSync(path.join(process.argv[1], name), "utf8"), context);
 }
 const app = context.window.UXDictApp;
 app.loadData();
-// The shell shows the empty state whenever the open dictionary has nothing to list.
-app.subscribe(() => { nodes.get("empty-state").hidden = app.getFilteredEntries().length > 0; });
-app.getModules().filtersAndPalette(app);
 app.getModules().askBack(app);
 const panel = nodes.get("ask-back");
 const question = nodes.get("ask-back-question");
@@ -2607,15 +2482,13 @@ const query = "검색어를 넓히면 쓸데없는 게 잔뜩 나오고 좁히�
 
 assert.equal(panel.hidden, true);
 // Nothing is asked while the reader is still typing.
-app.setState({ dictionaryId: "research", searchQuery: query.slice(0, -3) });
-app.setState({ searchQuery: query });
+app.search(query.slice(0, -3));
+app.search(query);
 assert.equal(pending.size, 1);
 assert.equal(panel.hidden, true);
 stopTyping();
 assert.equal(panel.hidden, false);
-assert.equal(nodes.get("empty-state").hidden, true);
-assert.equal(nodes.get("situation-results").hidden, true);
-const cards = context.window.rankDictionarySituations.askBackCards(query, app.getSearchableEntries());
+const cards = context.window.rankDictionarySituations.askBackCards(query, app.browse.allEntries).slice(0, 3);
 assert.equal(cards.length, 3);
 assert.ok(question.innerHTML.includes("1 / 3"));
 assert.ok(question.innerHTML.includes("딱 맞는 카드는 없어서"));
@@ -2638,26 +2511,100 @@ click("ask-back-again");
 assert.ok(question.innerHTML.includes("1 / 3"));
 assert.equal(focused, "ask-back-no");
 
-// Filters narrow the open dictionary, for questions as for results.
-const chapter = cards[0].chapter === 1 ? 2 : 1;
-app.setState({ dictionaryId: cards[0].dictionary, selectedChapter: chapter });
-stopTyping();
-assert.ok(panel.hidden || !question.innerHTML.includes(app.renderInlineMarkdown(cards[0].fields["상황 문장"][0])));
-app.setState({ selectedChapter: null });
-
-// With results, or with nothing close, the screen stays as it was.
-app.setState({ searchQuery: "모달" });
+// With results, or with nothing close, there is no question. Results that only a filter hides are not asked about either.
+app.search("모달");
 stopTyping();
 assert.equal(panel.hidden, true);
-assert.equal(nodes.get("situation-results").hidden, false);
-app.setState({ searchQuery: "계란 반숙은 몇 분 삶아야 하지" });
+app.setFilter("dictionary", "godot");
+assert.equal(app.getResults().entries.length, 0);
 stopTyping();
 assert.equal(panel.hidden, true);
-assert.equal(nodes.get("empty-state").hidden, false);
-app.setState({ searchQuery: "" });
+app.search("계란 반숙은 몇 분 삶아야 하지");
+stopTyping();
+assert.equal(panel.hidden, true);
+app.search("");
 assert.equal(pending.size, 0);
 assert.equal(panel.hidden, true);
 """, str(REPO_ROOT / WEB_ROOT_REL / "js"), str(REPO_ROOT / "docs/references/ux-ui-design-dictionary.html")],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
+    def test_browsing_conditions_count_and_combine_on_the_real_cards(self) -> None:
+        """Every choice shows how many cards it leaves, and picking it leaves exactly that many."""
+        result = subprocess.run(
+            ["node", "-e", r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const createBrowse = require(process.argv[1]);
+const data = JSON.parse(fs.readFileSync(process.argv[2], "utf8").match(/<script id="ux-dictionary-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+const browse = createBrowse(data, { hasLab: () => false, workflowChapters: () => [] });
+const all = browse.allEntries;
+const total = data.dictionaries.reduce((sum, dictionary) => sum + dictionary.entries.length, 0);
+assert.equal(new Set(all.map(entry => entry.id)).size, total);
+assert.equal(browse.select(all, {}, false).length, total);
+const ids = list => list.map(item => item.id);
+const { products, areas, steps, tools } = browse.axes;
+assert.equal(products.length, 13);
+assert.equal(steps.length, 8);
+const accepted = filters => browse.select(all, filters, false);
+
+const check = (filters, key, values) => browse.count(all, filters, key, values).forEach((count, index) => {
+  assert.equal(count, accepted(createBrowse.withFilter(filters, key, values[index])).length, JSON.stringify([filters, key, values[index]]));
+});
+check({}, "product", ids(products));
+check({}, "area", ids(areas));
+check({}, "tool", ids(tools));
+const withSteps = products.filter(product => browse.hasSteps(product.id));
+assert.equal(withSteps.length, 4);
+for (const product of products) check({ product: product.id }, "area", ids(areas));
+for (const product of withSteps) check({ product: product.id }, "step", ids(steps));
+
+// Fields made for games come first, and words of one engine wait until that engine is chosen.
+const game = accepted({ product: "game" });
+assert.ok(game.slice(0, 12).every(entry => !browse.isCommon(entry, { product: "game" }) && !entry.tools.length));
+assert.ok(accepted({ product: "game", tool: "unity" }).every(entry => entry.tools.includes("unity")));
+// A making step belongs to its product.
+assert.deepEqual(createBrowse.without({ product: "game", step: "decide", tool: "unity" }, "product"), { tool: "unity" });
+""", str(REPO_ROOT / WEB_ROOT_REL / "js/01b-browse.js"), str(REPO_ROOT / OUTPUT_HTML_REL)],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
+    def test_saved_choices_from_before_the_redesign_still_load(self) -> None:
+        result = subprocess.run(
+            ["node", "-e", r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const saved = {
+  "uxdict.promptBasket.v1": '["modal","gone"]', "uxdict.promptSpecs.v1": '{"modal":"닫기 버튼 포함"}',
+  "uxdict.theme.v1": '"dark"', "uxdict.dictionary.v1": '"test"'
+};
+const entry = (dictionary, id) => ({ id, dictionary, chapter: 1, term: id, fields: {} });
+const nodes = { "ux-dictionary-data": { textContent: JSON.stringify({ dictionaries: [
+  { id: "ux", name: "UX/UI 사전", chapters: [], stages: [], entries: [entry("ux", "modal")] },
+  { id: "test", name: "테스트 사전", chapters: [], stages: [], entries: [entry("test", "flaky")] }
+] }) } };
+const context = vm.createContext({
+  window: { location: { hash: "#dictionary=ux" }, history: {}, addEventListener() {},
+    localStorage: { getItem: key => key in saved ? saved[key] : null, setItem(key, value) { saved[key] = value; } } },
+  URLSearchParams,
+  document: { documentElement: { setAttribute() {}, removeAttribute() {} }, getElementById: id => nodes[id] }
+});
+for (const name of ["01-state.js", "01b-browse.js"]) {
+  vm.runInContext(fs.readFileSync(path.join(process.argv[1], name), "utf8"), context);
+}
+const app = context.window.UXDictApp;
+app.init();
+assert.deepEqual([...app.state.promptBasket], ["modal"]);
+assert.equal(app.state.promptSpecs.modal, "닫기 버튼 포함");
+assert.equal(app.state.theme, "dark");
+assert.equal(app.state.filters.dictionary, "ux"); // the address wins over the last dictionary
+app.resetFilters();
+assert.equal(app.getContextDictionary().id, "test");
+""", str(REPO_ROOT / WEB_ROOT_REL / "js")],
             capture_output=True, text=True, encoding="utf-8",
         )
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
@@ -2683,7 +2630,7 @@ const context = vm.createContext({
   window: { location: { hash: "" }, history: { pushState() {}, replaceState() {} } }, URL, URLSearchParams,
   document: { getElementById: id => nodes.get(id), addEventListener() {} }
 });
-for (const name of ["01-state.js", "02c-ask-ai-for-term.js"]) {
+for (const name of ["01-state.js", "01b-browse.js", "02b-situation-search.js", "02c-ask-ai-for-term.js"]) {
   vm.runInContext(fs.readFileSync(path.join(process.argv[1], name), "utf8"), context);
 }
 const app = context.window.UXDictApp;
@@ -2734,7 +2681,7 @@ const context = vm.createContext({
   window: { location: { hash: "" }, history: { pushState() {}, replaceState() {} } }, URL, URLSearchParams,
   document: { getElementById: id => nodes.get(id), addEventListener() {} }
 });
-for (const name of ["01-state.js", "02e-field-request.js", "02f-solve-with-ai.js"]) {
+for (const name of ["01-state.js", "01b-browse.js", "02e-field-request.js", "02f-solve-with-ai.js"]) {
   vm.runInContext(fs.readFileSync(path.join(process.argv[1], name), "utf8"), context);
 }
 const app = context.window.UXDictApp;
@@ -2759,12 +2706,12 @@ assert.ok(copied[0].includes("'물류 <b>관리</b>' 분야"));
 assert.ok(copied[0].includes("사이트가 확인하지 않았습니다") && copied[0].includes("확인 못 함"));
 assert.equal(nodes.get("field-request-preview").textContent, copied[0]);
 
-let closed = false;
-nodes.get("field-panel").hidePopover = () => { closed = true; };
-nodes.get("field-panel").listeners.click({ target: { closest: () => ({ dataset: { openDictionary: "test" } }) } });
-assert.equal(app.state.dictionaryId, "test");
-assert.equal(closed, true);
+let opened = false;
+nodes.get("field-panel").showPopover = () => { opened = true; };
+nodes.get("field-open-btn").listeners.click();
+assert.equal(opened, true);
 
+app.selectDictionary("test");
 nodes.get("solve-with-ai-btn").listeners.click();
 assert.ok(copied[1].includes("어떤 상황인가요? 없으면 제가 하나 만들게요."));
 assert.ok(copied[1].includes("[테스트 사전] 카드 이름:\n플레이키 테스트 (Flaky Test)\n"));
@@ -2866,11 +2813,11 @@ process.stdout.write(JSON.stringify({ terms: ids.map(id => id.slice(4)), notSvg 
         for marker in (
             'id="guide-trigger"',
             'id="practice-trigger"',
-            'id="dev-workflow-pills"',
-            'id="dev-domain-filters"',
+            'id="product-select"',
+            'id="field-picker"',
             'registerModule("guide"',
             'registerModule("practice"',
-            'registerModule("devFilters"',
+            'registerModule("browseControls"',
             'badge:"DEV LAB"',
         ):
             # Support both compacted and uncompacted JS spacing

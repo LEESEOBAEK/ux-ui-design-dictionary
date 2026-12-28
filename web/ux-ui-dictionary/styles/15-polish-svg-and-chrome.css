@@ -61,19 +61,12 @@
    3. Restrain ALL-CAPS & Visual Noise for Calmer Typographic Hierarchy
    ========================================================================== */
 
-.snb-heading,
-.cmdk-group-label,
 .inspector-section-label {
   text-transform: none;
   letter-spacing: 0.01em;
 }
 
 .term-card {
-  border-color: var(--border-subtle);
-}
-
-.filter-pill,
-.stage-pill {
   border-color: var(--border-subtle);
 }
 
@@ -88,46 +81,3 @@
   line-height: 1.65;
 }
 
-/* ==========================================================================
-   5. Active Stage HUD & Filter Anchor (Composite-Only Elevated Indicator)
-   ========================================================================== */
-
-.stage-pill,
-#lab-filter-btn {
-  position: relative;
-}
-
-.stage-pill::after,
-#lab-filter-btn::after {
-  content: "";
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: -1px;
-  height: 2px;
-  border-radius: var(--radius-full);
-  background: currentColor;
-  opacity: 0;
-  transform: scaleX(0.35);
-  transform-origin: center;
-  pointer-events: none;
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease;
-}
-
-.stage-pill.is-active {
-  border-color: var(--primary);
-}
-
-.stage-pill.is-active::after {
-  opacity: 0.9;
-  transform: scaleX(1);
-}
-
-#lab-filter-btn[aria-pressed="true"] {
-  border-color: var(--primary);
-}
-
-#lab-filter-btn[aria-pressed="true"]::after {
-  opacity: 0.85;
-  transform: scaleX(1);
-}

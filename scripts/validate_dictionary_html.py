@@ -62,9 +62,9 @@ REQUIRED_A11Y_TOKENS: tuple[str, ...] = (
 )
 
 REQUIRED_FEATURE_HOOKS: tuple[str, ...] = (
-    "data-stage-hud",
-    "data-command-palette",
-    "data-view-toggle",
+    "data-browse-bar",
+    "data-filter-panel",
+    "data-field-picker",
     "data-empty-state",
     "data-inspector-drawer",
     "data-prompt-tray",
@@ -268,6 +268,19 @@ def check_related_dictionary_data(
     return errors
 
 
+def check_browse_data(payload: dict[str, Any], dictionaries: list[dict[str, Any]], html_label: str) -> list[str]:
+    """Every card has one id of its own and at least one known field, or a reader could not browse to it."""
+    known = {area.get("id") for area in (payload.get("browse") or {}).get("areas", [])}
+    entries = [entry for dictionary in dictionaries for entry in dictionary.get("entries") or []]
+    ids = [entry.get("id") for entry in entries]
+    errors = [f"[{html_label}] Card id used twice: {card_id}" for card_id in sorted({i for i in ids if ids.count(i) > 1}, key=str)]
+    errors += [
+        f"[{html_label}] Card '{entry.get('id')}' has no known field: {entry.get('areas')}"
+        for entry in entries if not entry.get("areas") or not set(entry["areas"]) <= known
+    ]
+    return errors
+
+
 def validate_data_mode(repo_root: Path) -> tuple[list[str], dict[str, Any] | None, str]:
     errors: list[str] = []
     html_label = DEFAULT_OUTPUT_HTML_REL.as_posix()
@@ -317,6 +330,7 @@ def validate_data_mode(repo_root: Path) -> tuple[list[str], dict[str, Any] | Non
         errors.append(f"[{html_label}] Invalid developer dictionary data")
     for dictionary in (research, planning, testing, visibility, ai_use, marketing, game, unity, godot, unreal):
         errors.extend(check_related_dictionary_data(dictionary, dictionaries, html_label))
+    errors.extend(check_browse_data(payload, dictionaries, html_label))
     payload.update({key: ux.get(key) for key in ("entries", "chapters", "stages")})
 
     # 1. Validate chapters (1..12)
