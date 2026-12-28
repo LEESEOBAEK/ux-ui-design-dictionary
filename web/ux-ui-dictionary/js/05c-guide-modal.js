@@ -273,6 +273,48 @@
         }
       ]
     },
+    marketing: {
+      label: "광고·마케팅 사전",
+      title: "광고·마케팅 사전 3분 사용법",
+      subtitle: "무엇을 말할지 정하고, 광고를 돌리고, 쓴 돈의 성과를 읽는 흐름",
+      steps: [
+        {
+          num: "1",
+          title: "어디서 막혔는지부터 고르기",
+          body: "보는 사람이 없는지, 와서 사지 않는지, 어디서 왔는지 모르는지에 따라 할 일이 다릅니다. 겪는 일과 같은 상황 문장이 있는 카드를 여세요."
+        },
+        {
+          num: "2",
+          title: "카드의 '이렇게 말하세요'에 내 숫자 넣기",
+          body: "좋은 지시의 광고비, 방문, 구매 숫자를 내 것으로 바꿔 쓰는 AI에 붙여 넣으세요. 숫자마다 기간과 세는 방법을 함께 적으면 엉뚱한 비교를 줄일 수 있습니다."
+        },
+        {
+          num: "3",
+          title: "돈을 쓰기 전에 원문 확인하기",
+          body: "광고 회사의 화면과 규칙은 자주 바뀝니다. 어느 회사의 설명인지와 확인한 날짜는 카드의 '실무 기준'에 있습니다. 후기 광고는 최신 심사지침을 꼭 확인하세요."
+        }
+      ],
+      examples: [
+        {
+          situation: "들어오는 사람은 많은데 사는 사람이 없어",
+          term: "전환율 (Conversion Rate)",
+          dictId: "marketing",
+          id: "marketing:전환율 (Conversion Rate)"
+        },
+        {
+          situation: "광고비 쓴 만큼 벌고 있는지 모르겠어",
+          term: "광고비 대비 매출 (ROAS)",
+          dictId: "marketing",
+          id: "marketing:광고비 대비 매출 (ROAS)"
+        },
+        {
+          situation: "인스타에서 온 사람인지 카톡에서 온 사람인지 구분이 안 돼",
+          term: "UTM 꼬리표 (UTM Parameters)",
+          dictId: "marketing",
+          id: "marketing:UTM 꼬리표 (UTM Parameters)"
+        }
+      ]
+    },
     test: {
       label: "테스트 사전",
       title: "테스트 사전 3분 사용법",
