@@ -94,7 +94,7 @@
       filterToggleLabel.textContent = "필터" + (hiddenCount ? " " + hiddenCount : "");
       filterToggle.classList.toggle("is-chosen", hiddenCount > 0);
 
-      var keys = Object.keys(filters).filter(function (key) { return key !== "group"; });
+      var keys = Object.keys(filters).filter(function (key) { return key !== "group" && key !== "area"; });
       chips.hidden = !keys.length;
       chips.innerHTML = keys.map(function (key) {
         var label = escapeHtml(app.getFilterLabel(key, filters[key]));

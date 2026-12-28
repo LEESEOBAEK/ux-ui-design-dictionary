@@ -341,12 +341,11 @@
 
       headerEl.innerHTML =
         '<div class="inspector-header-top">' + app.renderAreaLine(entry) +
-        '<div class="inspector-header-controls">' +
+        '<div class="inspector-header-controls">' + renderBasketButtonHtml(entry.id) +
         '<button type="button" class="inspector-expand-btn" data-action="toggle-inspector-expand"></button>' +
         '<button type="button" class="inspector-close-btn" data-inspector-close aria-label="카드 닫기" title="닫기 (Esc)">' + CLOSE_SVG + "</button>" +
         "</div></div>" +
-        '<div class="inspector-title-row"><h2 id="inspector-term-title" class="inspector-title" tabindex="-1">' + app.renderTermTitle(entry) + "</h2>" +
-        renderBasketButtonHtml(entry.id) + "</div>";
+        '<div class="inspector-title-row"><h2 id="inspector-term-title" class="inspector-title" tabindex="-1">' + app.renderTermTitle(entry) + "</h2></div>";
       syncExpand();
 
       bodyEl.innerHTML =
@@ -406,12 +405,6 @@
       });
     }
 
-    function findCardButton(cardId) {
-      return Array.from(document.querySelectorAll("#result-list [data-card-id]")).find(function (button) {
-        return button.dataset.cardId === cardId;
-      });
-    }
-
     function focusTitle() {
       focusWhenVisible(document.getElementById("inspector-term-title"));
     }
@@ -445,7 +438,7 @@
       applyMode();
       if (!restoreFocus) return;
       var opener = openerEl && document.contains(openerEl) ? openerEl : null; // a tap does not always focus the card it opens
-      var target = findCardButton(openedCardId) || opener || findCardButton(lastCardId) || document.getElementById("inline-search");
+      var target = app.findListCard(openedCardId) || opener || app.findListCard(lastCardId) || document.getElementById("inline-search");
       openerEl = null;
       if (target) target.focus();
     }
@@ -453,7 +446,7 @@
     /* Moves focus only when the reader chose a card, never while they type or change a condition. */
     function placeFocus(hint) {
       if (hint === "list") {
-        var button = findCardButton(renderedTermId);
+        var button = app.findListCard(renderedTermId);
         if (button) button.focus();
       } else if (hint) {
         var nav = footerEl.querySelector(".inspector-nav-btn--" + hint);
@@ -544,7 +537,7 @@
           event.stopPropagation();
           app.closeCard();
         } else if (inPanel) {
-          var button = findCardButton(renderedTermId);
+          var button = app.findListCard(renderedTermId);
           if (button) button.focus();
         }
         return;
