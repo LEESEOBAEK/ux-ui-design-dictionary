@@ -58,9 +58,11 @@ class TestClassificationCheck(unittest.TestCase):
     def test_blank_text_is_reported(self) -> None:
         ontology, card_map = json.loads(json.dumps(self.ontology)), copy.deepcopy(self.card_map)
         ontology["fields"][0]["definition"] = ""
+        ontology["fields"][1]["excludes"] = ontology["fields"][1]["excludes"][:1]
         card_map["cards"][0]["reason"] = ""
         blanks = "\n".join(check.find_blanks(ontology, card_map))
         self.assertIn(f"분야 {ontology['fields'][0]['id']}: definition 빈칸", blanks)
+        self.assertIn(f"분야 {ontology['fields'][1]['id']}: 가까운 분야 두 개", blanks)
         self.assertIn(f"{card_map['cards'][0]['term']}: reason 빈칸", blanks)
 
 

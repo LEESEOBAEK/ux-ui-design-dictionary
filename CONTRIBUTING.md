@@ -98,7 +98,7 @@ DB에서 롤백은 트랜잭션 취소를 뜻한다.
 
 ## 새 사전 추가
 
-어느 분야에서나 쓰는 방법의 말은 활동 사전에, 한 분야에만 있는 말은 분야 사전에 둡니다([ADR-0006](docs/adr/0006-dictionary-first-with-field-dictionaries.md)). 카드가 없는 사전은 화면에 올리지 않습니다.
+카드마다 집 분야를 하나 정합니다. 카드나 분야를 더하는 순서는 [분류 규칙](docs/agents/classification.md)을 따릅니다. 화면은 아직 활동 사전 탭과 「분야 찾기」로 나뉘어 있고, 카드가 없는 사전은 화면에 올리지 않습니다([ADR-0007](docs/adr/0007-two-axis-classification.md)).
 
 카드를 쓰기 전에 빠진 일을 이렇게 찾습니다.
 

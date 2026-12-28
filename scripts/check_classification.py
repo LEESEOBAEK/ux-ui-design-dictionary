@@ -131,10 +131,17 @@ def check_cards(ontology: dict[str, Any], card_map: dict[str, Any], cards: list[
 def find_blanks(ontology: dict[str, Any], card_map: dict[str, Any]) -> list[str]:
     """Required text that is still empty."""
     blanks: list[str] = []
+    staffed = {field_id for role in ontology["roles"] for field_id in role["fields"]}
     for field in ontology["fields"]:
         for key in ("definition", "includes", "excludes", "examples"):
             if not field[key]:
                 blanks.append(f"분야 {field['id']}: {key} 빈칸")
+        if len({exclusion["to"] for exclusion in field["excludes"]}) < 2:
+            blanks.append(f"분야 {field['id']}: 가까운 분야 두 개와 견주지 않음")
+        if len(field["examples"]) < 3:
+            blanks.append(f"분야 {field['id']}: 일 문장이 세 개보다 적음")
+        if field["id"] not in staffed:
+            blanks.append(f"분야 {field['id']}: 맡을 직무가 없음")
         if field["status"] == "draft" and not field["draftReason"]:
             blanks.append(f"분야 {field['id']}: 초안인 까닭 빈칸")
     for kind, key in (("products", "definition"), ("stages", "done")):
