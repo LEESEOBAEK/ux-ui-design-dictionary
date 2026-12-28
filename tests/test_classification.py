@@ -41,9 +41,10 @@ class TestClassificationCheck(unittest.TestCase):
             "없는 products: castle": lambda o, m: o["fields"][0].update(products=["castle"]),
             "없는 할 일: 지어낸 일": lambda o, m: o["fields"][linked]["ncs"][0]["tasks"].append("지어낸 일"),
             "앞에서 남기지 않은 산출물": lambda o, m: o["flows"][chair]["tasks"].reverse(),
+            "쓰지 않는다고 적은 분야": lambda o, m: o["flows"][chair].update(product="writing"),
             "맡지 않는 분야": lambda o, m: o["flows"][chair]["tasks"][0].update(field="hr"),
         }
-        self.assertEqual(len(plants), 10)
+        self.assertEqual(len(plants), 11)
         for message, plant in plants.items():
             with self.subTest(message):
                 self.assertIn(message, self.errors(plant))

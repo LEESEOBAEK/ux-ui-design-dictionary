@@ -75,6 +75,7 @@ def check_flow(flow: dict[str, Any], ontology: dict[str, Any], missing: Any) -> 
     """Every task must receive artifacts that an earlier task left, and stages must not run backwards."""
     errors: list[str] = []
     missing(f"흐름 {flow['id']}", [flow["product"]], "products")
+    field_products = {field["id"]: field["products"] for field in ontology["fields"]}
     role_fields = {role["id"]: role["fields"] for role in ontology["roles"]}
     stage_order = {stage["id"]: stage["order"] for stage in ontology["stages"]}
     artifacts = {artifact["id"] for artifact in flow["artifacts"]}
@@ -88,6 +89,9 @@ def check_flow(flow: dict[str, Any], ontology: dict[str, Any], missing: Any) -> 
         missing(owner, [task["field"]], "fields")
         if task["field"] not in role_fields.get(task["role"], []):
             errors.append(f"{owner}: {task['role']} 직무가 맡지 않는 분야: {task['field']}")
+        products = field_products.get(task["field"], "all")
+        if products != "all" and flow["product"] not in products:
+            errors.append(f"{owner}: {flow['product']}에 쓰지 않는다고 적은 분야: {task['field']}")
         if task["output"] not in artifacts:
             errors.append(f"{owner}: 없는 산출물: {task['output']}")
         errors += [f"{owner}: 앞에서 남기지 않은 산출물을 받음: {item}" for item in task["inputs"] if item not in made]
