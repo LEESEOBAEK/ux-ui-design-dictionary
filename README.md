@@ -132,10 +132,13 @@ python scripts/validate_dictionary_html.py --mode all
 # 3. 분류 검사 (카드마다 집 분야 하나, 분야의 뜻과 출처)
 python scripts/check_classification.py
 
-# 4. 단위 테스트 실행
+# 4. 카드 관리 검사 (출처와 확인일, 다시 볼 때가 된 카드)
+python scripts/check_card_care.py
+
+# 5. 단위 테스트 실행
 python -m unittest discover -s tests -q
 
-# 1~4를 순서대로 한 번에 (CI와 같은 명령)
+# 1~5를 순서대로 한 번에 (CI와 같은 명령)
 python scripts/check.py
 ```
 
@@ -168,6 +171,7 @@ python scripts/check.py
 │   ├── extract_dictionary_manifest.py        # 매니페스트 추출기
 │   ├── build_dictionary_html.py              # 단일 HTML 인라인 번들러
 │   ├── check_classification.py               # 분류 검사기
+│   ├── check_card_care.py                    # 카드를 다시 볼 때를 알리는 검사기
 │   └── validate_dictionary_html.py           # Zero-Dependency·접근성·모션·랩 계약 검증기
 ├── tests/
 │   └── test_validate_dictionary_html.py      # 빌드·검증 파이프라인 단위 테스트

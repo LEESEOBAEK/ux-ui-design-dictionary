@@ -16,7 +16,11 @@ Multi-context layout (`GLOSSARY-MAP.md` at repo root: `/` dictionary app and `sh
 
 Every card has one home field. Before adding, renaming or moving a card, or adding or changing a field, follow `docs/agents/classification.md`.
 
+### Card care
+
+Every card records when its sources were last opened. Before re-checking cards, adding a card, or planning a new dictionary, follow `docs/agents/card-care.md`.
+
 ### Verification & standards
 
 - Coding standards (review judgement calls): `CODING_STANDARDS.md`.
-- Dictionary checks: `python scripts/check.py` (build → contract → classification → tests → screens in Chrome; the last two read the built HTML). Details in `CONTRIBUTING.md`. Showcase checks: `cd showcase && npm run build` (entry validation, typecheck, state tests, Vite build; entry protocol in `showcase/docs/adr/`).
+- Dictionary checks: `python scripts/check.py` (build → contract → classification → card care → tests → screens in Chrome; the last two read the built HTML). Details in `CONTRIBUTING.md`. Showcase checks: `cd showcase && npm run build` (entry validation, typecheck, state tests, Vite build; entry protocol in `showcase/docs/adr/`).
