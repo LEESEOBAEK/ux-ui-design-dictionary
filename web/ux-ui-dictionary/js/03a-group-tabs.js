@@ -24,7 +24,8 @@
     function buttonHtml(key, id, name, count, chosen) {
       return '<button type="button" data-' + key + '="' + escapeHtml(id) + '" aria-pressed="' + chosen + '"' +
         (count === 0 && !chosen ? " disabled" : "") + ">" + escapeHtml(name) +
-        (count === null ? "" : " <small>" + count + '<span class="sr-only">장</span></small>') + "</button>";
+        (count === null ? "" : " <small>" + count + '<span class="sr-only">장</span></small>') +
+        (key === "area" && chosen ? ' <span aria-hidden="true">×</span>' : "") + "</button>";
     }
 
     /* Redrawing keeps the focused button and how far the reader has scrolled the row. */

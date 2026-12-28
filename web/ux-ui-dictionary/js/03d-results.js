@@ -62,7 +62,9 @@
 
     function cardHtml(entry) {
       var match = app.getResults().hits.get(entry);
-      return '<button type="button" class="result-card" data-card-id="' + escapeHtml(entry.id) + '">' + app.renderAreaLine(entry) +
+      // Inside a chosen field its own name would repeat on every card; only cards from elsewhere say where they belong.
+      var own = app.state.filters.area && entry.areas[0] === app.state.filters.area && !(entry.tools || []).length;
+      return '<button type="button" class="result-card" data-card-id="' + escapeHtml(entry.id) + '">' + (own ? "" : app.renderAreaLine(entry)) +
         "<strong>" + app.renderTermTitle(entry) + '</strong><span class="result-desc">' +
         (match ? matchHtml(match) : app.renderInlineMarkdown(entry.description)) + "</span></button>";
     }

@@ -901,13 +901,27 @@ display: grid;
 gap: 10px;
 }
 .result-topic + .result-topic {
-margin-top: var(--space-3);
+margin-top: var(--space-5);
 }
 .result-topic h2 {
+display: flex;
+align-items: baseline;
+justify-content: space-between;
+gap: var(--space-2);
 margin: 0;
-font-size: var(--text-base);
+padding: var(--space-2) 0;
+border-bottom: 2px solid var(--primary);
+color: var(--primary);
+font-size: var(--text-lg);
 font-weight: 700;
 line-height: var(--leading-tight);
+}
+.result-topic h2 small {
+flex: none;
+}
+.result-topic .result-desc {
+color: var(--on-surface);
+line-height: 1.6;
 }
 .result-topic h2 small {
 color: var(--on-surface-muted);
@@ -915,7 +929,16 @@ font-size: var(--text-sm);
 font-weight: 500;
 }
 .result-topic .result-more {
-justify-self: start;
+width: 100%;
+border: 1px solid var(--border-subtle);
+border-radius: var(--radius-md);
+background: var(--surface-container);
+}
+.result-topic .result-more::after {
+content: " ▾";
+}
+.result-topic .result-more[aria-expanded="true"]::after {
+content: " ▴";
 }
 .result-card {
 display: grid;
@@ -1013,9 +1036,18 @@ scrollbar-width: thin;
 gap: 0;
 }
 .result-topic h2 {
+position: sticky;
+top: 0;
+z-index: 1;
 padding: var(--space-3);
-border-radius: var(--radius-sm);
-background: var(--surface-container);
+background: var(--surface);
+}
+.result-topic .result-card {
+padding-block: 14px;
+scroll-margin-top: 56px;
+}
+.result-topic .result-more {
+margin-top: var(--space-2);
 }
 .result-card {
 padding: var(--space-3);
@@ -13911,7 +13943,7 @@ productSelect.classList.toggle("is-chosen", Boolean(filters.product));
 var hiddenCount = Object.keys(filters).filter(function (key) { return !/^(product|group|area)$/.test(key); }).length;
 filterToggleLabel.textContent = "필터" + (hiddenCount ? " " + hiddenCount : "");
 filterToggle.classList.toggle("is-chosen", hiddenCount > 0);
-var keys = Object.keys(filters).filter(function (key) { return key !== "group"; });
+var keys = Object.keys(filters).filter(function (key) { return key !== "group" && key !== "area"; });
 chips.hidden = !keys.length;
 chips.innerHTML = keys.map(function (key) {
 var label = escapeHtml(app.getFilterLabel(key, filters[key]));
@@ -14050,7 +14082,8 @@ return app.browse.count(pool, filters, key, items.map(function (item) { return i
 function buttonHtml(key, id, name, count, chosen) {
 return '<button type="button" data-' + key + '="' + escapeHtml(id) + '" aria-pressed="' + chosen + '"' +
 (count === 0 && !chosen ? " disabled" : "") + ">" + escapeHtml(name) +
-(count === null ? "" : " <small>" + count + '<span class="sr-only">장</span></small>') + "</button>";
+(count === null ? "" : " <small>" + count + '<span class="sr-only">장</span></small>') +
+(key === "area" && chosen ? ' <span aria-hidden="true">×</span>' : "") + "</button>";
 }
 /* Redrawing keeps the focused button and how far the reader has scrolled the row. */
 function redraw(holder, key, html) {
@@ -14391,7 +14424,8 @@ return cut < 0 ? escapeHtml(name) : escapeHtml(name.slice(0, cut)) + " <small>" 
 };
 function cardHtml(entry) {
 var match = app.getResults().hits.get(entry);
-return '<button type="button" class="result-card" data-card-id="' + escapeHtml(entry.id) + '">' + app.renderAreaLine(entry) +
+var own = app.state.filters.area && entry.areas[0] === app.state.filters.area && !(entry.tools || []).length;
+return '<button type="button" class="result-card" data-card-id="' + escapeHtml(entry.id) + '">' + (own ? "" : app.renderAreaLine(entry)) +
 "<strong>" + app.renderTermTitle(entry) + '</strong><span class="result-desc">' +
 (match ? matchHtml(match) : app.renderInlineMarkdown(entry.description)) + "</span></button>";
 }

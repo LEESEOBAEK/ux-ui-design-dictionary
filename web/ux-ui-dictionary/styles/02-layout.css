@@ -755,14 +755,30 @@ button.browse-control > span:first-child {
 }
 
 .result-topic + .result-topic {
-  margin-top: var(--space-3);
+  margin-top: var(--space-5);
 }
 
 .result-topic h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
   margin: 0;
-  font-size: var(--text-base);
+  padding: var(--space-2) 0;
+  border-bottom: 2px solid var(--primary);
+  color: var(--primary);
+  font-size: var(--text-lg);
   font-weight: 700;
   line-height: var(--leading-tight);
+}
+
+.result-topic h2 small {
+  flex: none;
+}
+
+.result-topic .result-desc {
+  color: var(--on-surface);
+  line-height: 1.6;
 }
 
 .result-topic h2 small {
@@ -772,7 +788,18 @@ button.browse-control > span:first-child {
 }
 
 .result-topic .result-more {
-  justify-self: start;
+  width: 100%;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-container);
+}
+
+.result-topic .result-more::after {
+  content: " ▾";
+}
+
+.result-topic .result-more[aria-expanded="true"]::after {
+  content: " ▴";
 }
 
 .result-card {
@@ -885,10 +912,22 @@ button.browse-control > span:first-child {
     gap: 0;
   }
 
+  /* The list scrolls on its own here, so the topic stays in sight while its cards pass under it. */
   .result-topic h2 {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     padding: var(--space-3);
-    border-radius: var(--radius-sm);
-    background: var(--surface-container);
+    background: var(--surface);
+  }
+
+  .result-topic .result-card {
+    padding-block: 14px;
+    scroll-margin-top: 56px;
+  }
+
+  .result-topic .result-more {
+    margin-top: var(--space-2);
   }
 
   .result-card {
