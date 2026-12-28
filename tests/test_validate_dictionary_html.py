@@ -22,6 +22,9 @@ VISIBILITY_REL = Path("docs/references/search-visibility-dictionary.md")
 AI_USE_REL = Path("docs/references/ai-use-dictionary.md")
 MARKETING_REL = Path("docs/references/marketing-dictionary.md")
 GAME_REL = Path("docs/references/game-dictionary.md")
+UNITY_REL = Path("docs/references/unity-dictionary.md")
+GODOT_REL = Path("docs/references/godot-dictionary.md")
+UNREAL_REL = Path("docs/references/unreal-dictionary.md")
 MANIFEST_REL = Path("data/audit/manifest.json")
 OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
 WEB_ROOT_REL = Path("web/ux-ui-dictionary")
@@ -191,6 +194,42 @@ def write_sample_dictionary_6stages(root: Path, card_extra_lines: dict[str, list
         "#### 상황 문장\n- 컴퓨터가 좋으면 캐릭터가 더 빨리 움직여\n\n#### 지시 비교\n"
         "- 나쁜 지시 (구성 예문): 속도 숫자를 줄여 줘.\n  - 결과: 다른 기기에서는 느려진다.\n"
         "- 좋은 지시 (구성 예문): 속도에 흐른 시간을 곱해 줘.\n\n"
+        "#### 함께 살필 상황\n"
+        "- UX/UI 사전 > Term 1A (용어 1A) | 보일 화면을 정한다\n"
+        "- UX/UI 사전 > Term 1B (용어 1B) | 다음 화면을 정한다\n"
+        "- 리서치 사전 > 출처 | 정한 근거를 찾는다\n",
+        encoding="utf-8",
+    )
+    (root / UNITY_REL).write_text(
+        "# 유니티 사전\n\n## 1. 실행하고 내보내기\n\n### 코루틴 (Coroutine)\n\n"
+        "#### 정의\n하던 일을 잠시 멈췄다가 이어서 하는 함수.\n\n#### 중요도\n핵심\n\n"
+        "#### 상황 문장\n- 3초 기다렸다가 문이 열리게 하고 싶은데 게임이 멈춰\n\n#### 지시 비교\n"
+        "- 나쁜 지시 (구성 예문): 문이 열리기 전에 3초 쉬게 해 줘.\n  - 결과: 게임 전체가 멈춘다.\n"
+        "- 좋은 지시 (구성 예문): 다른 것은 움직이게 두고 3초 뒤에 문을 열어 줘.\n\n"
+        "#### 함께 살필 상황\n"
+        "- UX/UI 사전 > Term 1A (용어 1A) | 보일 화면을 정한다\n"
+        "- UX/UI 사전 > Term 1B (용어 1B) | 다음 화면을 정한다\n"
+        "- 리서치 사전 > 출처 | 정한 근거를 찾는다\n",
+        encoding="utf-8",
+    )
+    (root / GODOT_REL).write_text(
+        "# 고도 사전\n\n## 1. 움직이고 내보내기\n\n### 충돌 레이어와 마스크 (Collision Layer / Mask)\n\n"
+        "#### 정의\n무엇이 무엇과 부딪힐지 정하는 두 가지 표시.\n\n#### 중요도\n핵심\n\n"
+        "#### 상황 문장\n- 내 총알에 내가 맞아\n\n#### 지시 비교\n"
+        "- 나쁜 지시 (구성 예문): 총알 충돌을 꺼 줘.\n  - 결과: 적도 맞지 않는다.\n"
+        "- 좋은 지시 (구성 예문): 총알이 내 캐릭터만 빼고 살피게 해 줘.\n\n"
+        "#### 함께 살필 상황\n"
+        "- UX/UI 사전 > Term 1A (용어 1A) | 보일 화면을 정한다\n"
+        "- UX/UI 사전 > Term 1B (용어 1B) | 다음 화면을 정한다\n"
+        "- 리서치 사전 > 출처 | 정한 근거를 찾는다\n",
+        encoding="utf-8",
+    )
+    (root / UNREAL_REL).write_text(
+        "# 언리얼 사전\n\n## 1. 불러오고 내보내기\n\n### 쿠킹과 패키징 (Cooking / Packaging)\n\n"
+        "#### 정의\n만든 게임을 다른 기기에서 돌 수 있는 파일로 바꾸는 일.\n\n#### 중요도\n핵심\n\n"
+        "#### 상황 문장\n- 에디터에서는 보이던 게 패키징하면 안 보여\n\n#### 지시 비교\n"
+        "- 나쁜 지시 (구성 예문): 전부 다 넣어 줘.\n  - 결과: 용량만 커진다.\n"
+        "- 좋은 지시 (구성 예문): 빠진 자료를 어디서 부르는지 찾아 줘.\n\n"
         "#### 함께 살필 상황\n"
         "- UX/UI 사전 > Term 1A (용어 1A) | 보일 화면을 정한다\n"
         "- UX/UI 사전 > Term 1B (용어 1B) | 다음 화면을 정한다\n"
@@ -1055,10 +1094,10 @@ class TestCardSourceChecks(unittest.TestCase):
             html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
             payload_text = html.split('<script id="ux-dictionary-data" type="application/json">', 1)[1].split("</script>", 1)[0]
             dictionaries = json.loads(payload_text)["dictionaries"]
-            research, planning, ux, dev, testing, visibility, ai_use, marketing, game = dictionaries
+            research, planning, ux, dev, testing, visibility, ai_use, marketing, game, unity, godot, unreal = dictionaries
             self.assertEqual(
                 [dictionary["name"] for dictionary in dictionaries],
-                ["리서치 사전", "기획 사전", "UX/UI 사전", "개발 사전", "테스트 사전", "검색 노출 사전", "AI 활용 사전", "광고·마케팅 사전", "게임 제작 사전"],
+                ["리서치 사전", "기획 사전", "UX/UI 사전", "개발 사전", "테스트 사전", "검색 노출 사전", "AI 활용 사전", "광고·마케팅 사전", "게임 제작 사전", "유니티 사전", "고도 사전", "언리얼 사전"],
             )
             self.assertEqual(len(ux["stages"]), 6)
             self.assertEqual(dev["stages"], [])
@@ -1075,7 +1114,7 @@ class TestCardSourceChecks(unittest.TestCase):
             field_list = re.search(r"data-field-dictionaries>(.*?)</div>", html, re.DOTALL).group(1)
             field_ids = re.findall(r'data-open-dictionary="([^"]+)"', field_list)
             self.assertEqual(tabs.tab_ids + field_ids, [dictionary["id"] for dictionary in dictionaries])
-            for field_dictionary in (visibility, ai_use, marketing, game):
+            for field_dictionary in (visibility, ai_use, marketing, game, unity, godot, unreal):
                 self.assertEqual(field_dictionary["entries"][0]["fields"]["함께 살필 상황"][-1]["targetId"], "research:출처")
             for hook in ("data-dictionary-tabs", "data-card-detail", "data-copy-card-prompt", 'id="situation-results"'):
                 self.assertIn(hook, html)
@@ -1504,6 +1543,12 @@ app.selectDictionary("marketing");
 assert.equal(fieldButton.textContent, "광고·마케팅");
 app.selectDictionary("game");
 assert.equal(fieldButton.textContent, "게임 제작");
+app.selectDictionary("unity");
+assert.equal(fieldButton.textContent, "유니티");
+app.selectDictionary("godot");
+assert.equal(fieldButton.textContent, "고도");
+app.selectDictionary("unreal");
+assert.equal(fieldButton.textContent, "언리얼");
 fieldButton.innerHTML = "바뀐 이름";
 app.selectDictionary("planning");
 assert.equal(fieldButton.innerHTML, "");
@@ -1544,6 +1589,9 @@ const examples = [
   ["ai", "내 말이 틀렸는데도 AI가 맞다고만 해", "비위 맞추기 (Sycophancy)", "할루시네이션 (Hallucination)", "research"],
   ["marketing", "들어오는 사람은 많은데 사는 사람이 없어", "전환율 (Conversion Rate)", "Funnel / Drop-off (퍼널 / 이탈)", "ux"],
   ["game", "컴퓨터가 좋으면 캐릭터가 더 빨리 움직여", "델타 타임 (Delta Time)", "Jank / Frame Drop", "ux"],
+  ["unity", "3초 기다렸다가 문이 열리게 하고 싶은데 게임이 멈춰", "코루틴 (Coroutine)", "Loading State / Spinner", "ux"],
+  ["godot", "내 총알에 내가 맞아", "충돌 레이어와 마스크 (Collision Layer / Mask)", "네이밍 (Naming)", "dev"],
+  ["unreal", "에디터에서는 보이던 게 패키징하면 안 보여", "쿠킹과 패키징 (Cooking / Packaging)", "재현 절차 (Steps to Reproduce)", "dev"],
   ["test", saveFailureQuery, "기대 결과 (Expected Result)", "오프라인 입력·동기화 (Offline Entry & Sync)", "dev"]
 ];
 for (const [sourceDictionary, query, source, term, dictionaryId] of examples) {
@@ -1588,7 +1636,7 @@ assert.ok(expectedResult, "Missing expected result card");
 assert.equal(expectedResult.chapter, 1);
 const expectedResultLinks = expectedResult.fields["함께 살필 상황"];
 assert.ok(expectedResultLinks.length >= 3 && expectedResultLinks.length <= 5);
-const cardIds = new Set(["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing", "game"].flatMap(id => app.getDictionary(id).entries.map(entry => entry.id)));
+const cardIds = new Set(["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing", "game", "unity", "godot", "unreal"].flatMap(id => app.getDictionary(id).entries.map(entry => entry.id)));
 app.openCard(expectedResult);
 for (const { targetId } of expectedResultLinks) {
   assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
@@ -2364,7 +2412,7 @@ for (const { chapter, term, from, query, symptom, href, host, diagram, linkedFro
   assert.ok(node("inspector-body").innerHTML.includes('href="' + escapeHtmlText(href) + '"'), term + " does not show " + href);
   assert.ok(app.getFilteredEntries(host).some(entry => entry.id === card.id), term + " is not found by " + host);
   for (const { targetId } of card.fields["함께 살필 상황"]) {
-    const target = ["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing", "game"].flatMap(id => app.getDictionary(id).entries).find(entry => entry.id === targetId);
+    const target = ["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing", "game", "unity", "godot", "unreal"].flatMap(id => app.getDictionary(id).entries).find(entry => entry.id === targetId);
     app.openCard(card);
     followLinkedCard(target);
   }
