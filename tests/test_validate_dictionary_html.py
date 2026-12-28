@@ -1277,7 +1277,7 @@ function node(id) {
       classList: { toggle() {}, add() {}, remove() {} },
       addEventListener(name, listener) { this.listeners[name] = listener; },
       setAttribute(name, value) { this.attributes[name] = value; }, removeAttribute(name) { delete this.attributes[name]; },
-      toggleAttribute() {}, focus() { focused = id; }, contains: () => false,
+      toggleAttribute() {}, focus() { focused = id; }, contains: () => false, getBoundingClientRect: () => ({ top: 0 }),
       querySelector(selector) {
         return selector === ".inspector-panel" ? node("panel") : selector === "[data-inspector-close]" ? node("close") : null;
       },
@@ -1335,7 +1335,7 @@ assert.equal(research.entries.length, 65);
 assert.equal(research.chapters.length, 9);
 const visuals = context.window.UXDictVisuals;
 assert.match(visuals.renderCardVisual(app.getDictionary("dev").entries[0]), /<svg/);
-app.selectDictionary("research");
+app.setState({ filters: { dictionary: "research" }, searchQuery: "", activeTermId: null });
 const diagrams = [
   ["리서치 퀘스천 (Research Question)", ["넓은 주제", "질문 한 문장", "검색 개념"], null],
   ["주제 좁히기 (Narrowing a Topic)", ["너무 넓음", "기준 하나", "기준 겹침"], null],
@@ -1450,7 +1450,7 @@ location.hash = "#" + new URLSearchParams({ card: testing.entries[0].id });
 assert.deepEqual({ ...app.readRoute() }, { dictionaryId: null, activeTermId: testing.entries[0].id });
 location.hash = "";
 
-app.resetFilters();
+app.setState({ filters: {}, searchQuery: "", activeTermId: null });
 // Every example above the cards leads to at least one card
 const situationExamples = [...staticMarkup.matchAll(/data-situation-example="([^"]+)"/g)].map(m => m[1]);
 assert.equal(situationExamples.length, 3);
@@ -1473,7 +1473,7 @@ const workflowTitles = {
   dev: ["요청·설계", "구현·수정", "검증·리뷰", "배포·복구", "지시 규칙·뜻이 갈리는 말"]
 };
 for (const [id, titles] of Object.entries(workflowTitles)) {
-  app.selectDictionary(id);
+  app.setState({ filters: { dictionary: id }, searchQuery: "", activeTermId: null });
   assert.equal(brief.hidden, true);
   for (const title of titles) assert.ok(filterPanel.innerHTML.includes(title), id + " filter is missing " + title);
   choose("workflow", 1);
@@ -1484,11 +1484,11 @@ for (const [id, titles] of Object.entries(workflowTitles)) {
 }
 assert.equal(listIn({ dictionary: "research", workflow: 1 }).length, 14);
 assert.equal(listIn({ dictionary: "research", workflow: 5 }).length, 6);
-app.selectDictionary("ux");
+app.setState({ filters: { dictionary: "ux" }, searchQuery: "", activeTermId: null });
 choose("devStage", 1);
 assert.equal(brief.hidden, false);
 assert.ok(app.getResults().entries.every(entry => entry.stages.includes(1)));
-app.selectDictionary("planning");
+app.setState({ filters: { dictionary: "planning" }, searchQuery: "", activeTermId: null });
 for (const chapter of app.getDictionary("planning").chapters) {
   assert.ok(filterPanel.innerHTML.includes(chapter.title), "planning filter is missing " + chapter.title);
 }
@@ -1496,7 +1496,7 @@ for (const chapter of app.getDictionary("planning").chapters) {
 app.setFilter("chapter", 1);
 app.setFilter("dictionary", "test");
 assert.deepEqual({ ...app.state.filters }, { dictionary: "test" });
-app.resetFilters();
+app.setState({ filters: {}, searchQuery: "", activeTermId: null });
 filterPanel.hidden = true;
 
 const invariantQuery = "저장 버튼을 두 번 눌렀어. 저장이 끝났을 때 같은 기록이 두 개 생기면 안 돼.";
@@ -1586,7 +1586,7 @@ const followLinkedCard = target => {
   assert.ok(node("inspector-header").innerHTML.includes(titleOf(target)));
 };
 const openFromSituation = (query, card) => {
-  app.resetFilters();
+  app.setState({ filters: {}, searchQuery: "", activeTermId: null });
   searchInput.value = query;
   searchInput.listeners.input();
   pendingSearch();
@@ -1762,7 +1762,7 @@ const chapterCases = [
     links: [["dev", "회귀 테스트 (Regression Test)"], ["test", "릴리스 게이트 (Release Gate)"]],
     linkedFrom: [["dev", "회귀 테스트 (Regression Test)"], ["test", "수정 확인 테스트 (Confirmation Testing)"]] }
 ];
-app.selectDictionary("test");
+app.setState({ filters: { dictionary: "test" }, searchQuery: "", activeTermId: null });
 assert.deepEqual(
   Array.from(testing.chapters, chapter => [chapter.id, chapter.title]),
   testChapters.map(({ chapter, title }) => [chapter, title])
@@ -2337,7 +2337,7 @@ for (const { chapter, term, query, symptom, href, host, diagram, linkedFrom = []
   }
 }
 // Closing a card returns focus to its button in the list, also after stepping to the next card.
-app.resetFilters();
+app.setState({ filters: {}, searchQuery: "", activeTermId: null });
 cardButtons = [0, 1].map(index => ({
   dataset: { cardId: research.entries[index].id }, setAttribute() {}, removeAttribute() {}, focus() { focused = this.dataset.cardId; }
 }));
@@ -2389,7 +2389,7 @@ assert.deepEqual(order(), ["tooltip", "stacking"]);
 app.setFilter("chapter", 1);
 assert.deepEqual(order(), []);
 assert.equal(app.getResults().pool.length, 2); // what taking the chapter off would bring back
-app.resetFilters();
+app.setState({ filters: {}, searchQuery: "", activeTermId: null });
 app.search("조사할 주제는 있는데 뭘 물어봐야 할지 모르겠어");
 assert.equal(order()[0], "research-question");
 assert.equal(app.getResults().hits.get(app.getEntryById("research-question")).kind, "상황 문장");
@@ -2623,8 +2623,26 @@ assert.deepEqual([...app.state.promptBasket], ["modal"]);
 assert.equal(app.state.promptSpecs.modal, "닫기 버튼 포함");
 assert.equal(app.state.theme, "dark");
 assert.equal(app.state.filters.dictionary, "ux"); // the address wins over the last dictionary
-app.resetFilters();
+app.setState({ filters: {}, searchQuery: "", activeTermId: null });
 assert.equal(app.getContextDictionary().id, "test");
+
+// Closing a card reached from a linked card ends at the list, though the first address names a card.
+const page = context.window;
+page.history.replaceState = (state, _title, hash) => { page.history.state = state; page.location.hash = hash.startsWith("#") ? hash : ""; };
+page.history.go = steps => {
+  assert.equal(steps, -1);
+  page.history.state = null;
+  page.location.hash = "#dictionary=ux&card=modal";
+  app.syncFromRoute();
+};
+page.location.pathname = "/";
+page.location.search = "";
+page.location.hash = "#dictionary=test&card=flaky";
+app.syncFromRoute();
+page.history.state = { depth: 1 };
+app.closeCard();
+assert.equal(app.state.activeTermId, null);
+assert.equal(page.location.hash, "");
 """, str(REPO_ROOT / WEB_ROOT_REL / "js")],
             capture_output=True, text=True, encoding="utf-8",
         )
@@ -2702,7 +2720,7 @@ const context = vm.createContext({
   window: { location: { hash: "" }, history: { pushState() {}, replaceState() {} } }, URL, URLSearchParams,
   document: { getElementById: id => nodes.get(id), addEventListener() {} }
 });
-for (const name of ["01-state.js", "01b-browse.js", "02e-field-request.js", "02f-solve-with-ai.js"]) {
+for (const name of ["01-state.js", "01b-browse.js", "02b-situation-search.js", "02e-field-request.js", "02f-solve-with-ai.js"]) {
   vm.runInContext(fs.readFileSync(path.join(process.argv[1], name), "utf8"), context);
 }
 const app = context.window.UXDictApp;
@@ -2732,11 +2750,16 @@ nodes.get("field-panel").showPopover = () => { opened = true; };
 nodes.get("field-open-btn").listeners.click();
 assert.equal(opened, true);
 
-app.selectDictionary("test");
+app.setState({ filters: { dictionary: "test" }, searchQuery: "", activeTermId: null });
 nodes.get("solve-with-ai-btn").listeners.click();
 assert.ok(copied[1].includes("어떤 상황인가요? 없으면 제가 하나 만들게요."));
 assert.ok(copied[1].includes("[테스트 사전] 카드 이름:\n플레이키 테스트 (Flaky Test)\n"));
 assert.ok(!copied[1].includes("출처 (Source)"));
+
+// With no dictionary chosen, the request follows the cards on screen, not the dictionary used last time.
+app.setState({ filters: {}, searchQuery: "플레이키 테스트", activeTermId: null });
+nodes.get("solve-with-ai-btn").listeners.click();
+assert.ok(copied[2].includes("[테스트 사전] 카드 이름:"));
 """, str(REPO_ROOT / WEB_ROOT_REL / "js")],
             capture_output=True, text=True, encoding="utf-8",
         )

@@ -39,13 +39,10 @@
 --radius-lg: 14px;
 --radius-full: 9999px;
 --z-base: 1;
---z-sticky: 20;
 --z-header: 30;
 --z-scrim: 40;
---z-drawer: 50;
 --z-inspector: 55;
 --z-tray: 60;
---z-modal: 70;
 --z-toast: 80;
 --header-height: 56px;
 --page-width: 1180px;
@@ -574,9 +571,6 @@ display: flex;
 flex-wrap: wrap;
 gap: var(--space-2);
 }
-.group-areas[hidden] {
-display: none;
-}
 .group-areas button {
 flex: none;
 min-height: 36px;
@@ -907,6 +901,7 @@ font-size: var(--text-base);
 margin: 4px 0 0;
 }
 .browse-split {
+scroll-margin-top: calc(var(--header-height) + var(--safe-top));
 margin-top: var(--space-4);
 padding-top: var(--space-4);
 border-top: 1px solid var(--border-subtle);
@@ -948,15 +943,13 @@ font-size: var(--text-lg);
 font-weight: 700;
 line-height: var(--leading-tight);
 }
-.result-topic h2 small {
-flex: none;
-}
 .result-topic .result-desc {
 margin-top: 3px;
 color: var(--on-surface);
 line-height: 1.6;
 }
 .result-topic h2 small {
+flex: none;
 color: var(--on-surface-muted);
 font-size: var(--text-sm);
 font-weight: 500;
@@ -1957,12 +1950,6 @@ transition: background var(--transition-fast), border-color var(--transition-fas
 background: var(--primary-soft);
 border-color: var(--primary);
 color: var(--primary);
-}
-.inspector-stage-chip.is-selected {
-background: var(--primary);
-border-color: var(--primary);
-color: var(--on-primary);
-font-weight: 600;
 }
 .inspector-sources-list {
 list-style: none;
@@ -12887,6 +12874,7 @@ summary: "막히는 순간: \"버그를 고쳤다는데 정말 해결됐고 다�
 }
 ]
 };
+var isClosing = false; // between asking the browser to step back to the list and arriving there
 var app = {
 data: null,
 state: {
@@ -13032,6 +13020,12 @@ syncFromRoute: function () {
 var hash = window.location.hash;
 if (hash && !/[#&](?:card|dictionary)=/.test(hash)) return; // the skip link moves to #main-content
 var route = this.readRoute();
+if (isClosing && route.activeTermId) {
+isClosing = false;
+this.setState({ activeTermId: null });
+return;
+}
+isClosing = false;
 var patch = { activeTermId: route.activeTermId };
 if (!route.activeTermId && (this.state.filters.dictionary || null) !== route.dictionaryId) {
 patch.filters = window.createDictionaryBrowse.withFilter(this.state.filters, "dictionary", route.dictionaryId);
@@ -13054,8 +13048,10 @@ if (entry) this.setState({ activeTermId: entry.id });
 /* Steps back over every card opened from the list, so the list address comes back too. */
 closeCard: function () {
 var depth = (window.history.state || {}).depth;
-if (depth) window.history.go(-depth);
-else this.setState({ activeTermId: null });
+if (depth) {
+isClosing = true;
+window.history.go(-depth);
+} else this.setState({ activeTermId: null });
 },
 setFilters: function (filters) {
 this.setState({ filters: filters, activeTermId: null });
@@ -13065,10 +13061,6 @@ this.setFilters(window.createDictionaryBrowse.withFilter(this.state.filters, key
 },
 search: function (query) {
 this.setState({ searchQuery: query, activeTermId: null });
-},
-/* Shows one dictionary from its start, with every other condition off. */
-selectDictionary: function (id) {
-if (this.getDictionary(id)) this.setState({ filters: { dictionary: id }, searchQuery: "", activeTermId: null });
 },
 hydratePreferences: function () {
 var validIds = {};
@@ -13243,9 +13235,6 @@ if (key === "workflow") return nameIn(this.getWorkflowSteps(this.state.filters.d
 if (key === "domain") return "개발 영역 " + value;
 if (key === "status") return value === "Corrected" ? "설명을 고친 카드" : "원문과 맞는 카드";
 return key === "core" ? "핵심만" : "만져 보는 카드";
-},
-resetFilters: function () {
-this.setState({ filters: {}, searchQuery: "", activeTermId: null });
 },
 getEntryById: function (termId) {
 if (!termId) return null;
@@ -13564,6 +13553,7 @@ window.requestAnimationFrame(syncScroll);
 hudTop.addEventListener("click", function () {
 var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+document.getElementById("main-content").focus({ preventScroll: true }); // this button hides itself at the top
 });
 function sync() {
 syncSearch();
@@ -13893,10 +13883,16 @@ return;
 root.UXDictApp.registerModule("solveWithAi", function (app) {
 var button = document.getElementById("solve-with-ai-btn");
 if (!button) return;
+/* The dictionary of the card on screen, or of the first result where no card is open. */
+function dictionaryOnScreen() {
+var card = app.getEntryById(app.getShownId()) || app.getResults().entries[0];
+return card ? app.getDictionary(card.dictionary) : app.getContextDictionary();
+}
 button.addEventListener("click", function () {
-app.copyToClipboard(buildSolveRequest(app.getContextDictionary()), function (ok) {
+var dictionary = dictionaryOnScreen();
+app.copyToClipboard(buildSolveRequest(dictionary), function (ok) {
 app.showToast(
-ok ? "요청문을 복사했습니다. 쓰는 AI에 붙여 넣으면 상황을 물어봅니다." : "복사가 막혔습니다. 브라우저의 복사 권한을 확인해 주세요.",
+ok ? dictionary.name + "의 말로 요청문을 복사했습니다. 쓰는 AI에 붙여 넣으면 상황을 물어봅니다." : "복사가 막혔습니다. 브라우저의 복사 권한을 확인해 주세요.",
 ok ? "success" : "info"
 );
 });
@@ -13984,10 +13980,9 @@ function renderBar() {
 var filters = app.state.filters;
 productSelect.innerHTML = optionsHtml("product", "만들 것", ids(axes.products), axes.products.map(function (item) { return item.name; }));
 productSelect.classList.toggle("is-chosen", Boolean(filters.product));
-var hiddenCount = Object.keys(filters).filter(function (key) { return !/^(product|group|area)$/.test(key); }).length;
-filterToggleLabel.textContent = "필터" + (hiddenCount ? " " + hiddenCount : "");
-filterToggle.classList.toggle("is-chosen", hiddenCount > 0);
-var keys = Object.keys(filters).filter(function (key) { return key !== "group" && key !== "area"; });
+var keys = Object.keys(filters).filter(function (key) { return !/^(product|group|area)$/.test(key); });
+filterToggleLabel.textContent = "필터" + (keys.length ? " " + keys.length : "");
+filterToggle.classList.toggle("is-chosen", keys.length > 0);
 chips.hidden = !keys.length;
 chips.innerHTML = keys.map(function (key) {
 var label = escapeHtml(app.getFilterLabel(key, filters[key]));
@@ -14137,7 +14132,7 @@ holder.innerHTML = html;
 holder.scrollLeft = left;
 if (active === undefined) return;
 var next = Array.from(holder.querySelectorAll("button")).find(function (button) { return button.dataset[key] === active; });
-if (next) next.focus({ preventScroll: true });
+(next || holder.lastElementChild).focus({ preventScroll: true });
 }
 function render() {
 var filters = app.state.filters;
@@ -14574,6 +14569,7 @@ return cardButton(id);
 function sync() {
 var results = app.getResults();
 var changed = results.entries !== drawnEntries || results.hits !== drawnHits;
+var isNewList = changed;
 if (changed) {
 limit = PAGE;
 openTopics.clear();
@@ -14595,6 +14591,7 @@ drawnHits = results.hits;
 render();
 }
 markOpen();
+if (isNewList && split.getBoundingClientRect().top < 0) split.scrollIntoView({ block: "start", behavior: "instant" });
 }
 list.addEventListener("click", function (event) {
 var card = event.target.closest("[data-card-id]");
@@ -14736,7 +14733,7 @@ var wasWide = app.isWide();
 rootEl.setAttribute("data-open", "false");
 rootEl.innerHTML =
 '<div class="inspector-scrim" data-inspector-close aria-hidden="true"></div>' +
-'<aside class="inspector-panel" role="dialog" aria-modal="true" aria-labelledby="inspector-term-title" aria-hidden="true" tabindex="-1">' +
+'<aside class="inspector-panel" role="dialog" aria-modal="true" aria-labelledby="inspector-term-title" aria-hidden="true" inert tabindex="-1">' +
 '<div class="inspector-drag-handle" aria-hidden="true"><span class="inspector-drag-pill"></span></div>' +
 '<div class="inspector-header" id="inspector-header"></div>' +
 '<div class="inspector-body" id="inspector-body"></div>' +
@@ -15006,8 +15003,8 @@ function showTop() {
 if (panelEl.getBoundingClientRect().top < 0) panelEl.scrollIntoView({ block: "start" });
 }
 function open(entry) {
+if (!isOpen || wasWide) openedCardId = entry.id;
 if (!isOpen) {
-openedCardId = entry.id;
 openerEl = document.activeElement !== document.body ? document.activeElement : null;
 }
 isOpen = true;
@@ -15015,6 +15012,7 @@ renderEntry(entry);
 renderedTermId = entry.id;
 rootEl.setAttribute("data-open", "true");
 panelEl.setAttribute("aria-hidden", "false");
+panelEl.inert = false;
 applyMode();
 }
 function close(restoreFocus) {
@@ -15025,12 +15023,17 @@ var lastCardId = renderedTermId;
 renderedTermId = null;
 rootEl.setAttribute("data-open", "false");
 panelEl.setAttribute("aria-hidden", "true");
+panelEl.inert = true;
 applyMode();
 if (!restoreFocus) return;
 var opener = openerEl && document.contains(openerEl) ? openerEl : null; // a tap does not always focus the card it opens
 var target = app.findListCard(openedCardId) || opener || app.findListCard(lastCardId) || document.getElementById("inline-search");
 openerEl = null;
-if (target) target.focus();
+if (!target) return;
+target.focus();
+if (typeof window.requestAnimationFrame === "function") {
+window.requestAnimationFrame(function () { target.scrollIntoView({ block: "nearest", behavior: "instant" }); });
+}
 }
 /* Moves focus only when the reader chose a card, never while they type or change a condition. */
 function placeFocus(hint) {
@@ -15056,7 +15059,7 @@ var chosen = Boolean(patch && patch.activeTermId);
 var hint = focusHint;
 focusHint = null;
 if (!entry) {
-close(!wasWide);
+close(!wasWide && (Boolean(patch) || panelEl.contains(document.activeElement)));
 return;
 }
 if (id === renderedTermId && renderedFilters === results.filters && renderedHits === results.hits) {
@@ -15081,6 +15084,12 @@ focusHint = hint;
 app.openCard(target);
 return true;
 }
+/* Adds the card's chapter or stage to the conditions already chosen. */
+function narrowTo(dictionaryId, key, value) {
+var filters = app.state.filters;
+if (filters.dictionary !== dictionaryId) filters = window.createDictionaryBrowse.withFilter(filters, "dictionary", dictionaryId);
+app.setFilters(window.createDictionaryBrowse.withFilter(filters, key, value));
+}
 rootEl.addEventListener("click", function (event) {
 var button = event.target.closest("a, button, [data-inspector-close]");
 if (!button) return;
@@ -15102,9 +15111,9 @@ syncExpand();
 } else if (button.dataset.action === "toggle-basket") {
 app.toggleBasket(renderedTermId);
 } else if (button.dataset.inspectorStage) {
-app.setFilters({ dictionary: entry.dictionary, devStage: Number(button.dataset.inspectorStage) });
+narrowTo(entry.dictionary, "devStage", Number(button.dataset.inspectorStage));
 } else if (button.dataset.inspectorChapter) {
-app.setFilters({ dictionary: entry.dictionary, chapter: Number(button.dataset.inspectorChapter) });
+narrowTo(entry.dictionary, "chapter", Number(button.dataset.inspectorChapter));
 } else if (button.dataset.inspectorNav) {
 step(button.dataset.inspectorNav, button.dataset.inspectorNav);
 }

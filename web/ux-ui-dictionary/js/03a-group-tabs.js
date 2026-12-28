@@ -36,7 +36,8 @@
       holder.scrollLeft = left;
       if (active === undefined) return;
       var next = Array.from(holder.querySelectorAll("button")).find(function (button) { return button.dataset[key] === active; });
-      if (next) next.focus({ preventScroll: true });
+      // A field shown only while it was chosen goes away with the choice; its neighbour takes the focus.
+      (next || holder.lastElementChild).focus({ preventScroll: true });
     }
 
     function render() {

@@ -89,12 +89,10 @@
       var filters = app.state.filters;
       productSelect.innerHTML = optionsHtml("product", "만들 것", ids(axes.products), axes.products.map(function (item) { return item.name; }));
       productSelect.classList.toggle("is-chosen", Boolean(filters.product));
-      // The product list and the field tabs already show their own choice.
-      var hiddenCount = Object.keys(filters).filter(function (key) { return !/^(product|group|area)$/.test(key); }).length;
-      filterToggleLabel.textContent = "필터" + (hiddenCount ? " " + hiddenCount : "");
-      filterToggle.classList.toggle("is-chosen", hiddenCount > 0);
-
-      var keys = Object.keys(filters).filter(function (key) { return key !== "group" && key !== "area"; });
+      // The product list and the field tabs already show their own choice; the chips show what the filter panel hides.
+      var keys = Object.keys(filters).filter(function (key) { return !/^(product|group|area)$/.test(key); });
+      filterToggleLabel.textContent = "필터" + (keys.length ? " " + keys.length : "");
+      filterToggle.classList.toggle("is-chosen", keys.length > 0);
       chips.hidden = !keys.length;
       chips.innerHTML = keys.map(function (key) {
         var label = escapeHtml(app.getFilterLabel(key, filters[key]));

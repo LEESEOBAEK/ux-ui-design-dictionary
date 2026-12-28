@@ -113,7 +113,7 @@
     rootEl.setAttribute("data-open", "false");
     rootEl.innerHTML =
       '<div class="inspector-scrim" data-inspector-close aria-hidden="true"></div>' +
-      '<aside class="inspector-panel" role="dialog" aria-modal="true" aria-labelledby="inspector-term-title" aria-hidden="true" tabindex="-1">' +
+      '<aside class="inspector-panel" role="dialog" aria-modal="true" aria-labelledby="inspector-term-title" aria-hidden="true" inert tabindex="-1">' +
       '<div class="inspector-drag-handle" aria-hidden="true"><span class="inspector-drag-pill"></span></div>' +
       '<div class="inspector-header" id="inspector-header"></div>' +
       '<div class="inspector-body" id="inspector-body"></div>' +
@@ -415,8 +415,9 @@
     }
 
     function open(entry) {
+      // Beside the list the card on screen is the reader's place; a sheet returns to the card it was opened from.
+      if (!isOpen || wasWide) openedCardId = entry.id;
       if (!isOpen) {
-        openedCardId = entry.id;
         openerEl = document.activeElement !== document.body ? document.activeElement : null;
       }
       isOpen = true;
@@ -424,6 +425,7 @@
       renderedTermId = entry.id;
       rootEl.setAttribute("data-open", "true");
       panelEl.setAttribute("aria-hidden", "false");
+      panelEl.inert = false;
       applyMode();
     }
 
@@ -435,12 +437,18 @@
       renderedTermId = null;
       rootEl.setAttribute("data-open", "false");
       panelEl.setAttribute("aria-hidden", "true");
+      panelEl.inert = true;
       applyMode();
       if (!restoreFocus) return;
       var opener = openerEl && document.contains(openerEl) ? openerEl : null; // a tap does not always focus the card it opens
       var target = app.findListCard(openedCardId) || opener || app.findListCard(lastCardId) || document.getElementById("inline-search");
       openerEl = null;
-      if (target) target.focus();
+      if (!target) return;
+      target.focus();
+      // Stepping back in the history, the browser then restores an older scroll position, which may be from another width.
+      if (typeof window.requestAnimationFrame === "function") {
+        window.requestAnimationFrame(function () { target.scrollIntoView({ block: "nearest", behavior: "instant" }); });
+      }
     }
 
     /* Moves focus only when the reader chose a card, never while they type or change a condition. */
@@ -468,7 +476,8 @@
       var hint = focusHint;
       focusHint = null;
       if (!entry) {
-        close(!wasWide);
+        // A narrower window also ends here; it takes focus only from the card that just went away.
+        close(!wasWide && (Boolean(patch) || panelEl.contains(document.activeElement)));
         return;
       }
       if (id === renderedTermId && renderedFilters === results.filters && renderedHits === results.hits) {
@@ -495,6 +504,13 @@
       return true;
     }
 
+    /* Adds the card's chapter or stage to the conditions already chosen. */
+    function narrowTo(dictionaryId, key, value) {
+      var filters = app.state.filters;
+      if (filters.dictionary !== dictionaryId) filters = window.createDictionaryBrowse.withFilter(filters, "dictionary", dictionaryId);
+      app.setFilters(window.createDictionaryBrowse.withFilter(filters, key, value));
+    }
+
     rootEl.addEventListener("click", function (event) {
       var button = event.target.closest("a, button, [data-inspector-close]");
       if (!button) return;
@@ -517,9 +533,9 @@
       } else if (button.dataset.action === "toggle-basket") {
         app.toggleBasket(renderedTermId);
       } else if (button.dataset.inspectorStage) {
-        app.setFilters({ dictionary: entry.dictionary, devStage: Number(button.dataset.inspectorStage) });
+        narrowTo(entry.dictionary, "devStage", Number(button.dataset.inspectorStage));
       } else if (button.dataset.inspectorChapter) {
-        app.setFilters({ dictionary: entry.dictionary, chapter: Number(button.dataset.inspectorChapter) });
+        narrowTo(entry.dictionary, "chapter", Number(button.dataset.inspectorChapter));
       } else if (button.dataset.inspectorNav) {
         step(button.dataset.inspectorNav, button.dataset.inspectorNav);
       }

@@ -181,6 +181,7 @@
     function sync() {
       var results = app.getResults();
       var changed = results.entries !== drawnEntries || results.hits !== drawnHits;
+      var isNewList = changed;
       if (changed) {
         limit = PAGE;
         openTopics.clear();
@@ -203,6 +204,8 @@
         render();
       }
       markOpen();
+      // A search from the sticky header can start far down the page; new results are read from the first one.
+      if (isNewList && split.getBoundingClientRect().top < 0) split.scrollIntoView({ block: "start", behavior: "instant" });
     }
 
     list.addEventListener("click", function (event) {
