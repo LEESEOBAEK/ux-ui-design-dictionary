@@ -1,0 +1,205 @@
+#!/usr/bin/env node
+/* Open the built HTML in headless Chrome and measure what the other checks cannot see: sideways overflow, controls hidden
+ * under something else, and control labels broken in the middle of a word.
+ *
+ *   node scripts/check_layout.mjs                       check every state at every width
+ *   node scripts/check_layout.mjs --shots DIR           also save a picture of each
+ *   node scripts/check_layout.mjs --state topics,card --width 390 --dark --shots DIR
+ *
+ * Needs Chrome or Edge (CHROME_PATH overrides the search) and Node 22+. No packages. Without a browser it is skipped
+ * on a personal machine and fails in CI.
+ */
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+
+const WIDTHS = [320, 390, 719, 720, 900, 1280];
+
+/* Each state is run in the page on a fresh load. Add one when a screen gains a state worth guarding. */
+const STATES = {
+  home: "",
+  group: "app.setFilters({ group: 'dev' })",
+  topics: "app.setFilters({ group: 'design-art', area: 'ux-ui' })",
+  product: "app.setFilters({ product: 'game', core: true }); document.querySelector('#product-guide summary').click()",
+  filters: "document.querySelector('#filter-toggle').click()",
+  search: "app.search('저장 버튼을 두 번 눌렀어')",
+  empty: "app.setFilters({ tool: 'unity' }); app.search('핵심 루프')",
+  picker: "document.querySelector('#field-picker-btn').click()",
+  card: "app.openCard(app.getDictionary('dev').entries[0])",
+  basket: "app.openCard(app.getDictionary('dev').entries[0]); document.querySelector('.inspector-basket-btn').click(); app.closeCard()",
+  "basket-card": "app.openCard(app.getDictionary('dev').entries[0]); document.querySelector('.inspector-basket-btn').click()",
+};
+
+const { values: options } = parseArgs({
+  options: {
+    html: { type: "string" }, shots: { type: "string" }, state: { type: "string" }, width: { type: "string" },
+    dark: { type: "boolean", default: false },
+  },
+});
+const root = resolve(fileURLToPath(import.meta.url), "../..");
+const page = pathToFileURL(resolve(options.html ?? join(root, "docs/references/ux-ui-design-dictionary.html"))).href;
+const widths = options.width ? options.width.split(",").map(Number) : WIDTHS;
+const states = options.state ? options.state.split(",") : Object.keys(STATES);
+if (states.some((name) => !(name in STATES))) {
+  console.error(`모르는 상태입니다. 고를 수 있는 것: ${Object.keys(STATES).join(", ")}`);
+  process.exit(2);
+}
+
+function findBrowser() {
+  const programs = [process.env.PROGRAMFILES, process.env["PROGRAMFILES(X86)"], process.env.LOCALAPPDATA].filter(Boolean);
+  return [
+    process.env.CHROME_PATH,
+    ...programs.map((folder) => join(folder, "Google/Chrome/Application/chrome.exe")),
+    ...programs.map((folder) => join(folder, "Microsoft/Edge/Application/msedge.exe")),
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser",
+  ].find((path) => path && existsSync(path));
+}
+
+/* Runs inside the page and returns one line for each thing that is wrong. */
+async function measure() {
+  const problems = [];
+  document.getElementById("toast-root").style.display = "none"; // notices go away by themselves
+  const name = (element) => `「${(element.getAttribute("aria-label") || element.textContent).trim().replace(/\s+/g, " ").slice(0, 30)}」`;
+  const extra = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+  if (extra > 0) problems.push(`화면이 옆으로 ${extra}px 넘침`);
+
+  // While a dialog is open only its own controls can be used.
+  const scope = document.querySelector("dialog[open]") ||
+    [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].find((panel) => panel.checkVisibility({ visibilityProperty: true })) || document.body;
+  const controls = [...scope.querySelectorAll("button, select, summary, a[href], input")].filter((element) =>
+    element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !element.disabled && !element.closest("[inert]") &&
+    !element.classList.contains("skip-link") && element.offsetWidth > 1);
+
+  for (const control of controls) {
+    control.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+    const box = control.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    for (const y of [box.top + 6, box.top + box.height / 2, box.bottom - 6]) {
+      if (y < 0 || y >= innerHeight) continue; // taller than the window
+      const top = document.elementFromPoint(x, y);
+      if (top && (control.contains(top) || top.contains(control) || top.closest("label")?.contains(control))) continue;
+      problems.push(`${name(control)} 버튼이 ${top ? "." + (top.closest("[class]")?.className.toString().split(" ")[0] ?? top.tagName) : "화면 밖"}에 가려짐`);
+      break;
+    }
+  }
+
+  // Cards and rows hold sentences, which may wrap anywhere; a control's short label may not split a word.
+  for (const control of controls.filter((element) => element.matches("button") && element.textContent.trim().length <= 20)) {
+    const walker = document.createTreeWalker(control, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      for (const word of walker.currentNode.data.matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(walker.currentNode, word.index);
+        range.setEnd(walker.currentNode, word.index + word[0].length);
+        const lines = new Set([...range.getClientRects()].filter((rect) => rect.width > 1).map((rect) => Math.round(rect.top)));
+        if (lines.size > 1) problems.push(`${name(control)} 버튼 글자가 낱말 가운데서 꺾임`);
+      }
+    }
+  }
+  window.scrollTo(0, 0);
+  return [...new Set(problems)];
+}
+
+const browserPath = findBrowser();
+if (!browserPath) {
+  console.log("크롬을 찾지 못해 화면 검사를 하지 못했습니다. CHROME_PATH로 위치를 알려 주세요.");
+  process.exit(process.env.CI ? 1 : 0);
+}
+
+const profile = mkdtempSync(join(tmpdir(), "layout-check-"));
+const browser = spawn(browserPath, [
+  "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--disable-extensions",
+  "--hide-scrollbars", "--force-prefers-reduced-motion", ...(process.env.CI ? ["--no-sandbox"] : []), "about:blank",
+], { stdio: "ignore" });
+const closed = new Promise((done) => browser.once("exit", done));
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+async function connect() {
+  const portFile = join(profile, "DevToolsActivePort");
+  for (let tries = 0; tries < 150; tries += 1) {
+    if (existsSync(portFile)) {
+      const port = readFileSync(portFile, "utf8").split("\n")[0];
+      const tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((target) => target.type === "page");
+      if (tab) return new WebSocket(tab.webSocketDebuggerUrl);
+    }
+    await wait(100);
+  }
+  throw new Error("크롬이 15초 안에 열리지 않았습니다.");
+}
+
+let failures = 0;
+try {
+  const socket = await connect();
+  await new Promise((done, fail) => { socket.onopen = done; socket.onerror = fail; });
+  const pending = new Map();
+  let scriptErrors = [];
+  let loaded = () => {};
+  let nextId = 0;
+  socket.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.id) {
+      const { done, fail } = pending.get(message.id);
+      pending.delete(message.id);
+      if (message.error) fail(new Error(message.error.message));
+      else done(message.result);
+    } else if (message.method === "Runtime.exceptionThrown") {
+      scriptErrors.push(message.params.exceptionDetails.exception?.description ?? message.params.exceptionDetails.text);
+    } else if (message.method === "Page.loadEventFired") loaded();
+  };
+  const send = (method, params = {}) => new Promise((done, fail) => {
+    pending.set(++nextId, { done, fail });
+    socket.send(JSON.stringify({ id: nextId, method, params }));
+  });
+  const run = async (expression) => {
+    const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+    if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+    return result.value;
+  };
+  const open = async () => {
+    const ready = new Promise((done) => { loaded = done; });
+    await send("Page.navigate", { url: "about:blank" });
+    await ready;
+    const shown = new Promise((done) => { loaded = done; });
+    await send("Page.navigate", { url: page });
+    await shown;
+  };
+
+  await send("Page.enable");
+  await send("Runtime.enable");
+  if (options.dark) await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }, { name: "prefers-reduced-motion", value: "reduce" }] });
+  if (options.shots) mkdirSync(options.shots, { recursive: true });
+
+  for (const width of widths) {
+    await send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: false });
+    for (const state of states) {
+      scriptErrors = [];
+      await open();
+      await run("localStorage.clear()");
+      await open();
+      await run(`(() => { const app = window.UXDictApp; ${STATES[state]} })()`);
+      await wait(350);
+      if (options.shots) {
+        const { data } = await send("Page.captureScreenshot", { format: "png" });
+        writeFileSync(join(options.shots, `${state}-${width}${options.dark ? "-dark" : ""}.png`), Buffer.from(data, "base64"));
+      }
+      const problems = [...await run(`(${measure})()`), ...scriptErrors.map((error) => `스크립트 오류: ${error.split("\n")[0]}`)];
+      failures += problems.length;
+      for (const problem of problems) console.error(`${width}px ${state}: ${problem}`);
+    }
+  }
+  await send("Browser.close").catch(() => {});
+} finally {
+  browser.kill();
+  await Promise.race([closed, wait(5000)]);
+  rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+}
+
+if (failures) {
+  console.error(`화면 검사에서 ${failures}곳이 걸렸습니다. --shots 폴더 --state 이름 --width 폭 으로 그림을 볼 수 있습니다.`);
+  process.exit(1);
+}
+console.log(`OK: 화면 검사 통과(상태 ${states.length}개 × 폭 ${widths.length}개)`);
