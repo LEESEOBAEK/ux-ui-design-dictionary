@@ -53,10 +53,12 @@
       preview.textContent = buildFieldRequest(field());
     }
 
+    openButton.addEventListener("click", function () { panel.showPopover(); });
+
     // Popovers open in the middle of the screen; put this one under its button.
     panel.addEventListener("beforetoggle", function (event) {
       if (event.newState !== "open") return;
-      var anchor = openButton.getBoundingClientRect();
+      var anchor = document.getElementById("more-btn").getBoundingClientRect();
       var width = Math.min(380, window.innerWidth - 24);
       panel.style.width = width + "px";
       panel.style.top = anchor.bottom + 8 + "px";
@@ -73,12 +75,6 @@
           ok ? "success" : "info"
         );
       });
-    });
-    panel.addEventListener("click", function (event) {
-      var button = event.target.closest("[data-open-dictionary]");
-      if (!button) return;
-      app.selectDictionary(button.dataset.openDictionary);
-      panel.hidePopover();
     });
     syncResult();
   });

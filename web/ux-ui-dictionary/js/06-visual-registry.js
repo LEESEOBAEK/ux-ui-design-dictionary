@@ -408,6 +408,18 @@
     return hasChapterFallback ? buildChapterFallbackSvg(safeEntry, meta) : "";
   }
 
+  /* The card's fixed diagram in its frame; moving previews play while it is pointed at. */
+  function renderDiagram(entry) {
+    var visual = window.UXDictVisuals.renderCardVisual(entry); // 15-svg-drawon-and-polish.js wraps this one
+    if (!visual) return "";
+    var motion = getMotionPreviewClass(entry.id);
+    var category = usesStaticVisual(entry) ? "" : getChapterMeta(entry.chapter).category;
+    return '<div class="term-card"' + (category ? ' data-category="' + category + '"' : "") +
+      '><div class="term-card-visual" data-visual-stage="' + escapeSvgText(entry.id) + '"' +
+      (category ? ' data-category="' + category + '"' : " data-static-visual") +
+      (motion ? ' data-motion-preview="' + escapeSvgText(motion) + '"' : "") + ">" + visual + "</div></div>";
+  }
+
   function unmountActiveDemo() {
     if (typeof activeCleanup === "function") {
       try {
@@ -507,6 +519,7 @@
     getMotionPreviewClass: getMotionPreviewClass,
     getMotionPreviewIds: getMotionPreviewIds,
     renderCardVisual: renderCardVisual,
+    renderDiagram: renderDiagram,
     usesStaticVisual: usesStaticVisual,
     mountInspectorVisual: mountInspectorVisual,
     unmountActiveDemo: unmountActiveDemo

@@ -8,7 +8,7 @@
 
     var meta = app.data.meta || {};
     var stats = meta.audit_stats || {};
-    var entries = app.getFilteredEntries();
+    var entries = app.getResults().entries;
 
     var rowsHtml = entries
       .map(function (entry) {

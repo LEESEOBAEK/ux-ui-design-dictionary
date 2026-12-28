@@ -49,6 +49,7 @@ GAME_SOURCE_REL = Path("docs/references/game-dictionary.md")
 UNITY_SOURCE_REL = Path("docs/references/unity-dictionary.md")
 GODOT_SOURCE_REL = Path("docs/references/godot-dictionary.md")
 UNREAL_SOURCE_REL = Path("docs/references/unreal-dictionary.md")
+CLASSIFICATION_DIR_REL = Path("data/classification")
 
 STAGE_NUM_RE = re.compile(r"^(\d+)단계\.")
 CHAPTER_REF_RE = re.compile(r"(\d+)장")
@@ -494,6 +495,44 @@ def check_source_dates(dictionaries: list[dict[str, Any]]) -> None:
         raise CardSourceError(errors)
 
 
+def attach_classification(repo_root: Path, payload: dict[str, Any]) -> None:
+    """Add what browsing needs from the classification: the axes once, and each card's fields and tools.
+
+    `areas` lists the card's home field first, then the fields that also use it (ADR-0007). Reasons, sources and
+    draft notes stay in data/classification/ and never reach the page.
+    """
+    folder = repo_root / CLASSIFICATION_DIR_REL
+    ontology = json.loads((folder / "ontology.json").read_text(encoding="utf-8"))
+    card_map = json.loads((folder / "card-map.json").read_text(encoding="utf-8"))["cards"]
+    placed = {(card["dictionary"], card["term"]): card for card in card_map}
+    entries = {(e["dictionary"], e["term"]): e for d in payload["dictionaries"] for e in d["entries"]}
+
+    errors = [f"분류에 두 번 적힌 카드가 있습니다: {len(card_map) - len(placed)}건"] if len(placed) != len(card_map) else []
+    errors += [f"집 분야가 없는 카드: {dictionary} > {term}" for dictionary, term in entries if (dictionary, term) not in placed]
+    errors += [f"사전에 없는 카드가 분류에 있습니다: {dictionary} > {term}" for dictionary, term in placed if (dictionary, term) not in entries]
+    if errors:
+        raise CardSourceError(errors)
+    for key, entry in entries.items():
+        entry["areas"] = [placed[key]["home"], *placed[key]["alsoIn"]]
+        entry["tools"] = placed[key]["tools"]
+
+    def pick(kind: str, *keys: str) -> list[dict[str, Any]]:
+        return [{key: item[key] for key in keys} for item in ontology[kind]]
+
+    payload["browse"] = {
+        "products": pick("products", "id", "name"),
+        "groups": pick("groups", "id", "name"),
+        "areas": pick("fields", "id", "name", "group", "products", "definition"),
+        "steps": pick("stages", "id", "name"),
+        "tools": pick("tools", "id", "name"),
+        # Only a complete flow is shown as a making order; the partial ones are examples inside one stage.
+        "tasks": [
+            {"product": flow["product"], "step": task["stage"], "area": task["field"], "name": task["name"]}
+            for flow in ontology["flows"] if flow["complete"] for task in flow["tasks"]
+        ],
+    }
+
+
 def escape_json_for_script_tag(json_text: str) -> str:
     """Prevent premature </script> closing inside inline JSON."""
     return SCRIPT_CLOSE_RE.sub(r"<\/script", json_text)
@@ -553,6 +592,7 @@ def assemble_html(repo_root: Path, payload: dict[str, Any]) -> str:
 
 def build_dictionary_html(repo_root: Path) -> tuple[Path, dict[str, Any], list[str]]:
     payload, warnings = build_payload(repo_root)
+    attach_classification(repo_root, payload)
     html_text = assemble_html(repo_root, payload)
     out_path = repo_root / DEFAULT_OUTPUT_HTML_REL
     out_path.parent.mkdir(parents=True, exist_ok=True)

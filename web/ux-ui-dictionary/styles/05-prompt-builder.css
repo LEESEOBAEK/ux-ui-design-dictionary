@@ -588,3 +588,15 @@
     transform: none !important;
   }
 }
+
+/* 폰에서는 상세 시트가 화면을 덮는다. 막대가 시트의 이전·다음 버튼을 가리지 않게 숨긴다. */
+@media (max-width: 719px) {
+  body.inspector-open .prompt-tray-wrap {
+    display: none;
+  }
+
+  /* 막대가 두 줄이라 높다. 목록 끝의 버튼이 막대 위로 올라오게 한다. */
+  body:has(.prompt-tray-wrap:not([hidden])) .app-canvas {
+    padding-bottom: calc(180px + var(--safe-bottom));
+  }
+}

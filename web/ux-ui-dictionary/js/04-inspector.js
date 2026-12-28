@@ -1,4 +1,4 @@
-/* 04-inspector.js — Right Inspector Drawer / Mobile Bottom Sheet & Sources/Diff View */
+/* 04-inspector.js — The open card: a column beside the list from 720px, a bottom sheet below that */
 (function () {
   "use strict";
 
@@ -94,31 +94,23 @@
   }
 
   window.UXDictApp.registerModule("inspector", function (app) {
-    var escapeHtml = function (value) {
-      return app.escapeHtml(value);
-    };
-    var renderInlineMarkdown = function (value) {
-      return app.renderInlineMarkdown(value);
-    };
-
+    var escapeHtml = function (value) { return app.escapeHtml(value); };
+    var renderInlineMarkdown = function (value) { return app.renderInlineMarkdown(value); };
+    var visuals = window.UXDictVisuals;
     var rootEl = document.getElementById("inspector-root");
     if (!rootEl) return;
-
-    var stageMap = {};
-    var stages = (app.data && app.data.stages) || [];
-    for (var s = 0; s < stages.length; s += 1) {
-      stageMap[stages[s].id] = stages[s];
-    }
 
     var isOpen = false;
     var isExpanded = readStoredExpanded();
     var renderedTermId = null;
-    var previouslyFocusedEl = null;
+    var renderedFilters = null;
+    var renderedHits = null;
     var openedCardId = null;
+    var openerEl = null;
+    var focusHint = null; // "prev", "next" or "list": where the reader was when stepping to another card
+    var wasWide = app.isWide();
 
-    /* Mount static shell inside #inspector-root so ARIA contract tokens are always present */
     rootEl.setAttribute("data-open", "false");
-    rootEl.setAttribute("data-expanded", isExpanded ? "true" : "false");
     rootEl.innerHTML =
       '<div class="inspector-scrim" data-inspector-close aria-hidden="true"></div>' +
       '<aside class="inspector-panel" role="dialog" aria-modal="true" aria-labelledby="inspector-term-title" aria-hidden="true" tabindex="-1">' +
@@ -128,83 +120,42 @@
       '<footer class="inspector-footer" id="inspector-footer"></footer>' +
       "</aside>";
 
-    var scrimEl = rootEl.querySelector(".inspector-scrim");
     var panelEl = rootEl.querySelector(".inspector-panel");
     var headerEl = document.getElementById("inspector-header");
     var bodyEl = document.getElementById("inspector-body");
     var footerEl = document.getElementById("inspector-footer");
 
-    function renderExpandButtonHtml() {
-      var labelText = isExpanded ? "기본" : "넓게";
-      var iconChar = isExpanded ? "⤡" : "⤢";
-      var titleText = isExpanded ? "기본 크기로 돌아가기" : "시연 모드로 넓게 보기";
-      return (
-        '<button type="button" class="inspector-expand-btn" data-action="toggle-inspector-expand" aria-pressed="' +
-        (isExpanded ? "true" : "false") +
-        '" aria-label="' +
-        escapeHtml(titleText) +
-        '" title="' +
-        escapeHtml(titleText) +
-        '">' +
-        '<span class="inspector-expand-icon" aria-hidden="true">' +
-        iconChar +
-        "</span>" +
-        "<span>" +
-        labelText +
-        "</span>" +
-        "</button>"
-      );
+    /* Beside the list the card is a part of the page; as a sheet it is a dialog over it. */
+    function applyMode() {
+      if (wasWide) {
+        panelEl.setAttribute("role", "region");
+        panelEl.removeAttribute("aria-modal");
+      } else {
+        panelEl.setAttribute("role", "dialog");
+        panelEl.setAttribute("aria-modal", "true");
+      }
+      document.body.classList.toggle("inspector-open", isOpen && !wasWide);
     }
 
-    function syncExpandButton() {
-      if (!headerEl) return;
+    function syncExpand() {
+      rootEl.setAttribute("data-expanded", String(isExpanded));
+      document.body.classList.toggle("inspector-expanded", isExpanded);
       var btn = headerEl.querySelector('[data-action="toggle-inspector-expand"]');
       if (!btn) return;
-      var labelText = isExpanded ? "기본" : "넓게";
-      var iconChar = isExpanded ? "⤡" : "⤢";
-      var titleText = isExpanded ? "기본 크기로 돌아가기" : "시연 모드로 넓게 보기";
-      btn.setAttribute("aria-pressed", isExpanded ? "true" : "false");
-      btn.setAttribute("aria-label", titleText);
-      btn.setAttribute("title", titleText);
-      btn.innerHTML =
-        '<span class="inspector-expand-icon" aria-hidden="true">' +
-        iconChar +
-        "</span><span>" +
-        labelText +
-        "</span>";
-    }
-
-    function setExpanded(nextExpanded) {
-      isExpanded = Boolean(nextExpanded);
-      rootEl.setAttribute("data-expanded", isExpanded ? "true" : "false");
-      writeStoredExpanded(isExpanded);
-      syncExpandButton();
+      var title = isExpanded ? "기본 크기로 돌아가기" : "카드를 넓게 보기";
+      btn.setAttribute("aria-pressed", String(isExpanded));
+      btn.setAttribute("aria-label", title);
+      btn.setAttribute("title", title);
+      btn.innerHTML = '<span class="inspector-expand-icon" aria-hidden="true">' + (isExpanded ? "⤡" : "⤢") + "</span><span>" +
+        (isExpanded ? "기본" : "넓게") + "</span>";
     }
 
     function getNavContext(termId) {
-      var list = app.getFilteredEntries();
-      var idx = -1;
-      for (var k = 0; k < list.length; k += 1) {
-        if (list[k].id === termId) {
-          idx = k;
-          break;
-        }
-      }
-      if (idx === -1) {
-        list = app.getActiveDictionary().entries;
-        for (var j = 0; j < list.length; j += 1) {
-          if (list[j].id === termId) {
-            idx = j;
-            break;
-          }
-        }
-      }
-      return {
-        list: list,
-        index: idx,
-        prev: idx > 0 ? list[idx - 1] : null,
-        next: idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null
-      };
+      function indexIn(list) { return list.findIndex(function (entry) { return entry.id === termId; }); }
+      var list = app.getResults().entries;
+      if (indexIn(list) < 0) list = app.getDictionary(app.getEntryById(termId).dictionary).entries;
+      var index = indexIn(list);
+      return { list: list, index: index, prev: list[index - 1] || null, next: list[index + 1] || null };
     }
 
     function isInBasket(termId) {
@@ -237,18 +188,22 @@
     }
 
     function unmountVisualDemo() {
-      if (
-        window.UXDictVisuals &&
-        typeof window.UXDictVisuals.unmountActiveDemo === "function"
-      ) {
-        window.UXDictVisuals.unmountActiveDemo();
-      }
+      if (visuals) visuals.unmountActiveDemo();
     }
 
     function detailSection(label, html) {
       if (!html) return "";
       return '<section class="inspector-section"><h3 class="inspector-section-label">' +
         escapeHtml(label) + "</h3>" + html + "</section>";
+    }
+
+    function fold(label, html, attribute) {
+      if (!html) return "";
+      return '<details class="card-fold"' + (attribute || "") + "><summary>" + escapeHtml(label) + "</summary>" + html + "</details>";
+    }
+
+    function paragraph(text) {
+      return text ? "<p>" + renderInlineMarkdown(text) + "</p>" : "";
     }
 
     function renderList(items) {
@@ -277,18 +232,14 @@
       var target = app.getEntryById(item.targetId);
       var name = escapeHtml(item.term);
       if (!target) return name;
-      var dictionary = app.getDictionary(target.dictionary);
-      var chip = target.dictionary !== app.state.dictionaryId
-        ? '<span class="card-detail-tag">' + escapeHtml(dictionary.name) + "</span>" : "";
       return '<a href="#' + escapeHtml(new URLSearchParams({ dictionary: target.dictionary, card: target.id }).toString()) +
-        '" data-linked-card="' + escapeHtml(target.id) + '">' + name + "</a>" + chip;
+        '" data-linked-card="' + escapeHtml(target.id) + '">' + name + "</a>" +
+        '<span class="card-detail-tag">' + escapeHtml(app.getDictionary(target.dictionary).name) + "</span>";
     }
 
-    function renderConfusables(items, pinnedOnly) {
-      if (!items) return "";
-      var selected = pinnedOnly ? items.filter(function (item) { return item.pinned; }).slice(0, 2) : items;
-      if (!selected.length) return "";
-      return '<ul class="card-detail-list">' + selected.map(function (item) {
+    function renderConfusables(items) {
+      if (!items || !items.length) return "";
+      return '<ul class="card-detail-list">' + items.map(function (item) {
         return "<li>" + renderCardLink(item) + "(=" + renderInlineMarkdown(item.meaning) + ")와 다르다. " +
           renderInlineMarkdown(item.hint) + "</li>";
       }).join("") + "</ul>";
@@ -299,6 +250,17 @@
       return '<ul class="card-detail-list">' + items.map(function (item) {
         return "<li>" + renderCardLink(item) + " · " + renderInlineMarkdown(item.reason) + "</li>";
       }).join("") + "</ul>";
+    }
+
+    /* The sentence the search matched comes first, so the reader sees why this card was found. */
+    function renderSituations(entry) {
+      var match = app.getResults().hits.get(entry);
+      var texts = (entry.fields || {})["상황 문장"] || [];
+      var found = match && match.kind === "상황 문장" ? match : null;
+      var rest = texts.filter(function (text) { return !found || !text.startsWith(found.text); });
+      if (!found && !rest.length) return "";
+      return '<ul class="card-situations">' + (found ? "<li>" + app.renderMatch(found) + "</li>" : "") +
+        rest.map(function (text) { return "<li>" + renderInlineMarkdown(text) + "</li>"; }).join("") + "</ul>";
     }
 
     function renderReferenceNotes(text) {
@@ -318,255 +280,121 @@
       return (value || "").replace(/^\s*```[^\n]*\n([\s\S]*?)\n\s*```\s*$/, "$1");
     }
 
-    function renderEntry(entry) {
-      if (!entry) return;
-      unmountVisualDemo();
+    function renderReview(entry) {
+      var notes = (entry.notes || "").trim();
+      if (entry.status !== "Corrected") {
+        return notes ? '<section class="inspector-audit-note" aria-label="검수 확인 메모">' +
+          '<span class="inspector-audit-note-title">원문 검수 메모</span>' +
+          '<p class="inspector-audit-note-text">' + renderInlineMarkdown(notes) + "</p></section>" : "";
+      }
+      function box(kind, tag, text) {
+        return text ? '<div class="inspector-diff-box inspector-diff-box--' + kind + '"><span class="inspector-diff-tag">' + tag +
+          '</span><p class="inspector-diff-text">' + renderInlineMarkdown(text) + "</p></div>" : "";
+      }
+      return '<section class="inspector-diff-card" aria-label="검수 보정 비교"><div class="inspector-diff-header">' + DIFF_SVG +
+        "<span>검수 보정 비교 (수정 전 vs 수정 후)</span></div>" +
+        '<div class="inspector-diff-grid">' + box("before", "수정 전", entry.original_description) +
+        box("after", "수정 후", entry.description) + box("notes", "보정 근거 및 변경점", notes) + "</div></section>";
+    }
 
+    function renderSources(entry) {
+      // Other dictionaries keep their links inside 「실무 기준」.
+      var sources = entry.dictionary === "ux" ? (entry.sources || []).filter(isSafeHttpUrl) : [];
+      if (!sources.length) return "";
+      return '<section class="inspector-section" aria-label="1차 권위 출처"><h3 class="inspector-section-label"><span>1차 권위 출처</span>' +
+        '<span class="inspector-section-count">' + sources.length + '</span></h3><ul class="inspector-sources-list">' +
+        sources.map(function (raw) {
+          var url = raw.trim();
+          var shown = parseSourceDisplay(url);
+          return '<li><a class="inspector-source-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" title="' + escapeHtml(url) + '">' +
+            '<span class="inspector-source-main"><span class="inspector-source-domain">' + escapeHtml(shown.domain) + "</span>" +
+            '<span class="inspector-source-url">' + escapeHtml(shown.displayUrl) + "</span></span>" + EXTERNAL_LINK_SVG + "</a></li>";
+        }).join("") + "</ul></section>";
+    }
+
+    /* Where the card sits in its dictionary. The chips turn the list into that chapter or stage. */
+    function renderPlace(entry) {
+      var fields = entry.fields || {};
       var dictionary = app.getDictionary(entry.dictionary);
       var chapter = dictionary.chapters.find(function (item) { return item.id === entry.chapter; });
+      var stages = app.getDevStages(entry.dictionary).filter(function (stage) { return (entry.stages || []).includes(stage.id); });
+      var tags = [fields["이정표"], fields["중요도"]].filter(Boolean).map(function (text) {
+        return '<span class="card-detail-tag">' + escapeHtml(text) + "</span>";
+      }).join("");
+      return '<p class="inspector-badges">' + escapeHtml(dictionary.name) + " › " +
+        '<button type="button" class="inspector-chapter-chip" data-inspector-chapter="' + escapeHtml(entry.chapter) + '">' +
+        escapeHtml(chapter ? chapter.title : entry.chapter) + "</button>" + tags + "</p>" +
+        detailSection("연관 개발 단계", stages.length ? '<div class="inspector-stages">' + stages.map(function (stage) {
+          return '<button type="button" class="inspector-stage-chip" data-inspector-stage="' + escapeHtml(stage.id) + '">' +
+            renderInlineMarkdown(stage.title) + "</button>";
+        }).join("") + "</div>" : renderList(fields["연관 개발 단계"])) +
+        detailSection("개발 영역", renderList(fields["분야"])) +
+        detailSection("대상", renderList(fields["대상"]));
+    }
+
+    function renderEntry(entry) {
+      unmountVisualDemo();
       var fields = entry.fields || {};
-      var isCorrected = entry.status === "Corrected";
+      var prompt = promptText(fields["AI 프롬프트 미리보기"]);
+      var demo = visuals && visuals.getLiveDemo(entry.id);
+      var diagram = visuals ? visuals.renderDiagram(entry) : "";
 
       headerEl.innerHTML =
-        '<div class="inspector-header-top">' +
-        '<div class="inspector-badges" aria-label="이동 경로">' +
-        escapeHtml(dictionary.name) + " › " +
-        '<button type="button" class="inspector-chapter-chip" data-inspector-chapter="' +
-        escapeHtml(entry.chapter) +
-        '">' +
-        escapeHtml(chapter ? chapter.title : entry.chapter) +
-        "</button>" +
-        "</div>" +
+        '<div class="inspector-header-top">' + app.renderAreaLine(entry) +
         '<div class="inspector-header-controls">' +
-        renderExpandButtonHtml() +
-        '<button type="button" class="inspector-close-btn" data-inspector-close aria-label="상세 패널 닫기" title="닫기 (Esc)">' +
-        CLOSE_SVG +
-        "</button>" +
-        "</div>" +
-        "</div>" +
-        '<div class="inspector-title-row">' +
-        '<h2 id="inspector-term-title" class="inspector-title">' +
-        escapeHtml(entry.term) +
-        "</h2>" +
-        (fields["이정표"] ? '<span class="card-detail-tag">' + escapeHtml(fields["이정표"]) + "</span>" : "") +
-        (fields["중요도"] ? '<span class="card-detail-tag">' + escapeHtml(fields["중요도"]) + "</span>" : "") +
-        "</div>" +
-        '<div class="inspector-actions">' +
-        renderBasketButtonHtml(entry.id) +
-        "</div>";
-
-      /* Body sections: Stage Column (Interactive Lab / Visual) + Info Column (Definition / Diff / Stages / Sources) */
-      var hasDevDemo = entry.dictionary === "dev" &&
-        window.UXDictVisuals && window.UXDictVisuals.hasLiveDemo(entry.id);
-      var showsChapterArt = Boolean(window.UXDictVisuals) && !window.UXDictVisuals.usesStaticVisual(entry);
-      var hasVisual = showsChapterArt || hasDevDemo ||
-        (window.UXDictVisuals && window.UXDictVisuals.hasCardVisual(entry.id));
-      var visualLabel = (showsChapterArt || hasDevDemo) ? "시각 도해 및 라이브 프리뷰" : "카드 도식";
-      var stageColHtml = hasVisual ?
-        '<div class="inspector-stage-col">' +
-        '<section class="inspector-visual-section" data-inspector-visual aria-label="' + visualLabel + '">' +
-        '<div id="inspector-visual-slot" class="inspector-visual-slot"></div>' +
-        "</section>" +
-        "</div>" : "";
-
-      var infoParts = [];
-
-      var mainParts = [
-        detailSection("정의", '<p class="inspector-desc">' + renderInlineMarkdown(entry.description) + "</p>"),
-        detailSection("주의", fields["주의"] ? "<p>" + renderInlineMarkdown(fields["주의"]) + "</p>" : ""),
-        detailSection("이럴 때 쓰는 말", renderList(fields["상황 문장"])),
-        detailSection("보이는 모습", fields["보이는 모습"] ? "<p>" + renderInlineMarkdown(fields["보이는 모습"]) + "</p>" : ""),
-        detailSection("지시 비교", renderInstructions(fields["지시 비교"])),
-        detailSection("함께 살필 상황", renderRelated(fields["함께 살필 상황"])),
-        detailSection("헷갈리는 말", renderConfusables(fields["헷갈리는 말"], true))
-      ];
-
-      /* 2. Corrected Comparison Callout OR Verified Audit Note */
-      if (isCorrected) {
-        var origText = entry.original_description || "";
-        var notesText = entry.notes || "";
-        infoParts.push(
-          '<section class="inspector-diff-card" aria-label="검수 보정 비교">' +
-          '<div class="inspector-diff-header">' +
-          DIFF_SVG +
-          "<span>검수 보정 비교 (수정 전 vs 수정 후)</span>" +
-          "</div>" +
-          '<div class="inspector-diff-grid">' +
-          '<div class="inspector-diff-box inspector-diff-box--before">' +
-          '<span class="inspector-diff-tag">수정 전</span>' +
-          '<p class="inspector-diff-text">' +
-          renderInlineMarkdown(origText) +
-          "</p>" +
-          "</div>" +
-          '<div class="inspector-diff-box inspector-diff-box--after">' +
-          '<span class="inspector-diff-tag">수정 후</span>' +
-          '<p class="inspector-diff-text">' +
-          renderInlineMarkdown(entry.description) +
-          "</p>" +
-          "</div>" +
-          (notesText
-            ? '<div class="inspector-diff-box inspector-diff-box--notes">' +
-              '<span class="inspector-diff-tag">보정 근거 및 변경점</span>' +
-              '<p class="inspector-diff-text">' +
-              renderInlineMarkdown(notesText) +
-              "</p>" +
-              "</div>"
-            : "") +
-          "</div>" +
-          "</section>"
-        );
-      } else if (entry.notes && entry.notes.trim()) {
-        infoParts.push(
-          '<section class="inspector-audit-note" aria-label="검수 확인 메모">' +
-          '<span class="inspector-audit-note-title">1차 출처 검수 메모</span>' +
-          '<p class="inspector-audit-note-text">' +
-          renderInlineMarkdown(entry.notes) +
-          "</p>" +
-          "</section>"
-        );
-      }
-
-      /* 3. Related Development Stages */
-      var entryStages = Array.isArray(entry.stages) ? entry.stages : [];
-      var stagesHtml = "";
-      if (entryStages.length > 0) {
-        var chips = [];
-        for (var stIdx = 0; stIdx < entryStages.length; stIdx += 1) {
-          var stId = entryStages[stIdx];
-          var stObj = stageMap[stId];
-          var stShort = stObj ? stObj.title.replace(/^\d+단계\.\s*/, "") : stId + "단계";
-          var isSelectedStage = app.state.selectedStage === stId;
-          chips.push(
-            '<button type="button" class="inspector-stage-chip' +
-            (isSelectedStage ? " is-selected" : "") +
-            '" data-inspector-stage="' +
-            escapeHtml(stId) +
-            '" aria-pressed="' +
-            (isSelectedStage ? "true" : "false") +
-            '" title="' +
-            escapeHtml(stId + "단계 필터 적용") +
-            '">' +
-            '<span class="inspector-stage-chip-num">' +
-            escapeHtml(stId) +
-            "단계</span>" +
-            "<span>" +
-            renderInlineMarkdown(stShort) +
-            "</span>" +
-            "</button>"
-          );
-        }
-        stagesHtml = '<div class="inspector-stages">' + chips.join("") + "</div>";
-      }
-
-      infoParts.push(detailSection("연관 개발 단계", stagesHtml || renderList(fields["연관 개발 단계"])));
-
-      /* 4. Primary Sources */
-      var sources = entry.dictionary === "ux" && Array.isArray(entry.sources)
-        ? entry.sources.filter(isSafeHttpUrl) : [];
-      var sourcesHtml = "";
-      if (sources.length > 0) {
-        var sourceItems = [];
-        for (var u = 0; u < sources.length; u += 1) {
-          var url = sources[u].trim();
-          var parsed = parseSourceDisplay(url);
-          sourceItems.push(
-            "<li>" +
-            '<a class="inspector-source-link" href="' +
-            escapeHtml(url) +
-            '" target="_blank" rel="noopener noreferrer" title="' +
-            escapeHtml(url) +
-            '">' +
-            '<span class="inspector-source-main">' +
-            '<span class="inspector-source-domain">' +
-            escapeHtml(parsed.domain) +
-            "</span>" +
-            '<span class="inspector-source-url">' +
-            escapeHtml(parsed.displayUrl) +
-            "</span>" +
-            "</span>" +
-            EXTERNAL_LINK_SVG +
-            "</a>" +
-            "</li>"
-          );
-        }
-        sourcesHtml = '<ul class="inspector-sources-list">' + sourceItems.join("") + "</ul>";
-      }
-
-      if (sourcesHtml) {
-      infoParts.push(
-        '<section class="inspector-section" aria-label="1차 권위 출처">' +
-        '<h3 class="inspector-section-label">' +
-        "<span>1차 권위 출처 (Primary Sources)</span>" +
-        '<span class="inspector-section-count">' +
-        escapeHtml(sources.length) +
-        "</span>" +
-        "</h3>" +
-        sourcesHtml +
-        "</section>"
-      );
-      }
-
-      var prompt = promptText(fields["AI 프롬프트 미리보기"]);
-      var extra = [
-        detailSection("헷갈리는 말", renderConfusables(fields["헷갈리는 말"], false)),
-        detailSection("AI 프롬프트 미리보기", prompt
-          ? '<pre class="card-detail-prompt">' + escapeHtml(prompt) + '</pre><button type="button" class="filter-pill" data-copy-card-prompt>복사</button>'
-          : ""),
-        detailSection("맥락 예외", fields["맥락 예외"] ? "<p>" + renderInlineMarkdown(fields["맥락 예외"]) + "</p>" : ""),
-        detailSection("실무 기준", fields["실무 기준"] ? "<p>" + renderReferenceNotes(fields["실무 기준"]) + "</p>" : ""),
-        detailSection("분야", renderList(fields["분야"])),
-        detailSection("대상", renderList(fields["대상"]))
-      ].join("") + infoParts.join("");
+        '<button type="button" class="inspector-expand-btn" data-action="toggle-inspector-expand"></button>' +
+        '<button type="button" class="inspector-close-btn" data-inspector-close aria-label="카드 닫기" title="닫기 (Esc)">' + CLOSE_SVG + "</button>" +
+        "</div></div>" +
+        '<div class="inspector-title-row"><h2 id="inspector-term-title" class="inspector-title" tabindex="-1">' + app.renderTermTitle(entry) + "</h2>" +
+        renderBasketButtonHtml(entry.id) + "</div>";
+      syncExpand();
 
       bodyEl.innerHTML =
-        stageColHtml + '<div class="inspector-info-col" data-card-detail>' + mainParts.join("") +
-        (extra ? '<details class="card-detail-more"><summary>더 보기</summary>' + extra + "</details>" : "") +
-        "</div>";
+        '<p class="inspector-desc">' + renderInlineMarkdown(entry.description) + "</p>" +
+        (diagram ? '<section class="inspector-visual-section" data-inspector-visual aria-label="카드 도식">' + diagram + "</section>" : "") +
+        fold("직접 만져 보기", demo ? '<div id="inspector-visual-slot" class="inspector-visual-slot"></div>' : "", " data-card-lab") +
+        '<div class="inspector-info-col" data-card-detail>' +
+        detailSection("이럴 때 찾아요", renderSituations(entry)) +
+        detailSection("보이는 모습", paragraph(fields["보이는 모습"])) +
+        detailSection("주의", paragraph(fields["주의"])) + "</div>" +
+        '<div class="card-folds">' +
+        fold("지시 비교", renderInstructions(fields["지시 비교"])) +
+        fold("헷갈리는 말", renderConfusables(fields["헷갈리는 말"])) +
+        fold("함께 살필 상황", renderRelated(fields["함께 살필 상황"])) +
+        fold("다른 이름", (fields["별칭"] || []).length ? "<p>" + escapeHtml(fields["별칭"].join(" · ")) + "</p>" : "") +
+        fold("AI 프롬프트 미리보기", prompt ? '<pre class="card-detail-prompt">' + escapeHtml(prompt) +
+          '</pre><button type="button" class="secondary-btn" data-copy-card-prompt>복사</button>' : "") +
+        fold("실무 기준과 출처", detailSection("맥락 예외", paragraph(fields["맥락 예외"])) +
+          detailSection("실무 기준", fields["실무 기준"] ? "<p>" + renderReferenceNotes(fields["실무 기준"]) + "</p>" : "") +
+          renderReview(entry) + renderSources(entry)) +
+        fold("사전에서의 자리", renderPlace(entry)) + "</div>";
       bodyEl.scrollTop = 0;
 
-      var visualSlotEl = document.getElementById("inspector-visual-slot");
-      if (
-        visualSlotEl &&
-        window.UXDictVisuals &&
-        typeof window.UXDictVisuals.mountInspectorVisual === "function"
-      ) {
-        window.UXDictVisuals.mountInspectorVisual(visualSlotEl, entry, app);
+      /* A lab starts only when the reader opens it, and stops when it is folded again. */
+      var lab = bodyEl.querySelector("[data-card-lab]");
+      if (lab) {
+        lab.addEventListener("toggle", function () {
+          var slot = lab.querySelector("#inspector-visual-slot");
+          if (lab.open) {
+            visuals.mountInspectorVisual(slot, entry, app);
+          } else {
+            unmountVisualDemo();
+            slot.innerHTML = "";
+          }
+        });
       }
 
-      /* Footer: Previous / Next Term Navigation */
       var nav = getNavContext(entry.id);
-      var posLabel = nav.index >= 0 ? (nav.index + 1) + " / " + nav.list.length : "";
-
-      footerEl.innerHTML =
-        '<button type="button" class="inspector-nav-btn inspector-nav-btn--prev" data-inspector-nav="' +
-        (nav.prev ? escapeHtml(nav.prev.id) : "") +
-        '"' +
-        (nav.prev ? ' title="이전 용어: ' + escapeHtml(nav.prev.term) + '"' : " disabled") +
-        ">" +
-        CHEVRON_LEFT_SVG +
-        '<span class="inspector-nav-text">' +
-        '<span class="inspector-nav-dir">이전 용어</span>' +
-        '<span class="inspector-nav-term">' +
-        escapeHtml(nav.prev ? nav.prev.term : "없음") +
-        "</span>" +
-        "</span>" +
-        "</button>" +
-        '<span class="inspector-nav-pos" aria-label="목록 내 위치">' +
-        escapeHtml(posLabel) +
-        "</span>" +
-        '<button type="button" class="inspector-nav-btn inspector-nav-btn--next" data-inspector-nav="' +
-        (nav.next ? escapeHtml(nav.next.id) : "") +
-        '"' +
-        (nav.next ? ' title="다음 용어: ' + escapeHtml(nav.next.term) + '"' : " disabled") +
-        ">" +
-        '<span class="inspector-nav-text">' +
-        '<span class="inspector-nav-dir">다음 용어</span>' +
-        '<span class="inspector-nav-term">' +
-        escapeHtml(nav.next ? nav.next.term : "없음") +
-        "</span>" +
-        "</span>" +
-        CHEVRON_RIGHT_SVG +
-        "</button>";
+      function navButton(direction, target) {
+        var label = direction === "prev" ? "이전 용어" : "다음 용어";
+        var text = '<span class="inspector-nav-text"><span class="inspector-nav-dir">' + label + '</span><span class="inspector-nav-term">' +
+          escapeHtml(target ? target.term : "없음") + "</span></span>";
+        return '<button type="button" class="inspector-nav-btn inspector-nav-btn--' + direction + '" data-inspector-nav="' + direction + '"' +
+          (target ? "" : " disabled") + ">" + (direction === "prev" ? CHEVRON_LEFT_SVG + text : text + CHEVRON_RIGHT_SVG) + "</button>";
+      }
+      footerEl.innerHTML = navButton("prev", nav.prev) +
+        '<span class="inspector-nav-pos" aria-label="목록에서의 순서">' + (nav.index + 1) + " / " + nav.list.length + "</span>" +
+        navButton("next", nav.next);
     }
 
     /* With reduced motion, the global transition rule keeps new buttons hidden for a few frames, and hidden elements refuse focus. */
@@ -578,244 +406,176 @@
       });
     }
 
-    function openInspector(entry, preserveFocusAction) {
-      var wasOpen = isOpen;
-      var changedCard = renderedTermId !== entry.id;
-      if (!wasOpen) {
-        openedCardId = entry.id;
-        var active = document.activeElement;
-        if (active && active !== document.body && !rootEl.contains(active)) {
-          previouslyFocusedEl = active;
-        } else {
-          previouslyFocusedEl = null;
-        }
-      }
-
-      renderEntry(entry);
-      renderedTermId = entry.id;
-      isOpen = true;
-
-      rootEl.setAttribute("data-open", "true");
-      panelEl.setAttribute("aria-hidden", "false");
-      document.body.classList.add("inspector-open");
-
-      if (!wasOpen || (changedCard && !preserveFocusAction)) {
-        var closeBtn = headerEl.querySelector("[data-inspector-close]");
-        focusWhenVisible(closeBtn || panelEl);
-      } else if (preserveFocusAction === "prev" || preserveFocusAction === "next") {
-        var targetNav = footerEl.querySelector(".inspector-nav-btn--" + preserveFocusAction);
-        if (targetNav && !targetNav.disabled) {
-          targetNav.focus();
-        } else {
-          var fallbackClose = headerEl.querySelector("[data-inspector-close]");
-          if (fallbackClose) fallbackClose.focus();
-        }
-      }
-    }
-
-    /* The list is redrawn on every state change, so the button that opened the card is usually a new element by now. */
     function findCardButton(cardId) {
-      var buttons = document.querySelectorAll('#situation-results [data-situation-card], #term-list button[data-action="open-inspector"]');
-      return Array.prototype.find.call(buttons, function (button) {
-        return (button.dataset.situationCard || button.dataset.termId) === cardId && button.offsetParent !== null;
+      return Array.from(document.querySelectorAll("#result-list [data-card-id]")).find(function (button) {
+        return button.dataset.cardId === cardId;
       });
     }
 
-    function closeInspector(restoreFocus) {
+    function focusTitle() {
+      focusWhenVisible(document.getElementById("inspector-term-title"));
+    }
+
+    /* The page may be scrolled past the start of the card; a new card starts at its top. */
+    function showTop() {
+      if (panelEl.getBoundingClientRect().top < 0) panelEl.scrollIntoView({ block: "start" });
+    }
+
+    function open(entry) {
+      if (!isOpen) {
+        openedCardId = entry.id;
+        openerEl = document.activeElement !== document.body ? document.activeElement : null;
+      }
+      isOpen = true;
+      renderEntry(entry);
+      renderedTermId = entry.id;
+      rootEl.setAttribute("data-open", "true");
+      panelEl.setAttribute("aria-hidden", "false");
+      applyMode();
+    }
+
+    function close(restoreFocus) {
       unmountVisualDemo();
       if (!isOpen) return;
       isOpen = false;
       var lastCardId = renderedTermId;
       renderedTermId = null;
-
       rootEl.setAttribute("data-open", "false");
       panelEl.setAttribute("aria-hidden", "true");
-      document.body.classList.remove("inspector-open");
-
-      var returnTarget = previouslyFocusedEl && document.contains(previouslyFocusedEl)
-        ? previouslyFocusedEl
-        : findCardButton(openedCardId) || findCardButton(lastCardId) || document.getElementById("inline-search");
-      if (restoreFocus && returnTarget) {
-        try {
-          returnTarget.focus();
-        } catch (_err) {
-          /* Ignore if target is no longer focusable */
-        }
-      }
-      previouslyFocusedEl = null;
+      applyMode();
+      if (!restoreFocus) return;
+      var opener = openerEl && document.contains(openerEl) ? openerEl : null; // a tap does not always focus the card it opens
+      var target = findCardButton(openedCardId) || opener || findCardButton(lastCardId) || document.getElementById("inline-search");
+      openerEl = null;
+      if (target) target.focus();
     }
 
-    function requestClose() {
-      if (app.state.activeTermId !== null) {
-        app.setState({ activeTermId: null });
-      } else {
-        closeInspector(true);
+    /* Moves focus only when the reader chose a card, never while they type or change a condition. */
+    function placeFocus(hint) {
+      if (hint === "list") {
+        var button = findCardButton(renderedTermId);
+        if (button) button.focus();
+      } else if (hint) {
+        var nav = footerEl.querySelector(".inspector-nav-btn--" + hint);
+        if (nav && !nav.disabled) nav.focus();
+        else if (wasWide) focusTitle();
+        else headerEl.querySelector("[data-inspector-close]").focus();
+      } else if (!wasWide) {
+        focusWhenVisible(headerEl.querySelector("[data-inspector-close]"));
+      } else if (!document.activeElement || !document.activeElement.closest("#result-list")) {
+        focusTitle();
       }
     }
 
-    /* Event delegation inside #inspector-root */
-    var pendingNavFocus = null;
-
-    rootEl.addEventListener("click", function (event) {
-      var cardLink = event.target.closest("[data-linked-card]");
-      if (cardLink && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-        event.preventDefault();
-        var target = app.getEntryById(cardLink.dataset.linkedCard);
-        if (target) app.openCard(target);
+    function sync(patch) {
+      var id = app.getShownId();
+      var entry = id && app.getEntryById(id);
+      var results = app.getResults();
+      var chosen = Boolean(patch && patch.activeTermId);
+      var hint = focusHint;
+      focusHint = null;
+      if (!entry) {
+        close(!wasWide);
         return;
       }
+      if (id === renderedTermId && renderedFilters === results.filters && renderedHits === results.hits) {
+        syncBasketButtonOnly(id);
+        return;
+      }
+      var hadFocus = panelEl.contains(document.activeElement);
+      renderedFilters = results.filters;
+      renderedHits = results.hits;
+      open(entry);
+      if (chosen) {
+        placeFocus(hint);
+        if (wasWide) showTop();
+      } else if (hadFocus && wasWide) {
+        placeFocus("list"); // Back returned to the list; the control that had focus is gone
+      }
+    }
 
-      if (event.target.closest("[data-copy-card-prompt]")) {
-        var entry = app.getEntryById(app.state.activeTermId);
+    function step(direction, hint) {
+      var target = getNavContext(renderedTermId)[direction];
+      if (!target) return false;
+      focusHint = hint;
+      app.openCard(target);
+      return true;
+    }
+
+    rootEl.addEventListener("click", function (event) {
+      var button = event.target.closest("a, button, [data-inspector-close]");
+      if (!button) return;
+      var entry = app.getEntryById(renderedTermId);
+
+      if (button.dataset.linkedCard) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        app.openCard(app.getEntryById(button.dataset.linkedCard));
+      } else if (button.dataset.copyCardPrompt !== undefined) {
         app.copyToClipboard(promptText(entry.fields["AI 프롬프트 미리보기"]), function (ok) {
           app.showToast(ok ? "프롬프트를 복사했습니다" : "복사가 막혔습니다. 텍스트를 선택해 복사해 주세요.", ok ? "success" : "info");
         });
-        return;
-      }
-
-      var closeTrigger = event.target.closest("[data-inspector-close]");
-      if (closeTrigger) {
-        event.preventDefault();
-        requestClose();
-        return;
-      }
-
-      var expandBtn = event.target.closest('[data-action="toggle-inspector-expand"]');
-      if (expandBtn) {
-        event.preventDefault();
-        setExpanded(!isExpanded);
-        return;
-      }
-
-      var basketBtn = event.target.closest('[data-action="toggle-basket"]');
-      if (basketBtn) {
-        event.preventDefault();
-        var bId = basketBtn.getAttribute("data-term-id");
-        if (bId) app.toggleBasket(bId);
-        return;
-      }
-
-      var stageBtn = event.target.closest("[data-inspector-stage]");
-      if (stageBtn) {
-        event.preventDefault();
-        var stId = parseInt(stageBtn.getAttribute("data-inspector-stage"), 10);
-        if (!isNaN(stId)) {
-          app.setState({
-            selectedStage: app.state.selectedStage === stId ? null : stId,
-            activeTermId: null
-          });
-        }
-        return;
-      }
-
-      var chapterBtn = event.target.closest("[data-inspector-chapter]");
-      if (chapterBtn) {
-        event.preventDefault();
-        var chId = parseInt(chapterBtn.getAttribute("data-inspector-chapter"), 10);
-        if (!isNaN(chId)) {
-          app.setState({
-            selectedChapter: chId,
-            activeTermId: null
-          });
-        }
-        return;
-      }
-
-      var navBtn = event.target.closest("[data-inspector-nav]");
-      if (navBtn && !navBtn.disabled) {
-        event.preventDefault();
-        var nextId = navBtn.getAttribute("data-inspector-nav");
-        if (nextId) {
-          pendingNavFocus = navBtn.classList.contains("inspector-nav-btn--prev") ? "prev" : "next";
-          app.setState({ activeTermId: nextId });
-        }
+      } else if (button.dataset.inspectorClose !== undefined) {
+        app.closeCard();
+      } else if (button.dataset.action === "toggle-inspector-expand") {
+        isExpanded = !isExpanded;
+        writeStoredExpanded(isExpanded);
+        syncExpand();
+      } else if (button.dataset.action === "toggle-basket") {
+        app.toggleBasket(renderedTermId);
+      } else if (button.dataset.inspectorStage) {
+        app.setFilters({ dictionary: entry.dictionary, devStage: Number(button.dataset.inspectorStage) });
+      } else if (button.dataset.inspectorChapter) {
+        app.setFilters({ dictionary: entry.dictionary, chapter: Number(button.dataset.inspectorChapter) });
+      } else if (button.dataset.inspectorNav) {
+        step(button.dataset.inspectorNav, button.dataset.inspectorNav);
       }
     });
 
-    /* Keyboard handling: Escape to close + ArrowLeft/Right term step + Focus Trap (Tab / Shift+Tab) */
     document.addEventListener("keydown", function (event) {
-      if (!isOpen) return;
+      if (!isOpen || event.defaultPrevented) return;
+      if (document.querySelector("dialog[open], .dm-backdrop:not([hidden])")) return;
+      var target = event.target;
+      var inPanel = panelEl.contains(target);
 
       if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        requestClose();
-        return;
-      }
-
-      if (
-        (event.key === "ArrowLeft" || event.key === "ArrowRight") &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.altKey &&
-        !event.shiftKey
-      ) {
-        var target = event.target;
-        var tag = target && target.tagName ? target.tagName.toLowerCase() : "";
-        var role = target && target.getAttribute ? target.getAttribute("role") : "";
-        if (
-          tag !== "input" &&
-          tag !== "textarea" &&
-          tag !== "select" &&
-          role !== "slider" &&
-          !(target && target.isContentEditable) &&
-          renderedTermId
-        ) {
-          var navCtx = getNavContext(renderedTermId);
-          var dest = event.key === "ArrowLeft" ? navCtx.prev : navCtx.next;
-          if (dest) {
-            event.preventDefault();
-            pendingNavFocus = event.key === "ArrowLeft" ? "prev" : "next";
-            app.setState({ activeTermId: dest.id });
-            return;
-          }
+        if (!wasWide) {
+          event.preventDefault();
+          event.stopPropagation();
+          app.closeCard();
+        } else if (inPanel) {
+          var button = findCardButton(renderedTermId);
+          if (button) button.focus();
         }
+        return;
       }
 
-      if (event.key === "Tab") {
-        app.trapFocus(panelEl, event);
+      if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+        var inList = Boolean(target.closest && target.closest("#result-list"));
+        if (wasWide && !inPanel && !inList) return;
+        if (/^(INPUT|TEXTAREA|SELECT)$/i.test(target.tagName) || target.isContentEditable || target.getAttribute("role") === "slider") return;
+        var direction = event.key === "ArrowLeft" ? "prev" : "next";
+        if (step(direction, inList ? "list" : direction)) event.preventDefault();
+        return;
       }
+
+      if (event.key === "Tab" && !wasWide) app.trapFocus(panelEl, event);
     });
 
-    /* Reactive Store Subscription */
-    app.subscribe(function (state, patch) {
-      var activeId = state.activeTermId;
-      if (!activeId) {
-        pendingNavFocus = null;
-        closeInspector(true);
-        return;
-      }
-
-      var entry = app.getEntryById(activeId);
-      if (!entry) {
-        pendingNavFocus = null;
-        closeInspector(true);
-        return;
-      }
-
-      /* If only promptBasket changed while open on the same term, update toggle button without resetting scroll/focus */
-      if (
-        isOpen &&
-        renderedTermId === activeId &&
-        patch &&
-        Object.keys(patch).length === 1 &&
-        Object.prototype.hasOwnProperty.call(patch, "promptBasket")
-      ) {
-        syncBasketButtonOnly(activeId);
-        return;
-      }
-
-      var focusHint = pendingNavFocus;
-      pendingNavFocus = null;
-      openInspector(entry, focusHint);
-    });
-
-    /* Initial sync in case activeTermId was pre-populated */
-    if (app.state && app.state.activeTermId) {
-      var initialEntry = app.getEntryById(app.state.activeTermId);
-      if (initialEntry) {
-        openInspector(initialEntry, null);
-      }
+    /* Turning a phone or resizing the window keeps the same card and only changes how it is shown. */
+    if (typeof window.matchMedia === "function") {
+      window.matchMedia("(min-width: 720px)").addEventListener("change", function () {
+        wasWide = app.isWide();
+        sync(null);
+        applyMode();
+        app.emit("layout:change");
+      });
     }
+    app.on("detail:focus", focusTitle);
+    app.subscribe(function (_state, patch) { sync(patch); });
+
+    applyMode();
+    syncExpand();
+    sync(wasWide ? null : { activeTermId: app.state.activeTermId });
   });
 })();

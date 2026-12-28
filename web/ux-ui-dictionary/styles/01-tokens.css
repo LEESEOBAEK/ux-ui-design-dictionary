@@ -48,8 +48,7 @@
 
   /* Layout & Safe Area */
   --header-height: 56px;
-  --snb-width: 296px;
-  --inspector-width: 420px;
+  --page-width: 1180px;
   --touch-min: 44px;
 
   --safe-top: env(safe-area-inset-top, 0px);
@@ -80,9 +79,9 @@
   --border: #94a3b8;
   --border-subtle: #e2e8f0;
 
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
-  --primary-soft: #eff6ff;
+  --primary: #006d61;
+  --primary-hover: #00574d;
+  --primary-soft: #eaf6f3;
   --on-primary: #ffffff;
 
   --success: #15803d;
@@ -101,7 +100,7 @@
   --on-danger: #ffffff;
 
   --scrim: rgba(15, 23, 42, 0.48);
-  --focus-ring: #1d4ed8;
+  --focus-ring: #006d61;
 
   /* Elevation */
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
@@ -125,9 +124,9 @@
   --border: #475569;
   --border-subtle: #1f2937;
 
-  --primary: #60a5fa;
-  --primary-hover: #93c5fd;
-  --primary-soft: rgba(96, 165, 250, 0.15);
+  --primary: #6ee1c6;
+  --primary-hover: #9beedb;
+  --primary-soft: rgba(110, 225, 198, 0.13);
   --on-primary: #0b0f19;
 
   --success: #4ade80;
@@ -146,7 +145,7 @@
   --on-danger: #0b0f19;
 
   --scrim: rgba(2, 6, 23, 0.72);
-  --focus-ring: #93c5fd;
+  --focus-ring: #9beedb;
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
@@ -170,9 +169,9 @@
     --border: #475569;
     --border-subtle: #1f2937;
 
-    --primary: #60a5fa;
-    --primary-hover: #93c5fd;
-    --primary-soft: rgba(96, 165, 250, 0.15);
+    --primary: #6ee1c6;
+    --primary-hover: #9beedb;
+    --primary-soft: rgba(110, 225, 198, 0.13);
     --on-primary: #0b0f19;
 
     --success: #4ade80;
@@ -191,7 +190,7 @@
     --on-danger: #0b0f19;
 
     --scrim: rgba(2, 6, 23, 0.72);
-    --focus-ring: #93c5fd;
+    --focus-ring: #9beedb;
 
     --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
     --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
@@ -283,12 +282,6 @@ a {
   word-break: break-word;
 }
 
-.stage-pill.is-active .inline-code {
-  background: transparent;
-  border-color: currentColor;
-  color: inherit;
-}
-
 /* Tiered Reduced Motion Accessibility (WCAG 2.3.3 / C39) */
 @media (prefers-reduced-motion: reduce) {
   /* Tier 1 — Global safety net: neutralize vestibular triggers without breaking transitionend/animationend */
@@ -307,7 +300,7 @@ a {
 
   /* Tier 2 — Soften overlays: keep short opacity cross-fade so drawers/palettes/toasts do not teleport */
   [data-inspector-drawer],
-  [data-command-palette],
+  [data-field-picker],
   [data-prompt-tray],
   [data-toast-region],
   .toast {

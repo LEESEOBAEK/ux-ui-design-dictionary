@@ -148,12 +148,11 @@
       modal.hidden = true;
       modal.style.display = "none";
       syncBodyScrollLock();
-      trigger.focus();
+      (document.getElementById("more-btn") || trigger).focus();
     }
 
     function open() {
-      var st = appInstance.state || {};
-      dictMode = st.dictionaryId || "dev";
+      dictMode = appInstance.getContextDictionary ? appInstance.getContextDictionary().id : "dev";
       modal.hidden = false;
       modal.style.display = "flex";
       syncBodyScrollLock();
@@ -293,11 +292,7 @@
         openCardBtn.addEventListener("click", function () {
           var targetCard = currentQ.correct;
           close();
-          if (typeof appInstance.openCard === "function") {
-            appInstance.openCard(targetCard);
-          } else if (typeof appInstance.selectDictionary === "function") {
-            appInstance.selectDictionary(targetCard.dictionary, targetCard.id);
-          }
+          appInstance.openCard(targetCard);
         });
       }
     }

@@ -1,6 +1,6 @@
 # 분류에 카드와 분야 더하기
 
-분류의 원본은 `data/classification/ontology.json`(분야, 만들 것, 직무, 단계, 도구, 흐름)과 `data/classification/card-map.json`(카드마다 집 분야)이다. 낱말의 뜻은 `GLOSSARY.md`의 「분류」, 이렇게 나눈 까닭은 `docs/adr/0007-two-axis-classification.md`에 있다.
+분류의 원본은 `data/classification/ontology.json`(분야, 만들 것, 직무, 단계, 도구, 흐름)과 `data/classification/card-map.json`(카드마다 집 분야)이다. 낱말의 뜻은 `GLOSSARY.md`의 「분류」, 이렇게 나눈 까닭은 `docs/adr/0007-two-axis-classification.md`에 있다. 빌드가 두 파일을 읽어 화면의 만들 것·분야·필터에 쓴다.
 
 ## 카드 한 장 더하기
 

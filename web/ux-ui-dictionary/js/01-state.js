@@ -34,167 +34,155 @@
   var FOCUSABLE_SELECTOR =
     'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-  var VALID_VIEW_MODES = {
-    card: true,
-    focus: true,
-    table: true
-  };
+  /* Short Latin words such as "ia" or "ux" sit inside many others ("media"), so they must start a word. */
+  function includesWord(text, word) {
+    return /^[a-z0-9]{1,3}$/.test(word) ? new RegExp("(^|[^a-z0-9])" + word).test(text) : text.includes(word);
+  }
 
   function matchesEntryText(entry, tokens) {
     if (!tokens.length) return true;
     var haystack = [entry.term, entry.description, entry.notes,
       (entry.sources || []).join(" "), (entry.source_orgs || []).join(" ")].join(" ").toLowerCase();
-    return tokens.every(function (token) { return haystack.includes(token); });
+    return tokens.every(function (token) { return includesWord(haystack, token); });
   }
 
-  var WORKFLOW_GROUPS = {
-    dev: {
-      ariaLabel: "개발 상황 순서 5단계",
-      showBrief: true,
-      steps: [
-        {
-          id: 1,
-          num: "01",
-          title: "요청·설계",
-          chapters: [1, 6],
-          summary: "막히는 순간: \"무엇을 만들지, 어디까지가 범위인지 말이 엇갈린다.\" 작업 범위·설계 기준과 AI에게 줄 맥락·제약을 먼저 못박는 단계입니다."
-        },
-        {
-          id: 2,
-          num: "02",
-          title: "구현·수정",
-          chapters: [2, 3],
-          summary: "막히는 순간: \"AI가 코드를 고쳤는데 엉뚱한 곳까지 건드리거나 구조가 꼬인다.\" 최소 변경·브랜치·데이터 흐름을 정확히 지시하는 단계입니다."
-        },
-        {
-          id: 3,
-          num: "03",
-          title: "검증·리뷰",
-          chapters: [4],
-          summary: "막히는 순간: \"돌아는 가는데 정말 안전한지, 놓친 예외는 없는지 불안하다.\" 테스트·리뷰·경계 조건으로 변경 사항을 확인하는 단계입니다."
-        },
-        {
-          id: 4,
-          num: "04",
-          title: "배포·복구",
-          chapters: [5],
-          summary: "막히는 순간: \"배포 뒤에 오류가 늘었거나 장애가 났는데 빨리 되돌려야 한다.\" 단계적 배포·모니터링·롤백으로 안전하게 운영하는 단계입니다."
-        },
-        {
-          id: 5,
-          num: "05",
-          title: "지시 규칙·뜻이 갈리는 말",
-          chapters: [7, 8],
-          summary: "막히는 순간: \"같은 단어인데 AI나 개발자가 다른 뜻으로 알아들었다.\" 협업 지시 규칙과 맥락에 따라 뜻이 갈리는 말을 맞추는 단계입니다."
-        }
-      ]
-    },
-    research: {
-      ariaLabel: "리서치 상황 순서 5단계",
-      showBrief: true,
-      steps: [
-        {
-          id: 1,
-          num: "01",
-          title: "질문·출처",
-          chapters: [1, 2],
-          summary: "막히는 순간: \"뭘 찾아야 할지, 어디를 봐야 할지 모르겠다.\" 답할 질문과 포함 기준을 세우고 어떤 출처부터 볼지 지도를 그리는 단계입니다."
-        },
-        {
-          id: 2,
-          num: "02",
-          title: "찾기·거르기",
-          chapters: [3, 4],
-          summary: "막히는 순간: \"검색해도 엉뚱한 것만 나오거나 너무 많이 쏟아진다.\" 질문을 검색식으로 옮기고 미리 정한 기준으로 선별·기록하는 단계입니다."
-        },
-        {
-          id: 3,
-          num: "03",
-          title: "검증·정제",
-          chapters: [5, 6],
-          summary: "막히는 순간: \"이 출처와 인용을 믿어도 되나? 뽑은 표가 제각각이다.\" 원출처와 가짜 인용을 점검하고 추출한 값을 분석 가능한 표로 다듬는 단계입니다."
-        },
-        {
-          id: 4,
-          num: "04",
-          title: "종합·기록",
-          chapters: [7, 8],
-          summary: "막히는 순간: \"여러 자료를 어떻게 묶어 결론 내고 근거를 남기지?\" 근거 확실성을 따져 종합하고 인용·검색·출처 기록을 남기는 단계입니다."
-        },
-        {
-          id: 5,
-          num: "05",
-          title: "다시 보기",
-          chapters: [9],
-          summary: "막히는 순간: \"시간이 지나 링크가 끊기거나 내용이 바뀌었다.\" 낡은 근거를 확인하고 갱신·정정 기준을 세우는 단계입니다."
-        }
-      ]
-    },
-    test: {
-      ariaLabel: "테스트 상황 순서 6단계",
-      showBrief: true,
-      steps: [
-        {
-          id: 1,
-          num: "01",
-          title: "지킬 기준",
-          chapters: [1],
-          summary: "막히는 순간: \"무엇이 맞아야 통과인지 기준이 흐리다.\" 깨지면 안 되는 불변 조건과 기대 결과를 먼저 못박는 단계입니다."
-        },
-        {
-          id: 2,
-          num: "02",
-          title: "깨질 곳 찾기",
-          chapters: [2],
-          summary: "막히는 순간: \"다 시험할 수 없는데 어디부터 봐야 하지?\" 사고가 나면 타격이 크고 깨지기 쉬운 곳부터 우선순위를 잡는 단계입니다."
-        },
-        {
-          id: 3,
-          num: "03",
-          title: "시험 설계",
-          chapters: [3],
-          summary: "막히는 순간: \"대충 눌러 보는 게 아니라 재현 가능한 시험을 짜고 싶다.\" 입력·조건·기대 결과를 테스트 케이스로 정리하는 단계입니다."
-        },
-        {
-          id: 4,
-          num: "04",
-          title: "시험하기",
-          chapters: [4],
-          summary: "막히는 순간: \"무엇을 어떤 환경에서 돌려 봤는지 남지 않는다.\" 실행 과정과 결과를 실행 기록으로 남기는 단계입니다."
-        },
-        {
-          id: 5,
-          num: "05",
-          title: "판정·보고",
-          chapters: [5],
-          summary: "막히는 순간: \"통과인지 실패인지 애매해서 결론을 내리기 어렵다.\" 근거가 부족할 때 판정 보류로 남기고 원인을 보고하는 단계입니다."
-        },
-        {
-          id: 6,
-          num: "06",
-          title: "고친 뒤 다시 확인",
-          chapters: [6],
-          summary: "막히는 순간: \"버그를 고쳤다는데 정말 해결됐고 다른 곳은 안 깨졌나?\" 수정 사항을 다시 확인하고 회귀를 점검하는 단계입니다."
-        }
-      ]
-    }
+  function exactTitle(entry, query) {
+    var term = entry.term.toLowerCase().replace(/`/g, "");
+    return term === query || term.split(/[(),/]/).some(function (name) { return name.trim() === query; });
+  }
+
+  /* Order: the typed name, the best three situations, other names holding the words, weaker situations, then any text. */
+  function searchCards(query, entries) {
+    var tokens = query.split(/\s+/);
+    var ranked = window.rankDictionarySituations(query, entries, "");
+    var best = window.rankDictionarySituations.topMatches(ranked.results).map(function (match) { return match.entry; });
+    var named = entries.filter(function (entry) { return includesWord(entry.term.toLowerCase(), query); });
+    var pool = new Set(entries.filter(function (entry) { return exactTitle(entry, query); })
+      .concat(best, named, ranked.results.map(function (match) { return match.entry; }),
+        entries.filter(function (entry) { return matchesEntryText(entry, tokens); })));
+    return {
+      pool: Array.from(pool),
+      hits: new Map(ranked.results.map(function (match) { return [match.entry, match]; })),
+      neighbors: ranked.neighbors
+    };
+  }
+
+  var results = null;
+
+  // Each dictionary's own order of situations; UX/UI has its six development stages instead.
+  var WORKFLOW_STEPS = {
+    dev: [
+      {
+        id: 1,
+        title: "요청·설계",
+        chapters: [1, 6],
+        summary: "막히는 순간: \"무엇을 만들지, 어디까지가 범위인지 말이 엇갈린다.\" 작업 범위·설계 기준과 AI에게 줄 맥락·제약을 먼저 못박는 단계입니다."
+      },
+      {
+        id: 2,
+        title: "구현·수정",
+        chapters: [2, 3],
+        summary: "막히는 순간: \"AI가 코드를 고쳤는데 엉뚱한 곳까지 건드리거나 구조가 꼬인다.\" 최소 변경·브랜치·데이터 흐름을 정확히 지시하는 단계입니다."
+      },
+      {
+        id: 3,
+        title: "검증·리뷰",
+        chapters: [4],
+        summary: "막히는 순간: \"돌아는 가는데 정말 안전한지, 놓친 예외는 없는지 불안하다.\" 테스트·리뷰·경계 조건으로 변경 사항을 확인하는 단계입니다."
+      },
+      {
+        id: 4,
+        title: "배포·복구",
+        chapters: [5],
+        summary: "막히는 순간: \"배포 뒤에 오류가 늘었거나 장애가 났는데 빨리 되돌려야 한다.\" 단계적 배포·모니터링·롤백으로 안전하게 운영하는 단계입니다."
+      },
+      {
+        id: 5,
+        title: "지시 규칙·뜻이 갈리는 말",
+        chapters: [7, 8],
+        summary: "막히는 순간: \"같은 단어인데 AI나 개발자가 다른 뜻으로 알아들었다.\" 협업 지시 규칙과 맥락에 따라 뜻이 갈리는 말을 맞추는 단계입니다."
+      }
+    ],
+    research: [
+      {
+        id: 1,
+        title: "질문·출처",
+        chapters: [1, 2],
+        summary: "막히는 순간: \"뭘 찾아야 할지, 어디를 봐야 할지 모르겠다.\" 답할 질문과 포함 기준을 세우고 어떤 출처부터 볼지 지도를 그리는 단계입니다."
+      },
+      {
+        id: 2,
+        title: "찾기·거르기",
+        chapters: [3, 4],
+        summary: "막히는 순간: \"검색해도 엉뚱한 것만 나오거나 너무 많이 쏟아진다.\" 질문을 검색식으로 옮기고 미리 정한 기준으로 선별·기록하는 단계입니다."
+      },
+      {
+        id: 3,
+        title: "검증·정제",
+        chapters: [5, 6],
+        summary: "막히는 순간: \"이 출처와 인용을 믿어도 되나? 뽑은 표가 제각각이다.\" 원출처와 가짜 인용을 점검하고 추출한 값을 분석 가능한 표로 다듬는 단계입니다."
+      },
+      {
+        id: 4,
+        title: "종합·기록",
+        chapters: [7, 8],
+        summary: "막히는 순간: \"여러 자료를 어떻게 묶어 결론 내고 근거를 남기지?\" 근거 확실성을 따져 종합하고 인용·검색·출처 기록을 남기는 단계입니다."
+      },
+      {
+        id: 5,
+        title: "다시 보기",
+        chapters: [9],
+        summary: "막히는 순간: \"시간이 지나 링크가 끊기거나 내용이 바뀌었다.\" 낡은 근거를 확인하고 갱신·정정 기준을 세우는 단계입니다."
+      }
+    ],
+    test: [
+      {
+        id: 1,
+        title: "지킬 기준",
+        chapters: [1],
+        summary: "막히는 순간: \"무엇이 맞아야 통과인지 기준이 흐리다.\" 깨지면 안 되는 불변 조건과 기대 결과를 먼저 못박는 단계입니다."
+      },
+      {
+        id: 2,
+        title: "깨질 곳 찾기",
+        chapters: [2],
+        summary: "막히는 순간: \"다 시험할 수 없는데 어디부터 봐야 하지?\" 사고가 나면 타격이 크고 깨지기 쉬운 곳부터 우선순위를 잡는 단계입니다."
+      },
+      {
+        id: 3,
+        title: "시험 설계",
+        chapters: [3],
+        summary: "막히는 순간: \"대충 눌러 보는 게 아니라 재현 가능한 시험을 짜고 싶다.\" 입력·조건·기대 결과를 테스트 케이스로 정리하는 단계입니다."
+      },
+      {
+        id: 4,
+        title: "시험하기",
+        chapters: [4],
+        summary: "막히는 순간: \"무엇을 어떤 환경에서 돌려 봤는지 남지 않는다.\" 실행 과정과 결과를 실행 기록으로 남기는 단계입니다."
+      },
+      {
+        id: 5,
+        title: "판정·보고",
+        chapters: [5],
+        summary: "막히는 순간: \"통과인지 실패인지 애매해서 결론을 내리기 어렵다.\" 근거가 부족할 때 판정 보류로 남기고 원인을 보고하는 단계입니다."
+      },
+      {
+        id: 6,
+        title: "고친 뒤 다시 확인",
+        chapters: [6],
+        summary: "막히는 순간: \"버그를 고쳤다는데 정말 해결됐고 다른 곳은 안 깨졌나?\" 수정 사항을 다시 확인하고 회귀를 점검하는 단계입니다."
+      }
+    ]
   };
 
   var app = {
     data: null,
     state: {
-      selectedChapter: null,
-      selectedStage: null,
-      selectedWorkflow: null,
-      selectedDevWorkflow: null,
-      selectedDomain: "all",
-      onlyCore: false,
-      selectedStatus: "all",
-      onlyLabs: false,
+      // Conditions set by the reader; a condition that is off has no key. Keys: product, area, step, tool,
+      // dictionary, chapter, devStage, workflow, domain, status, core, labs.
+      filters: {},
       searchQuery: "",
-      viewMode: "card",
       activeTermId: null,
-      dictionaryId: "ux",
       promptBasket: [],
       promptSpecs: {},
       theme: "system"
@@ -279,6 +267,14 @@
       var parsed = JSON.parse(el.textContent || "{}");
       var ux = parsed.dictionaries.find(function (d) { return d.id === "ux"; }) || parsed.dictionaries[0];
       this.data = Object.assign({}, parsed, ux);
+      this.browse = window.createDictionaryBrowse(parsed, {
+        hasLab: function (id) { return Boolean(window.UXDictVisuals && window.UXDictVisuals.hasLiveDemo(id)); },
+        workflowChapters: function (dictionaryId, stepId) {
+          var step = app.getWorkflowSteps(dictionaryId).find(function (item) { return item.id === stepId; });
+          return step ? step.chapters : [];
+        }
+      });
+      results = null;
       return parsed;
     },
 
@@ -288,57 +284,100 @@
       });
     },
 
-    getActiveDictionary: function () {
-      return this.getDictionary(this.state.dictionaryId);
-    },
-
-    readRoute: function () {
-      var params = new URLSearchParams(window.location.hash.slice(1));
-      var term = params.get("card");
-      var holdsCard = function (dictionary) {
-        return dictionary.entries.some(function (entry) { return entry.id === term; });
-      };
-      // A link that names only the card opens the dictionary holding it; a first visit opens the leftmost one.
-      var dictionary = this.getDictionary(params.get("dictionary")) ||
-        (term && this.data.dictionaries.find(holdsCard)) ||
+    /* The dictionary the reader is in, for practice and guides: the open card's, the filter's, or the last one used. */
+    getContextDictionary: function () {
+      var card = this.state.activeTermId && this.getEntryById(this.state.activeTermId);
+      return (card && this.getDictionary(card.dictionary)) ||
+        this.getDictionary(this.state.filters.dictionary) ||
         this.getDictionary(safeReadStorage(STORAGE_KEYS.DICTIONARY, null)) ||
         this.data.dictionaries[0];
+    },
+
+    /* An address with a card opens that card alone; one with only a dictionary narrows the list to it. */
+    readRoute: function () {
+      var params = new URLSearchParams(window.location.hash.slice(1));
+      var card = this.getEntryById(params.get("card"));
+      var dictionary = this.getDictionary(params.get("dictionary"));
       return {
-        dictionaryId: dictionary.id,
-        activeTermId: holdsCard(dictionary) ? term : null
+        dictionaryId: !card && dictionary ? dictionary.id : null,
+        activeTermId: card ? card.id : null
       };
-    },
-
-    selectDictionary: function (id, termId) {
-      if (!this.getDictionary(id)) return;
-      this.setState({
-        dictionaryId: id,
-        activeTermId: termId || null,
-        selectedChapter: null,
-        selectedStage: null,
-        selectedWorkflow: null,
-        selectedDevWorkflow: null,
-        selectedDomain: "all",
-        onlyCore: false,
-        selectedStatus: "all",
-        onlyLabs: false,
-        searchQuery: ""
-      });
-    },
-
-    openCard: function (entry) {
-      if (!entry) return;
-      if (entry.dictionary === this.state.dictionaryId) {
-        this.setState({ activeTermId: entry.id });
-      } else {
-        this.selectDictionary(entry.dictionary, entry.id);
-      }
     },
 
     routeHash: function () {
-      var params = new URLSearchParams({ dictionary: this.state.dictionaryId });
-      if (this.state.activeTermId) params.set("card", this.state.activeTermId);
+      var card = this.state.activeTermId && this.getEntryById(this.state.activeTermId);
+      var dictionary = card ? card.dictionary : this.state.filters.dictionary;
+      if (!dictionary) return "";
+      var params = new URLSearchParams({ dictionary: dictionary });
+      if (card) params.set("card", card.id);
       return "#" + params.toString();
+    },
+
+    /* Opening a card adds one step to the browser history, so Back returns to the list. Everything else rewrites the address. */
+    writeRoute: function (opensCard) {
+      var hash = this.routeHash();
+      if (hash === window.location.hash) return;
+      try {
+        if (opensCard) {
+          var depth = ((window.history.state || {}).depth || 0) + 1;
+          window.history.pushState({ depth: depth }, "", hash);
+        } else {
+          window.history.replaceState(null, "", hash || window.location.pathname + window.location.search);
+        }
+      } catch (_err) {
+        window.location.hash = hash;
+      }
+    },
+
+    syncFromRoute: function () {
+      var hash = window.location.hash;
+      if (hash && !/[#&](?:card|dictionary)=/.test(hash)) return; // the skip link moves to #main-content
+      var route = this.readRoute();
+      var patch = { activeTermId: route.activeTermId };
+      if (!route.activeTermId && (this.state.filters.dictionary || null) !== route.dictionaryId) {
+        patch.filters = window.createDictionaryBrowse.withFilter(this.state.filters, "dictionary", route.dictionaryId);
+      }
+      this.applyState(patch);
+    },
+
+    /* From 720px the open card stands beside the list; below that it covers the list as a sheet. */
+    isWide: function () {
+      return typeof window.matchMedia === "function" && window.matchMedia("(min-width: 720px)").matches;
+    },
+
+    /* The card on screen. Beside a list, the first result fills the space until a card is chosen. */
+    getShownId: function () {
+      if (this.state.activeTermId || !this.isWide()) return this.state.activeTermId;
+      var first = this.getResults().entries[0];
+      return first ? first.id : null;
+    },
+
+    openCard: function (entry) {
+      if (entry) this.setState({ activeTermId: entry.id });
+    },
+
+    /* Steps back over every card opened from the list, so the list address comes back too. */
+    closeCard: function () {
+      var depth = (window.history.state || {}).depth;
+      if (depth) window.history.go(-depth);
+      else this.setState({ activeTermId: null });
+    },
+
+    setFilters: function (filters) {
+      this.setState({ filters: filters, activeTermId: null });
+    },
+
+    setFilter: function (key, value) {
+      this.setFilters(window.createDictionaryBrowse.withFilter(this.state.filters, key, value));
+    },
+
+    search: function (query) {
+      this.setState({ searchQuery: query, activeTermId: null });
+    },
+
+    /* Shows one dictionary from its start, with every other condition off. */
+    selectDictionary: function (id) {
+      if (this.getDictionary(id)) this.setState({ filters: { dictionary: id }, searchQuery: "", activeTermId: null });
     },
 
     hydratePreferences: function () {
@@ -422,68 +461,34 @@
     },
 
     setState: function (patch) {
-      if (!patch || typeof patch !== "object") return;
-      var nextPatch = Object.assign({}, patch);
-      var hasWf = Object.prototype.hasOwnProperty.call(nextPatch, "selectedWorkflow");
-      var hasDevWf = Object.prototype.hasOwnProperty.call(nextPatch, "selectedDevWorkflow");
-      if (hasWf && !hasDevWf) {
-        nextPatch.selectedDevWorkflow = nextPatch.selectedWorkflow;
-      } else if (hasDevWf && !hasWf) {
-        nextPatch.selectedWorkflow = nextPatch.selectedDevWorkflow;
-      }
-      var hasChapter = Object.prototype.hasOwnProperty.call(nextPatch, "selectedChapter");
-      if (hasChapter && nextPatch.selectedChapter !== null && !hasWf && !hasDevWf) {
-        nextPatch.selectedWorkflow = null;
-        nextPatch.selectedDevWorkflow = null;
-      } else if ((hasWf || hasDevWf) && nextPatch.selectedWorkflow !== null && !hasChapter) {
-        nextPatch.selectedChapter = null;
-      }
-      if (Object.prototype.hasOwnProperty.call(nextPatch, "viewMode")) {
-        var mode = nextPatch.viewMode;
-        if (!VALID_VIEW_MODES[mode]) {
-          nextPatch.viewMode = "card";
-        }
-      }
-      var keys = Object.keys(nextPatch);
-      var changed = false;
-      for (var i = 0; i < keys.length; i += 1) {
-        var k = keys[i];
-        if (this.state[k] !== nextPatch[k]) {
-          this.state[k] = nextPatch[k];
-          changed = true;
-        }
-      }
-      if (!changed) return;
+      var opensCard = Boolean(patch.activeTermId) && patch.activeTermId !== this.state.activeTermId;
+      if (!this.applyState(patch)) return;
+      if ("activeTermId" in patch || "filters" in patch) this.writeRoute(opensCard);
+    },
 
-      if ("dictionaryId" in nextPatch || "activeTermId" in nextPatch) {
-        safeWriteStorage(STORAGE_KEYS.DICTIONARY, this.state.dictionaryId);
-        var hash = this.routeHash();
-        if (hash !== window.location.hash) {
-          try {
-            window.history.pushState(null, "", hash);
-          } catch (_err) {
-            window.location.hash = hash;
-          }
-        }
+    /* Changes the state and tells the listeners, without touching the address. */
+    applyState: function (patch) {
+      var state = this.state;
+      var changed = Object.keys(patch).filter(function (key) { return state[key] !== patch[key]; });
+      if (!changed.length) return false;
+      Object.assign(state, patch);
+
+      if ("activeTermId" in patch || "filters" in patch) {
+        var card = state.activeTermId && this.getEntryById(state.activeTermId);
+        var dictionary = card ? card.dictionary : state.filters.dictionary;
+        if (dictionary) safeWriteStorage(STORAGE_KEYS.DICTIONARY, dictionary);
+      }
+      if ("promptBasket" in patch) safeWriteStorage(STORAGE_KEYS.BASKET, state.promptBasket);
+      if ("promptSpecs" in patch) safeWriteStorage(STORAGE_KEYS.PROMPT_SPECS, state.promptSpecs);
+      if ("theme" in patch) {
+        safeWriteStorage(STORAGE_KEYS.THEME, state.theme);
+        this.applyTheme(state.theme);
       }
 
-      if (Object.prototype.hasOwnProperty.call(nextPatch, "promptBasket")) {
-        safeWriteStorage(STORAGE_KEYS.BASKET, this.state.promptBasket);
-      }
-      if (Object.prototype.hasOwnProperty.call(nextPatch, "promptSpecs")) {
-        safeWriteStorage(STORAGE_KEYS.PROMPT_SPECS, this.state.promptSpecs);
-      }
-      if (Object.prototype.hasOwnProperty.call(nextPatch, "theme")) {
-        safeWriteStorage(STORAGE_KEYS.THEME, this.state.theme);
-        this.applyTheme(this.state.theme);
-      }
-
-      var snapshot = Object.assign({}, this.state);
-      var subs = stateListeners.slice();
-      for (var j = 0; j < subs.length; j += 1) {
-        subs[j](snapshot, nextPatch);
-      }
-      this.emit("state:change", { state: snapshot, patch: nextPatch });
+      var snapshot = Object.assign({}, state);
+      stateListeners.slice().forEach(function (listener) { listener(snapshot, patch); });
+      this.emit("state:change", { state: snapshot, patch: patch });
+      return true;
     },
 
     toggleBasket: function (termId) {
@@ -539,36 +544,40 @@
       this.emit("basket:clear", {});
     },
 
-    getWorkflowGroup: function (dictionaryId) {
-      return WORKFLOW_GROUPS[dictionaryId || this.state.dictionaryId] || null;
+    getWorkflowSteps: function (dictionaryId) {
+      return WORKFLOW_STEPS[dictionaryId] || [];
     },
 
-    getActiveWorkflowStep: function (dictionaryId) {
-      var wfId = this.state.selectedWorkflow;
-      if (wfId === null) return null;
-      var group = this.getWorkflowGroup(dictionaryId);
-      if (!group) return null;
-      for (var i = 0; i < group.steps.length; i += 1) {
-        if (group.steps[i].id === wfId) return group.steps[i];
+    getDevStages: function (dictionaryId) {
+      var dictionary = this.getDictionary(dictionaryId);
+      return (dictionary && dictionary.stages) || [];
+    },
+
+    getFilterLabel: function (key, value) {
+      var axes = this.browse.axes;
+      function nameIn(list) {
+        var item = list.find(function (candidate) { return candidate.id === value; });
+        return item ? item.name || item.title : String(value);
       }
-      return null;
+      if (key === "product") return nameIn(axes.products);
+      if (key === "area") return nameIn(axes.areas);
+      if (key === "tool") return nameIn(axes.tools);
+      if (key === "step") return axes.steps.findIndex(function (step) { return step.id === value; }) + 1 + "단계 " + nameIn(axes.steps);
+      if (key === "dictionary") return this.getDictionary(value).name;
+      if (key === "chapter") return nameIn(this.getDictionary(this.state.filters.dictionary).chapters);
+      if (key === "devStage") return nameIn(this.getDevStages(this.state.filters.dictionary));
+      if (key === "workflow") return nameIn(this.getWorkflowSteps(this.state.filters.dictionary));
+      if (key === "domain") return "개발 영역 " + value;
+      if (key === "status") return value === "Corrected" ? "설명을 고친 카드" : "원문과 맞는 카드";
+      return key === "core" ? "핵심만" : "만져 보는 카드";
     },
 
     resetFilters: function () {
-      this.setState({
-        selectedChapter: null,
-        selectedStage: null,
-        selectedWorkflow: null,
-        selectedDevWorkflow: null,
-        selectedDomain: "all",
-        onlyCore: false,
-        selectedStatus: "all",
-        onlyLabs: false,
-        searchQuery: ""
-      });
+      this.setState({ filters: {}, searchQuery: "", activeTermId: null });
     },
 
     getEntryById: function (termId) {
+      if (!termId) return null;
       for (var dictionary of this.data.dictionaries) {
         var entry = dictionary.entries.find(function (candidate) { return candidate.id === termId; });
         if (entry) return entry;
@@ -576,72 +585,20 @@
       return null;
     },
 
-    getOtherDictionaryMatches: function (query) {
-      var tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      if (!tokens.length) return [];
-      var active = this.state.dictionaryId;
-      return this.data.dictionaries.flatMap(function (dictionary) {
-        if (dictionary.id === active) return [];
-        return dictionary.entries.filter(function (entry) { return matchesEntryText(entry, tokens); });
-      });
-    },
-
-    /* What a search looks through: the open dictionary within its filters, plus every other dictionary. */
-    getSearchableEntries: function () {
-      var active = this.state.dictionaryId;
-      var inFilters = new Set(this.getFilteredEntries(""));
-      return this.data.dictionaries.flatMap(function (dictionary) { return dictionary.entries; }).filter(function (entry) {
-        return entry.dictionary !== active || inFilters.has(entry);
-      });
-    },
-
-    getFilteredEntries: function (searchQuery = this.state.searchQuery) {
-      var entries = this.getActiveDictionary().entries;
-      var st = this.state;
-      var query = (searchQuery || "").trim().toLowerCase();
-      var tokens = query ? query.split(/\s+/).filter(Boolean) : [];
-
-      return entries.filter(function (entry) {
-        if (st.selectedChapter !== null && entry.chapter !== st.selectedChapter) {
-          return false;
-        }
-        if (st.selectedStage !== null) {
-          var stages = entry.stages || [];
-          if (stages.indexOf(st.selectedStage) === -1) {
-            return false;
-          }
-        }
-        if (st.selectedWorkflow !== null) {
-          var wfStep = app.getActiveWorkflowStep(entry.dictionary);
-          if (wfStep && wfStep.chapters.indexOf(entry.chapter) === -1) {
-            return false;
-          }
-        }
-        if (st.selectedDomain && st.selectedDomain !== "all" && entry.dictionary === "dev") {
-          var domains = (entry.fields && entry.fields["분야"]) || [];
-          if (domains.indexOf(st.selectedDomain) === -1) {
-            return false;
-          }
-        }
-        if (st.onlyCore && entry.dictionary === "dev") {
-          if (!entry.fields || entry.fields["중요도"] !== "핵심") {
-            return false;
-          }
-        }
-        if (st.selectedStatus && st.selectedStatus !== "all" && entry.status !== st.selectedStatus) {
-          return false;
-        }
-        if (st.onlyLabs) {
-          var hasLab =
-            window.UXDictVisuals &&
-            typeof window.UXDictVisuals.hasLiveDemo === "function" &&
-            window.UXDictVisuals.hasLiveDemo(entry.id);
-          if (!hasLab) {
-            return false;
-          }
-        }
-        return matchesEntryText(entry, tokens);
-      });
+    /* What the list shows now: { entries, pool, hits, neighbors }. `pool` ignores the conditions, so the page can say
+       what taking one off would bring back. `hits` holds the matched sentence of each card a situation search found. */
+    getResults: function () {
+      var filters = this.state.filters;
+      var query = this.state.searchQuery.trim().toLowerCase();
+      if (!results || results.query !== query) {
+        results = Object.assign({ query: query }, query ? searchCards(query, this.browse.allEntries)
+          : { pool: this.browse.allEntries, hits: new Map(), neighbors: [] });
+      }
+      if (results.filters !== filters) {
+        results.filters = filters;
+        results.entries = this.browse.select(results.pool, filters, Boolean(query));
+      }
+      return results;
     },
 
     registerModule: function (name, initFn) {
@@ -661,24 +618,10 @@
     init: function () {
       this.loadData();
       this.hydratePreferences();
-      Object.assign(this.state, this.readRoute());
-      safeWriteStorage(STORAGE_KEYS.DICTIONARY, this.state.dictionaryId);
-      if (!window.location.hash) {
-        try {
-          window.history.replaceState(null, "", this.routeHash());
-        } catch (_err) {
-          window.location.hash = this.routeHash();
-        }
-      }
-      var self = this;
-      window.addEventListener("hashchange", function () {
-        var route = self.readRoute();
-        if (route.dictionaryId === self.state.dictionaryId) {
-          self.setState({ activeTermId: route.activeTermId });
-        } else {
-          self.selectDictionary(route.dictionaryId, route.activeTermId);
-        }
-      });
+      var route = this.readRoute();
+      this.state.activeTermId = route.activeTermId;
+      if (route.dictionaryId) this.state.filters = { dictionary: route.dictionaryId };
+      window.addEventListener("popstate", function () { app.syncFromRoute(); });
       var names = Object.keys(modules);
       for (var i = 0; i < names.length; i += 1) {
         modules[names[i]](this);

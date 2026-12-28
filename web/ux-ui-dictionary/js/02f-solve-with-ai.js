@@ -33,7 +33,7 @@
     if (!button) return;
 
     button.addEventListener("click", function () {
-      app.copyToClipboard(buildSolveRequest(app.getActiveDictionary()), function (ok) {
+      app.copyToClipboard(buildSolveRequest(app.getContextDictionary()), function (ok) {
         app.showToast(
           ok ? "요청문을 복사했습니다. 쓰는 AI에 붙여 넣으면 상황을 물어봅니다." : "복사가 막혔습니다. 브라우저의 복사 권한을 확인해 주세요.",
           ok ? "success" : "info"

@@ -7,6 +7,7 @@
   // Wait until typing stops, so the question does not change with every letter.
   var TYPING_PAUSE_MS = 400;
   var SITUATIONS_SHOWN = 2;
+  var CARDS_ASKED = 3;
 
   window.UXDictApp.registerModule("askBack", function (app) {
     var panel = document.getElementById("ask-back");
@@ -14,9 +15,7 @@
     var yesBtn = document.getElementById("ask-back-yes");
     var noBtn = document.getElementById("ask-back-no");
     var againBtn = document.getElementById("ask-back-again");
-    var resultsEl = document.getElementById("situation-results");
-    var emptyStateEl = document.getElementById("empty-state");
-    if (!panel || !question || !yesBtn || !noBtn || !againBtn || !resultsEl || !emptyStateEl) return;
+    if (!panel || !question || !yesBtn || !noBtn || !againBtn) return;
 
     var askedQuery = "";
     var cards = [];
@@ -41,7 +40,7 @@
     }
 
     function show(query) {
-      var next = window.rankDictionarySituations.askBackCards(query, app.getSearchableEntries());
+      var next = window.rankDictionarySituations.askBackCards(query, app.browse.allEntries).slice(0, CARDS_ASKED);
       var same = query === askedQuery && next.length === cards.length && next.every(function (card, index) { return card === cards[index]; });
       askedQuery = query;
       if (!same) {
@@ -50,13 +49,12 @@
         if (cards.length) renderQuestion();
       }
       panel.hidden = !cards.length;
-      if (cards.length) emptyStateEl.hidden = true;
     }
 
     function sync() {
       window.clearTimeout(timer);
       var query = (app.state.searchQuery || "").trim();
-      if (!query || !resultsEl.hidden || app.getFilteredEntries().length) {
+      if (!query || app.getResults().pool.length) {
         panel.hidden = true;
         askedQuery = "";
         return;

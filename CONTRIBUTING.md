@@ -98,7 +98,7 @@ DB에서 롤백은 트랜잭션 취소를 뜻한다.
 
 ## 새 사전 추가
 
-카드마다 집 분야를 하나 정합니다. 카드나 분야를 더하는 순서는 [분류 규칙](docs/agents/classification.md)을 따릅니다. 화면은 아직 활동 사전 탭과 「분야 찾기」로 나뉘어 있고, 카드가 없는 사전은 화면에 올리지 않습니다([ADR-0007](docs/adr/0007-two-axis-classification.md)).
+카드마다 집 분야를 하나 정합니다. 카드나 분야를 더하는 순서는 [분류 규칙](docs/agents/classification.md)을 따릅니다. 화면은 모든 카드를 한 목록에 두고 만들 것과 분야로 좁힙니다. 사전과 장은 「필터」에 있습니다([ADR-0008](docs/adr/0008-one-list-with-filters.md)). 카드가 없는 분야는 분류에 남기고, 「분야」 창에는 지금 조건에 카드가 있는 분야만 보입니다.
 
 카드를 쓰기 전에 빠진 일을 이렇게 찾습니다.
 
@@ -112,7 +112,7 @@ DB에서 롤백은 트랜잭션 취소를 뜻한다.
 
 1. [ADR-0004](docs/adr/0004-situation-card-encyclopedia.md)에 따라 챕터 순서를 정합니다. 상황 문장, 근거 링크, 기존 사전으로 이어지는 `함께 살필 상황`이 있는 대표 카드 한 장으로 연동을 시작합니다.
 2. `docs/references/`에 Markdown 원본을 만들고, [카드 파서](scripts/card_source.py)에 필수 항목을, [빌더](scripts/build_dictionary_html.py)에 원본 경로와 사전 ID를 등록합니다. [HTML 검증기](scripts/validate_dictionary_html.py)에 사전의 데이터 계약을 반영합니다.
-3. [HTML 템플릿](web/ux-ui-dictionary/template.html)에 활동 사전이면 탭을, 분야 사전이면 「분야 찾기」 목록(`data-field-dictionaries`)의 버튼을 추가합니다. 빌드된 탭과 목록의 ID와 순서가 데이터의 사전 목록과 일치하고, 새 사전에서 해당 사전의 챕터와 카드가 보이는지 확인합니다.
+3. [분류 규칙](docs/agents/classification.md)에 따라 새 카드마다 집 분야를 적습니다. 빌드가 분류를 읽어 화면에 넣으므로 집 분야가 없는 카드가 있으면 빌드가 멈춥니다. 새 사전은 「필터」의 사전 목록에 저절로 나옵니다. 거기서 고르면 그 사전의 장과 카드가 보이는지 확인합니다.
 4. [기존 통합 테스트](tests/test_validate_dictionary_html.py)에서 빌드된 HTML의 검색 입력란에 대표 상황을 입력합니다. 결과를 선택하면 새 사전의 카드가 열리고, `함께 살필 상황`을 따라가면 연결된 사전과 카드가 열려야 합니다. 근거가 있는 카드는 출처 검색과 링크 표시도 확인합니다.
 5. 나머지 카드를 추가한 뒤 아래의 HTML 빌드, 계약 검증, 전체 테스트를 실행합니다.
 
