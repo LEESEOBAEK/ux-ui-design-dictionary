@@ -482,6 +482,18 @@
     {"dictionary": "ux", "term": "Progressive Rendering / Streaming (점진 렌더링)", "home": "frontend-web", "alsoIn": ["ux-ui"], "tools": [], "reason": "화면을 되는 부분부터 띄우던 중"},
     {"dictionary": "ux", "term": "FOUC / FOUT", "home": "frontend-web", "alsoIn": [], "tools": [], "reason": "페이지가 뜰 때 번쩍임을 고치는 중"},
     {"dictionary": "ux", "term": "Jank / Frame Drop", "home": "frontend-web", "alsoIn": [], "tools": [], "reason": "끊기는 스크롤과 움직임을 고치는 중"},
-    {"dictionary": "ux", "term": "Performance Budget (성능 예산)", "home": "frontend-web", "alsoIn": ["performance-testing"], "tools": [], "reason": "페이지가 느려지는 것을 막던 중"}
+    {"dictionary": "ux", "term": "Performance Budget (성능 예산)", "home": "frontend-web", "alsoIn": ["performance-testing"], "tools": [], "reason": "페이지가 느려지는 것을 막던 중"},
+    {"dictionary": "media", "term": "참조 이미지 (Reference Image)", "home": "working-with-ai", "alsoIn": ["graphic-brand", "art-2d"], "tools": ["ai-media"], "reason": "AI에게 바라는 그림을 알려 주던 중"},
+    {"dictionary": "media", "term": "여러 장의 일관성 (Consistency)", "home": "art-2d", "alsoIn": ["working-with-ai"], "tools": ["ai-media"], "reason": "같은 인물과 배경을 여러 장 그리던 중"},
+    {"dictionary": "media", "term": "인페인팅 (Inpainting)", "home": "graphic-brand", "alsoIn": ["working-with-ai"], "tools": ["ai-media"], "reason": "거의 다 된 그림의 한 곳만 고치던 중"},
+    {"dictionary": "media", "term": "해상도와 업스케일 (Resolution / Upscaling)", "home": "graphic-brand", "alsoIn": ["media-review"], "tools": [], "reason": "그림을 쓸 곳의 크기에 맞추던 중"},
+    {"dictionary": "media", "term": "배경 제거 (Background Removal / Alpha Channel)", "home": "compositing-motion", "alsoIn": ["graphic-brand"], "tools": [], "reason": "인물만 떼어 다른 배경에 붙이던 중"},
+    {"dictionary": "media", "term": "레이어 나누기 (Layers)", "home": "graphic-brand", "alsoIn": ["compositing-motion", "art-2d"], "tools": [], "reason": "그림의 한 부분만 따로 고치려던 중"},
+    {"dictionary": "media", "term": "배색 (Color Scheme)", "home": "graphic-brand", "alsoIn": ["ux-ui"], "tools": [], "reason": "함께 쓸 색을 고르던 중"},
+    {"dictionary": "media", "term": "색조·채도 바꾸기 (Hue / Saturation)", "home": "color-grading", "alsoIn": ["graphic-brand"], "tools": [], "reason": "만든 그림의 색을 옮기고 맞추던 중"},
+    {"dictionary": "media", "term": "키프레임 (Keyframe)", "home": "compositing-motion", "alsoIn": ["animation", "video-planning"], "tools": [], "reason": "움직임의 처음과 끝을 정하던 중"},
+    {"dictionary": "media", "term": "이음새 없는 반복 (Seamless Loop)", "home": "compositing-motion", "alsoIn": ["animation"], "tools": [], "reason": "되풀이해서 틀 움직임을 만들던 중"},
+    {"dictionary": "media", "term": "장면 길이 (Shot Duration)", "home": "editing", "alsoIn": ["video-planning"], "tools": [], "reason": "영상의 길이와 속도를 맞추던 중"},
+    {"dictionary": "media", "term": "코덱과 비트레이트 (Codec / Bitrate)", "home": "media-review", "alsoIn": ["editing"], "tools": [], "reason": "완성한 영상을 파일로 내보내던 중"}
   ]
 }

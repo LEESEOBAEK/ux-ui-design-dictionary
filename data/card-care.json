@@ -27,9 +27,17 @@
     "game": "lasting",
     "unity": "tool",
     "godot": "tool",
-    "unreal": "tool"
+    "unreal": "tool",
+    "media": "lasting"
   },
-  "kindOverrides": {},
+  "kindOverrides": {
+    "media": {
+      "참조 이미지 (Reference Image)": "fast",
+      "여러 장의 일관성 (Consistency)": "fast",
+      "인페인팅 (Inpainting)": "fast",
+      "키프레임 (Keyframe)": "fast"
+    }
+  },
   "checkedOn": {
     "ux": {
       "Headless Component (헤드리스 컴포넌트)": "2026-12-23",
@@ -121,6 +129,20 @@
       "가비지 컬렉션 (Garbage Collection)": "2026-12-28",
       "리플리케이션 (Replication)": "2026-12-28",
       "쿠킹과 패키징 (Cooking / Packaging)": "2026-12-28"
+    },
+    "media": {
+      "참조 이미지 (Reference Image)": "2026-12-28",
+      "여러 장의 일관성 (Consistency)": "2026-12-28",
+      "인페인팅 (Inpainting)": "2026-12-28",
+      "해상도와 업스케일 (Resolution / Upscaling)": "2026-12-28",
+      "배경 제거 (Background Removal / Alpha Channel)": "2026-12-28",
+      "레이어 나누기 (Layers)": "2026-12-28",
+      "배색 (Color Scheme)": "2026-12-28",
+      "색조·채도 바꾸기 (Hue / Saturation)": "2026-12-28",
+      "키프레임 (Keyframe)": "2026-12-28",
+      "이음새 없는 반복 (Seamless Loop)": "2026-12-28",
+      "장면 길이 (Shot Duration)": "2026-12-28",
+      "코덱과 비트레이트 (Codec / Bitrate)": "2026-12-28"
     }
   },
   "outdated": {},
