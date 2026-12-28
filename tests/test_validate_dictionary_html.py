@@ -1203,7 +1203,7 @@ const rollback = {
             "헷갈리는 말": [{ term: "Undo Toast" }] }
 };
 const modal = { id: "modal", term: "모달", dictionary: "ux", fields: { "별칭": ["팝업"] } };
-const comparison = { id: "other", term: "오류", dictionary: "ux", fields: { "상황 문장": ["오류가 늘었어"] } };
+const comparison = { id: "other", term: "오류", dictionary: "ux", fields: { "상황 문장": ["배포 오류가 늘었어"] } };
 const planning = { id: "plan", term: "계획 모드", dictionary: "dev",
   fields: { "상황 문장": ["어디를 어떻게 바꿀지 먼저 확인하고 싶어"] } };
 // Rarity needs a dictionary to be rare in, so pad the three cards with unrelated ones.
