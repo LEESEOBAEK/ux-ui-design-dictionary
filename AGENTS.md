@@ -12,7 +12,11 @@ Uses the five default canonical triage labels (`needs-triage`, `needs-info`, `re
 
 Multi-context layout (`GLOSSARY-MAP.md` at repo root: `/` dictionary app and `showcase/` visual preview album). See `docs/agents/domain.md`.
 
+### Classification
+
+Every card has one home field. Before adding, renaming or moving a card, or adding or changing a field, follow `docs/agents/classification.md`.
+
 ### Verification & standards
 
 - Coding standards (review judgement calls): `CODING_STANDARDS.md`.
-- Dictionary checks: `python scripts/check.py` (build → contract → tests; tests read the built HTML). Details in `CONTRIBUTING.md`. Showcase checks: `cd showcase && npm run build` (entry validation, typecheck, state tests, Vite build; entry protocol in `showcase/docs/adr/`).
+- Dictionary checks: `python scripts/check.py` (build → contract → classification → tests; tests read the built HTML). Details in `CONTRIBUTING.md`. Showcase checks: `cd showcase && npm run build` (entry validation, typecheck, state tests, Vite build; entry protocol in `showcase/docs/adr/`).

@@ -127,10 +127,13 @@ python scripts/build_dictionary_html.py
 # 2. 전체 계약 검증 (인라인 데이터, 외부 의존 0건, 번들 <= 3.00 MiB, 접근성/모션/랩 게이트)
 python scripts/validate_dictionary_html.py --mode all
 
-# 3. 단위 테스트 실행
+# 3. 분류 검사 (카드마다 집 분야 하나, 분야의 뜻과 출처)
+python scripts/check_classification.py
+
+# 4. 단위 테스트 실행
 python -m unittest discover -s tests -q
 
-# 1~3을 순서대로 한 번에 (CI와 같은 명령)
+# 1~4를 순서대로 한 번에 (CI와 같은 명령)
 python scripts/check.py
 ```
 
@@ -151,6 +154,7 @@ python scripts/check.py
 │       ├── ux-ui-design-dictionary.md        # UX/UI 사전 카드 원본
 │       └── ux-ui-design-dictionary.html      # 빌드된 단일 오프라인 HTML 앱
 ├── data/
+│   ├── classification/                       # 분야 분류와 카드마다의 집 분야 JSON
 │   └── audit/                                # 매니페스트 및 4개 도메인 검수·출처 메타데이터 JSON
 ├── web/
 │   └── ux-ui-dictionary/
@@ -161,6 +165,7 @@ python scripts/check.py
 │   ├── card_source.py                        # 카드 원본(마크다운) 읽기·검사 모듈 (모든 사전 공용)
 │   ├── extract_dictionary_manifest.py        # 매니페스트 추출기
 │   ├── build_dictionary_html.py              # 단일 HTML 인라인 번들러
+│   ├── check_classification.py               # 분류 검사기
 │   └── validate_dictionary_html.py           # Zero-Dependency·접근성·모션·랩 계약 검증기
 ├── tests/
 │   └── test_validate_dictionary_html.py      # 빌드·검증 파이프라인 단위 테스트
@@ -177,11 +182,11 @@ python scripts/check.py
 자세한 설계 계약과 체크리스트는 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고해 주세요. 새 용어 제안이나 버그 제보는 [GitHub Issues](https://github.com/LEESEOBAEK/ux-ui-design-dictionary/issues/new/choose) 템플릿으로 바로 등록할 수 있습니다.
 
 1. **카드 원본 수정**: `docs/references/ux-ui-design-dictionary.md`의 해당 챕터에 `### 표제어`와 `#### 정의` 등 소제목으로 카드를 적고, 챕터의 1차 출처 목록에 URL을 추가합니다([카드 원본 형식](CONTRIBUTING.md#카드-원본-형식)).
-2. **메타데이터 갱신**: `data/audit/manifest.json` 및 해당 도메인 JSON(`data/audit/domain-*.json`)에 항목 메타데이터와 출처를 반영합니다.
+2. **메타데이터 갱신**: `data/audit/manifest.json` 및 해당 도메인 JSON(`data/audit/domain-*.json`)에 항목 메타데이터와 출처를 반영하고, `data/classification/card-map.json`에 카드의 집 분야를 적습니다([분류 규칙](docs/agents/classification.md)).
 3. **시각 도식 / 인터랙티브 랩 추가 (선택)**: `web/ux-ui-dictionary/js/`와 `styles/`에 카드 도식 또는 라이브 랩을 등록합니다.
    - 외부 네트워크 요청(`https://` 스크립트·스타일·폰트·이미지) 금지
    - `transition: all` 및 `vh`/`dvh` 금지, 3단계 `prefers-reduced-motion` 및 시맨틱 컬러 토큰 준수
-4. **로컬 검증 후 PR 제출**: `python scripts/check.py`(빌드·검증·테스트)를 통과한 뒤 Pull Request를 열어 주세요. `main` 병합 시 GitHub Actions가 자동으로 GitHub Pages에 배포합니다.
+4. **로컬 검증 후 PR 제출**: `python scripts/check.py`(빌드·검증·분류·테스트)를 통과한 뒤 Pull Request를 열어 주세요. `main` 병합 시 GitHub Actions가 자동으로 GitHub Pages에 배포합니다.
 
 </details>
 
