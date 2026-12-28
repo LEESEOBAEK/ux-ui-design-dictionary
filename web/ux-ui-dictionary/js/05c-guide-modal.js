@@ -483,6 +483,78 @@
         }
       ]
     },
+    "local-ai": {
+      label: "로컬 AI 모델 사전",
+      title: "로컬 AI 모델 사전 3분 사용법",
+      subtitle: "내 컴퓨터에 맞는 모델을 고르고, 막힌 설정을 풀고, 다른 프로그램과 잇는 흐름",
+      steps: [
+        {
+          num: "1",
+          title: "보이는 일 그대로 찾기",
+          body: "이름을 몰라도 됩니다. '답이 문장 중간에서 끊겨', '모델을 켜니까 메모리가 부족하대'처럼 보이는 일을 적으세요."
+        },
+        {
+          num: "2",
+          title: "카드의 '이렇게 말하세요'에 내 컴퓨터 넣기",
+          body: "좋은 지시에서 GPU 메모리, 모델 이름, 하려는 일을 내 것으로 바꿔 AI에 붙여 넣으세요. 컴퓨터를 빼면 돌아가지 않는 모델을 권할 수 있습니다."
+        },
+        {
+          num: "3",
+          title: "설정은 하나씩 바꾸고 재기",
+          body: "한꺼번에 바꾸면 무엇이 나아졌는지 알 수 없습니다. 하나를 바꿀 때마다 같은 질문으로 다시 해 보세요."
+        }
+      ],
+      examples: [
+        {
+          situation: "답이 문장 중간에서 뚝 끊겨",
+          term: "출력 한도 (Max Output Tokens)",
+          dictId: "local-ai",
+          id: "local-ai:출력 한도 (Max Output Tokens)"
+        },
+        {
+          situation: "모델이 너무 커서 내 컴퓨터에 안 들어가",
+          term: "양자화 (Quantization)",
+          dictId: "local-ai",
+          id: "local-ai:양자화 (Quantization)"
+        }
+      ]
+    },
+    computer: {
+      label: "내 컴퓨터·기기 사전",
+      title: "내 컴퓨터·기기 사전 3분 사용법",
+      subtitle: "안 켜지는 까닭을 찾고, 고친 것이 보이는지 확인하고, 지우기 전에 살피는 흐름",
+      steps: [
+        {
+          num: "1",
+          title: "보이는 일 그대로 찾기",
+          body: "'껐는데 작업 관리자에 남아 있어', '고쳤다는데 내 화면은 그대로야'처럼 보이는 일을 적으세요. 오류 글을 그대로 붙여도 됩니다."
+        },
+        {
+          num: "2",
+          title: "카드의 '이렇게 말하세요'에 하지 말 것 넣기",
+          body: "좋은 지시에서 파일과 프로그램 이름을 내 것으로 바꿔 AI에 붙여 넣으세요. 지우거나 끄기 전에 먼저 보여 달라는 말은 남겨 두세요."
+        },
+        {
+          num: "3",
+          title: "백업하고 하나씩 하기",
+          body: "지우거나 줄이기 전에 중요한 파일을 다른 곳에 복사하세요. 한 단계마다 정말 풀렸는지 확인하세요."
+        }
+      ],
+      examples: [
+        {
+          situation: "고쳤다는데 내 화면에서는 달라진 게 없어",
+          term: "강력 새로고침 (Hard Refresh)",
+          dictId: "computer",
+          id: "computer:강력 새로고침 (Hard Refresh)"
+        },
+        {
+          situation: "파일을 지우려는데 다른 프로그램에서 열려 있다고 해",
+          term: "사용 중인 파일 (File in Use)",
+          dictId: "computer",
+          id: "computer:사용 중인 파일 (File in Use)"
+        }
+      ]
+    },
     test: {
       label: "테스트 사전",
       title: "테스트 사전 3분 사용법",
