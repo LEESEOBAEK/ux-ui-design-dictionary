@@ -20,8 +20,8 @@ from build_dictionary_html import build_payload  # noqa: E402
 
 KINDS = ("products", "groups", "fields", "roles", "stages", "tools")
 STATUSES = ("confirmed", "draft")
-# 분야 뜻을 다 적기 전에는 False. 다 적은 뒤에는 빈칸도 오류로 본다.
-REQUIRE_FILLED = False
+# 빈칸도 오류로 본다. 많은 분야를 한꺼번에 새로 적는 동안에만 잠시 끈다.
+REQUIRE_FILLED = True
 
 
 def load(path: Path) -> Any:
