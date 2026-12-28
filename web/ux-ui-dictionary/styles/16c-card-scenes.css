@@ -1,0 +1,365 @@
+/* 16c-card-scenes.css — Card diagrams made of several still pictures (js/06e-scene-kit.js) */
+.scene {
+  container: scene / inline-size;
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  word-break: keep-all;
+}
+
+.scene p,
+.scene figure,
+.scene ol {
+  margin: 0;
+}
+
+.scene-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+.scene-name button {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.scene-text {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+/* Look-alikes side by side */
+.scene-groups {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.scene-group {
+  display: flex;
+  flex: var(--scene-items) 1 0;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.scene-group-title {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-align: center;
+}
+
+.scene-group:last-child .scene-group-title {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.scene-items {
+  display: flex;
+  flex: 1;
+  gap: var(--space-3);
+}
+
+.scene-item {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--space-2);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+}
+
+.scene-item.is-current {
+  border-color: var(--primary);
+  background: var(--surface);
+}
+
+.scene-item figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--space-2);
+}
+
+.scene-item figcaption > .scene-name {
+  min-height: 28px;
+}
+
+.scene-item figcaption > strong,
+.scene-note b {
+  color: var(--primary);
+}
+
+.scene-item figcaption > strong {
+  font-size: var(--text-sm);
+}
+
+.scene-here {
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: var(--text-xs);
+}
+
+.scene-screen {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: var(--text-xs);
+}
+
+.scene-screen-title {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-weight: 700;
+}
+
+.scene-screen-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 124px;
+  padding: 10px;
+  text-align: center;
+}
+
+.scene-screen-button {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+
+.scene-placeholder {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 4px 8px;
+  width: 100%;
+}
+
+.scene-placeholder i {
+  height: 9px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--border) 45%, var(--surface));
+}
+
+.scene-placeholder i:first-child {
+  grid-row: 1 / 3;
+  height: 26px;
+}
+
+.scene-placeholder i:last-child {
+  width: 60%;
+}
+
+.scene-spinner {
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--border-subtle);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+}
+
+/* A few turns say "working"; it then rests, so nothing on the page moves without end (WCAG 2.2.2). */
+@media (prefers-reduced-motion: no-preference) {
+  .scene-spinner {
+    animation: scene-spin 1.2s linear 3;
+  }
+
+  @keyframes scene-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+/* One thing step by step */
+.scene-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.scene-steps > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.scene-steps .scene-name span {
+  color: var(--primary);
+}
+
+.scene .scene-note {
+  margin-top: var(--space-3);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  font-size: var(--text-sm);
+}
+
+/* Object pooling: the game above, the store below */
+.scene-pool {
+  position: relative;
+  height: 156px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: linear-gradient(var(--surface) 84px, var(--border) 84px 85px, var(--surface-container) 85px);
+  color: var(--on-surface);
+}
+
+.scene-pool-label {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  color: var(--on-surface-muted);
+  font-size: var(--text-xs);
+}
+
+.scene-pool-label.is-store {
+  top: 91px;
+}
+
+.scene-pool-ship {
+  position: absolute;
+  top: 34px;
+  left: 8px;
+  width: 30px;
+  height: 30px;
+  color: var(--on-surface-muted);
+}
+
+.scene-pool-slot,
+.scene-bullet {
+  position: absolute;
+  top: 117px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.scene-pool-slot {
+  border: 2px dashed var(--border);
+}
+
+.scene-bullet {
+  border: 2px solid var(--on-surface-muted);
+  background: var(--surface);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.scene-bullet.is-second {
+  left: 42px;
+}
+
+.scene-bullet.is-third {
+  left: 76px;
+}
+
+.scene-bullet.is-first {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.scene-pool[data-at="start"] .is-first {
+  top: 35px;
+  left: 48px;
+}
+
+.scene-pool[data-at="far"] .is-first {
+  top: 35px;
+  left: calc(100% - 40px);
+}
+
+.scene-pool-lab {
+  width: min(100%, 360px);
+  margin-inline: auto;
+}
+
+.scene-pool-lab .is-first {
+  transition: top 500ms ease, left 500ms ease;
+}
+
+.scene-pool-lab p {
+  min-height: 3em;
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.scene-pool-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (max-width: 767px) {
+  .scene {
+    padding: var(--space-3);
+  }
+
+  .scene-pool-buttons .uxlab-btn,
+  .scene-name button {
+    min-height: var(--touch-min);
+  }
+}
+
+@container scene (max-width: 520px) {
+  .scene-groups,
+  .scene-items {
+    flex-direction: column;
+  }
+
+  .scene-group-title {
+    text-align: left;
+  }
+
+  .scene-item {
+    display: grid;
+    flex: none;
+    grid-template-columns: 132px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .scene-item figcaption {
+    margin-top: 0;
+  }
+
+  .scene-screen-body {
+    height: 104px;
+    padding: var(--space-2);
+  }
+
+  .scene-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -684,39 +684,6 @@
 
   /* --- Chapter 5: Screen States & Feedback --- */
 
-  V.registerCardVisual("ch05-01-empty-state", function () {
-    return kit.uxSvg(
-      "Empty State 빈 상태 안내 도식",
-      '<rect x="44" y="14" width="152" height="84" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
-        '<circle cx="120" cy="38" r="13" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
-        '<line x1="114" y1="38" x2="126" y2="38" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round"/>' +
-        '<rect x="82" y="58" width="76" height="6" rx="3" fill="var(--border-subtle)"/>' +
-        '<rect x="90" y="71" width="60" height="16" rx="5" fill="var(--cat-accent)"/>' +
-        '<text x="120" y="82" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-on-accent)">+ NEW</text>'
-    );
-  });
-
-  V.registerCardVisual("ch05-02-loading-state-spinner", function () {
-    return kit.uxSvg(
-      "Loading Spinner 로딩 상태 도식",
-      '<circle cx="120" cy="46" r="20" fill="none" stroke="var(--border-subtle)" stroke-width="4.5"/>' +
-        '<path d="M120 26 A20 20 0 0 1 140 46" fill="none" stroke="var(--cat-accent)" stroke-width="4.5" stroke-linecap="round"/>' +
-        '<rect x="64" y="80" width="112" height="8" rx="4" fill="var(--border-subtle)"/>' +
-        '<rect x="64" y="80" width="68" height="8" rx="4" fill="var(--cat-accent)"/>'
-    );
-  });
-
-  V.registerCardVisual("ch05-03-skeleton-ui", function () {
-    return kit.uxSvg(
-      "Skeleton UI 스켈레톤 쉬머 도식",
-      '<rect x="30" y="16" width="180" height="80" rx="8" fill="var(--surface)" stroke="var(--border-subtle)"/>' +
-        '<circle cx="58" cy="44" r="14" fill="var(--border-subtle)"/>' +
-        '<rect x="82" y="32" width="106" height="10" rx="4" fill="var(--cat-accent-soft)" stroke="var(--cat-accent-border)"/>' +
-        '<rect x="82" y="48" width="80" height="8" rx="4" fill="var(--border-subtle)"/>' +
-        '<rect x="44" y="70" width="152" height="12" rx="4" fill="var(--cat-accent-soft)"/>'
-    );
-  });
-
   V.registerCardVisual("ch05-04-error-state-fallback-ui", function () {
     return kit.uxSvg(
       "Error State와 Fallback Retry 도식",

@@ -20,9 +20,6 @@
      ========================================================================== */
 
   if (typeof V.registerMotionPreview === "function") {
-    V.registerMotionPreview("ch05-01-empty-state", "mp58-empty");
-    V.registerMotionPreview("ch05-02-loading-state-spinner", "mp58-spinner");
-    V.registerMotionPreview("ch05-03-skeleton-ui", "mp58-skeleton");
     V.registerMotionPreview("ch05-04-error-state-fallback-ui", "mp58-error");
     V.registerMotionPreview("ch05-05-partial-state", "mp58-partial");
     V.registerMotionPreview("ch05-06-optimistic-ui", "mp58-optimistic");

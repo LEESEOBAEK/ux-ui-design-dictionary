@@ -6,11 +6,6 @@
    ========================================================================== */
 
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes lab58-mp-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-
   @keyframes lab58-mp-shimmer {
     0%, 100% { opacity: 0.35; }
     50% { opacity: 0.95; }
@@ -27,11 +22,6 @@
     40% { transform: translateX(2.5px); }
     60% { transform: translateX(-1.5px); }
     80% { transform: translateX(1.5px); }
-  }
-
-  @keyframes lab58-mp-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-3.5px); }
   }
 
   @keyframes lab58-mp-slide-x {
@@ -60,24 +50,6 @@
   }
 
   /* Ch5 Motion Previews */
-  .term-card:hover .term-card-visual[data-motion-preview="mp58-empty"] svg circle,
-  .term-card:focus-within .term-card-visual[data-motion-preview="mp58-empty"] svg circle {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: lab58-mp-float 1.6s ease-in-out infinite;
-  }
-
-  .term-card:hover .term-card-visual[data-motion-preview="mp58-spinner"] svg path,
-  .term-card:focus-within .term-card-visual[data-motion-preview="mp58-spinner"] svg path {
-    transform-origin: 120px 46px;
-    animation: lab58-mp-spin 1s linear infinite;
-  }
-
-  .term-card:hover .term-card-visual[data-motion-preview="mp58-skeleton"] svg rect:nth-of-type(n+2),
-  .term-card:focus-within .term-card-visual[data-motion-preview="mp58-skeleton"] svg rect:nth-of-type(n+2) {
-    animation: lab58-mp-shimmer 1.2s ease-in-out infinite;
-  }
-
   .term-card:hover .term-card-visual[data-motion-preview="mp58-error"] svg circle,
   .term-card:focus-within .term-card-visual[data-motion-preview="mp58-error"] svg circle {
     transform-box: fill-box;

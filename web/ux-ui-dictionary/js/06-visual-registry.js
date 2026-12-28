@@ -411,7 +411,7 @@
   /* The card's fixed diagram in its frame; moving previews play while it is pointed at. */
   function renderDiagram(entry) {
     var visual = window.UXDictVisuals.renderCardVisual(entry); // 15-svg-drawon-and-polish.js wraps this one
-    if (!visual) return "";
+    if (!visual || visual.indexOf('class="scene"') !== -1) return visual; // a scene brings its own frame
     var motion = getMotionPreviewClass(entry.id);
     var category = usesStaticVisual(entry) ? "" : getChapterMeta(entry.chapter).category;
     return '<div class="term-card"' + (category ? ' data-category="' + category + '"' : "") +
@@ -510,6 +510,7 @@
     registerLiveDemo: registerLiveDemo,
     registerMotionPreview: registerMotionPreview,
     getChapterMeta: getChapterMeta,
+    escapeText: escapeSvgText,
     hasLiveDemo: hasLiveDemo,
     getLiveDemo: getLiveDemo,
     getLiveDemoIds: getLiveDemoIds,
