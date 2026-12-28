@@ -28,7 +28,9 @@
     "unity": "tool",
     "godot": "tool",
     "unreal": "tool",
-    "media": "lasting"
+    "media": "lasting",
+    "local-ai": "fast",
+    "computer": "tool"
   },
   "kindOverrides": {
     "media": {
@@ -70,7 +72,11 @@
       "파인튜닝 (Fine-tuning)": "2026-12-28",
       "AI 에이전트 (AI Agent)": "2026-12-28",
       "토큰 (Token)": "2026-12-28",
-      "프롬프트 인젝션 (Prompt Injection)": "2026-12-28"
+      "프롬프트 인젝션 (Prompt Injection)": "2026-12-28",
+      "본보기 그대로 따르기 (Follow the Reference)": "2026-12-28",
+      "다음 대화로 넘겨주기 (Handoff Note)": "2026-12-28",
+      "승인 요청 판단하기 (Permission Prompt)": "2026-12-28",
+      "사용 한도 (Usage Limit)": "2026-12-28"
     },
     "marketing": {
       "포지셔닝 (Positioning)": "2026-12-28",
@@ -143,6 +149,34 @@
       "이음새 없는 반복 (Seamless Loop)": "2026-12-28",
       "장면 길이 (Shot Duration)": "2026-12-28",
       "코덱과 비트레이트 (Codec / Bitrate)": "2026-12-28"
+    },
+    "local-ai": {
+      "모델 카드 (Model Card)": "2026-12-28",
+      "GPU 메모리 (VRAM)": "2026-12-28",
+      "양자화 (Quantization)": "2026-12-28",
+      "전문가 혼합 (MoE)": "2026-12-28",
+      "벤치마크 (Benchmark)": "2026-12-28",
+      "모델 라이선스 (Model License)": "2026-12-28",
+      "컨텍스트 길이 설정 (Context Length)": "2026-12-28",
+      "출력 한도 (Max Output Tokens)": "2026-12-28",
+      "생성 속도 (Tokens per Second)": "2026-12-28",
+      "멀티모달 (Multimodal)": "2026-12-28",
+      "실행기 (Inference Engine)": "2026-12-28",
+      "OpenAI 호환 주소 (OpenAI-compatible API)": "2026-12-28"
+    },
+    "computer": {
+      "백그라운드 프로세스 (Background Process)": "2026-12-28",
+      "기기 독점 (Exclusive Access)": "2026-12-28",
+      "창 앞으로 가져오기 (Foreground Window)": "2026-12-28",
+      "전역 단축키 (Global Hotkey)": "2026-12-28",
+      "포트 충돌 (Port Conflict)": "2026-12-28",
+      "강력 새로고침 (Hard Refresh)": "2026-12-28",
+      "미리보기 주소 (Preview URL)": "2026-12-28",
+      "설치본과 개발본 (Installed / Dev Build)": "2026-12-28",
+      "관리자 권한 (UAC)": "2026-12-28",
+      "숨김 파일과 확장자 (Hidden Files / File Extension)": "2026-12-28",
+      "사용 중인 파일 (File in Use)": "2026-12-28",
+      "가상 디스크 (Virtual Disk)": "2026-12-28"
     }
   },
   "outdated": {},

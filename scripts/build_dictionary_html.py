@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 try:
     from card_source import (
         ALIASES, CONFUSABLES, DEFINITION, PRACTICE_RULE, RELATED, DEV_DICTIONARY, RESEARCH_DICTIONARY,
-        PLANNING_DICTIONARY, TEST_DICTIONARY, UX_UI_DICTIONARY, VISIBILITY_DICTIONARY, AI_USE_DICTIONARY, MARKETING_DICTIONARY, GAME_DICTIONARY, UNITY_DICTIONARY, GODOT_DICTIONARY, UNREAL_DICTIONARY, MEDIA_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
+        PLANNING_DICTIONARY, TEST_DICTIONARY, UX_UI_DICTIONARY, VISIBILITY_DICTIONARY, AI_USE_DICTIONARY, MARKETING_DICTIONARY, GAME_DICTIONARY, UNITY_DICTIONARY, GODOT_DICTIONARY, UNREAL_DICTIONARY, MEDIA_DICTIONARY, LOCAL_AI_DICTIONARY, COMPUTER_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
     )
     from extract_dictionary_manifest import (
         DEFAULT_DICTIONARY_REL,
@@ -26,7 +26,7 @@ try:
 except ImportError:  # pragma: no cover
     from scripts.card_source import (
         ALIASES, CONFUSABLES, DEFINITION, PRACTICE_RULE, RELATED, DEV_DICTIONARY, RESEARCH_DICTIONARY,
-        PLANNING_DICTIONARY, TEST_DICTIONARY, UX_UI_DICTIONARY, VISIBILITY_DICTIONARY, AI_USE_DICTIONARY, MARKETING_DICTIONARY, GAME_DICTIONARY, UNITY_DICTIONARY, GODOT_DICTIONARY, UNREAL_DICTIONARY, MEDIA_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
+        PLANNING_DICTIONARY, TEST_DICTIONARY, UX_UI_DICTIONARY, VISIBILITY_DICTIONARY, AI_USE_DICTIONARY, MARKETING_DICTIONARY, GAME_DICTIONARY, UNITY_DICTIONARY, GODOT_DICTIONARY, UNREAL_DICTIONARY, MEDIA_DICTIONARY, LOCAL_AI_DICTIONARY, COMPUTER_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
     )
     from scripts.extract_dictionary_manifest import (
         DEFAULT_DICTIONARY_REL,
@@ -50,6 +50,8 @@ UNITY_SOURCE_REL = Path("docs/references/unity-dictionary.md")
 GODOT_SOURCE_REL = Path("docs/references/godot-dictionary.md")
 UNREAL_SOURCE_REL = Path("docs/references/unreal-dictionary.md")
 MEDIA_SOURCE_REL = Path("docs/references/media-dictionary.md")
+LOCAL_AI_SOURCE_REL = Path("docs/references/local-ai-dictionary.md")
+COMPUTER_SOURCE_REL = Path("docs/references/computer-dictionary.md")
 CLASSIFICATION_DIR_REL = Path("data/classification")
 
 STAGE_NUM_RE = re.compile(r"^(\d+)단계\.")
@@ -371,6 +373,8 @@ def build_payload(repo_root: Path) -> tuple[dict[str, Any], list[str]]:
             build_markdown_dictionary(repo_root / GODOT_SOURCE_REL, "godot", "고도 사전", GODOT_DICTIONARY),
             build_markdown_dictionary(repo_root / UNREAL_SOURCE_REL, "unreal", "언리얼 사전", UNREAL_DICTIONARY),
             build_markdown_dictionary(repo_root / MEDIA_SOURCE_REL, "media", "이미지·영상 만들기 사전", MEDIA_DICTIONARY),
+            build_markdown_dictionary(repo_root / LOCAL_AI_SOURCE_REL, "local-ai", "로컬 AI 모델 사전", LOCAL_AI_DICTIONARY),
+            build_markdown_dictionary(repo_root / COMPUTER_SOURCE_REL, "computer", "내 컴퓨터·기기 사전", COMPUTER_DICTIONARY),
         ],
     }
     resolve_confusables(payload["dictionaries"])
@@ -396,7 +400,7 @@ def build_markdown_dictionary(path: Path, dictionary_id: str, name: str, config:
     ]
     if len({entry["id"] for entry in entries}) != len(entries):
         raise ValueError(f"{name}에 중복 표제어가 있습니다")
-    if dictionary_id in ("research", "planning", "test", "visibility", "ai", "marketing", "game", "unity", "godot", "unreal", "media"):
+    if dictionary_id in ("research", "planning", "test", "visibility", "ai", "marketing", "game", "unity", "godot", "unreal", "media", "local-ai", "computer"):
         for entry in entries:
             notes = entry["fields"].get(PRACTICE_RULE, "")
             entry["sources"] = list(dict.fromkeys(REFERENCE_URL_RE.findall(notes)))

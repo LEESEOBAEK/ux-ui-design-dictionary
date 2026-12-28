@@ -129,6 +129,8 @@ UNITY_DICTIONARY = replace(RESEARCH_DICTIONARY, label="유니티")
 GODOT_DICTIONARY = replace(RESEARCH_DICTIONARY, label="고도")
 UNREAL_DICTIONARY = replace(RESEARCH_DICTIONARY, label="언리얼")
 MEDIA_DICTIONARY = replace(RESEARCH_DICTIONARY, label="이미지·영상 만들기")
+LOCAL_AI_DICTIONARY = replace(RESEARCH_DICTIONARY, label="로컬 AI 모델")
+COMPUTER_DICTIONARY = replace(RESEARCH_DICTIONARY, label="내 컴퓨터·기기")
 
 
 @dataclass
