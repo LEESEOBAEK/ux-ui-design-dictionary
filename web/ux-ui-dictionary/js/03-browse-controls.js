@@ -9,8 +9,6 @@
   window.UXDictApp.registerModule("browseControls", function (app) {
     var escapeHtml = function (value) { return app.escapeHtml(value); };
     var productSelect = document.getElementById("product-select");
-    var fieldButton = document.getElementById("field-picker-btn");
-    var fieldLabel = document.getElementById("field-picker-label");
     var filterToggle = document.getElementById("filter-toggle");
     var filterToggleLabel = document.getElementById("filter-toggle-label");
     var panel = document.getElementById("filter-panel");
@@ -91,14 +89,12 @@
       var filters = app.state.filters;
       productSelect.innerHTML = optionsHtml("product", "만들 것", ids(axes.products), axes.products.map(function (item) { return item.name; }));
       productSelect.classList.toggle("is-chosen", Boolean(filters.product));
-      fieldButton.classList.toggle("is-chosen", Boolean(filters.area));
-      fieldLabel.textContent = filters.area ? app.getFilterLabel("area", filters.area) : "분야";
-      fieldButton.setAttribute("aria-label", filters.area ? "분야 바꾸기, 지금 " + fieldLabel.textContent : "분야 찾기");
-      var hiddenCount = Object.keys(filters).filter(function (key) { return key !== "product" && key !== "area"; }).length;
+      // The product list and the field tabs already show their own choice.
+      var hiddenCount = Object.keys(filters).filter(function (key) { return !/^(product|group|area)$/.test(key); }).length;
       filterToggleLabel.textContent = "필터" + (hiddenCount ? " " + hiddenCount : "");
       filterToggle.classList.toggle("is-chosen", hiddenCount > 0);
 
-      var keys = Object.keys(filters);
+      var keys = Object.keys(filters).filter(function (key) { return key !== "group"; });
       chips.hidden = !keys.length;
       chips.innerHTML = keys.map(function (key) {
         var label = escapeHtml(app.getFilterLabel(key, filters[key]));

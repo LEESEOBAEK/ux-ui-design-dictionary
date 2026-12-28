@@ -2544,7 +2544,7 @@ const total = data.dictionaries.reduce((sum, dictionary) => sum + dictionary.ent
 assert.equal(new Set(all.map(entry => entry.id)).size, total);
 assert.equal(browse.select(all, {}, false).length, total);
 const ids = list => list.map(item => item.id);
-const { products, areas, steps, tools } = browse.axes;
+const { products, groups, areas, steps, tools } = browse.axes;
 assert.equal(products.length, 13);
 assert.equal(steps.length, 8);
 const accepted = filters => browse.select(all, filters, false);
@@ -2565,6 +2565,13 @@ const game = accepted({ product: "game" });
 assert.ok(game.slice(0, 12).every(entry => !browse.isCommon(entry, { product: "game" }) && !entry.tools.length));
 assert.ok(accepted({ product: "game", tool: "unity" }).every(entry => entry.tools.includes("unity")));
 // A making step belongs to its product.
+check({}, "group", groups.map(group => group.id));
+check({ product: "game" }, "group", groups.map(group => group.id));
+check({ group: "design-art" }, "area", areas.map(area => area.id));
+// A field outside the chosen large field never slips in, and dropping the large field drops the field inside it.
+assert.ok(accepted({ area: "frontend-web" }).length);
+assert.equal(accepted({ group: "design-art", area: "frontend-web" }).length, 0);
+assert.deepEqual(createBrowse.without({ group: "design-art", area: "ux-ui", core: true }, "group"), { core: true });
 assert.deepEqual(createBrowse.without({ product: "game", step: "decide", tool: "unity" }, "product"), { tool: "unity" });
 """, str(REPO_ROOT / WEB_ROOT_REL / "js/01b-browse.js"), str(REPO_ROOT / OUTPUT_HTML_REL)],
             capture_output=True, text=True, encoding="utf-8",

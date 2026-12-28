@@ -5,6 +5,7 @@
   // A condition that only makes sense under another one goes away with it.
   var DEPENDENTS = {
     product: ["step"],
+    group: ["area"],
     dictionary: ["chapter", "devStage", "workflow", "domain"]
   };
 
@@ -57,6 +58,7 @@
     /* Product, field and making step must meet in one field, not each in a different one. */
     function areaMatches(area, filters) {
       if (filters.area && filters.area !== area.id) return false;
+      if (filters.group && filters.group !== area.group) return false;
       if (filters.product && area.products !== "all" && area.products.indexOf(filters.product) === -1) return false;
       if (!filters.step) return true;
       var worked = stepAreas.get(filters.product + "|" + filters.step);
@@ -74,7 +76,7 @@
       if (filters.core && fields["중요도"] !== "핵심") return false;
       if (filters.labs && !rules.hasLab(entry.id)) return false;
       if (filters.tool && (entry.tools || []).indexOf(filters.tool) === -1) return false;
-      if (!filters.area && !filters.product && !filters.step) return true;
+      if (!filters.area && !filters.group && !filters.product && !filters.step) return true;
       return areasOf(entry).some(function (area) { return areaMatches(area, filters); });
     }
 
