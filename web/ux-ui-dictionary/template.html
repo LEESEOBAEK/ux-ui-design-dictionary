@@ -63,10 +63,14 @@
 
     <main id="main-content" class="app-canvas" tabindex="-1">
       <section class="browse-bar" data-browse-bar aria-label="찾는 조건">
+        <div class="group-bar">
+          <div id="group-tabs" class="group-tabs" role="group" aria-label="큰 분야"></div>
+          <button id="field-picker-btn" class="group-all" type="button" aria-haspopup="dialog" data-open-field-picker>모든 분야</button>
+        </div>
+        <div id="group-areas" class="group-areas" role="group" aria-label="세부 분야" hidden></div>
         <div class="browse-row">
           <label class="sr-only" for="product-select">만들 것</label>
           <select id="product-select" class="browse-control"></select>
-          <button id="field-picker-btn" class="browse-control" type="button" aria-haspopup="dialog"><span id="field-picker-label">분야</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
           <button id="filter-toggle" class="browse-control" type="button" aria-controls="filter-panel" aria-expanded="false"><span aria-hidden="true">☷</span><span id="filter-toggle-label">필터</span></button>
         </div>
 

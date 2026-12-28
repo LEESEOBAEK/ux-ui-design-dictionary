@@ -45,7 +45,7 @@
       var filters = app.state.filters;
       var home = app.browse.area((entry.areas || [])[0]);
       if (!home) return "";
-      var closest = filters.product || filters.area ? app.browse.closestArea(entry, filters) : home;
+      var closest = filters.product || filters.area || filters.group ? app.browse.closestArea(entry, filters) : home;
       var common = filters.product && closest && app.browse.isCommon(entry, filters);
       return '<span class="card-area">' + escapeHtml((common ? "공통 · " : "") + home.name +
         (closest && closest !== home ? " · " + closest.name + "에서도 사용" : "") +

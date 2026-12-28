@@ -560,6 +560,7 @@
         return item ? item.name || item.title : String(value);
       }
       if (key === "product") return nameIn(axes.products);
+      if (key === "group") return nameIn(axes.groups);
       if (key === "area") return nameIn(axes.areas);
       if (key === "tool") return nameIn(axes.tools);
       if (key === "step") return axes.steps.findIndex(function (step) { return step.id === value; }) + 1 + "단계 " + nameIn(axes.steps);

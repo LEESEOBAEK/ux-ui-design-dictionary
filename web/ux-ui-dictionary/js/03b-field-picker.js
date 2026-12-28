@@ -26,9 +26,12 @@
     var openGroup = "";
     var shown = PAGE;
     var choice; // undefined while nothing is chosen, null for 「분야 해제」
+    var opener = openButton;
 
+    /* Every field is offered here, so the chosen large field does not narrow the list. */
     function readAvailable() {
-      var counts = app.browse.count(app.getResults().pool, app.state.filters, "area", axes.areas.map(function (area) { return area.id; }));
+      var filters = window.createDictionaryBrowse.without(app.state.filters, "group");
+      var counts = app.browse.count(app.getResults().pool, filters, "area", axes.areas.map(function (area) { return area.id; }));
       available = axes.areas.map(function (area, index) { return Object.assign({ count: counts[index] }, area); })
         .filter(function (area) { return area.count > 0; });
     }
@@ -50,9 +53,9 @@
       var matches = groups.flatMap(function (group) {
         return group.areas.filter(function (area) { return nameKey(area.name).includes(key) || nameKey(group.name).includes(key); });
       });
-      var narrowed = app.state.searchQuery || Object.keys(app.state.filters).some(function (name) { return name !== "area"; });
+      var narrowed = app.state.searchQuery || Object.keys(app.state.filters).some(function (name) { return name !== "area" && name !== "group"; });
       scope.textContent = (narrowed ? "지금 조건에서 " : "") + "고를 수 있는 분야 " + available.length + "개" + (key ? " · 찾은 분야 " + matches.length + "개" : "");
-      reset.hidden = !app.state.filters.area;
+      reset.hidden = !app.state.filters.group;
       if (!available.length) {
         list.innerHTML = "<p>지금 조건에 맞는 카드가 없어요. 검색어나 필터를 바꿔 보세요.</p>";
       } else if (!matches.length) {
@@ -74,7 +77,7 @@
       search.value = "";
       shown = PAGE;
       var current = app.browse.area(app.state.filters.area);
-      openGroup = current ? current.group : "";
+      openGroup = app.state.filters.group || "";
       readAvailable();
       if (current) {
         var index = available.filter(function (area) { return area.group === openGroup; }).findIndex(function (area) { return area.id === current.id; });
@@ -90,8 +93,12 @@
     /* Applied after the dialog's own history step is gone, so the condition lands on the list's step. */
     function finish() {
       if (dialog.open) dialog.close();
-      openButton.focus();
-      if (choice !== undefined) app.setFilter("area", choice);
+      if (choice !== undefined) {
+        // The large field comes along, so the tabs always show where the list is.
+        var filters = window.createDictionaryBrowse.without(app.state.filters, "group");
+        app.setFilters(choice ? Object.assign(filters, { group: app.browse.area(choice).group, area: choice }) : filters);
+      }
+      (opener.isConnected ? opener : openButton).focus();
       choice = undefined;
     }
 
@@ -100,7 +107,10 @@
       else finish();
     }
 
-    openButton.addEventListener("click", function () {
+    document.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-open-field-picker]");
+      if (!button) return;
+      opener = button;
       try {
         // One history step, so Back on a phone closes the picker instead of leaving the site.
         window.history.pushState(Object.assign({}, window.history.state, { picker: true }), "");
