@@ -190,6 +190,7 @@ AI가 배운 자료가 끝나는 때. 그 뒤에 생긴 일은 웹 검색 같은
 - 맞춤 지시 (Custom Instructions) | 같은 본보기를 자주 쓴다면 설정이나 프로젝트에 적어 둔다.
 - 매번 다른 답 (Non-determinism) | 본보기를 주어도 결과가 흔들리는지 몇 번 돌려 본다.
 - 리서치 사전 > 제약 조건 (Constraints) | 따라 할 것과 함께 하지 말아야 할 것도 적는다.
+- 이미지·영상 만들기 사전 > 참조 이미지 (Reference Image) | 글이 아니라 그림을 시킬 때는 본보기 그림을 준다.
 
 #### 실무 기준
 [Anthropic의 프롬프트 안내](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)(2026년 12월 28일 확인)는 예시가 클로드의 형식과 말투를 이끄는 믿을 만한 방법이라며 3~5개를 권한다. 실제로 맡길 일과 비슷하면서 서로 다른 예시를 고르라고 한다. 비슷한 것만 주면 뜻하지 않은 버릇까지 따라 할 수 있기 때문이다. [구글의 제미나이 안내](https://aistudio.google.com/docs/prompting-strategies)(2026년 12월 28일 확인)도 예시를 늘 넣기를 권하고, 예시끼리 형식을 똑같이 맞추라고 한다. 예시에 손님 이름이나 연락처가 있으면 지우고 넣는다.

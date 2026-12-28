@@ -2345,6 +2345,7 @@ CSS `font-variant-numeric: tabular-nums`(OpenType `tnum`)로 모든 숫자(0~9)�
 - Surface / On-Surface | 역할 색을 배경에 깔면 그 위에 올릴 글자·아이콘 색도 짝으로 정해 둬야 오류·성공 배경 위 글이 묻히지 않는다.
 - Design Token (디자인 토큰) | 역할별 색을 토큰으로 두고 컴포넌트가 그 토큰을 읽게 해야 브랜드 색을 바꿔도 경고·오류 색이 따라 바뀌지 않는다.
 - Token Tier (Primitive · Semantic · Component 토큰) | 역할 이름을 단 의미 토큰이 실제 색을 가리키게 층을 나누면 테마마다 가리키는 색만 바꿀 수 있다.
+- 이미지·영상 만들기 사전 > 배색 (Color Scheme) | 역할을 나누기 전에 서로 어울리는 색부터 고른다.
 
 ### Surface / On-Surface
 #### 정의
@@ -2508,6 +2509,7 @@ NN/g [Microinteractions in User Experience](https://www.nngroup.com/articles/mic
 - Spring Physics (스프링 물리) | 끌다 놓는 움직임처럼 손의 속도를 이어받아야 하면 곡선 대신 스프링을 쓴다.
 - Reduced Motion (`prefers-reduced-motion`) | 동작 줄이기 설정에서는 튀어 오르는 곡선을 빼고 짧은 페이드로 바꾼다.
 - Jank / Frame Drop | 곡선이 맞아도 프레임이 끊기면 딱딱해 보이므로 transform·opacity로 움직이는지 함께 본다.
+- 이미지·영상 만들기 사전 > 키프레임 (Keyframe) | 영상이나 그림의 움직임이라면 중요한 순간부터 정한다.
 
 #### 실무 기준
 MDN [`<easing-function>`](https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function)(2026년 4월 20일 수정본, 2015년 7월부터 Baseline 널리 사용 가능)은 `linear`가 처음부터 끝까지 같은 비율로 진행하고, `ease-in`(`cubic-bezier(0.42, 0, 1, 1)`)은 천천히 시작해 점점 빨라지다 끝에서 갑자기 멈추며, `ease-out`(`cubic-bezier(0, 0, 0.58, 1)`)은 빠르게 시작해 끝으로 갈수록 느려지고, `ease-in-out`은 천천히 시작해 빨라졌다 다시 느려진다고 정의한다. 다른 곡선은 제어점 두 개를 쓰는 `cubic-bezier()`, 여러 진행 지점을 잇는 `linear()`, 계단 모양의 `steps()`로 만든다. Material Components for Android [Motion 문서](https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md)(2025년 1월 7일 갱신, 이징·지속 시간 체계는 라이브러리 1.6.0 이상)는 Material 3 이징을 테마 속성으로 둔다. 화면 안에서 시작해 끝나는 움직임에는 `motionEasingStandardInterpolator`(`cubic-bezier(0.2, 0, 0, 1)`), 화면에 들어오는 움직임에는 `motionEasingStandardDecelerateInterpolator`(`cubic-bezier(0, 0, 0, 1)`), 나가는 움직임에는 `motionEasingStandardAccelerateInterpolator`(`cubic-bezier(0.3, 0, 1, 1)`)를 쓰고, 더 강조하는 M3 스타일 움직임에는 `Emphasized` 계열(들어올 때 `cubic-bezier(0.05, 0.7, 0.1, 1)`, 나갈 때 `cubic-bezier(0.3, 0, 0.8, 0.15)`)을 쓴다. web.dev [Choose the right easing](https://web.dev/articles/choosing-the-right-easing)(Paul Lewis, 2026년 12월 9일 확인)는 UI 요소에는 대체로 ease-out이 알맞은 기본값이라고 하고, ease-in은 끝에서 덜컥 멈추는 느낌을 시간 조절로 없앨 수 없다고 설명하며, 튀어 오르거나 탄성 있는 효과는 프로젝트에 맞을 때만 아껴 쓰라고 한다.
