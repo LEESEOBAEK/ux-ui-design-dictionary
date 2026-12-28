@@ -32,10 +32,17 @@
     var button = document.getElementById("solve-with-ai-btn");
     if (!button) return;
 
+    /* The dictionary of the card on screen, or of the first result where no card is open. */
+    function dictionaryOnScreen() {
+      var card = app.getEntryById(app.getShownId()) || app.getResults().entries[0];
+      return card ? app.getDictionary(card.dictionary) : app.getContextDictionary();
+    }
+
     button.addEventListener("click", function () {
-      app.copyToClipboard(buildSolveRequest(app.getContextDictionary()), function (ok) {
+      var dictionary = dictionaryOnScreen();
+      app.copyToClipboard(buildSolveRequest(dictionary), function (ok) {
         app.showToast(
-          ok ? "요청문을 복사했습니다. 쓰는 AI에 붙여 넣으면 상황을 물어봅니다." : "복사가 막혔습니다. 브라우저의 복사 권한을 확인해 주세요.",
+          ok ? dictionary.name + "의 말로 요청문을 복사했습니다. 쓰는 AI에 붙여 넣으면 상황을 물어봅니다." : "복사가 막혔습니다. 브라우저의 복사 권한을 확인해 주세요.",
           ok ? "success" : "info"
         );
       });

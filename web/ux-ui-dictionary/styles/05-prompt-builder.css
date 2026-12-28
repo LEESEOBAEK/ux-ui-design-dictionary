@@ -594,8 +594,10 @@
   body.inspector-open .prompt-tray-wrap {
     display: none;
   }
+}
 
-  /* 막대가 두 줄이라 높다. 목록 끝의 버튼이 막대 위로 올라오게 한다. */
+/* 767px 이하에서는 막대가 두 줄이라 높다. 화면 끝의 버튼이 막대 위로 올라오게 한다. */
+@media (max-width: 767px) {
   body:has(.prompt-tray-wrap:not([hidden])) .app-canvas {
     padding-bottom: calc(180px + var(--safe-bottom));
   }

@@ -139,6 +139,7 @@
     hudTop.addEventListener("click", function () {
       var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      document.getElementById("main-content").focus({ preventScroll: true }); // this button hides itself at the top
     });
 
     function sync() {

@@ -520,13 +520,6 @@ body.inspector-open {
   color: var(--primary);
 }
 
-.inspector-stage-chip.is-selected {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--on-primary);
-  font-weight: 600;
-}
-
 /* Primary Sources List */
 .inspector-sources-list {
   list-style: none;

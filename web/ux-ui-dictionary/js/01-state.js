@@ -175,10 +175,12 @@
     ]
   };
 
+  var isClosing = false; // between asking the browser to step back to the list and arriving there
+
   var app = {
     data: null,
     state: {
-      // Conditions set by the reader; a condition that is off has no key. Keys: product, area, step, tool,
+      // Conditions set by the reader; a condition that is off has no key. Keys: product, group, area, step, tool,
       // dictionary, chapter, devStage, workflow, domain, status, core, labs.
       filters: {},
       searchQuery: "",
@@ -333,6 +335,13 @@
       var hash = window.location.hash;
       if (hash && !/[#&](?:card|dictionary)=/.test(hash)) return; // the skip link moves to #main-content
       var route = this.readRoute();
+      if (isClosing && route.activeTermId) {
+        // The reader arrived by a link to a card, so the first address is a card too. Closing still ends at the list.
+        isClosing = false;
+        this.setState({ activeTermId: null });
+        return;
+      }
+      isClosing = false;
       var patch = { activeTermId: route.activeTermId };
       if (!route.activeTermId && (this.state.filters.dictionary || null) !== route.dictionaryId) {
         patch.filters = window.createDictionaryBrowse.withFilter(this.state.filters, "dictionary", route.dictionaryId);
@@ -359,8 +368,10 @@
     /* Steps back over every card opened from the list, so the list address comes back too. */
     closeCard: function () {
       var depth = (window.history.state || {}).depth;
-      if (depth) window.history.go(-depth);
-      else this.setState({ activeTermId: null });
+      if (depth) {
+        isClosing = true;
+        window.history.go(-depth);
+      } else this.setState({ activeTermId: null });
     },
 
     setFilters: function (filters) {
@@ -373,11 +384,6 @@
 
     search: function (query) {
       this.setState({ searchQuery: query, activeTermId: null });
-    },
-
-    /* Shows one dictionary from its start, with every other condition off. */
-    selectDictionary: function (id) {
-      if (this.getDictionary(id)) this.setState({ filters: { dictionary: id }, searchQuery: "", activeTermId: null });
     },
 
     hydratePreferences: function () {
@@ -571,10 +577,6 @@
       if (key === "domain") return "개발 영역 " + value;
       if (key === "status") return value === "Corrected" ? "설명을 고친 카드" : "원문과 맞는 카드";
       return key === "core" ? "핵심만" : "만져 보는 카드";
-    },
-
-    resetFilters: function () {
-      this.setState({ filters: {}, searchQuery: "", activeTermId: null });
     },
 
     getEntryById: function (termId) {

@@ -37,13 +37,10 @@
 
   /* Z-index Scale */
   --z-base: 1;
-  --z-sticky: 20;
   --z-header: 30;
   --z-scrim: 40;
-  --z-drawer: 50;
   --z-inspector: 55;
   --z-tray: 60;
-  --z-modal: 70;
   --z-toast: 80;
 
   /* Layout & Safe Area */

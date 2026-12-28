@@ -372,10 +372,6 @@ body.inspector-expanded {
   gap: var(--space-2);
 }
 
-.group-areas[hidden] {
-  display: none;
-}
-
 .group-areas button {
   flex: none;
   min-height: 36px;
@@ -766,6 +762,7 @@ button.browse-control > span:first-child {
    ========================================================================== */
 
 .browse-split {
+  scroll-margin-top: calc(var(--header-height) + var(--safe-top));
   margin-top: var(--space-4);
   padding-top: var(--space-4);
   border-top: 1px solid var(--border-subtle);
@@ -814,10 +811,6 @@ button.browse-control > span:first-child {
   line-height: var(--leading-tight);
 }
 
-.result-topic h2 small {
-  flex: none;
-}
-
 .result-topic .result-desc {
   margin-top: 3px;
   color: var(--on-surface);
@@ -825,6 +818,7 @@ button.browse-control > span:first-child {
 }
 
 .result-topic h2 small {
+  flex: none;
   color: var(--on-surface-muted);
   font-size: var(--text-sm);
   font-weight: 500;
