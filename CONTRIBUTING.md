@@ -103,8 +103,8 @@ DB에서 롤백은 트랜잭션 취소를 뜻한다.
 카드를 쓰기 전에 빠진 일을 이렇게 찾습니다.
 
 1. 겪는 상황을 먼저 모읍니다.
-2. [NCS 직무 자료](data/ncs-jobs.json)에서 가까운 직무를 1~3개 고릅니다. 이 자료는 점검표로만 쓰고 화면에는 올리지 않습니다.
-3. 직무의 일과 모은 상황을 견주어 빠진 일을 찾습니다.
+2. [NCS 직무 자료](data/ncs-jobs.json)에서 가까운 NCS 직무를 1~3개 고릅니다. NCS가 일을 묶은 단위라서, 분류에서 사람이 맡는 자리를 뜻하는 직무와는 다릅니다. 이 자료는 점검표로만 쓰고 화면에는 올리지 않습니다.
+3. NCS 직무의 할 일과 모은 상황을 견주어 빠진 일을 찾습니다.
 4. 사용자가 겪는 상황 문장으로 쓸 수 있는 것만 카드로 만듭니다.
 5. 카드의 근거는 공식 문서에서 따로 찾습니다. NCS는 카드 내용의 근거로 쓰지 않습니다.
 
@@ -121,17 +121,17 @@ DB에서 롤백은 트랜잭션 취소를 뜻한다.
 빌드에는 Python 3이 필요합니다. 아래의 전체 검사와 단위 테스트를 실행하려면 Node.js도 설치합니다. 별도 패키지 설치는 필요하지 않습니다.
 
 ```bash
-# 빌드 → 전체 계약 검증 → 단위 테스트를 순서대로 실행 (CI와 같은 명령)
+# 빌드 → 전체 계약 검증 → 분류 검사 → 단위 테스트를 순서대로 실행 (CI와 같은 명령)
 python scripts/check.py
 ```
 
-통합 테스트는 빌드된 HTML을 읽습니다. 테스트만 따로 돌리면 이전 빌드를 검사하게 되니, 위 명령으로 빌드부터 실행합니다. 단계별로 돌릴 때는 `scripts/build_dictionary_html.py`, `scripts/validate_dictionary_html.py --mode all`, `python -m unittest discover -s tests -q` 순서를 지킵니다. 병합 중 빌드된 HTML(`docs/references/ux-ui-design-dictionary.html`)이 충돌하면 손으로 합치지 말고 카드 원본의 충돌을 먼저 푼 뒤 위 명령으로 다시 빌드합니다.
+통합 테스트는 빌드된 HTML을 읽습니다. 테스트만 따로 돌리면 이전 빌드를 검사하게 되니, 위 명령으로 빌드부터 실행합니다. 단계별로 돌릴 때는 `scripts/build_dictionary_html.py`, `scripts/validate_dictionary_html.py --mode all`, `scripts/check_classification.py`, `python -m unittest discover -s tests -q` 순서를 지킵니다. 병합 중 빌드된 HTML(`docs/references/ux-ui-design-dictionary.html`)이 충돌하면 손으로 합치지 말고 카드 원본의 충돌을 먼저 푼 뒤 위 명령으로 다시 빌드합니다.
 
 ## 기여 절차
 
 1. 저장소를 포크(Fork)하고 작업 브랜치를 생성합니다.
 2. 변경 목적에 따라 아래 경로를 수정합니다.
-   - **카드 추가·보정**: `docs/references/ux-ui-design-dictionary.md`(위 카드 원본 형식) 및 `data/audit/manifest.json`, 해당 `data/audit/domain-*.json`
+   - **카드 추가·보정**: `docs/references/ux-ui-design-dictionary.md`(위 카드 원본 형식) 및 `data/audit/manifest.json`, 해당 `data/audit/domain-*.json`, 카드의 집 분야를 적는 `data/classification/card-map.json`([분류 규칙](docs/agents/classification.md))
    - **앱 UI / 랩 / 도식 개선**: `web/ux-ui-dictionary/template.html`, `styles/`, `js/`
    - **문서·스크린샷 자산**: `README.md`, `docs/assets/` (앱 HTML 내부와 분리 관리)
 3. `python scripts/check.py`를 실행해 통과를 확인합니다.

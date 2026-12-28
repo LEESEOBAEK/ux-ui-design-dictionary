@@ -150,7 +150,7 @@
       "includes": ["팔릴 상품 고르기", "묶음과 가격 정하기", "새 상품 계획하기"],
       "excludes": [{"what": "상품을 올리고 주문을 처리하기", "to": "shop-ops"}, {"what": "상품의 모양과 구조 디자인하기", "to": "product-design"}],
       "examples": ["굿즈를 몇 종류로 낼지 정한다", "가격을 얼마로 매길지 정한다", "세트로 묶을 상품을 고른다"],
-      "ncs": [{"code": "10030101", "tasks": ["통신판매 상품개발기획"]}, {"code": "02010301", "tasks": ["신상품 기획"]}],
+      "ncs": [{"code": "02010301", "tasks": ["신상품 기획"]}, {"code": "18020301", "tasks": ["의류 유통상품기획", "의류 가격전략수립"]}],
       "sources": [],
       "status": "confirmed",
       "draftReason": ""
@@ -279,7 +279,7 @@
       "products": ["game", "animation-work", "video", "character-goods"],
       "definition": "의자, 상자, 무기처럼 놓거나 쓰는 물건을 3D로 만든다.",
       "includes": ["물건 모양 만들기", "면 수 줄이기", "엔진에 넣을 파일로 내보내기"],
-      "excludes": [{"what": "건물과 땅처럼 공간을 이루는 것 만들기", "to": "environment-art"}, {"what": "겉의 색과 재질 입히기", "to": "material-texture"}],
+      "excludes": [{"what": "건물과 땅처럼 공간을 이루는 것 만들기", "to": "environment-art"}, {"what": "겉의 색과 재질 입히기", "to": "material-texture"}, {"what": "실제로 만들어 손에 쥘 물건 디자인하기", "to": "product-design"}],
       "examples": ["게임에 놓을 의자를 3D로 만든다", "상자 하나의 면이 너무 많다", "무기 모델을 만든다"],
       "ncs": [{"code": "08030206", "tasks": ["3D 배경ㆍ소품 제작"]}, {"code": "08030407", "tasks": ["영상미술 공간장식·소품 제작"]}],
       "sources": [],
@@ -366,7 +366,10 @@
       "excludes": [{"what": "동작 자체를 만들기", "to": "animation"}, {"what": "재질과 용량을 엔진에 맞추기", "to": "technical-art"}],
       "examples": ["앉으면 엉덩이가 의자에 파묻힌다", "걷다가 뛸 때 동작이 툭 끊긴다", "계단에서 발이 떠 있다"],
       "ncs": [],
-      "sources": [{"title": "Technical Animator (Into Games)", "url": "https://intogames.org/careers/role/technical-animator-games", "checkedOn": "2026-12-28"}],
+      "sources": [
+        {"title": "Technical Animator (Into Games)", "url": "https://intogames.org/careers/role/technical-animator-games", "checkedOn": "2026-12-28"},
+        {"title": "Technical Animator 채용 글 (Welevel)", "url": "https://careers.bitkraft.vc/companies/welevel-studios-2/jobs/54481305-technical-animator", "checkedOn": "2026-12-28"}
+      ],
       "status": "confirmed",
       "draftReason": ""
     },
@@ -394,7 +397,13 @@
       "excludes": [{"what": "엔진의 그리는 방식 자체를 코드로 짜기", "to": "game-graphics"}, {"what": "겉면의 색과 무늬 만들기", "to": "material-texture"}],
       "examples": ["의자를 넣었더니 사람보다 크다", "물건이 많아지면 화면이 느려진다", "모델의 중심점이 엉뚱한 곳에 있다"],
       "ncs": [],
-      "sources": [{"title": "Technical Artist (CG Spectrum)", "url": "https://www.cgspectrum.com/career-pathways/technical-artist", "checkedOn": "2026-12-28"}],
+      "sources": [
+        {
+          "title": "Unity toolsets and workflows for technical artists (Unity)",
+          "url": "https://unity.com/blog/engine-platform/complete-overview-of-unity-toolsets-workflows-for-technical-artists",
+          "checkedOn": "2026-12-28"
+        }
+      ],
       "status": "confirmed",
       "draftReason": ""
     },
@@ -493,7 +502,7 @@
       "group": "dev",
       "products": ["web-app", "shop", "game"],
       "definition": "프로그램이 돌아갈 서버와 배포 길을 마련하고 지킨다.",
-      "includes": ["서버와 클라우드 준비", "새 버전 내보내고 되돌리기", "나눠 공개하기", "자동 배포"],
+      "includes": ["서버와 클라우드 준비", "내보내도 되는 조건 정하기", "새 버전 내보내고 되돌리기", "나눠 공개하기", "자동 배포"],
       "excludes": [{"what": "이미 난 장애를 알리고 수습하기", "to": "service-ops"}, {"what": "앱 장터 심사 받기", "to": "release-review"}],
       "examples": ["새 버전을 일부 사람에게만 먼저 켠다", "배포했더니 오류가 나서 되돌린다", "사람이 몰리면 서버를 늘린다"],
       "ncs": [{"code": "20010213", "tasks": ["서버 구성", "클라우드 인프라스트럭쳐 서비스 구성"]}, {"code": "20010202", "tasks": ["애플리케이션 배포"]}],
@@ -766,7 +775,12 @@
       "products": ["web-app", "shop"],
       "definition": "프로그램이 약속대로 되는지 시험을 짜고, 돌리고, 판정한다.",
       "includes": ["무엇을 어떻게 시험할지 정하기", "시험 짜고 돌리기", "버그를 다시 일으켜 보고 알리기", "고친 뒤 다시 보기"],
-      "excludes": [{"what": "게임을 해 보며 이상한 곳 찾기", "to": "game-qa"}, {"what": "사람이 몰릴 때 버티는지 재기", "to": "performance-testing"}, {"what": "코드에서 원인을 찾아 고치기", "to": "dev-common"}],
+      "excludes": [
+        {"what": "게임을 해 보며 이상한 곳 찾기", "to": "game-qa"},
+        {"what": "사람이 몰릴 때 버티는지 재기", "to": "performance-testing"},
+        {"what": "코드에서 원인을 찾아 고치기", "to": "dev-common"},
+        {"what": "시험 결과를 보고 내보낼지 막을지 정하기", "to": "infra"}
+      ],
       "examples": ["어디까지 시험해야 충분한지 모르겠다", "같은 시험이 됐다 안 됐다 한다", "빈칸을 넣으면 어떻게 되는지 본다"],
       "ncs": [{"code": "20010403", "tasks": ["테스트 계획", "테스트 케이스 설계", "통합테스트 실행", "테스트 결과 관리"]}],
       "sources": [],
@@ -929,7 +943,13 @@
       "excludes": [{"what": "한 사람의 문제를 풀어 주기", "to": "customer-support"}, {"what": "채널에 콘텐츠 올리기", "to": "content-social"}],
       "examples": ["게시판에서 싸움이 났다", "디스코드에 사람은 많은데 말이 없다", "유저 의견을 모아 개발팀에 전한다"],
       "ncs": [],
-      "sources": [{"title": "Community Management (HubSpot)", "url": "https://blog.hubspot.com/marketing/community-management-expert-advice", "checkedOn": "2026-12-28"}],
+      "sources": [
+        {
+          "title": "What a video game community manager does (Hitmarker, 현업 담당자 인터뷰)",
+          "url": "https://hitmarker.net/what-a-video-game-community-manager-does-and-how-you-can-become-one",
+          "checkedOn": "2026-12-28"
+        }
+      ],
       "status": "confirmed",
       "draftReason": ""
     },
@@ -942,7 +962,7 @@
       "includes": ["문의에 답하기", "환불과 불만 다루기", "자주 묻는 것 정리하기"],
       "excludes": [{"what": "서비스 전체의 장애 수습하기", "to": "service-ops"}, {"what": "새 손님을 찾아 계약하기", "to": "sales"}],
       "examples": ["환불해 달라는 손님에게 어떻게 답할지 모르겠다", "같은 질문이 매일 온다", "화난 손님을 달랜다"],
-      "ncs": [{"code": "10030101", "tasks": ["통신판매 고객 상담"]}, {"code": "02010302", "tasks": ["고객 필요정보 제공", "고객 관계 관리"]}],
+      "ncs": [{"code": "10030102", "tasks": ["고객관리", "사후관리"]}, {"code": "02010302", "tasks": ["고객 필요정보 제공", "고객 관계 관리"]}],
       "sources": [],
       "status": "confirmed",
       "draftReason": ""
@@ -1401,7 +1421,9 @@
     {"on": "2026-12-28", "what": "집 분야를 고르는 규칙 9개와 리서치, 게임 플레이, 웹·앱 테스트의 들어가는 것을 고침", "why": "연습 60장에서 두 스레드가 헷갈렸다고 적은 경계"},
     {"on": "2026-12-28", "what": "촬영과 촬영 조명은 쇼핑몰에도, 데이터 분석·처리는 모든 것에 쓰인다고 고침", "why": "흐름을 끝까지 따라가 보니 상품 사진과 시청 기록 분석이 빠져 있었다"},
     {"on": "2026-12-28", "what": "집 분야를 고르는 규칙 7개를 더하고 게임 기획, 서비스·제품 기획, 광고·마케팅 등의 경계를 고침", "why": "쓰임 시험 40문장 가운데 틀린 8문장(32/40, 기준 34)"},
-    {"on": "2026-12-28", "what": "게임 실행 파일 내보내기는 게임 플레이, 코드 검토 기한은 개발 공통이라고 적음", "why": "틀린 자리를 찾는 검토에서 뜻에 적혀 있지 않다고 짚은 두 곳. 카드 자리는 그대로다"}
+    {"on": "2026-12-28", "what": "게임 실행 파일 내보내기는 게임 플레이, 코드 검토 기한은 개발 공통이라고 적음", "why": "틀린 자리를 찾는 검토에서 뜻에 적혀 있지 않다고 짚은 두 곳. 카드 자리는 그대로다"},
+    {"on": "2026-12-28", "what": "테크니컬 아트, 테크니컬 애니메이션, 커뮤니티, 상품 기획, 고객 응대의 근거를 바꾸고 제품 디자인과 프롭 모델링, 인프라·배포와 웹·앱 테스트의 경계를 양쪽에 적음", "why": "코드 검토에서 근거가 약하거나 한쪽에만 적었다고 짚은 곳. 카드 자리는 그대로다"},
+    {"on": "2026-12-28", "what": "정확도: 카드 자리 455/482, 쓰임 32/40(기준 34 미달) 뒤 경계를 고치고 새 문장으로 36/40", "why": "AI끼리 쟀고 사람은 확인하지 않았다. 카드 자리는 집 분야 규칙 7개를 더하기 전의 뜻으로 쟀다. 두 번째 쓰임 문장 가운데 약 19개는 첫 번째와 장면이 비슷했다"}
   ],
   "homeRules": [
     "무엇을 보여 줄지, 어떤 부품을 어디에 둘지 고르는 중이면 ux-ui. 보일 모습은 정해졌는데 코드로 그렇게 나오지 않거나 코드 쓰는 법과 화면 속도를 다루면 frontend-web.",
