@@ -79,38 +79,6 @@
     );
   });
 
-  V.registerCardVisual("ch01-08-wireframe", function () {
-    return kit.uxSvg(
-      "Wireframe 로우파이 초안 도식",
-      '<rect x="28" y="20" width="156" height="78" rx="6" fill="var(--surface)" stroke="var(--on-surface-muted)" stroke-width="1.5" stroke-dasharray="4 2" opacity="0.75"/>' +
-        '<line x1="28" y1="35" x2="184" y2="35" stroke="var(--on-surface-muted)" stroke-width="1.5" opacity="0.75"/>' +
-        '<circle cx="38" cy="27.5" r="2.2" fill="var(--on-surface-muted)" opacity="0.75"/>' +
-        '<circle cx="46" cy="27.5" r="2.2" fill="var(--on-surface-muted)" opacity="0.5"/>' +
-        '<rect x="38" y="43" width="64" height="44" rx="3" fill="var(--surface-container)" stroke="var(--on-surface-muted)" stroke-width="1.5" opacity="0.75"/>' +
-        '<line x1="38" y1="43" x2="102" y2="87" stroke="var(--on-surface-muted)" stroke-width="1" opacity="0.75"/>' +
-        '<line x1="102" y1="43" x2="38" y2="87" stroke="var(--on-surface-muted)" stroke-width="1" opacity="0.75"/>' +
-        '<rect x="112" y="45" width="62" height="8" rx="2" fill="var(--on-surface-muted)" opacity="0.5"/>' +
-        '<rect x="112" y="58" width="52" height="5" rx="2" fill="var(--on-surface-muted)" opacity="0.38"/>' +
-        '<rect x="112" y="67" width="42" height="5" rx="2" fill="var(--on-surface-muted)" opacity="0.32"/>' +
-        '<rect x="112" y="77" width="40" height="10" rx="3" fill="none" stroke="var(--on-surface-muted)" stroke-width="1.5" opacity="0.75"/>'
-    );
-  });
-
-  V.registerCardVisual("ch01-09-mockup", function () {
-    return kit.uxSvg(
-      "Mockup 하이파이 시안 도식",
-      '<rect x="38" y="14" width="164" height="84" rx="8" fill="var(--surface-elevated)" stroke="var(--cat-accent-border)" stroke-width="1.5"/>' +
-        '<rect x="38" y="14" width="164" height="18" rx="8" fill="var(--cat-accent-soft)"/>' +
-        '<circle cx="50" cy="23" r="3" fill="var(--cat-accent)"/>' +
-        '<rect x="48" y="40" width="66" height="46" rx="6" fill="var(--cat-accent)" opacity="0.88"/>' +
-        '<circle cx="81" cy="60" r="10" fill="var(--cat-on-accent)" opacity="0.35"/>' +
-        '<rect x="124" y="42" width="64" height="9" rx="3" fill="var(--on-surface)" opacity="0.85"/>' +
-        '<rect x="124" y="56" width="50" height="5" rx="2.5" fill="var(--on-surface-muted)" opacity="0.5"/>' +
-        '<rect x="124" y="65" width="40" height="5" rx="2.5" fill="var(--on-surface-muted)" opacity="0.38"/>' +
-        '<rect x="124" y="75" width="46" height="12" rx="6" fill="var(--cat-accent)"/>'
-    );
-  });
-
   V.registerCardVisual("ch01-15-funnel-drop-off", function () {
     return kit.uxSvg(
       "Funnel과 Drop-off 전환 도식",
@@ -372,18 +340,6 @@
     );
   });
 
-  V.registerCardVisual("ch03-06-modal-dialog", function () {
-    return kit.uxSvg(
-      "Modal Dialog 중앙 팝업 도식",
-      '<rect x="28" y="14" width="184" height="84" rx="8" fill="var(--on-surface)" opacity="0.16"/>' +
-        '<rect x="56" y="24" width="128" height="64" rx="8" fill="var(--surface-elevated)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
-        '<rect x="68" y="34" width="66" height="8" rx="3" fill="var(--on-surface)" opacity="0.8"/>' +
-        '<rect x="68" y="47" width="96" height="5" rx="2.5" fill="var(--on-surface-muted)" opacity="0.45"/>' +
-        '<rect x="116" y="65" width="26" height="13" rx="4" fill="var(--surface-container)" stroke="var(--border-subtle)"/>' +
-        '<rect x="146" y="65" width="28" height="13" rx="4" fill="var(--cat-accent)"/>'
-    );
-  });
-
   V.registerCardVisual("ch03-07-alert-dialog", function () {
     return kit.uxSvg(
       "Alert Dialog 경고 모달 도식",
@@ -419,41 +375,6 @@
         '<rect x="108" y="48" width="24" height="4" rx="2" fill="var(--cat-accent)"/>' +
         '<rect x="86" y="60" width="68" height="10" rx="3" fill="var(--surface-container)"/>' +
         '<rect x="86" y="76" width="52" height="10" rx="3" fill="var(--cat-accent-soft)"/>'
-    );
-  });
-
-  V.registerCardVisual("ch03-10-popover-dropdown", function () {
-    return kit.uxSvg(
-      "Popover Dropdown 오버레이 메뉴 도식",
-      '<rect x="44" y="16" width="68" height="22" rx="6" fill="var(--cat-accent)"/>' +
-        '<text x="72" y="30" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-on-accent)">Menu</text>' +
-        '<path d="M97 25l4 4 4-4" fill="none" stroke="var(--cat-on-accent)" stroke-width="1.5" stroke-linecap="round"/>' +
-        '<rect x="44" y="44" width="112" height="54" rx="7" fill="var(--surface-elevated)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
-        '<rect x="52" y="52" width="96" height="13" rx="4" fill="var(--cat-accent-soft)"/>' +
-        '<rect x="52" y="70" width="76" height="7" rx="3" fill="var(--border-subtle)"/>' +
-        '<rect x="52" y="83" width="62" height="7" rx="3" fill="var(--border-subtle)"/>'
-    );
-  });
-
-  V.registerCardVisual("ch03-11-tooltip", function () {
-    return kit.uxSvg(
-      "Tooltip 호버 말풍선 도식",
-      '<rect x="64" y="18" width="112" height="28" rx="6" fill="var(--on-surface)"/>' +
-        '<polygon points="120,52 114,45 126,45" fill="var(--on-surface)"/>' +
-        '<text x="120" y="35" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--surface)">Save (⌘S)</text>' +
-        '<rect x="102" y="60" width="36" height="28" rx="7" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
-        '<circle cx="120" cy="74" r="5" fill="var(--cat-accent)"/>'
-    );
-  });
-
-  V.registerCardVisual("ch03-12-toast-snackbar", function () {
-    return kit.uxSvg(
-      "Toast Snackbar 비차단 알림 도식",
-      '<rect x="30" y="14" width="180" height="84" rx="8" fill="var(--surface)" stroke="var(--border-subtle)"/>' +
-        '<rect x="44" y="62" width="152" height="26" rx="7" fill="var(--on-surface)"/>' +
-        '<circle cx="58" cy="75" r="5" fill="var(--cat-dot)"/>' +
-        '<rect x="68" y="72" width="66" height="6" rx="3" fill="var(--surface)" opacity="0.85"/>' +
-        '<text x="172" y="78" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-dot)">UNDO</text>'
     );
   });
 
@@ -829,24 +750,6 @@
         '<rect x="156" y="50" width="22" height="20" rx="3" fill="var(--surface-container)" stroke="var(--border-subtle)"/>' +
         '<rect x="182" y="50" width="22" height="20" rx="3" fill="var(--cat-accent)"/>' +
         '<text x="180" y="94" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="600" fill="var(--on-surface-muted)">SYSTEM UI</text>'
-    );
-  });
-
-  /* 4. Prototype */
-  V.registerCardVisual("ch01-10-prototype", function () {
-    return kit.uxSvg(
-      "Prototype 인터랙티브 화면 연결 도식",
-      '<rect x="26" y="20" width="72" height="74" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
-        '<rect x="35" y="30" width="54" height="14" rx="4" fill="var(--surface-container)"/>' +
-        '<rect x="35" y="50" width="42" height="6" rx="3" fill="var(--border-subtle)"/>' +
-        '<rect x="35" y="66" width="54" height="18" rx="5" fill="var(--cat-accent)"/>' +
-        '<circle cx="89" cy="75" r="4.5" fill="var(--surface)" stroke="var(--cat-accent)" stroke-width="2.2"/>' +
-        '<path d="M94 75 C118 75, 118 38, 140 38" fill="none" stroke="var(--cat-accent)" stroke-width="2.2" stroke-dasharray="4 2"/>' +
-        '<path d="M135 33l6 5-6 5" fill="none" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<rect x="142" y="20" width="72" height="74" rx="8" fill="var(--surface-elevated)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
-        '<rect x="151" y="30" width="54" height="16" rx="4" fill="var(--cat-accent-soft)"/>' +
-        '<rect x="151" y="52" width="54" height="18" rx="4" fill="var(--surface-container)"/>' +
-        '<text x="178" y="85" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--cat-accent)">CLICK</text>'
     );
   });
 

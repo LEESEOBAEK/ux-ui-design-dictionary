@@ -48,6 +48,78 @@
     return { title: "<span>" + (index + 1) + "</span> " + step.name, picture: poolPicture(step.at), text: step.text };
   }), "총알을 몇 번 쏴도 <b>만든 총알은 처음 3개 그대로</b>입니다.");
 
+  /* 3. Four things that appear over the page */
+  var pointer = '<svg class="scene-pointer" viewBox="0 0 24 24"><path d="M5 2l14 11-6.5 1L9 21z"/></svg>';
+
+  function documentScreen(over, openRow) {
+    return '<div class="scene-screen"><div class="scene-screen-title scene-doc-title">내 문서<i>+</i></div><div class="scene-doc">' +
+      ["보고서", "회의록", "견적서"].map(function (name, index) {
+        return "<span>" + name + "<i" + (index === openRow ? ' class="is-open"' : "") + ">⋯</i></span>";
+      }).join("") + "</div>" + over + "</div>";
+  }
+
+  visuals.sceneKit.registerComparison([
+    { title: "알려 주기만 함", items: [
+      { id: "ch03-11-tooltip", name: "툴팁", picture: documentScreen('<span class="scene-tooltip">새 문서</span>' + pointer),
+        text: "마우스를 올리거나 키보드로 고르면 버튼 이름이 뜹니다.", action: "사라질 때: 버튼에서 벗어나면" },
+      { id: "ch03-12-toast-snackbar", name: "토스트", picture: documentScreen('<span class="scene-toast">✓ 저장했어요</span>'),
+        text: "방금 끝난 일을 알립니다. 하던 일은 계속합니다.", action: "사라질 때: 잠시 뒤 저절로" }
+    ] },
+    { title: "골라 달라고 함", items: [
+      { id: "ch03-10-popover-dropdown", name: "팝오버", picture: documentScreen('<span class="scene-popover"><i>이름 바꾸기</i><i>복사</i><i>이동</i></span>', 0),
+        text: "누른 버튼 바로 옆에 할 일을 펼칩니다.", action: "사라질 때: 고르거나 바깥을 누르면" },
+      { id: "ch03-06-modal-dialog", name: "모달", picture: documentScreen('<span class="scene-modal"><span><b>이름 바꾸기</b><i>보고서</i><span><em>취소</em><em class="is-main">저장</em></span></span></span>'),
+        text: "뒤 화면을 막습니다. 먼저 답해야 합니다.", action: "사라질 때: 저장하거나 취소하면" }
+    ] }
+  ], true);
+
+  /* 4. The same payment screen, from bare layout to something that answers a press */
+  function payScreen(kind, body, title) {
+    return '<div class="scene-screen scene-pay is-' + kind + '"><div class="scene-screen-title">' + (title || "결제") + '</div><div class="scene-screen-body">' + body + "</div></div>";
+  }
+
+  var cup = '<svg class="scene-cup" viewBox="0 0 24 24"><path d="M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 5V3M13 5V3"/></svg>';
+
+  function payBody(photo, name, price, button) {
+    return '<span class="scene-pay-item"><i>' + photo + "</i><span>" + name + "</span><span>" + price + '</span></span><span class="scene-pay-button">' + button + "</span>";
+  }
+
+  visuals.sceneKit.registerComparison([
+    { title: "멈춘 그림", items: [
+      { id: "ch01-08-wireframe", name: "와이어프레임", picture: payScreen("wireframe", payBody("", "상품 이름", "가격", "버튼")),
+        text: "무엇을 어디에 둘지만 정합니다. 색은 아직 없습니다.", action: "볼 것: 자리와 순서" },
+      { id: "ch01-09-mockup", name: "목업", picture: payScreen("mockup", payBody(cup, "원두 커피", "12,000원", "결제하기")),
+        text: "색과 글자까지 완성된 모습입니다. 눌러도 그대로입니다.", action: "볼 것: 완성된 모습" }
+    ] },
+    { title: "눌러 볼 수 있음", items: [
+      { id: "ch01-10-prototype", name: "프로토타입",
+        picture: '<div class="scene-pay-flow">' +
+          payScreen("small", "<i>" + cup + '</i><b>12,000원</b><span class="scene-pay-button">결제하기' + pointer + "</span>") + "<span>→</span>" +
+          payScreen("small", '<i class="is-done">✓</i><b>결제 완료</b>', "완료") + "</div>",
+        text: "누르면 다음 화면으로 넘어갑니다. 진짜 결제는 아닙니다.", action: "볼 것: 눌러 본 흐름" }
+    ] }
+  ]);
+
+  /* 5. A bullet that is only looked at now and then, like photos */
+  // Each shot is one photo, at x; the wall stands at 98–106. The solid one is the latest.
+  function shot(x, isPast) {
+    return '<g class="scene-shot' + (isPast ? " is-past" : "") + '"><path class="scene-camera" d="M' + (x - 6) + " 10h3l1.5-2h3l1.5 2h3v8h-12zM" + (x + 2) + ' 14a2 2 0 1 0-4 0 2 2 0 0 0 4 0"/><circle cx="' + x + '" cy="38" r="8"/></g>';
+  }
+
+  function wallPicture(body) {
+    return '<svg class="scene-wall" viewBox="0 0 160 64"><rect x="98" y="8" width="8" height="48"/>' + body + "</svg>";
+  }
+
+  visuals.sceneKit.registerCases("game:터널링 (Tunneling)",
+    "게임은 총알을 계속 지켜보지 않습니다. <b>사진 찍듯 띄엄띄엄</b> 확인합니다.", [
+    { title: "느린 총알 → 막힘", picture: wallPicture(shot(24, true) + shot(46, true) + shot(68, true) + shot(90)),
+      text: "조금씩 움직여서, 벽에 닿은 순간이 사진에 찍힙니다." },
+    { title: "빠른 총알 → 지나감", picture: wallPicture('<path class="scene-unseen" d="M58 38H130"/>' + shot(50, true) + shot(138)),
+      text: "한 장은 벽 앞, 다음 장은 벽 뒤입니다. 닿은 순간이 안 찍혀서 그냥 지나갑니다." },
+    { title: "빠른 총알을 막는 방법", picture: wallPicture('<path class="scene-seen" d="M50 38H90"/>' + shot(50, true) + shot(90)),
+      text: "사진 사이의 길까지 살피게 합니다. 이것이 「연속 충돌 감지」입니다." }
+  ]);
+
   if (!labs) return;
   visuals.registerLiveDemo(POOLING_ID, {
     title: "총알 한 개를 다시 쓰는 과정",

@@ -1337,8 +1337,11 @@ const visuals = context.window.UXDictVisuals;
 assert.match(visuals.renderCardVisual(app.getDictionary("dev").entries[0]), /<svg/);
 app.setState({ filters: { dictionary: "research" }, searchQuery: "", activeTermId: null });
 // A comparison shows the same scene on each of its cards, marks the open one and links to the others.
-const compared = ["ch05-02-loading-state-spinner", "ch05-03-skeleton-ui", "ch05-01-empty-state"];
-for (const id of compared) {
+for (const compared of [
+  ["ch05-02-loading-state-spinner", "ch05-03-skeleton-ui", "ch05-01-empty-state"],
+  ["ch03-11-tooltip", "ch03-12-toast-snackbar", "ch03-10-popover-dropdown", "ch03-06-modal-dialog"],
+  ["ch01-08-wireframe", "ch01-09-mockup", "ch01-10-prototype"],
+]) for (const id of compared) {
   const scene = visuals.renderDiagram(app.getEntryById(id));
   assert.deepEqual([...scene.matchAll(/data-linked-card="([^"]+)"/g)].map(match => match[1]), compared.filter(other => other !== id));
   assert.equal(scene.match(/is-current/g).length, 1);
@@ -1346,6 +1349,7 @@ for (const id of compared) {
 const pooling = app.getEntryById("game:오브젝트 풀링 (Object Pooling)");
 assert.equal(visuals.renderDiagram(pooling).match(/<li>/g).length, 4);
 assert.ok(visuals.hasLiveDemo(pooling.id));
+assert.equal(visuals.renderDiagram(app.getEntryById("game:터널링 (Tunneling)")).match(/<li>/g).length, 3);
 const diagrams = [
   ["리서치 퀘스천 (Research Question)", ["넓은 주제", "질문 한 문장", "검색 개념"], null],
   ["주제 좁히기 (Narrowing a Topic)", ["너무 넓음", "기준 하나", "기준 겹침"], null],

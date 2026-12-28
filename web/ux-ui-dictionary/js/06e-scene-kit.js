@@ -1,4 +1,4 @@
-/* 06e-scene-kit.js — Two card diagrams that explain with several still pictures: look-alikes side by side, and one thing step by step.
+/* 06e-scene-kit.js — Three card diagrams that explain with several still pictures: look-alikes side by side, one thing step by step, and one rule in different cases.
    The picture is always whole without a click; movement belongs in the card's lab. */
 (function () {
   "use strict";
@@ -11,11 +11,12 @@
   }
 
   /* groups: [{ title, items: [{ id, name, picture, text, action }] }], in the order things happen; the last group is the outcome.
-     Every card in the comparison shows the same scene with its own picture marked. */
-  function registerComparison(groups) {
+     Every card in the comparison shows the same scene with its own picture marked.
+     isRows: the groups are kinds, not an order — one row each, none of them the outcome. Also what four pictures need to stay readable. */
+  function registerComparison(groups, isRows) {
     var ids = groups.flatMap(function (group) { return group.items.map(function (item) { return item.id; }); });
     visuals.registerCardVisual(ids, function (entry) {
-      return rootHtml(entry, '<div class="scene-groups">' + groups.map(function (group) {
+      return rootHtml(entry, '<div class="scene-groups' + (isRows ? " is-rows" : "") + '">' + groups.map(function (group) {
         return '<div class="scene-group" style="--scene-items:' + group.items.length + '"><p class="scene-group-title">' + group.title + '</p><div class="scene-items">' +
           group.items.map(function (item) {
             var isCurrent = item.id === entry.id;
@@ -38,5 +39,15 @@
     });
   }
 
-  visuals.sceneKit = { registerComparison: registerComparison, registerSequence: registerSequence };
+  /* cases: [{ title, picture, text }], none of them before another, so no numbers; `lead` is what to know before looking. */
+  function registerCases(id, lead, cases) {
+    visuals.registerCardVisual(id, function (entry) {
+      return rootHtml(entry, '<p class="scene-lead">' + lead + '</p><ul class="scene-cases">' + cases.map(function (item) {
+        return '<li><strong class="scene-name">' + item.title + '</strong><div class="scene-picture" aria-hidden="true">' + item.picture +
+          '</div><p class="scene-text">' + item.text + "</p></li>";
+      }).join("") + "</ul>");
+    });
+  }
+
+  visuals.sceneKit = { registerComparison: registerComparison, registerSequence: registerSequence, registerCases: registerCases };
 })();
