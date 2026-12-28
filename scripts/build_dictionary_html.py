@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 try:
     from card_source import (
         ALIASES, CONFUSABLES, DEFINITION, PRACTICE_RULE, RELATED, DEV_DICTIONARY, RESEARCH_DICTIONARY,
-        PLANNING_DICTIONARY, TEST_DICTIONARY, UX_UI_DICTIONARY, VISIBILITY_DICTIONARY, AI_USE_DICTIONARY, MARKETING_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
+        PLANNING_DICTIONARY, TEST_DICTIONARY, UX_UI_DICTIONARY, VISIBILITY_DICTIONARY, AI_USE_DICTIONARY, MARKETING_DICTIONARY, GAME_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
     )
     from extract_dictionary_manifest import (
         DEFAULT_DICTIONARY_REL,
@@ -26,7 +26,7 @@ try:
 except ImportError:  # pragma: no cover
     from scripts.card_source import (
         ALIASES, CONFUSABLES, DEFINITION, PRACTICE_RULE, RELATED, DEV_DICTIONARY, RESEARCH_DICTIONARY,
-        PLANNING_DICTIONARY, TEST_DICTIONARY, UX_UI_DICTIONARY, VISIBILITY_DICTIONARY, AI_USE_DICTIONARY, MARKETING_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
+        PLANNING_DICTIONARY, TEST_DICTIONARY, UX_UI_DICTIONARY, VISIBILITY_DICTIONARY, AI_USE_DICTIONARY, MARKETING_DICTIONARY, GAME_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
     )
     from scripts.extract_dictionary_manifest import (
         DEFAULT_DICTIONARY_REL,
@@ -45,6 +45,7 @@ PLANNING_SOURCE_REL = Path("docs/references/planning-dictionary.md")
 VISIBILITY_SOURCE_REL = Path("docs/references/search-visibility-dictionary.md")
 AI_USE_SOURCE_REL = Path("docs/references/ai-use-dictionary.md")
 MARKETING_SOURCE_REL = Path("docs/references/marketing-dictionary.md")
+GAME_SOURCE_REL = Path("docs/references/game-dictionary.md")
 
 STAGE_NUM_RE = re.compile(r"^(\d+)단계\.")
 CHAPTER_REF_RE = re.compile(r"(\d+)장")
@@ -360,6 +361,7 @@ def build_payload(repo_root: Path) -> tuple[dict[str, Any], list[str]]:
             build_markdown_dictionary(repo_root / VISIBILITY_SOURCE_REL, "visibility", "검색 노출 사전", VISIBILITY_DICTIONARY),
             build_markdown_dictionary(repo_root / AI_USE_SOURCE_REL, "ai", "AI 활용 사전", AI_USE_DICTIONARY),
             build_markdown_dictionary(repo_root / MARKETING_SOURCE_REL, "marketing", "광고·마케팅 사전", MARKETING_DICTIONARY),
+            build_markdown_dictionary(repo_root / GAME_SOURCE_REL, "game", "게임 제작 사전", GAME_DICTIONARY),
         ],
     }
     resolve_confusables(payload["dictionaries"])
@@ -385,7 +387,7 @@ def build_markdown_dictionary(path: Path, dictionary_id: str, name: str, config:
     ]
     if len({entry["id"] for entry in entries}) != len(entries):
         raise ValueError(f"{name}에 중복 표제어가 있습니다")
-    if dictionary_id in ("research", "planning", "test", "visibility", "ai", "marketing"):
+    if dictionary_id in ("research", "planning", "test", "visibility", "ai", "marketing", "game"):
         for entry in entries:
             notes = entry["fields"].get(PRACTICE_RULE, "")
             entry["sources"] = list(dict.fromkeys(REFERENCE_URL_RE.findall(notes)))
