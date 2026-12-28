@@ -494,8 +494,7 @@
   font-weight: 700;
 }
 
-.scene-pay-button,
-.scene-pay-next {
+.scene-pay-button {
   position: relative;
   width: 100%;
   padding: 5px 8px;
@@ -510,14 +509,49 @@
   bottom: -8px;
 }
 
-.scene-pay-arrow {
-  line-height: 1;
+.scene-pay-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px;
+  font-size: var(--text-sm);
+  font-weight: 700;
 }
 
-.scene-pay-next {
-  border: 1px solid var(--primary);
+.scene-pay.is-small {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.scene-pay.is-small .scene-screen-title,
+.scene-pay.is-small .scene-pay-button {
+  padding-inline: 0;
+  text-align: center;
+}
+
+.scene-pay.is-small .scene-screen-body {
+  padding-inline: 4px;
+}
+
+.scene-pay.is-small .scene-pointer {
+  right: -5px;
+  bottom: -11px;
+}
+
+.scene-pay.is-small i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
   background: var(--primary-soft);
-  color: var(--primary);
+}
+
+.scene-pay.is-small i.is-done {
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--text-base);
 }
 
 .scene-pay.is-wireframe {
@@ -542,7 +576,32 @@
   background: linear-gradient(to top right, transparent 48%, var(--border) 48% 52%, transparent 52%);
 }
 
-/* Tunneling: where the bullet is each time the game looks */
+/* One rule in different cases */
+.scene .scene-lead {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-base);
+}
+
+.scene-lead b {
+  color: var(--primary);
+}
+
+.scene-cases {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scene-cases > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Tunneling: a camera over every place the game saw the bullet */
 .scene-wall {
   display: block;
   width: 100%;
@@ -551,14 +610,7 @@
   background: var(--surface);
 }
 
-.scene-wall text {
-  fill: var(--on-surface);
-  font-size: 11px;
-  font-weight: 700;
-  text-anchor: middle;
-}
-
-.scene-wall-block {
+.scene-wall rect {
   fill: var(--on-surface-muted);
 }
 
@@ -568,22 +620,18 @@
   stroke-width: 1.5px;
 }
 
-.scene-shot text {
-  fill: var(--on-primary);
-}
-
 .scene-shot.is-past circle {
   fill: var(--surface);
 }
 
-.scene-shot.is-past text {
-  fill: var(--primary);
+.scene-camera {
+  fill: var(--on-surface);
+  fill-rule: evenodd;
 }
 
-.scene-seen,
-.scene-unseen {
+.scene-seen {
   stroke: var(--primary);
-  stroke-width: 3px;
+  stroke-width: 5px;
 }
 
 .scene-unseen {
@@ -675,6 +723,16 @@
 
   .scene .scene-note {
     margin-top: var(--space-6);
+  }
+
+  .scene-cases {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .scene-cases > li + li {
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border);
   }
 }
 

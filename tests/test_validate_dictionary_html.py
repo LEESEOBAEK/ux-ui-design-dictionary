@@ -1349,7 +1349,7 @@ for (const compared of [
 const pooling = app.getEntryById("game:오브젝트 풀링 (Object Pooling)");
 assert.equal(visuals.renderDiagram(pooling).match(/<li>/g).length, 4);
 assert.ok(visuals.hasLiveDemo(pooling.id));
-assert.equal(visuals.renderDiagram(app.getEntryById("game:터널링 (Tunneling)")).match(/<li>/g).length, 4);
+assert.equal(visuals.renderDiagram(app.getEntryById("game:터널링 (Tunneling)")).match(/<li>/g).length, 3);
 const diagrams = [
   ["리서치 퀘스천 (Research Question)", ["넓은 주제", "질문 한 문장", "검색 개념"], null],
   ["주제 좁히기 (Narrowing a Topic)", ["너무 넓음", "기준 하나", "기준 겹침"], null],

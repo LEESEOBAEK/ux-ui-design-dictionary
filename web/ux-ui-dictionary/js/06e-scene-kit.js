@@ -1,4 +1,4 @@
-/* 06e-scene-kit.js — Two card diagrams that explain with several still pictures: look-alikes side by side, and one thing step by step.
+/* 06e-scene-kit.js — Three card diagrams that explain with several still pictures: look-alikes side by side, one thing step by step, and one rule in different cases.
    The picture is always whole without a click; movement belongs in the card's lab. */
 (function () {
   "use strict";
@@ -39,5 +39,15 @@
     });
   }
 
-  visuals.sceneKit = { registerComparison: registerComparison, registerSequence: registerSequence };
+  /* cases: [{ title, picture, text }], none of them before another, so no numbers; `lead` is what to know before looking. */
+  function registerCases(id, lead, cases) {
+    visuals.registerCardVisual(id, function (entry) {
+      return rootHtml(entry, '<p class="scene-lead">' + lead + '</p><ul class="scene-cases">' + cases.map(function (item) {
+        return '<li><strong class="scene-name">' + item.title + '</strong><div class="scene-picture" aria-hidden="true">' + item.picture +
+          '</div><p class="scene-text">' + item.text + "</p></li>";
+      }).join("") + "</ul>");
+    });
+  }
+
+  visuals.sceneKit = { registerComparison: registerComparison, registerSequence: registerSequence, registerCases: registerCases };
 })();

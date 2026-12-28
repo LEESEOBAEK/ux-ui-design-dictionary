@@ -74,8 +74,8 @@
   ], true);
 
   /* 4. The same payment screen, from bare layout to something that answers a press */
-  function payScreen(kind, body) {
-    return '<div class="scene-screen scene-pay is-' + kind + '"><div class="scene-screen-title">결제</div><div class="scene-screen-body">' + body + "</div></div>";
+  function payScreen(kind, body, title) {
+    return '<div class="scene-screen scene-pay is-' + kind + '"><div class="scene-screen-title">' + (title || "결제") + '</div><div class="scene-screen-body">' + body + "</div></div>";
   }
 
   var cup = '<svg class="scene-cup" viewBox="0 0 24 24"><path d="M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 5V3M13 5V3"/></svg>';
@@ -93,31 +93,32 @@
     ] },
     { title: "눌러 볼 수 있음", items: [
       { id: "ch01-10-prototype", name: "프로토타입",
-        picture: payScreen("prototype", '<span class="scene-pay-button">결제하기' + pointer + '</span><span class="scene-pay-arrow">↓</span><span class="scene-pay-next">✓ 결제했어요</span>'),
-        text: "누르면 다음 화면으로 갑니다. 진짜 결제는 아닙니다.", action: "볼 것: 눌러 본 흐름" }
+        picture: '<div class="scene-pay-flow">' +
+          payScreen("small", "<i>" + cup + '</i><b>12,000원</b><span class="scene-pay-button">결제하기' + pointer + "</span>") + "<span>→</span>" +
+          payScreen("small", '<i class="is-done">✓</i><b>결제 완료</b>', "완료") + "</div>",
+        text: "누르면 다음 화면으로 넘어갑니다. 진짜 결제는 아닙니다.", action: "볼 것: 눌러 본 흐름" }
     ] }
   ]);
 
-  /* 5. A bullet that is only looked at now and then */
-  // Numbers are the moments the game looks; x is where the bullet is then. The wall stands at 66–74.
-  function bullet(number, x, isPast) {
-    return '<g class="scene-shot' + (isPast ? " is-past" : "") + '"><circle cx="' + x + '" cy="46" r="10"/><text x="' + x + '" y="50">' + number + "</text></g>";
+  /* 5. A bullet that is only looked at now and then, like photos */
+  // Each shot is one photo, at x; the wall stands at 98–106. The solid one is the latest.
+  function shot(x, isPast) {
+    return '<g class="scene-shot' + (isPast ? " is-past" : "") + '"><path class="scene-camera" d="M' + (x - 6) + " 10h3l1.5-2h3l1.5 2h3v8h-12zM" + (x + 2) + ' 14a2 2 0 1 0-4 0 2 2 0 0 0 4 0"/><circle cx="' + x + '" cy="38" r="8"/></g>';
   }
 
   function wallPicture(body) {
-    return '<svg class="scene-wall" viewBox="0 0 120 80"><rect class="scene-wall-block" x="66" y="18" width="8" height="54"/><text class="scene-wall-label" x="70" y="12">벽</text>' + body + "</svg>";
+    return '<svg class="scene-wall" viewBox="0 0 160 64"><rect x="98" y="8" width="8" height="48"/>' + body + "</svg>";
   }
 
-  visuals.sceneKit.registerSequence("game:터널링 (Tunneling)", [
-    { title: "<span>1</span> 느릴 때", picture: wallPicture(bullet(1, 12, true) + bullet(2, 34, true) + bullet(3, 56)),
-      text: "조금씩 움직이다 벽에 닿습니다. 막힙니다." },
-    { title: "<span>2</span> 빠를 때", picture: wallPicture(bullet(1, 28)),
-      text: "첫 번째로 볼 때는 벽 앞에 있습니다." },
-    { title: "<span>3</span> 지나침", picture: wallPicture('<path class="scene-unseen" d="M40 46H92"/>' + bullet(1, 28, true) + bullet(2, 104)),
-      text: "다음에 볼 때는 벌써 벽 뒤입니다. 닿은 순간을 못 봤습니다." },
-    { title: "<span>4</span> 막는 방법", picture: wallPicture('<path class="scene-seen" d="M28 46H56"/>' + bullet(1, 28, true) + bullet(2, 56)),
-      text: "지나갈 길까지 살피게 하면 벽에서 멈춥니다." }
-  ], "게임은 총알을 계속 보지 않고 <b>일정한 간격으로 한 번씩</b> 봅니다. 숫자는 본 순서입니다.");
+  visuals.sceneKit.registerCases("game:터널링 (Tunneling)",
+    "게임은 총알을 계속 지켜보지 않습니다. <b>사진 찍듯 띄엄띄엄</b> 확인합니다.", [
+    { title: "느린 총알 → 막힘", picture: wallPicture(shot(24, true) + shot(46, true) + shot(68, true) + shot(90)),
+      text: "조금씩 움직여서, 벽에 닿은 순간이 사진에 찍힙니다." },
+    { title: "빠른 총알 → 지나감", picture: wallPicture('<path class="scene-unseen" d="M58 38H130"/>' + shot(50, true) + shot(138)),
+      text: "한 장은 벽 앞, 다음 장은 벽 뒤입니다. 닿은 순간이 안 찍혀서 그냥 지나갑니다." },
+    { title: "빠른 총알을 막는 방법", picture: wallPicture('<path class="scene-seen" d="M50 38H90"/>' + shot(50, true) + shot(90)),
+      text: "사진 사이의 길까지 살피게 합니다. 이것이 「연속 충돌 감지」입니다." }
+  ]);
 
   if (!labs) return;
   visuals.registerLiveDemo(POOLING_ID, {
