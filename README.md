@@ -3,7 +3,7 @@
 # UX/UI 및 디자인 실무 용어 사전
 
 **Zero-dependency, single-file offline HTML reference for UX/UI design and developer collaboration.**
-UX/UI 사전 176개 · 개발 사전 132개 · 리서치 사전 65개 · 기획 사전 12개 · 테스트 사전 25개 · 검색 노출 사전 12개 · AI 활용 사전 12개 · 광고·마케팅 사전 12개 · 게임 제작 사전 12개 · 유니티 사전 8개 · 고도 사전 8개 · 언리얼 사전 8개 · 미니 UI 55개 + SVG 도식 318개 · 인터랙티브 랩 100개 · 언어화 연습 모드
+UX/UI 사전 176개 · 개발 사전 132개 · 리서치 사전 65개 · 기획 사전 12개 · 테스트 사전 25개 · 검색 노출 사전 12개 · AI 활용 사전 12개 · 광고·마케팅 사전 12개 · 게임 제작 사전 12개 · 유니티 사전 8개 · 고도 사전 8개 · 언리얼 사전 8개 · 미니 UI 56개 + SVG 도식 318개 · 인터랙티브 랩 101개 · 언어화 연습 모드
 
 <p>
   <a href="https://leeseobaek.github.io/ux-ui-design-dictionary/">

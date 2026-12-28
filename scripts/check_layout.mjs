@@ -29,6 +29,8 @@ const STATES = {
   empty: "app.setFilters({ tool: 'unity' }); app.search('핵심 루프')",
   picker: "document.querySelector('#field-picker-btn').click()",
   card: "app.openCard(app.getDictionary('dev').entries[0])",
+  comparison: "app.openCard(app.getEntryById('ch05-01-empty-state'))",
+  sequence: "app.openCard(app.getEntryById('game:오브젝트 풀링 (Object Pooling)')); document.querySelector('[data-card-lab]').open = true",
   basket: "app.openCard(app.getDictionary('dev').entries[0]); document.querySelector('.inspector-basket-btn').click(); app.closeCard()",
   "basket-card": "app.openCard(app.getDictionary('dev').entries[0]); document.querySelector('.inspector-basket-btn').click()",
 };
@@ -193,9 +195,13 @@ try {
   }
   await send("Browser.close").catch(() => {});
 } finally {
+  await Promise.race([closed, wait(5000)]); // asked to close above; killing it at once leaves helpers still writing
   browser.kill();
-  await Promise.race([closed, wait(5000)]);
-  rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  try {
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  } catch (error) {
+    console.warn(`임시 폴더를 지우지 못했습니다(검사 결과와 관계없음): ${error.message}`);
+  }
 }
 
 if (failures) {

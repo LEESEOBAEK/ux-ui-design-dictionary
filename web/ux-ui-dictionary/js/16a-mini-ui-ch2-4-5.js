@@ -596,55 +596,6 @@
      Ch05 — Screen States & Feedback (10 cards)
      ========================================================================== */
 
-  /* 25. ch05-01-empty-state */
-  reg("ch05-01-empty-state", function () {
-    return (
-      '<div data-mini-ui="ch05-01-empty-state" class="mui" data-filled="false">' +
-      '<div class="mui-empty-box" data-slot="empty-box">' +
-      '<div style="font-weight:700">보관함이 비어 있습니다</div>' +
-      '<div class="mui-muted" style="font-size:10px">첫 항목을 추가해 워크플로를 시작하세요</div>' +
-      '<button type="button" class="mui-empty-btn" data-mini-act="empty-add">+ 새 항목 만들기</button>' +
-      '</div>' +
-      '</div>'
-    );
-  });
-
-  /* 26. ch05-02-loading-state-spinner */
-  reg("ch05-02-loading-state-spinner", function () {
-    return (
-      '<div data-mini-ui="ch05-02-loading-state-spinner" class="mui" data-done="false">' +
-      '<div class="mui-spin-box">' +
-      '<div class="mui-row">' +
-      '<span class="mui-spinner" data-slot="spin-icon"></span>' +
-      '<strong data-slot="spin-label">데이터 불러오는 중...</strong>' +
-      '</div>' +
-      '<button type="button" class="mui-mini-btn" data-mini-act="spin-toggle">완료 시뮬레이션</button>' +
-      '</div>' +
-      '</div>'
-    );
-  });
-
-  /* 27. ch05-03-skeleton-ui */
-  reg("ch05-03-skeleton-ui", function () {
-    return (
-      '<div data-mini-ui="ch05-03-skeleton-ui" class="mui" data-loaded="false">' +
-      '<div class="mui-skel-card">' +
-      '<div class="mui-skel-row" data-slot="skel-content">' +
-      '<div class="mui-skel-av"></div>' +
-      '<div class="mui-skel-lines">' +
-      '<div class="mui-skel-line"></div>' +
-      '<div class="mui-skel-line mui-skel-line--short"></div>' +
-      '</div>' +
-      '</div>' +
-      '<div class="mui-row" style="justify-content:space-between">' +
-      '<span class="mui-muted" style="font-size:9px" data-slot="skel-hint">레이아웃 뼈대 유지</span>' +
-      '<button type="button" class="mui-mini-btn" data-mini-act="skel-toggle">로드 완료</button>' +
-      '</div>' +
-      '</div>' +
-      '</div>'
-    );
-  });
-
   /* 28. ch05-04-error-state-fallback-ui */
   reg("ch05-04-error-state-fallback-ui", function () {
     return (
@@ -1021,54 +972,6 @@
         for (var dt = 0; dt < dots.length; dt += 1) {
           dots[dt].classList.toggle("is-active", dt === cIdx);
         }
-      } else if (act === "empty-add") {
-        var filled = root.getAttribute("data-filled") === "true";
-        var nextFilled = !filled;
-        root.setAttribute("data-filled", nextFilled ? "true" : "false");
-        var eBox = root.querySelector('[data-slot="empty-box"]');
-        if (eBox) {
-          eBox.classList.toggle("is-filled", nextFilled);
-          if (nextFilled) {
-            eBox.innerHTML =
-              '<div class="mui-row" style="justify-content:space-between"><strong>새 프로젝트 #1</strong><span class="mui-pill mui-pill--success">생성됨</span></div>' +
-              '<div class="mui-row" style="justify-content:space-between"><span class="mui-muted" style="font-size:10px">방금 추가됨</span>' +
-              '<button type="button" class="mui-mini-btn" data-mini-act="empty-add">비우기</button></div>';
-          } else {
-            eBox.innerHTML =
-              '<div style="font-weight:700">보관함이 비어 있습니다</div>' +
-              '<div class="mui-muted" style="font-size:10px">첫 항목을 추가해 워크플로를 시작하세요</div>' +
-              '<button type="button" class="mui-empty-btn" data-mini-act="empty-add">+ 새 항목 만들기</button>';
-          }
-        }
-      } else if (act === "spin-toggle") {
-        var sDone = root.getAttribute("data-done") !== "true";
-        root.setAttribute("data-done", sDone ? "true" : "false");
-        var sIcon = root.querySelector('[data-slot="spin-icon"]');
-        var sLabel = root.querySelector('[data-slot="spin-label"]');
-        if (sIcon) {
-          sIcon.className = sDone ? "mui-spin-done" : "mui-spinner";
-          sIcon.textContent = sDone ? "✓" : "";
-        }
-        if (sLabel) sLabel.textContent = sDone ? "로드 완료" : "데이터 불러오는 중...";
-        actEl.textContent = sDone ? "다시 로딩" : "완료 시뮬레이션";
-      } else if (act === "skel-toggle") {
-        var loaded = root.getAttribute("data-loaded") !== "true";
-        root.setAttribute("data-loaded", loaded ? "true" : "false");
-        var skContent = root.querySelector('[data-slot="skel-content"]');
-        var skHint = root.querySelector('[data-slot="skel-hint"]');
-        if (skContent) {
-          if (loaded) {
-            skContent.innerHTML =
-              '<span class="mui-av mui-av--1" style="margin-left:0;width:28px;height:28px;font-size:10px">UX</span>' +
-              '<div><div style="font-weight:700">UX 리서치 노트</div><div class="mui-muted" style="font-size:10px">방금 업데이트됨</div></div>';
-          } else {
-            skContent.innerHTML =
-              '<div class="mui-skel-av"></div>' +
-              '<div class="mui-skel-lines"><div class="mui-skel-line"></div><div class="mui-skel-line mui-skel-line--short"></div></div>';
-          }
-        }
-        if (skHint) skHint.textContent = loaded ? "콘텐츠 교체 완료" : "레이아웃 뼈대 유지";
-        actEl.textContent = loaded ? "스켈레톤 보기" : "로드 완료";
       } else if (act === "err-retry") {
         var ok = root.getAttribute("data-ok") !== "true";
         root.setAttribute("data-ok", ok ? "true" : "false");

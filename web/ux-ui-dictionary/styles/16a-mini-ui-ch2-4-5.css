@@ -1528,76 +1528,6 @@
    Ch05 — Screen States & Feedback (10 cards)
    ========================================================================== */
 
-/* 25. ch05-01-empty-state */
-.mui-empty-box {
-  width: 100%;
-  height: 100%;
-  padding: 10px;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  text-align: center;
-}
-
-.mui-empty-box.is-filled {
-  border-style: solid;
-  border-color: var(--cat-accent-border);
-  align-items: stretch;
-  justify-content: space-between;
-  text-align: left;
-}
-
-.mui-empty-btn {
-  padding: 4px 10px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--cat-accent);
-  background: var(--cat-accent);
-  color: var(--cat-on-accent);
-  font-size: 10px;
-  font-weight: 700;
-}
-
-/* 26. ch05-02-loading-state-spinner */
-.mui-spin-box {
-  width: 100%;
-  height: 100%;
-  padding: 10px;
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.mui-spinner {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 2.5px solid var(--cat-accent-soft);
-  border-top-color: var(--cat-accent);
-}
-
-.mui-spin-done {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--success);
-  color: var(--on-success);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 800;
-}
-
 .mui-mini-btn {
   padding: 3px 9px;
   border-radius: var(--radius-xs);
@@ -1612,53 +1542,6 @@
 .mui-mini-btn:hover {
   background: var(--surface-hover);
   border-color: var(--cat-accent-border);
-}
-
-/* 27. ch05-03-skeleton-ui */
-.mui-skel-card {
-  width: 100%;
-  height: 100%;
-  padding: 9px 10px;
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.mui-skel-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.mui-skel-av {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: linear-gradient(90deg, var(--surface-hover) 25%, var(--border-subtle) 50%, var(--surface-hover) 75%);
-  background-size: 200% 100%;
-}
-
-.mui-skel-lines {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.mui-skel-line {
-  height: 8px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, var(--surface-hover) 25%, var(--border-subtle) 50%, var(--surface-hover) 75%);
-  background-size: 200% 100%;
-}
-
-.mui-skel-line--short {
-  width: 62%;
 }
 
 /* 28. ch05-04-error-state-fallback-ui */
@@ -1882,31 +1765,4 @@
   border-color: var(--border-subtle);
   background: var(--surface-container);
   color: var(--on-surface-muted);
-}
-
-/* Infinite Motion — Strictly Guarded by prefers-reduced-motion: no-preference */
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes mui-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes mui-shimmer {
-    0% {
-      background-position: 200% 0;
-    }
-    100% {
-      background-position: -200% 0;
-    }
-  }
-
-  .mui-spinner {
-    animation: mui-spin 0.85s linear infinite;
-  }
-
-  .mui-skel-av,
-  .mui-skel-line {
-    animation: mui-shimmer 1.6s ease-in-out infinite;
-  }
 }

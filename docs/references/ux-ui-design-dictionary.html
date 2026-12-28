@@ -5423,10 +5423,6 @@ font-size: 10px;
 font-weight: 700;
 }
 @media (prefers-reduced-motion: no-preference) {
-@keyframes lab58-mp-spin {
-from { transform: rotate(0deg); }
-to { transform: rotate(360deg); }
-}
 @keyframes lab58-mp-shimmer {
 0%, 100% { opacity: 0.35; }
 50% { opacity: 0.95; }
@@ -5441,10 +5437,6 @@ to { transform: rotate(360deg); }
 40% { transform: translateX(2.5px); }
 60% { transform: translateX(-1.5px); }
 80% { transform: translateX(1.5px); }
-}
-@keyframes lab58-mp-float {
-0%, 100% { transform: translateY(0); }
-50% { transform: translateY(-3.5px); }
 }
 @keyframes lab58-mp-slide-x {
 0%, 100% { transform: translateX(0); }
@@ -5466,21 +5458,6 @@ to { transform: rotate(360deg); }
 25% { transform: scale(1.08); opacity: 1; }
 50% { transform: scale(0.96); opacity: 0.65; }
 75% { transform: scale(1.05); opacity: 1; }
-}
-.term-card:hover .term-card-visual[data-motion-preview="mp58-empty"] svg circle,
-.term-card:focus-within .term-card-visual[data-motion-preview="mp58-empty"] svg circle {
-transform-box: fill-box;
-transform-origin: center;
-animation: lab58-mp-float 1.6s ease-in-out infinite;
-}
-.term-card:hover .term-card-visual[data-motion-preview="mp58-spinner"] svg path,
-.term-card:focus-within .term-card-visual[data-motion-preview="mp58-spinner"] svg path {
-transform-origin: 120px 46px;
-animation: lab58-mp-spin 1s linear infinite;
-}
-.term-card:hover .term-card-visual[data-motion-preview="mp58-skeleton"] svg rect:nth-of-type(n+2),
-.term-card:focus-within .term-card-visual[data-motion-preview="mp58-skeleton"] svg rect:nth-of-type(n+2) {
-animation: lab58-mp-shimmer 1.2s ease-in-out infinite;
 }
 .term-card:hover .term-card-visual[data-motion-preview="mp58-error"] svg circle,
 .term-card:focus-within .term-card-visual[data-motion-preview="mp58-error"] svg circle {
@@ -10966,68 +10943,6 @@ transition: width 160ms ease, background-color 160ms ease;
 width: 35px;
 background: var(--cat-accent);
 }
-.mui-empty-box {
-width: 100%;
-height: 100%;
-padding: 10px;
-border: 1px dashed var(--border);
-border-radius: var(--radius-sm);
-background: var(--surface);
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-gap: 6px;
-text-align: center;
-}
-.mui-empty-box.is-filled {
-border-style: solid;
-border-color: var(--cat-accent-border);
-align-items: stretch;
-justify-content: space-between;
-text-align: left;
-}
-.mui-empty-btn {
-padding: 4px 10px;
-border-radius: var(--radius-xs);
-border: 1px solid var(--cat-accent);
-background: var(--cat-accent);
-color: var(--cat-on-accent);
-font-size: 10px;
-font-weight: 700;
-}
-.mui-spin-box {
-width: 100%;
-height: 100%;
-padding: 10px;
-background: var(--surface);
-border: 1px solid var(--border-subtle);
-border-radius: var(--radius-sm);
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-gap: 8px;
-}
-.mui-spinner {
-width: 22px;
-height: 22px;
-border-radius: 50%;
-border: 2.5px solid var(--cat-accent-soft);
-border-top-color: var(--cat-accent);
-}
-.mui-spin-done {
-width: 22px;
-height: 22px;
-border-radius: 50%;
-background: var(--success);
-color: var(--on-success);
-display: inline-flex;
-align-items: center;
-justify-content: center;
-font-size: 12px;
-font-weight: 800;
-}
 .mui-mini-btn {
 padding: 3px 9px;
 border-radius: var(--radius-xs);
@@ -11041,46 +10956,6 @@ transition: background-color 140ms ease, border-color 140ms ease;
 .mui-mini-btn:hover {
 background: var(--surface-hover);
 border-color: var(--cat-accent-border);
-}
-.mui-skel-card {
-width: 100%;
-height: 100%;
-padding: 9px 10px;
-background: var(--surface);
-border: 1px solid var(--border-subtle);
-border-radius: var(--radius-sm);
-display: flex;
-flex-direction: column;
-justify-content: space-between;
-gap: 6px;
-}
-.mui-skel-row {
-display: flex;
-align-items: center;
-gap: 8px;
-}
-.mui-skel-av {
-width: 28px;
-height: 28px;
-border-radius: 50%;
-flex-shrink: 0;
-background: linear-gradient(90deg, var(--surface-hover) 25%, var(--border-subtle) 50%, var(--surface-hover) 75%);
-background-size: 200% 100%;
-}
-.mui-skel-lines {
-flex: 1;
-display: flex;
-flex-direction: column;
-gap: 5px;
-}
-.mui-skel-line {
-height: 8px;
-border-radius: 4px;
-background: linear-gradient(90deg, var(--surface-hover) 25%, var(--border-subtle) 50%, var(--surface-hover) 75%);
-background-size: 200% 100%;
-}
-.mui-skel-line--short {
-width: 62%;
 }
 .mui-err-banner {
 width: 100%;
@@ -11270,28 +11145,6 @@ transform: scale(0.96);
 border-color: var(--border-subtle);
 background: var(--surface-container);
 color: var(--on-surface-muted);
-}
-@media (prefers-reduced-motion: no-preference) {
-@keyframes mui-spin {
-to {
-transform: rotate(360deg);
-}
-}
-@keyframes mui-shimmer {
-0% {
-background-position: 200% 0;
-}
-100% {
-background-position: -200% 0;
-}
-}
-.mui-spinner {
-animation: mui-spin 0.85s linear infinite;
-}
-.mui-skel-av,
-.mui-skel-line {
-animation: mui-shimmer 1.6s ease-in-out infinite;
-}
 }
 .mui67 {
 box-sizing: border-box;
@@ -12531,6 +12384,311 @@ color: var(--on-surface);
 font-size: 10px;
 line-height: 1.25;
 color: var(--on-surface-muted);
+}
+.scene {
+container: scene / inline-size;
+padding: var(--space-4);
+border: 1px solid var(--border-subtle);
+border-radius: var(--radius-lg);
+background: var(--surface-container);
+color: var(--on-surface);
+word-break: keep-all;
+}
+.scene p,
+.scene figure,
+.scene ol {
+margin: 0;
+}
+.scene-name {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: var(--space-2);
+font-size: var(--text-base);
+font-weight: 700;
+}
+.scene-name button {
+min-height: 28px;
+padding: 0;
+border: 0;
+background: none;
+color: inherit;
+font: inherit;
+text-decoration: underline;
+text-underline-offset: 3px;
+cursor: pointer;
+}
+.scene-text {
+font-size: var(--text-sm);
+line-height: var(--leading-normal);
+}
+.scene-groups {
+display: flex;
+gap: var(--space-3);
+}
+.scene-group {
+display: flex;
+flex: var(--scene-items) 1 0;
+flex-direction: column;
+gap: var(--space-2);
+min-width: 0;
+}
+.scene-group-title {
+padding: 6px 10px;
+border-radius: var(--radius-sm);
+background: var(--surface-hover);
+font-size: var(--text-sm);
+font-weight: 700;
+text-align: center;
+}
+.scene-group:last-child .scene-group-title {
+background: var(--primary);
+color: var(--on-primary);
+}
+.scene-items {
+display: flex;
+flex: 1;
+gap: var(--space-3);
+}
+.scene-item {
+flex: 1 1 0;
+min-width: 0;
+padding: var(--space-2);
+border: 2px solid transparent;
+border-radius: var(--radius-md);
+}
+.scene-item.is-current {
+border-color: var(--primary);
+background: var(--surface);
+}
+.scene-item figcaption {
+display: flex;
+flex-direction: column;
+gap: 2px;
+margin-top: var(--space-2);
+}
+.scene-item figcaption > .scene-name {
+min-height: 28px;
+}
+.scene-item figcaption > strong,
+.scene-note b {
+color: var(--primary);
+}
+.scene-item figcaption > strong {
+font-size: var(--text-sm);
+}
+.scene-here {
+padding: 1px 8px;
+border-radius: var(--radius-full);
+background: var(--primary-soft);
+color: var(--primary);
+font-size: var(--text-xs);
+}
+.scene-screen {
+overflow: hidden;
+border: 1px solid var(--border);
+border-radius: var(--radius-md);
+background: var(--surface);
+font-size: var(--text-xs);
+}
+.scene-screen-title {
+padding: 6px 10px;
+border-bottom: 1px solid var(--border-subtle);
+font-weight: 700;
+}
+.scene-screen-body {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: var(--space-2);
+height: 124px;
+padding: 10px;
+text-align: center;
+}
+.scene-screen-button {
+padding: 4px 10px;
+border-radius: var(--radius-sm);
+background: var(--primary);
+color: var(--on-primary);
+font-weight: 700;
+}
+.scene-placeholder {
+display: grid;
+grid-template-columns: 26px 1fr;
+gap: 4px 8px;
+width: 100%;
+}
+.scene-placeholder i {
+height: 9px;
+border-radius: 4px;
+background: color-mix(in srgb, var(--border) 45%, var(--surface));
+}
+.scene-placeholder i:first-child {
+grid-row: 1 / 3;
+height: 26px;
+}
+.scene-placeholder i:last-child {
+width: 60%;
+}
+.scene-spinner {
+width: 26px;
+height: 26px;
+border: 3px solid var(--border-subtle);
+border-top-color: var(--primary);
+border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+.scene-spinner {
+animation: scene-spin 1.2s linear 3;
+}
+@keyframes scene-spin {
+to {
+transform: rotate(360deg);
+}
+}
+}
+.scene-steps {
+display: grid;
+grid-template-columns: repeat(4, minmax(0, 1fr));
+gap: var(--space-3);
+padding: 0;
+list-style: none;
+}
+.scene-steps > li {
+display: flex;
+flex-direction: column;
+gap: var(--space-2);
+}
+.scene-steps .scene-name span {
+color: var(--primary);
+}
+.scene .scene-note {
+margin-top: var(--space-3);
+padding: 10px 12px;
+border-radius: var(--radius-sm);
+background: var(--primary-soft);
+font-size: var(--text-sm);
+}
+.scene-pool {
+position: relative;
+height: 156px;
+overflow: hidden;
+border: 1px solid var(--border);
+border-radius: var(--radius-md);
+background: linear-gradient(var(--surface) 84px, var(--border) 84px 85px, var(--surface-container) 85px);
+color: var(--on-surface);
+}
+.scene-pool-label {
+position: absolute;
+top: 6px;
+left: 8px;
+color: var(--on-surface-muted);
+font-size: var(--text-xs);
+}
+.scene-pool-label.is-store {
+top: 91px;
+}
+.scene-pool-ship {
+position: absolute;
+top: 34px;
+left: 8px;
+width: 30px;
+height: 30px;
+color: var(--on-surface-muted);
+}
+.scene-pool-slot,
+.scene-bullet {
+position: absolute;
+top: 117px;
+left: 8px;
+display: grid;
+place-items: center;
+width: 28px;
+height: 28px;
+border-radius: 50%;
+}
+.scene-pool-slot {
+border: 2px dashed var(--border);
+}
+.scene-bullet {
+border: 2px solid var(--on-surface-muted);
+background: var(--surface);
+font-size: var(--text-sm);
+font-weight: 700;
+}
+.scene-bullet.is-second {
+left: 42px;
+}
+.scene-bullet.is-third {
+left: 76px;
+}
+.scene-bullet.is-first {
+border-color: var(--primary);
+background: var(--primary);
+color: var(--on-primary);
+}
+.scene-pool[data-at="start"] .is-first {
+top: 35px;
+left: 48px;
+}
+.scene-pool[data-at="far"] .is-first {
+top: 35px;
+left: calc(100% - 40px);
+}
+.scene-pool-lab {
+width: min(100%, 360px);
+margin-inline: auto;
+}
+.scene-pool-lab .is-first {
+transition: top 500ms ease, left 500ms ease;
+}
+.scene-pool-lab p {
+min-height: 3em;
+margin: var(--space-3) 0 0;
+font-size: var(--text-sm);
+text-align: center;
+word-break: keep-all;
+}
+.scene-pool-buttons {
+display: flex;
+flex-wrap: wrap;
+gap: var(--space-2);
+}
+@media (max-width: 767px) {
+.scene {
+padding: var(--space-3);
+}
+.scene-pool-buttons .uxlab-btn,
+.scene-name button {
+min-height: var(--touch-min);
+}
+}
+@container scene (max-width: 520px) {
+.scene-groups,
+.scene-items {
+flex-direction: column;
+}
+.scene-group-title {
+text-align: left;
+}
+.scene-item {
+display: grid;
+flex: none;
+grid-template-columns: 132px minmax(0, 1fr);
+align-items: center;
+gap: var(--space-3);
+}
+.scene-item figcaption {
+margin-top: 0;
+}
+.scene-screen-body {
+height: 104px;
+padding: var(--space-2);
+}
+.scene-steps {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 }
 body.is-modal-open{overflow:hidden}
 .dm-backdrop{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.58);backdrop-filter:blur(4px);opacity:1;transition:opacity var(--dur-enter,180ms) ease}
@@ -16902,7 +17060,7 @@ return hasChapterFallback ? buildChapterFallbackSvg(safeEntry, meta) : "";
 /* The card's fixed diagram in its frame; moving previews play while it is pointed at. */
 function renderDiagram(entry) {
 var visual = window.UXDictVisuals.renderCardVisual(entry); // 15-svg-drawon-and-polish.js wraps this one
-if (!visual) return "";
+if (!visual || visual.indexOf('class="scene"') !== -1) return visual; // a scene brings its own frame
 var motion = getMotionPreviewClass(entry.id);
 var category = usesStaticVisual(entry) ? "" : getChapterMeta(entry.chapter).category;
 return '<div class="term-card"' + (category ? ' data-category="' + category + '"' : "") +
@@ -16988,6 +17146,7 @@ registerCardVisual: registerCardVisual,
 registerLiveDemo: registerLiveDemo,
 registerMotionPreview: registerMotionPreview,
 getChapterMeta: getChapterMeta,
+escapeText: escapeSvgText,
 hasLiveDemo: hasLiveDemo,
 getLiveDemo: getLiveDemo,
 getLiveDemoIds: getLiveDemoIds,
@@ -19354,6 +19513,43 @@ node(186, 90, 86, "결론 영향", "dev-accent") +
 label(140, 135, "조용히 고치지 않고 변경 내역을 공개", "research-diagram-note");
 });
 })();
+/* 06e-scene-kit.js — Two card diagrams that explain with several still pictures: look-alikes side by side, and one thing step by step.
+The picture is always whole without a click; movement belongs in the card's lab. */
+(function () {
+"use strict";
+var visuals = window.UXDictVisuals;
+if (!visuals || typeof visuals.registerCardVisual !== "function") return;
+function rootHtml(entry, body) {
+return '<div class="scene" data-mini-ui="' + visuals.escapeText(entry.id) + '">' + body + "</div>";
+}
+/* groups: [{ title, items: [{ id, name, picture, text, action }] }], in the order things happen; the last group is the outcome.
+Every card in the comparison shows the same scene with its own picture marked. */
+function registerComparison(groups) {
+var ids = groups.flatMap(function (group) { return group.items.map(function (item) { return item.id; }); });
+visuals.registerCardVisual(ids, function (entry) {
+return rootHtml(entry, '<div class="scene-groups">' + groups.map(function (group) {
+return '<div class="scene-group" style="--scene-items:' + group.items.length + '"><p class="scene-group-title">' + group.title + '</p><div class="scene-items">' +
+group.items.map(function (item) {
+var isCurrent = item.id === entry.id;
+return '<figure class="scene-item' + (isCurrent ? " is-current" : "") + '"><div class="scene-picture" aria-hidden="true">' + item.picture + "</div>" +
+'<figcaption><span class="scene-name">' + (isCurrent ? item.name + ' <span class="scene-here">이 카드</span>'
+: '<button type="button" data-linked-card="' + visuals.escapeText(item.id) + '">' + item.name + "</button>") + "</span>" +
+'<span class="scene-text">' + item.text + "</span><strong>" + item.action + "</strong></figcaption></figure>";
+}).join("") + "</div></div>";
+}).join("") + "</div>");
+});
+}
+/* steps: [{ title, picture, text }]; `note` is what stays true through all of them. */
+function registerSequence(id, steps, note) {
+visuals.registerCardVisual(id, function (entry) {
+return rootHtml(entry, '<ol class="scene-steps">' + steps.map(function (step) {
+return '<li><strong class="scene-name">' + step.title + '</strong><div class="scene-picture" aria-hidden="true">' + step.picture +
+'</div><p class="scene-text">' + step.text + "</p></li>";
+}).join("") + '</ol><p class="scene-note">' + note + "</p>");
+});
+}
+visuals.sceneKit = { registerComparison: registerComparison, registerSequence: registerSequence };
+})();
 /* 07-visuals-ch1-5.js — Bespoke Card SVG Diagrams (Chapters 1–5) */
 (function () {
 "use strict";
@@ -19984,36 +20180,6 @@ return kit.uxSvg(
 );
 });
 /* --- Chapter 5: Screen States & Feedback --- */
-V.registerCardVisual("ch05-01-empty-state", function () {
-return kit.uxSvg(
-"Empty State 빈 상태 안내 도식",
-'<rect x="44" y="14" width="152" height="84" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
-'<circle cx="120" cy="38" r="13" fill="var(--cat-accent-soft)" stroke="var(--cat-accent)" stroke-width="1.5"/>' +
-'<line x1="114" y1="38" x2="126" y2="38" stroke="var(--cat-accent)" stroke-width="1.5" stroke-linecap="round"/>' +
-'<rect x="82" y="58" width="76" height="6" rx="3" fill="var(--border-subtle)"/>' +
-'<rect x="90" y="71" width="60" height="16" rx="5" fill="var(--cat-accent)"/>' +
-'<text x="120" y="82" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--cat-on-accent)">+ NEW</text>'
-);
-});
-V.registerCardVisual("ch05-02-loading-state-spinner", function () {
-return kit.uxSvg(
-"Loading Spinner 로딩 상태 도식",
-'<circle cx="120" cy="46" r="20" fill="none" stroke="var(--border-subtle)" stroke-width="4.5"/>' +
-'<path d="M120 26 A20 20 0 0 1 140 46" fill="none" stroke="var(--cat-accent)" stroke-width="4.5" stroke-linecap="round"/>' +
-'<rect x="64" y="80" width="112" height="8" rx="4" fill="var(--border-subtle)"/>' +
-'<rect x="64" y="80" width="68" height="8" rx="4" fill="var(--cat-accent)"/>'
-);
-});
-V.registerCardVisual("ch05-03-skeleton-ui", function () {
-return kit.uxSvg(
-"Skeleton UI 스켈레톤 쉬머 도식",
-'<rect x="30" y="16" width="180" height="80" rx="8" fill="var(--surface)" stroke="var(--border-subtle)"/>' +
-'<circle cx="58" cy="44" r="14" fill="var(--border-subtle)"/>' +
-'<rect x="82" y="32" width="106" height="10" rx="4" fill="var(--cat-accent-soft)" stroke="var(--cat-accent-border)"/>' +
-'<rect x="82" y="48" width="80" height="8" rx="4" fill="var(--border-subtle)"/>' +
-'<rect x="44" y="70" width="152" height="12" rx="4" fill="var(--cat-accent-soft)"/>'
-);
-});
 V.registerCardVisual("ch05-04-error-state-fallback-ui", function () {
 return kit.uxSvg(
 "Error State와 Fallback Retry 도식",
@@ -24665,9 +24831,6 @@ return node;
 2. Hover / Focus Motion Previews for ALL Ch5 (10) & Ch8 (9) Cards
 ========================================================================== */
 if (typeof V.registerMotionPreview === "function") {
-V.registerMotionPreview("ch05-01-empty-state", "mp58-empty");
-V.registerMotionPreview("ch05-02-loading-state-spinner", "mp58-spinner");
-V.registerMotionPreview("ch05-03-skeleton-ui", "mp58-skeleton");
 V.registerMotionPreview("ch05-04-error-state-fallback-ui", "mp58-error");
 V.registerMotionPreview("ch05-05-partial-state", "mp58-partial");
 V.registerMotionPreview("ch05-06-optimistic-ui", "mp58-optimistic");
@@ -31536,52 +31699,6 @@ return (
 /* ==========================================================================
 Ch05 — Screen States & Feedback (10 cards)
 ========================================================================== */
-/* 25. ch05-01-empty-state */
-reg("ch05-01-empty-state", function () {
-return (
-'<div data-mini-ui="ch05-01-empty-state" class="mui" data-filled="false">' +
-'<div class="mui-empty-box" data-slot="empty-box">' +
-'<div style="font-weight:700">보관함이 비어 있습니다</div>' +
-'<div class="mui-muted" style="font-size:10px">첫 항목을 추가해 워크플로를 시작하세요</div>' +
-'<button type="button" class="mui-empty-btn" data-mini-act="empty-add">+ 새 항목 만들기</button>' +
-'</div>' +
-'</div>'
-);
-});
-/* 26. ch05-02-loading-state-spinner */
-reg("ch05-02-loading-state-spinner", function () {
-return (
-'<div data-mini-ui="ch05-02-loading-state-spinner" class="mui" data-done="false">' +
-'<div class="mui-spin-box">' +
-'<div class="mui-row">' +
-'<span class="mui-spinner" data-slot="spin-icon"></span>' +
-'<strong data-slot="spin-label">데이터 불러오는 중...</strong>' +
-'</div>' +
-'<button type="button" class="mui-mini-btn" data-mini-act="spin-toggle">완료 시뮬레이션</button>' +
-'</div>' +
-'</div>'
-);
-});
-/* 27. ch05-03-skeleton-ui */
-reg("ch05-03-skeleton-ui", function () {
-return (
-'<div data-mini-ui="ch05-03-skeleton-ui" class="mui" data-loaded="false">' +
-'<div class="mui-skel-card">' +
-'<div class="mui-skel-row" data-slot="skel-content">' +
-'<div class="mui-skel-av"></div>' +
-'<div class="mui-skel-lines">' +
-'<div class="mui-skel-line"></div>' +
-'<div class="mui-skel-line mui-skel-line--short"></div>' +
-'</div>' +
-'</div>' +
-'<div class="mui-row" style="justify-content:space-between">' +
-'<span class="mui-muted" style="font-size:9px" data-slot="skel-hint">레이아웃 뼈대 유지</span>' +
-'<button type="button" class="mui-mini-btn" data-mini-act="skel-toggle">로드 완료</button>' +
-'</div>' +
-'</div>' +
-'</div>'
-);
-});
 /* 28. ch05-04-error-state-fallback-ui */
 reg("ch05-04-error-state-fallback-ui", function () {
 return (
@@ -31947,54 +32064,6 @@ var dots = root.querySelectorAll('[data-mini-act="car-dot"]');
 for (var dt = 0; dt < dots.length; dt += 1) {
 dots[dt].classList.toggle("is-active", dt === cIdx);
 }
-} else if (act === "empty-add") {
-var filled = root.getAttribute("data-filled") === "true";
-var nextFilled = !filled;
-root.setAttribute("data-filled", nextFilled ? "true" : "false");
-var eBox = root.querySelector('[data-slot="empty-box"]');
-if (eBox) {
-eBox.classList.toggle("is-filled", nextFilled);
-if (nextFilled) {
-eBox.innerHTML =
-'<div class="mui-row" style="justify-content:space-between"><strong>새 프로젝트 #1</strong><span class="mui-pill mui-pill--success">생성됨</span></div>' +
-'<div class="mui-row" style="justify-content:space-between"><span class="mui-muted" style="font-size:10px">방금 추가됨</span>' +
-'<button type="button" class="mui-mini-btn" data-mini-act="empty-add">비우기</button></div>';
-} else {
-eBox.innerHTML =
-'<div style="font-weight:700">보관함이 비어 있습니다</div>' +
-'<div class="mui-muted" style="font-size:10px">첫 항목을 추가해 워크플로를 시작하세요</div>' +
-'<button type="button" class="mui-empty-btn" data-mini-act="empty-add">+ 새 항목 만들기</button>';
-}
-}
-} else if (act === "spin-toggle") {
-var sDone = root.getAttribute("data-done") !== "true";
-root.setAttribute("data-done", sDone ? "true" : "false");
-var sIcon = root.querySelector('[data-slot="spin-icon"]');
-var sLabel = root.querySelector('[data-slot="spin-label"]');
-if (sIcon) {
-sIcon.className = sDone ? "mui-spin-done" : "mui-spinner";
-sIcon.textContent = sDone ? "✓" : "";
-}
-if (sLabel) sLabel.textContent = sDone ? "로드 완료" : "데이터 불러오는 중...";
-actEl.textContent = sDone ? "다시 로딩" : "완료 시뮬레이션";
-} else if (act === "skel-toggle") {
-var loaded = root.getAttribute("data-loaded") !== "true";
-root.setAttribute("data-loaded", loaded ? "true" : "false");
-var skContent = root.querySelector('[data-slot="skel-content"]');
-var skHint = root.querySelector('[data-slot="skel-hint"]');
-if (skContent) {
-if (loaded) {
-skContent.innerHTML =
-'<span class="mui-av mui-av--1" style="margin-left:0;width:28px;height:28px;font-size:10px">UX</span>' +
-'<div><div style="font-weight:700">UX 리서치 노트</div><div class="mui-muted" style="font-size:10px">방금 업데이트됨</div></div>';
-} else {
-skContent.innerHTML =
-'<div class="mui-skel-av"></div>' +
-'<div class="mui-skel-lines"><div class="mui-skel-line"></div><div class="mui-skel-line mui-skel-line--short"></div></div>';
-}
-}
-if (skHint) skHint.textContent = loaded ? "콘텐츠 교체 완료" : "레이아웃 뼈대 유지";
-actEl.textContent = loaded ? "스켈레톤 보기" : "로드 완료";
 } else if (act === "err-retry") {
 var ok = root.getAttribute("data-ok") !== "true";
 root.setAttribute("data-ok", ok ? "true" : "false");
@@ -32706,6 +32775,73 @@ setGroupActive(root, act, btn);
 },
 true
 );
+})();
+/* 16c-card-scenes.js — Cards explained with several pictures (06e-scene-kit.js) */
+(function () {
+"use strict";
+var visuals = window.UXDictVisuals;
+var labs = window.UXDictLab;
+if (!visuals || !visuals.sceneKit) return;
+/* 1. Waiting for a list, or a list with nothing in it */
+function listScreen(body) {
+return '<div class="scene-screen"><div class="scene-screen-title">주문 목록</div><div class="scene-screen-body">' + body + "</div></div>";
+}
+var placeholderRow = '<span class="scene-placeholder"><i></i><i></i><i></i></span>';
+visuals.sceneKit.registerComparison([
+{ title: "답을 기다리는 중", items: [
+{ id: "ch05-02-loading-state-spinner", name: "로딩 표시", picture: listScreen('<span class="scene-spinner"></span><span>불러오는 중…</span>'),
+text: "일하는 중이라는 것만 알려 줍니다.", action: "할 일: 기다리기" },
+{ id: "ch05-03-skeleton-ui", name: "스켈레톤", picture: listScreen(placeholderRow + placeholderRow + placeholderRow),
+text: "내용이 들어올 자리를 먼저 보여 줍니다.", action: "할 일: 기다리기" }
+] },
+{ title: "답이 왔음 · 0건", items: [
+{ id: "ch05-01-empty-state", name: "빈 상태",
+picture: listScreen('<b>찾는 주문이 없어요</b><span>검색어를 바꿔 보세요</span><span class="scene-screen-button">검색어 지우기</span>'),
+text: "다 찾아봤지만 보여 줄 것이 없습니다.", action: "할 일: 검색어 바꾸기" }
+] }
+]);
+/* 2. One bullet, used again and again */
+var POOLING_ID = "game:오브젝트 풀링 (Object Pooling)";
+var poolSteps = [
+{ name: "꺼내기", at: "start", shots: 1, text: "보관함에서 1번을 꺼냅니다." },
+{ name: "사용", at: "far", shots: 1, text: "1번이 날아갑니다. 새로 만들지 않습니다." },
+{ name: "반납", at: "store", shots: 1, text: "다 쓴 1번을 지우지 않고 돌려놓습니다." },
+{ name: "다시 쓰기", at: "start", shots: 2, text: "아까 그 1번이 또 나갑니다. 위치와 속도는 처음 값으로 되돌립니다." }
+];
+function poolPicture(at) {
+return '<div class="scene-pool" data-at="' + at + '"><span class="scene-pool-label">게임 화면</span>' +
+'<svg class="scene-pool-ship" viewBox="0 0 24 24" fill="currentColor"><path d="M2 3l20 9-20 9 5-9z"/></svg>' +
+'<span class="scene-pool-label is-store">보관함</span><span class="scene-pool-slot"></span>' +
+'<span class="scene-bullet is-second">2</span><span class="scene-bullet is-third">3</span><span class="scene-bullet is-first">1</span></div>';
+}
+visuals.sceneKit.registerSequence(POOLING_ID, poolSteps.map(function (step, index) {
+return { title: "<span>" + (index + 1) + "</span> " + step.name, picture: poolPicture(step.at), text: step.text };
+}), "총알을 몇 번 쏴도 <b>만든 총알은 처음 3개 그대로</b>입니다.");
+if (!labs) return;
+visuals.registerLiveDemo(POOLING_ID, {
+title: "총알 한 개를 다시 쓰는 과정",
+badge: "GAME LAB",
+mount: function (container, entry, app) {
+var lab = labs.createLab(container, entry, app, { kind: "GAME" });
+lab.stage.innerHTML = '<div class="scene-pool-lab"><div aria-hidden="true">' + poolPicture(poolSteps[0].at) + '</div><p role="status"></p></div>';
+lab.controls.innerHTML = '<div class="scene-pool-buttons" role="group" aria-label="단계">' + poolSteps.map(function (step, index) {
+return '<button type="button" class="uxlab-btn" data-pool-step="' + index + '">' + (index + 1) + ". " + step.name + "</button>";
+}).join("") + "</div>";
+function show(index) {
+var step = poolSteps[index];
+lab.stage.querySelector(".scene-pool").dataset.at = step.at;
+lab.stage.querySelector("p").textContent = step.text;
+lab.controls.querySelectorAll("button").forEach(function (button, i) { button.setAttribute("aria-pressed", String(i === index)); });
+lab.setSpec("쏜 횟수 " + step.shots + "번 | 만든 총알 3개 | 다 쓴 총알은 지우지 않고 보관함으로");
+}
+lab.controls.addEventListener("click", function (event) {
+var button = event.target.closest("[data-pool-step]");
+if (button) show(Number(button.dataset.poolStep));
+});
+show(0);
+return lab.cleanup;
+}
+});
 })();
 /* 99-bootstrap.js — Initialize UXDictApp and provide a working fallback list if no shell module is loaded */
 (function () {
