@@ -381,6 +381,14 @@ body.inspector-open {
   word-break: keep-all;
 }
 
+.inspector-desc > p {
+  margin: 0;
+}
+
+.inspector-desc > p + p {
+  margin-top: 0.5em;
+}
+
 /* Corrected Diff Callout */
 .inspector-diff-card {
   display: flex;

@@ -1502,6 +1502,23 @@ const entries = listIn({ dictionary: "research", chapter: 9 });
 assert.equal(entries.length, 6);
 assert.ok(entries.every(entry => entry.chapter === 9));
 
+const escapeHtmlText = text => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+// The short introduction precedes a collapsed copy of the searchable definition.
+for (const entry of app.getDictionary("ux").entries) {
+  if (entry.description.length <= 120 && !entry.fields["쉬운 설명"]) continue;
+  const intro = entry.fields["쉬운 설명"];
+  const example = entry.fields["예시"];
+  assert.ok(intro && example, entry.term);
+  app.openCard(entry);
+  const body = node("inspector-body").innerHTML;
+  const start = body.indexOf(escapeHtmlText(intro));
+  const sample = body.indexOf(escapeHtmlText(example));
+  const more = body.indexOf('<details class="card-fold"><summary>더 자세히</summary>');
+  assert.ok(start >= 0 && start < sample && sample < more, entry.term);
+  assert.ok(body.slice(more, body.indexOf("</details>", more)).includes(app.renderInlineMarkdown(entry.description)), entry.term);
+}
+app.setState({ activeTermId: null });
+
 const testing = app.getDictionary("test");
 assert.equal(testing.chapters[0].title, "지킬 기준");
 assert.equal(testing.entries[0].term, "불변 조건 (Invariant)");
@@ -1647,7 +1664,6 @@ app.openCard(expectedActual);
 assert.ok(node("inspector-body").innerHTML.includes(linkedCardAttr(expectedResult.id)));
 clickLink(expectedResult.id);
 assert.equal(app.readRoute().activeTermId, expectedResult.id);
-const escapeHtmlText = text => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const findCard = (dictionaryId, term) => {
   const card = app.getDictionary(dictionaryId).entries.find(entry => entry.term === term);
   assert.ok(card, "Missing " + dictionaryId + " card " + term);
