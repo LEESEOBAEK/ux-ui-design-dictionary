@@ -67,6 +67,10 @@
     };
   }
 
+  var conversionMeanings = [
+    { area: "marketing", id: "marketing:전환율 (Conversion Rate)", label: "광고 성과 · 구매 전환" },
+    { area: "ux-ui", id: "ch08-11-view-transition", label: "화면 이동 · 화면 전환" }
+  ];
   var results = null;
 
   // Each dictionary's own order of situations; UX/UI has its six development stages instead.
@@ -600,6 +604,14 @@
       if (results.filters !== filters) {
         results.filters = filters;
         results.entries = this.browse.select(results.pool, filters, Boolean(query));
+        results.meanings = query === "전환" ? conversionMeanings.filter(function (meaning) {
+          return results.entries.some(function (entry) { return entry.id === meaning.id; });
+        }) : [];
+        var preferred = results.meanings.find(function (meaning) { return meaning.area === filters.area; });
+        if (preferred) {
+          var index = results.entries.findIndex(function (entry) { return entry.id === preferred.id; });
+          results.entries.unshift(results.entries.splice(index, 1)[0]);
+        }
         results.topics = this.browse.topics(results.entries, filters, Boolean(query));
         // Previous and next follow the list, so the cards run in topic order too.
         if (results.topics) results.entries = results.topics.flatMap(function (topic) { return topic.entries; });

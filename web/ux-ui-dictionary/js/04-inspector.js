@@ -332,6 +332,28 @@
         detailSection("대상", renderList(fields["대상"]));
     }
 
+    function renderCriteria(entry, fields) {
+      var notes = (fields["실무 기준"] || "").split(/\n+/).filter(Boolean).map(function (line) {
+        return "<p>" + renderReferenceNotes(line) + "</p>";
+      }).join("");
+      return fold("실무 기준과 출처", detailSection("맥락 예외", paragraph(fields["맥락 예외"])) +
+        detailSection("실무 기준", notes) + renderReview(entry) + renderSources(entry));
+    }
+
+    function renderGuide(fields, criteria) {
+      var steps = fields["확인 순서"] || [];
+      var draft = fields["문의 예문"];
+      if (!steps.length && !draft) return "";
+      var sequence = steps.length ? "<ol>" + steps.map(function (step) {
+        return "<li>" + renderInlineMarkdown(step) + "</li>";
+      }).join("") + "</ol>" : "";
+      var editor = draft ? '<label>복사 전에 고쳐 쓰세요. 자동으로 전송되지 않습니다.' +
+        '<textarea rows="5">' + escapeHtml(draft) + '</textarea></label>' +
+        '<button type="button" class="secondary-btn" data-copy-inquiry>문의 문장 복사</button>' : "";
+      return '<div class="card-guide">' + sequence + criteria +
+        fold("문의 예문", editor) + "</div>";
+    }
+
     function renderEntry(entry) {
       unmountVisualDemo();
       var fields = entry.fields || {};
@@ -348,8 +370,11 @@
         '<div class="inspector-title-row"><h2 id="inspector-term-title" class="inspector-title" tabindex="-1">' + app.renderTermTitle(entry) + "</h2></div>";
       syncExpand();
 
+      var criteria = renderCriteria(entry, fields);
+      var guide = renderGuide(fields, criteria);
       bodyEl.innerHTML =
         '<p class="inspector-desc">' + renderInlineMarkdown(entry.description) + "</p>" +
+        guide +
         (diagram ? '<section class="inspector-visual-section" data-inspector-visual aria-label="카드 도식">' + diagram + "</section>" : "") +
         fold("직접 만져 보기", demo ? '<div id="inspector-visual-slot" class="inspector-visual-slot"></div>' : "", " data-card-lab") +
         '<div class="inspector-info-col" data-card-detail>' +
@@ -363,9 +388,7 @@
         fold("다른 이름", (fields["별칭"] || []).length ? "<p>" + escapeHtml(fields["별칭"].join(" · ")) + "</p>" : "") +
         fold("AI 프롬프트 미리보기", prompt ? '<pre class="card-detail-prompt">' + escapeHtml(prompt) +
           '</pre><button type="button" class="secondary-btn" data-copy-card-prompt>복사</button>' : "") +
-        fold("실무 기준과 출처", detailSection("맥락 예외", paragraph(fields["맥락 예외"])) +
-          detailSection("실무 기준", fields["실무 기준"] ? "<p>" + renderReferenceNotes(fields["실무 기준"]) + "</p>" : "") +
-          renderReview(entry) + renderSources(entry)) +
+        (guide ? "" : criteria) +
         fold("사전에서의 자리", renderPlace(entry)) + "</div>";
       bodyEl.scrollTop = 0;
 
@@ -520,6 +543,12 @@
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         app.openCard(app.getEntryById(button.dataset.linkedCard));
+      } else if (button.dataset.copyInquiry !== undefined) {
+        var draft = bodyEl.querySelector(".card-guide textarea");
+        app.copyToClipboard(draft.value, function (ok) {
+          if (!ok) draft.select();
+          app.showToast(ok ? "문의 문장을 복사했습니다" : "선택된 문장을 직접 복사해 주세요.", ok ? "success" : "info");
+        });
       } else if (button.dataset.copyCardPrompt !== undefined) {
         app.copyToClipboard(promptText(entry.fields["AI 프롬프트 미리보기"]), function (ok) {
           app.showToast(ok ? "프롬프트를 복사했습니다" : "복사가 막혔습니다. 텍스트를 선택해 복사해 주세요.", ok ? "success" : "info");

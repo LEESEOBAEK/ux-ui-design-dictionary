@@ -177,6 +177,7 @@
     {"dictionary": "marketing", "term": "고객 획득 비용 (CAC)", "home": "marketing", "alsoIn": ["sales", "accounting-tax"], "tools": [], "reason": "새 손님을 데려온 비용을 재던 중"},
     {"dictionary": "marketing", "term": "기여 분석 (Attribution)", "home": "marketing", "alsoIn": ["data-analytics"], "tools": [], "reason": "어느 광고 덕에 팔렸는지 따지던 중"},
     {"dictionary": "marketing", "term": "UTM 꼬리표 (UTM Parameters)", "home": "marketing", "alsoIn": ["data-analytics"], "tools": [], "reason": "어디서 온 손님인지 가려내던 중"},
+    {"dictionary": "planning", "term": "환불 확인 (Refund Tracking)", "home": "customer-support", "alsoIn": ["shop-ops"], "tools": [], "reason": "주문 취소 뒤 환불이 보이지 않는다는 문의에 답하는 중"},
     {"dictionary": "planning", "term": "디스커버리 (Discovery)", "home": "service-planning", "alsoIn": ["research"], "tools": [], "reason": "만들기 전에 필요한지 확인하는 중"},
     {"dictionary": "planning", "term": "문제 정의 (Problem Statement)", "home": "service-planning", "alsoIn": [], "tools": [], "reason": "누구의 어떤 문제를 풀지 정하는 중"},
     {"dictionary": "planning", "term": "가정 확인하기 (Assumption Testing)", "home": "service-planning", "alsoIn": ["research"], "tools": [], "reason": "만들기 전에 위험한 믿음을 시험하는 중"},

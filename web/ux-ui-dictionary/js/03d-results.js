@@ -112,6 +112,17 @@
       emptyActions.innerHTML = undo + (app.state.searchQuery.trim() ? '<button type="button" class="secondary-btn" data-clear-search>검색어 지우기</button>' : "");
     }
 
+    var dismissedResults = null;
+    function conversionChoices(results) {
+      if (results === dismissedResults || app.state.filters.area) return "";
+      var choices = results.meanings;
+      if (choices.length < 2) return "";
+      return '<div class="conversion-choices" role="group" aria-label="전환의 뜻 선택"><strong>어떤 전환을 찾으세요?</strong>' +
+        choices.map(function (choice) {
+          return '<button type="button" class="secondary-btn" data-conversion="' + escapeHtml(choice.id) + '">' + escapeHtml(choice.label) + '</button>';
+        }).join("") + '<button type="button" class="text-btn" data-dismiss-conversion>선택 취소</button></div>';
+    }
+
     function render() {
       var results = app.getResults();
       var entries = results.entries;
@@ -132,7 +143,7 @@
         list.innerHTML = results.topics.map(topicHtml).join("");
         return;
       }
-      list.innerHTML = entries.slice(0, limit).map(cardHtml).join("") +
+      list.innerHTML = conversionChoices(results) + entries.slice(0, limit).map(cardHtml).join("") +
         (entries.length > limit ? '<button type="button" class="text-btn result-more" data-more>카드 더 보기 · ' + (entries.length - limit) + "장 남음</button>" : "") +
         neighborsHtml(results.neighbors);
     }
@@ -209,6 +220,17 @@
     }
 
     list.addEventListener("click", function (event) {
+      var choice = event.target.closest("[data-conversion]");
+      if (choice) {
+        app.openCard(app.getEntryById(choice.dataset.conversion));
+        return;
+      }
+      if (event.target.closest("[data-dismiss-conversion]")) {
+        dismissedResults = app.getResults();
+        list.querySelector(".conversion-choices").remove();
+        list.querySelector("[data-card-id]").focus();
+        return;
+      }
       var card = event.target.closest("[data-card-id]");
       if (card) {
         // Choosing the card already on screen moves into it; otherwise the reader keeps their place in the list.

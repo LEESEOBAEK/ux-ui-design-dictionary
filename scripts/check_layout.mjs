@@ -26,6 +26,56 @@ const STATES = {
   product: "app.setFilters({ product: 'game', core: true }); document.querySelector('#product-guide summary').click()",
   filters: "document.querySelector('#filter-toggle').click()",
   search: "app.search('저장 버튼을 두 번 눌렀어')",
+  conversion: `
+    app.search("전환");
+    const choices = () => document.querySelectorAll("[data-conversion]");
+    if (choices().length !== 2) throw Error("전환 맥락 누락");
+    for (const button of choices()) {
+      button.click();
+      if (app.state.activeTermId !== button.dataset.conversion) throw Error("전환 연결 오류");
+      app.search("전환");
+    }
+    const filters = app.state.filters;
+    document.querySelector("[data-dismiss-conversion]").click();
+    document.querySelector("[data-more]").click();
+    if (choices().length) throw Error("더 보기 후 질문 재등장");
+    app.search("환불");
+    app.search("전환");
+    if (choices().length !== 2) throw Error("새 검색에서 질문 누락");
+    document.querySelector("[data-dismiss-conversion]").click();
+    if (choices().length || app.state.searchQuery !== "전환" || app.state.filters !== filters) throw Error("취소 오류");
+    for (const [area, expected] of [["ux-ui", "ch08-11-view-transition"], ["marketing", "marketing:전환율 (Conversion Rate)"]]) {
+      app.setFilters({area});
+      if (app.getResults().entries[0]?.id !== expected) throw Error(area + " 전환 첫 결과 오류");
+    }
+    if (choices().length) throw Error("분야 선택 후 중복 질문");
+    app.setFilters({});
+  `,
+  refund: `
+    for (const [query, id, limit] of [
+      ["주문을 취소했는데 돈이 안 들어왔어요.", "planning:환불 확인 (Refund Tracking)", 1],
+      ["카드 취소했는데 청구가 남았어요", "planning:환불 확인 (Refund Tracking)", 3],
+      ["결제 버튼을 두 번 눌렀어요", "dev:멱등성 (Idempotency)", 3],
+      ["광고를 눌렀는데 왜 구매로 안 잡히죠?", "marketing:기여 분석 (Attribution)", 3],
+      ["구매 전환", "marketing:전환율 (Conversion Rate)", 3],
+      ["화면 전환", "ch08-11-view-transition", 3],
+      ["환불", "planning:환불 확인 (Refund Tracking)", 1]
+    ]) {
+      app.search(query);
+      if (!app.getResults().entries.slice(0, limit).some(e => e.id === id) ||
+          document.querySelector("[data-conversion]")) throw Error(query);
+    }
+    app.openCard(app.getResults().entries[0]);
+    const guide = document.querySelector(".card-guide");
+    guide.querySelectorAll("summary").forEach(el => el.click());
+    if (guide.querySelectorAll("a").length !== 5 || guide.querySelectorAll("li").length !== 3) throw Error("환불 안내 누락");
+    const draft = guide.querySelector("textarea");
+    draft.value += " 부분 취소입니다.";
+    let copied;
+    app.copyToClipboard = text => { copied = text; };
+    guide.querySelector("button").click();
+    if (copied !== draft.value) throw Error("편집 내용 누락");
+  `,
   empty: "app.setFilters({ tool: 'unity' }); app.search('핵심 루프')",
   picker: "document.querySelector('#field-picker-btn').click()",
   card: "app.openCard(app.getDictionary('dev').entries[0])",
