@@ -56,7 +56,8 @@
       "가드레일 (Guardrail)": "fast",
       "허용·금지 행동 (Allowed / Disallowed Actions)": "fast",
       "멈춤 조건 (Stop Condition)": "fast",
-      "이슈 템플릿 (Issue Template) / 이슈 폼": "fast"
+      "이슈 템플릿 (Issue Template) / 이슈 폼": "fast",
+      "워크트리 (Worktree)": "fast"
     }
   },
   "checkedOn": {
@@ -307,7 +308,23 @@
       "완화 / 워크어라운드 (Mitigation / Workaround)": "2026-12-29",
       "런북 (Runbook)": "2026-12-29",
       "인시던트 커맨더 (Incident Commander)": "2026-12-29",
-      "워룸 (War Room)": "2026-12-29"
+      "워룸 (War Room)": "2026-12-29",
+      "인수 조건 (Acceptance Criteria)": "2026-12-29",
+      "워크트리 (Worktree)": "2026-12-29",
+      "오프라인 입력·동기화 (Offline Entry & Sync)": "2026-12-29",
+      "재현 절차 (Steps to Reproduce)": "2026-12-29",
+      "핫픽스 (Hotfix)": "2026-12-29",
+      "매직 넘버 (Magic Number)": "2026-12-29",
+      "네이밍 (Naming)": "2026-12-29",
+      "가드 클로즈 (Guard Clause)": "2026-12-29",
+      "리뷰 반영 / 재리뷰 (Re-review)": "2026-12-29",
+      "동작 유지 리팩터링 (Behavior-preserving Refactoring)": "2026-12-29",
+      "공통 모듈 (Common Module)의 저주": "2026-12-29",
+      "회귀 테스트 (Regression Test)": "2026-12-29",
+      "셀프 리뷰 (Self Review)": "2026-12-29",
+      "LGTM (Looks Good To Me)": "2026-12-29",
+      "코드 헬스 (Code Health)": "2026-12-29",
+      "러버 스탬핑 (Rubber Stamping)": "2026-12-29"
     }
   },
   "outdated": {},
@@ -599,22 +616,6 @@
   },
   "unsourced": {
     "dev": [
-      "인수 조건 (Acceptance Criteria)",
-      "워크트리 (Worktree)",
-      "오프라인 입력·동기화 (Offline Entry & Sync)",
-      "재현 절차 (Steps to Reproduce)",
-      "핫픽스 (Hotfix)",
-      "매직 넘버 (Magic Number)",
-      "네이밍 (Naming)",
-      "가드 클로즈 (Guard Clause)",
-      "리뷰 반영 / 재리뷰 (Re-review)",
-      "동작 유지 리팩터링 (Behavior-preserving Refactoring)",
-      "공통 모듈 (Common Module)의 저주",
-      "회귀 테스트 (Regression Test)",
-      "셀프 리뷰 (Self Review)",
-      "LGTM (Looks Good To Me)",
-      "코드 헬스 (Code Health)",
-      "러버 스탬핑 (Rubber Stamping)",
       "롤백 (Rollback)",
       "셀프 머지 (Self Merge)",
       "체인지로그 (Changelog)",
