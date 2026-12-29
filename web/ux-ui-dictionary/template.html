@@ -39,6 +39,7 @@
           <button id="guide-trigger" type="button" data-action="open-guide-modal">사용법<small>사전마다 3분 안에 익히기</small></button>
           <button id="basket-open-btn" type="button">담은 카드 요청문<small id="basket-open-note"></small></button>
           <button id="field-open-btn" type="button">분야 카드 만들기 요청문<small>없는 분야를 내 AI로 정리하기</small></button>
+          <button id="missed-open-btn" type="button">못 찾은 말 모으기<small id="missed-open-note"></small></button>
           <button id="theme-toggle" type="button"><span id="theme-toggle-label">어두운 화면으로</span></button>
         </div>
       </details>
@@ -60,6 +61,35 @@
         </div>
       </form>
     </div>
+
+    <div id="missed-panel" class="field-panel" popover role="dialog" aria-labelledby="missed-title">
+      <h2 id="missed-title" class="missed-title">못 찾은 말 모으기</h2>
+      <p class="field-warning">검색했는데 맞는 카드를 못 찾은 것 같은 말을 이 기기에만 모아요. 밖으로 보내지 않아요.</p>
+      <label class="missed-toggle"><input id="missed-toggle" type="checkbox"> 모으기</label>
+      <p id="missed-empty" class="field-warning"></p>
+      <ul id="missed-list" class="missed-list"></ul>
+      <div id="missed-actions" class="missed-actions" hidden>
+        <button id="missed-copy" class="primary-btn" type="button">못 찾은 말 복사</button>
+        <button id="missed-clear" class="secondary-btn" type="button">모두 지우기</button>
+      </div>
+    </div>
+
+    <dialog id="missed-question" class="missed-question" aria-labelledby="missed-question-title" aria-describedby="missed-question-desc">
+      <form method="dialog">
+        <h2 id="missed-question-title">못 찾은 말을 모아 둘까요?</h2>
+        <p id="missed-question-desc">맞는 카드를 못 찾은 것 같으면, 그때 검색한 말을 이 기기에 적어 둡니다. 나중에 복사해서 사전을 고치는 데 쓸 수 있어요.</p>
+        <ul>
+          <li>적는 것은 검색한 말, 나온 카드, 연 카드예요.</li>
+          <li>이 기기에만 두고 밖으로 보내지 않아요.</li>
+          <li>「더 보기 → 못 찾은 말 모으기」에서 언제든 끄거나 지울 수 있어요.</li>
+        </ul>
+        <div class="missed-actions">
+          <button class="primary-btn" type="submit" value="yes">모아 두기</button>
+          <button class="secondary-btn" type="submit" value="no">괜찮아요</button>
+        </div>
+        <p class="missed-question-note">「괜찮아요」를 눌러도 사전은 똑같이 쓸 수 있어요.</p>
+      </form>
+    </dialog>
 
     <main id="main-content" class="app-canvas" tabindex="-1">
       <section class="browse-bar" data-browse-bar aria-label="찾는 조건">
@@ -103,10 +133,10 @@
 
           <section id="ask-back" class="ask-back" aria-label="비슷한 상황 확인" hidden>
             <div id="ask-back-question" aria-live="polite"></div>
+            <div id="ask-back-choices" class="ask-back-choices"></div>
             <div class="ask-back-actions">
-              <button id="ask-back-yes" class="primary-btn" type="button">네, 카드 보기</button>
-              <button id="ask-back-no" class="secondary-btn" type="button">아니에요</button>
-              <button id="ask-back-again" class="secondary-btn" type="button" hidden>처음부터 다시 보기</button>
+              <button id="ask-back-none" class="secondary-btn" type="button">여기 없어요</button>
+              <button id="ask-back-again" class="secondary-btn" type="button" hidden>다시 보기</button>
             </div>
           </section>
 

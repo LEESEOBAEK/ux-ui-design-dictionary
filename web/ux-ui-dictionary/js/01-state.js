@@ -194,6 +194,9 @@
       theme: "system"
     },
 
+    readStorage: safeReadStorage,
+    writeStorage: safeWriteStorage,
+
     escapeHtml: function (value) {
       return String(value == null ? "" : value)
         .replace(/&/g, "&amp;")

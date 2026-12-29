@@ -916,16 +916,16 @@ button.browse-control > span:first-child {
 }
 
 @media (min-width: 720px) {
-  .browse-split:not([data-empty]),
-  .browse-split:has(.inspector-root[data-open="true"]) {
+  .browse-split {
     display: grid;
     grid-template-columns: minmax(230px, 31%) minmax(0, 1fr);
     gap: var(--space-6);
     align-items: start;
   }
 
-  .browse-split[data-empty] .browse-list {
-    max-width: 640px;
+  /* Wide enough for the sentences to pick from, and the same before and after a card opens so they stay put. */
+  .browse-split[data-empty] {
+    grid-template-columns: minmax(230px, 40%) minmax(0, 1fr);
   }
 
   .browse-split:not([data-empty]) .browse-list {
@@ -1065,10 +1065,32 @@ button.browse-control > span:first-child {
   margin: 0 0 4px;
 }
 
-.ask-back-situations {
-  margin: var(--space-3) 0;
-  padding-inline-start: 20px;
-  line-height: 1.7;
+.ask-back-choices {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.ask-back-choices:empty {
+  display: none;
+}
+
+.ask-back-choice {
+  display: grid;
+  gap: 4px;
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--on-surface);
+  font: inherit;
+  line-height: 1.6;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ask-back-choice:hover {
+  border-color: var(--primary);
 }
 
 .ask-ai-title,
