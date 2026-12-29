@@ -132,9 +132,9 @@
         "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
         "https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html",
         "https://developer.apple.com/design/human-interface-guidelines/accessibility",
-        "https://m3.material.io/foundations/accessible-design/accessibility-basics"
+        "https://developer.android.com/guide/topics/ui/accessibility/apps"
       ],
-      "notes": "수정 전: Apple HIG 44×44pt, Material 48×48dp만 기재되어 WCAG 2.2 공식 웹 접근성 기준이 누락됨. 수정 후: WCAG 2.2 SC 2.5.8 Target Size (Minimum, AA)의 24×24 CSS px(충분한 간격 예외 허용) 및 SC 2.5.5 (Enhanced, AAA)의 44×44 CSS px를 플랫폼 권장 크기(Apple 44×44pt, Material 48×48dp)와 명확히 구분해 반영함.",
+      "notes": "수정 전: Apple HIG 44×44pt, Material 48×48dp만 기재되어 WCAG 2.2 공식 웹 접근성 기준이 누락됨. 수정 후: WCAG 2.2 SC 2.5.8 Target Size (Minimum, AA)의 24×24 CSS px(충분한 간격 예외 허용) 및 SC 2.5.5 (Enhanced, AAA)의 44×44 CSS px를 플랫폼 권장 크기(Apple 44×44pt, Material 48×48dp)와 명확히 구분해 반영함. 2026-12-29 확인: M3 쪽이 사라져 48dp의 근거를 Android 문서로 바꿨다.",
       "proposed_description": "포인터·터치 오입력을 방지하기 위한 최소 타깃 크기. 웹 접근성 표준은 **WCAG 2.2 AA 최소 `24×24 CSS px`**(SC 2.5.8, 충분한 간격 예외 허용) 및 **AAA `44×44 CSS px`**(SC 2.5.5), 모바일 플랫폼 권장은 **Apple HIG `44×44pt`**·**Material Design 3 `48×48dp`** 이상."
     },
     {

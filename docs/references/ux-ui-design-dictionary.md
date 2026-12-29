@@ -733,7 +733,7 @@ Nielsen의 10대 사용성 원칙 등 검증된 기준표로 UI 문제를 빠르
 
 ### Segmented Control
 #### 정의
-2~4개의 상호 배타적인 보기 모드(예: 일/주/월, 리스트/보드)를 전환하는 묶음 버튼.
+2~5개의 상호 배타적인 보기 모드(예: 일/주/월, 리스트/보드)를 전환하는 묶음 버튼.
 
 #### 중요도
 핵심
@@ -754,6 +754,9 @@ Nielsen의 10대 사용성 원칙 등 검증된 기준표로 UI 문제를 빠르
 - Checkbox / Radio / Switch(Toggle) | 보기를 바꾸는 것인지 값을 고르는 것인지에 따라 부품이 달라진다.
 - Empty State (빈 상태) | 나눠 본 목록이 비었을 때 보일 말을 정한다.
 - ARIA (`aria-label`, `role`, `aria-live`) | 무엇을 골랐는지 화면을 보지 않는 사람에게도 알린다.
+
+#### 실무 기준
+Material Design 3 [Segmented buttons](https://m3.material.io/components/segmented-buttons/overview)(2026년 12월 29일 확인)는 두 개에서 다섯 개 사이의 단순한 선택에 쓰라고 하고, Expressive 개정부터는 이 부품 대신 연결된 버튼 그룹(connected button group)을 권한다. Apple HIG [Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls)는 넓은 화면에서 다섯에서 일곱 칸, iPhone에서 다섯 칸을 넘기지 말라고 한다. macOS에서는 여러 칸을 함께 고르는 형태도 있다.
 
 ### Command Palette (`Cmd+K`)
 #### 정의
@@ -909,7 +912,7 @@ Fagerholt & Lorentzon(2009) 분류에서 **게임 공간(X)·세계관 서사(X)
 
 ### Spatial UI (공간 UI)
 #### 정의
-Fagerholt & Lorentzon(2009) 게임 UI 분류에서 **게임 공간(O)·세계관 서사(X)**에 속하는 UI로, 3D 공간 좌표에 배치되지만 캐릭터는 인지하지 못한다(예: 머리 위 이름표, 목표 마커). 현대 XR(visionOS 등) 맥락에서는 사용자 물리 공간에 배치되는 3D 윈도우·볼륨 UI를 가리키는 광의의 용어로도 쓰인다.
+Fagerholt & Lorentzon(2009) 게임 UI 분류에서 **게임 공간(O)·세계관 서사(X)**에 속하는 UI로, 3D 공간 좌표에 배치되지만 캐릭터는 인지하지 못한다(예: 머리 위 이름표, 목표 마커). 원 논문은 이 칸을 기하 요소(geometric elements)라 부른다. 현대 XR(visionOS 등) 맥락에서는 사용자 물리 공간에 배치되는 3D 윈도우·볼륨 UI를 가리키는 광의의 용어로도 쓰인다.
 
 #### 중요도
 알면 좋음
@@ -928,7 +931,7 @@ Fagerholt & Lorentzon(2009) 게임 UI 분류에서 **게임 공간(O)·세계관
 
 ### Meta UI (메타 UI)
 #### 정의
-Fagerholt & Lorentzon(2009) 분류에서 **게임 공간(X)·세계관 서사(O)**에 속하는 UI. 3D 공간의 물리적 위치는 없지만 캐릭터의 감각·서사에 속하는 상태를 2D 화면 연출로 전달한다(예: 피격 시 화면 가장자리 붉어짐·혈흔, 저체력 흐림·비네팅).
+Fagerholt & Lorentzon(2009) 분류에서 **게임 공간(X)·세계관 서사(O)**에 속하는 UI. 3D 공간의 물리적 위치는 없지만 캐릭터의 감각·서사에 속하는 상태를 2D 화면 연출로 전달한다(예: 화면 위에 크게 뜨는 캐릭터의 휴대폰, 피격 시 화면 가장자리 붉어짐·혈흔).
 
 #### 중요도
 알면 좋음
@@ -944,6 +947,9 @@ Fagerholt & Lorentzon(2009) 분류에서 **게임 공간(X)·세계관 서사(O)
 - 나쁜 지시 (구성 예문): 피격 여부를 숫자로만 표시해줘.
   - 결과: 캐릭터의 신체 상태를 드러내는 화면 효과가 없다.
 - 좋은 지시 (구성 예문): 피격 시 화면 가장자리에 짧은 시각 신호를 표시하고 강한 점멸 없이 상태를 구분하게 해줘.
+
+#### 실무 기준
+[Fagerholt & Lorentzon, Beyond the HUD](https://publications.lib.chalmers.se/records/fulltext/111921.pdf)는 이 칸을 메타 표상(meta-representations)이라 부르고 Grand Theft Auto IV의 휴대폰을 예로 든다. 피격 때 화면 가장자리가 붉어지는 효과는 메타 지각(meta-perception)으로 따로 나누고, 보통은 서사에 속하지 않지만 피나 심장 소리를 쓰면 서사와 이어진다고 쓴다. 업계 글은 이 둘을 함께 메타 UI라 부르기도 한다([Game Developer, User Interface Design in Video Games](https://www.gamedeveloper.com/design/user-interface-design-in-video-games)).
 
 ### Modal / Dialog
 #### 정의
@@ -1026,6 +1032,9 @@ WAI-ARIA `role="alertdialog"` 기반의 특수 모달 다이얼로그. 삭제·�
 
 #### 헷갈리는 말
 - Modal / Dialog | 확인이나 입력을 받는 대화창 | 대화창을 끝내기 전까지 배경 작업을 막아야 하면 모달을 쓴다. | 위
+
+#### 실무 기준
+Material Design 3 [Navigation drawer](https://m3.material.io/components/navigation-drawer/overview)(2026년 12월 29일 확인)는 Expressive 개정에서 내비게이션 드로어를 더는 권하지 않고 펼친 내비게이션 레일(expanded navigation rail)을 쓰라고 한다. 보조 내용과 동작을 담는 [Side sheet](https://m3.material.io/components/side-sheets/overview)(2026년 12월 29일 확인)는 그대로 있다. 표준형은 본문을 계속 쓸 수 있고, 모달형은 닫을 때까지 본문을 막는다.
 
 ### Bottom Sheet
 #### 정의
@@ -1339,6 +1348,9 @@ WAI-ARIA `role="alertdialog"` 기반의 특수 모달 다이얼로그. 삭제·�
 - CTA (Call To Action) | 이 화면에서 가장 강조할 행동 하나를 먼저 고른다.
 - Alert Dialog | 되돌리기 어려운 삭제는 색만 바꾸지 말고 한 번 더 확인한다.
 - Contrast Ratio (명도 대비) | 약하게 만든 버튼의 글자도 읽혀야 한다.
+
+#### 실무 기준
+Apple HIG [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)는 사람들이 가장 많이 고를 동작이라도 데이터를 지우는 버튼에는 Primary 역할을 주지 말라고 한다. 눈에 띄는 버튼은 읽지 않고 누르는 일이 있기 때문이다.
 
 ### Combobox / Autocomplete
 #### 정의
@@ -1753,7 +1765,7 @@ Scott Hurff의 UI 5대 상태 모델에서 데이터가 1~2건만 채워져 아�
 
 ### Interactive States
 #### 정의
-UI 요소의 핵심 상호작용 상태: `Default(Enabled)`, `Hover`, `Focus`, `Active(Pressed)`, `Disabled`, `Selected`. Material Design 3는 여기에 `Dragged`를 포함한 7종을 상태 레이어(State Layer)로 정의하며, 폼 입력에서는 포커스·복사·제출이 가능한 `Read-only` 상태를 `Disabled`와 구분해 관리한다.
+UI 요소의 핵심 상호작용 상태: `Default(Enabled)`, `Hover`, `Focus`, `Active(Pressed)`, `Disabled`, `Selected`. Material Design 3는 `Enabled`·`Disabled`·`Hover`·`Focused`·`Pressed`·`Dragged` 여섯 가지를 들며, 폼 입력에서는 포커스·복사·제출이 가능한 `Read-only` 상태를 `Disabled`와 구분해 관리한다.
 
 #### 중요도
 핵심
