@@ -1,0 +1,318 @@
+#!/usr/bin/env python3
+"""Open the sources of chosen cards and check that the cards' words are really on those pages.
+
+Needs the internet, so it is not part of ``check.py``. Run it when cards are looked at again:
+
+    python scripts/check_sources.py --due                         cards that are due today
+    python scripts/check_sources.py --card "ux > 카드 이름"
+    python scripts/check_sources.py --card "ux > 카드 이름" --find "grid|column"
+
+Fails on a page that cannot be read, a foreign quote that is not on the card's pages, and a mistake
+in the evidence table (``--evidence``). Numbers, code and Korean quotes are only listed: a page may
+write 3 as "three", and a card also puts its own Korean words in quotation marks.
+It finds words, not meaning: whether a sentence supports the claim is for the reader to decide.
+Saved page texts are data from outside; read them, never run them.
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import csv
+import hashlib
+import html
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+from datetime import date
+from pathlib import Path
+from typing import Any, NamedTuple
+
+SCRIPTS = Path(__file__).resolve().parent
+sys.path.insert(0, str(SCRIPTS))
+from build_dictionary_html import build_payload  # noqa: E402
+from check_card_care import due_cards, load_all, today_in_korea  # noqa: E402
+
+SAVE_REL = Path(".scratch/card-sources")
+EVIDENCE_COLUMNS = ["카드", "주장", "원문문장", "주소"]
+DEFINITION = "정의"
+MIN_PAGE = 300  # shorter than this is an empty shell or an error page
+THIN = "본문이 거의 없음"
+UNREADABLE = "열지 못함: "
+REFUSED = f"{UNREADABLE}HTTP Error 403"
+BROWSER_SITES = ("https://m3.material.io/", "https://m2.material.io/")
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0",
+    "Accept": "text/html,application/xhtml+xml,*/*",
+    "Accept-Language": "en-US,en;q=0.9,ko;q=0.8",
+}
+GONE_RE = re.compile(r"page (?:cannot|can't|could not) be found|page not found|404 not found|페이지를 찾을 수 없", re.I)
+LINK_RE = re.compile(r"\]\(https?://[^)\s]+\)")
+WRITTEN_DATE_RE = re.compile(r"20\d\d년(?: ?\d{1,2}월)?(?: ?\d{1,2}일)?|20\d\d-\d\d-\d\d")
+QUOTE_RE = re.compile(r'"([^"\n]{8,})"|“([^”\n]{8,})”')
+NUMBER_RE = re.compile(r"(?<![\w.,-])\d[\d,]*(?:\.\d+)?")
+
+
+class Page(NamedTuple):
+    text: str
+    final_url: str
+    problem: str  # empty when the page was read
+
+
+def squeeze(text: str) -> str:
+    """Letters and digits only, so line breaks, curly quotes and dashes cannot hide a match."""
+    return re.sub(r"[\W_]", "", text.lower())
+
+
+def page_url(url: str) -> str:
+    return url.split("#")[0]
+
+
+def reading_url(url: str) -> str:
+    """The address that holds the text: Apple pages are drawn from JSON, GitHub files have a raw address."""
+    if found := re.match(r"https://developer\.apple\.com/(design|documentation)/([^?#]+)", url):
+        return f"https://developer.apple.com/tutorials/data/{found[1]}/{found[2].rstrip('/').lower()}.json"
+    if found := re.match(r"https://github\.com/([^/]+/[^/]+)/blob/([^?#]+)", url):
+        return f"https://raw.githubusercontent.com/{found[1]}/{found[2]}"
+    return url
+
+
+def html_text(source: str) -> str:
+    source = re.sub(r"(?is)<(script|style|svg|head)\b.*?</\1>", "", source)
+    source = re.sub(r"(?i)<(?:/p|/li|/h\d|br|/tr|/div|/pre)[^>]*>", "\n", source)
+    text = html.unescape(re.sub(r"<[^>]+>", "", source))
+    return re.sub(r"\n\s*\n+", "\n", re.sub(r"[ \t]+", " ", text))
+
+
+def apple_text(node: Any) -> str:
+    """The words of an Apple documentation JSON, in reading order."""
+    if isinstance(node, list):
+        return "".join(map(apple_text, node))
+    if not isinstance(node, dict):
+        return ""
+    kind = node.get("type")
+    if kind == "text":
+        return node.get("text", "")
+    if kind == "codeVoice":
+        return node.get("code", "")
+    if kind == "heading":
+        return f"\n{node.get('text', '')}\n"
+    inside = "".join(apple_text(value) for name, value in node.items() if name != "references")
+    return inside + ("\n" if kind in ("paragraph", "row") else "")
+
+
+def find_browser() -> str | None:
+    folders = [os.environ[name] for name in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA") if os.environ.get(name)]
+    places = [os.environ.get("CHROME_PATH", "")]
+    places += [f"{folder}/Google/Chrome/Application/chrome.exe" for folder in folders]
+    places += [f"{folder}/Microsoft/Edge/Application/msedge.exe" for folder in folders]
+    places += ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"]
+    return next((place for place in places if place and Path(place).is_file()), None)
+
+
+def read_with_browser(url: str) -> str:
+    browser = find_browser()
+    if not browser:
+        raise OSError("크롬이 없음(CHROME_PATH로 알려 준다)")
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+        done = subprocess.run(
+            [browser, "--headless=new", "--disable-gpu", f"--user-data-dir={profile}",
+             "--virtual-time-budget=20000", "--dump-dom", url],
+            capture_output=True, timeout=120,
+        )
+    return html_text(done.stdout.decode("utf-8", "replace"))
+
+
+def pdf_text(raw: bytes) -> str:
+    if not shutil.which("pdftotext"):
+        raise OSError("PDF라서 pdftotext가 있어야 읽음")
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "page.pdf"
+        path.write_bytes(raw)
+        done = subprocess.run(["pdftotext", "-enc", "UTF-8", str(path), "-"], capture_output=True, timeout=120)
+    return done.stdout.decode("utf-8", "replace")
+
+
+def fetch(url: str) -> Page:
+    """Read a page plainly, and once more in Chrome when it came back empty or refused."""
+    page = fetch_plain(url)
+    if url.startswith(BROWSER_SITES) or not page.problem.startswith((THIN, REFUSED)):
+        return page
+    try:
+        text = read_with_browser(url)
+    except (OSError, subprocess.SubprocessError):
+        return page
+    return page if page_problem(text) else Page(text, url, "")
+
+
+def fetch_plain(url: str) -> Page:
+    try:
+        if url.startswith(BROWSER_SITES):
+            text, final = read_with_browser(url), url
+        else:
+            address = reading_url(url)
+            with urllib.request.urlopen(urllib.request.Request(address, headers=HEADERS), timeout=60) as answer:
+                raw, final = answer.read(), answer.url
+            if raw[:4] == b"%PDF":
+                text = pdf_text(raw)
+            else:
+                text = raw.decode("utf-8", "replace")
+                if address.startswith("https://developer.apple.com/tutorials/data/"):
+                    text = apple_text(json.loads(text))
+                elif not address.startswith("https://raw.githubusercontent.com/") and "<" in text[:800]:
+                    text = html_text(text)
+            final = url if final == address else final
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        return Page("", url, f"{UNREADABLE}{str(error)[:100]}")
+    return Page(text, final, page_problem(text))
+
+
+def page_problem(text: str) -> str:
+    if len(text.strip()) < MIN_PAGE:
+        return f"{THIN}({len(text.strip())}자)"
+    if GONE_RE.search(text[:3000]):
+        return "없는 쪽이라고 나옴"
+    return ""
+
+
+def is_korean(text: str) -> bool:
+    return len(re.findall(r"[가-힣]", text)) > len(text) * 0.1
+
+
+def card_words(entry: dict[str, Any]) -> str:
+    """The card's own words about its sources, without link addresses and the dates we wrote ourselves."""
+    text = f"{entry['fields'].get('실무 기준', '')}\n{entry.get('notes') or ''}"
+    return WRITTEN_DATE_RE.sub(" ", LINK_RE.sub("]", text))
+
+
+def missing_quotes(words: str, texts: list[str]) -> list[str]:
+    """Quotes on none of the pages. A Korean quote of a foreign page is a translation and cannot be compared."""
+    pages = [squeeze(text) for text in texts]
+    any_korean = any(map(is_korean, texts))
+    missing = []
+    for found in QUOTE_RE.finditer(words):
+        quote = found[1] or found[2]
+        if is_korean(quote) and not any_korean:
+            continue
+        parts = [squeeze(part) for part in re.split(r"…|\.\.\.", quote)]
+        if not any(all(part in page for part in parts) for page in pages):
+            missing.append(quote)
+    return missing
+
+
+def missing_details(words: str, texts: list[str]) -> list[str]:
+    """Code and numbers on none of the pages."""
+    page = "\n".join(texts)
+    squeezed = re.sub(r"\s", "", page.lower())
+    numbers = {number.replace(",", "") for number in NUMBER_RE.findall(page)}
+    codes = [code for code in re.findall(r"`([^`\n]+)`", words) if re.sub(r"\s", "", code.lower()) not in squeezed]
+    plain = re.sub(r"`[^`\n]*`", " ", words)
+    found = [number for number in NUMBER_RE.findall(plain) if number.replace(",", "") not in numbers]
+    return list(dict.fromkeys([f"`{code}`" for code in codes] + found))
+
+
+def evidence_errors(rows: list[dict[str, str]], names: list[str], pages: dict[str, Page], sources: dict[str, list[str]]) -> list[str]:
+    """Every chosen card has a row for its definition, and every row's sentence is on the page it names."""
+    errors = []
+    for number, row in enumerate(rows, start=2):
+        name, url = row["카드"], page_url(row["주소"])
+        where = f"근거표 {number}번째 줄({name}, {row['주장']})"
+        if name not in names:
+            continue
+        if url not in map(page_url, sources[name]):
+            errors.append(f"{where}: 카드에 없는 주소: {row['주소']}")
+        elif not pages[url].problem and (not squeeze(row["원문문장"]) or squeeze(row["원문문장"]) not in squeeze(pages[url].text)):
+            errors.append(f"{where}: 원문에 없는 문장: {row['원문문장']}")
+    defined = {row["카드"] for row in rows if row["주장"] == DEFINITION}
+    return errors + [f"{name}: 근거표에 {DEFINITION} 줄이 없음" for name in names if name not in defined]
+
+
+def save_pages(folder: Path, pages: dict[str, Page]) -> dict[str, Path]:
+    folder.mkdir(parents=True, exist_ok=True)
+    saved = {}
+    for url, page in pages.items():
+        if page.text:
+            saved[url] = folder / f"{hashlib.sha256(url.encode()).hexdigest()[:12]}.txt"
+            saved[url].write_text(f"{url}\n\n{page.text}", encoding="utf-8")
+    return saved
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--repo-root", type=Path, default=SCRIPTS.parent)
+    parser.add_argument("--card", action="append", default=[], help='볼 카드("사전 id > 표제어"). 여러 번 쓸 수 있다')
+    parser.add_argument("--due", action="store_true", help="다시 볼 때가 된 카드를 모두 본다")
+    parser.add_argument("--on", type=date.fromisoformat, help="--due를 이 날짜(YYYY-MM-DD) 기준으로 센다")
+    parser.add_argument("--evidence", type=Path, help=f"근거표 CSV({','.join(EVIDENCE_COLUMNS)})도 원문과 견준다")
+    parser.add_argument("--find", type=re.compile, help="원문에서 이 정규식이 있는 줄을 보여 준다")
+    args = parser.parse_args(argv)
+    root = args.repo_root.resolve()
+
+    payload, _ = build_payload(root)
+    cards = {f"{part['id']} > {entry['term']}": entry for part in payload["dictionaries"] for entry in part["entries"]}
+    names = list(args.card)
+    if args.due:
+        table, _ = load_all(root)
+        names += [f"{item.dictionary} > {item.term}" for item in due_cards(table, args.on or today_in_korea())]
+    names = list(dict.fromkeys(names))
+    if unknown := [name for name in names if name not in cards]:
+        parser.error(f"없는 카드: {', '.join(unknown)}")
+    if not names:
+        if args.due:
+            print("다시 볼 때가 된 카드가 없음")
+            return 0
+        parser.error("--card나 --due로 볼 카드를 고른다")
+    rows: list[dict[str, str]] = []
+    if args.evidence:
+        with args.evidence.open(encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle)
+            if reader.fieldnames != EVIDENCE_COLUMNS:
+                parser.error(f"근거표의 첫 줄은 {','.join(EVIDENCE_COLUMNS)}이어야 함")
+            rows = list(reader)
+        if unknown := {row["카드"] for row in rows} - cards.keys():
+            parser.error(f"근거표에 없는 카드: {', '.join(sorted(unknown))}")
+
+    sources = {name: cards[name].get("sources", []) for name in names}
+    urls = list(dict.fromkeys(page_url(url) for name in names for url in sources[name]))
+    with concurrent.futures.ThreadPoolExecutor(6) as pool:
+        pages = dict(zip(urls, pool.map(fetch, urls)))
+    saved = save_pages(root / SAVE_REL, pages)
+
+    errors = []
+    for url in urls:
+        page = pages[url]
+        print(f"\n{url}\n  {saved.get(url, '저장한 글 없음')}")
+        if page.problem:
+            errors.append(f"{url}: {page.problem}")
+        if page.final_url.split("#")[0].rstrip("/") != url.rstrip("/"):
+            print(f"  다른 주소로 넘어감: {page.final_url}")
+        if args.find:
+            print("\n".join(f"  · {line.strip()[:400]}" for line in page.text.splitlines() if args.find.search(line)))
+    print("\n원문에서 못 찾은 숫자, 코드, 한국어 인용(직접 본다)")
+    for name in names:
+        own = [pages[page_url(url)] for url in sources[name]]
+        texts = [page.text for page in own if not page.problem]
+        words = card_words(cards[name])
+        quotes = missing_quotes(words, texts)
+        if doubts := missing_details(words, texts) + [f'"{quote}"' for quote in quotes if is_korean(quote)]:
+            print(f"  {name}: {', '.join(doubts)}")
+        errors += [f"{name}: 원문에 없는 인용문: {quote}" for quote in quotes if not is_korean(quote)]
+    if args.evidence:
+        errors += evidence_errors(rows, names, pages, sources)
+
+    if errors:
+        print("\n" + "\n".join(f"ERROR: {error}" for error in errors), file=sys.stderr)
+        return 1
+    print(f"\nOK: 카드 {len(names)}장, 원문 {len(urls)}개")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+    sys.exit(main())

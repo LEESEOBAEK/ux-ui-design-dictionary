@@ -1,0 +1,100 @@
+"""The source check: text is read out of pages, and words that are not on a page are named. No internet."""
+
+import contextlib
+import io
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import check_sources as sources  # noqa: E402
+
+PAGE = "A grid is a set of columns.\nUse 1,000 ms at most, or three steps. Write `gap: 8px`. " + "More words. " * 40
+KOREAN = "격자는 여러 열로 이루어진다. " * 30
+
+
+class TestReading(unittest.TestCase):
+    def test_apple_and_github_pages_are_read_where_their_text_is(self) -> None:
+        self.assertEqual(
+            sources.reading_url("https://developer.apple.com/design/human-interface-guidelines/Gestures"),
+            "https://developer.apple.com/tutorials/data/design/human-interface-guidelines/gestures.json",
+        )
+        self.assertEqual(
+            sources.reading_url("https://github.com/a/b/blob/main/x.md"), "https://raw.githubusercontent.com/a/b/main/x.md"
+        )
+
+    def test_html_and_apple_json_become_plain_text(self) -> None:
+        self.assertEqual(sources.html_text("<head><title>x</title></head><p>A &amp; <b>B</b></p><script>no</script>").strip(), "A & B")
+        node = {"type": "paragraph", "inlineContent": [{"type": "text", "text": "Use "}, {"type": "codeVoice", "code": "gap"}]}
+        self.assertEqual(sources.apple_text({"content": [node], "references": {"r": {"type": "text", "text": "no"}}}), "Use gap\n")
+
+    def test_empty_and_missing_pages_are_problems(self) -> None:
+        self.assertIn("거의 없음", sources.page_problem("Loading"))
+        self.assertIn("없는 쪽", sources.page_problem("Page not found. " + "x " * 400))
+        self.assertEqual(sources.page_problem(PAGE), "")
+
+    def test_an_empty_page_is_read_again_in_the_browser(self) -> None:
+        with mock.patch.object(sources, "fetch_plain", return_value=sources.Page("", "u", f"{sources.THIN}(0자)")), \
+                mock.patch.object(sources, "read_with_browser", return_value=PAGE):
+            self.assertEqual(sources.fetch("https://a.example/x"), sources.Page(PAGE, "https://a.example/x", ""))
+
+
+class TestComparing(unittest.TestCase):
+    def test_quotes_match_despite_punctuation_and_gaps(self) -> None:
+        self.assertEqual(sources.missing_quotes("“A grid is a set of columns” \"A grid … three steps\"", [PAGE]), [])
+        self.assertEqual(sources.missing_quotes('"A grid is a set of rows"', [PAGE]), ["A grid is a set of rows"])
+
+    def test_a_korean_quote_is_compared_only_with_korean_pages(self) -> None:
+        self.assertEqual(sources.missing_quotes('"격자는 줄로 이루어진다"', [PAGE]), [])
+        self.assertEqual(sources.missing_quotes('"격자는 줄로 이루어진다"', [KOREAN]), ["격자는 줄로 이루어진다"])
+
+    def test_numbers_and_code_missing_from_the_page_are_listed(self) -> None:
+        self.assertEqual(sources.missing_details("1000ms, `gap:8px`", [PAGE]), [])
+        self.assertEqual(sources.missing_details("100ms, `gap: 4px`", [PAGE]), ["`gap: 4px`", "100"])
+
+    def test_our_own_dates_and_addresses_are_not_claims(self) -> None:
+        entry = {"fields": {"실무 기준": "[글](https://a.example/404)(2026년 12월 29일 확인)은 3단계다."}, "notes": None}
+        self.assertEqual(sources.NUMBER_RE.findall(sources.card_words(entry)), ["3"])
+
+    def test_evidence_mistakes_are_named(self) -> None:
+        url = "https://a.example/x"
+        row = {"카드": "ux > 격자", "주장": "정의", "원문문장": "A grid is a set of columns.", "주소": url + "#part"}
+
+        def errors(*rows) -> str:
+            pages = {url: sources.Page(PAGE, url, "")}
+            return "\n".join(sources.evidence_errors(list(rows), ["ux > 격자"], pages, {"ux > 격자": [url]}))
+
+        self.assertEqual(errors(row), "")
+        self.assertIn("정의 줄이 없음", errors())
+        self.assertIn("원문에 없는 문장", errors({**row, "원문문장": "A grid is a set of rows."}))
+        self.assertIn("원문에 없는 문장", errors({**row, "원문문장": ""}))
+        self.assertIn("카드에 없는 주소", errors({**row, "주소": "https://b.example/"}))
+
+
+class TestCommand(unittest.TestCase):
+    ENTRY = {"term": "격자", "fields": {"실무 기준": 'NN/g: "A grid is a set of columns"'}, "sources": ["https://a.example/x"]}
+
+    def run_with(self, page: sources.Page) -> tuple[int, str]:
+        out = io.StringIO()
+        payload = {"dictionaries": [{"id": "ux", "entries": [self.ENTRY]}]}
+        with tempfile.TemporaryDirectory() as root, mock.patch.object(sources, "build_payload", return_value=(payload, None)), \
+                mock.patch.object(sources, "fetch", return_value=page), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = sources.main(["--repo-root", root, "--card", "ux > 격자", "--find", "columns"])
+        return code, out.getvalue()
+
+    def test_a_good_card_passes_and_a_dead_page_fails(self) -> None:
+        code, shown = self.run_with(sources.Page(PAGE, "https://a.example/x", ""))
+        self.assertEqual(code, 0, shown)
+        self.assertRegex(shown, re.escape("· A grid is a set of columns."))
+        code, shown = self.run_with(sources.Page("", "https://a.example/x", "열지 못함: HTTP Error 404"))
+        self.assertEqual(code, 1)
+        self.assertIn("https://a.example/x: 열지 못함", shown)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,15 +1,17 @@
 # 1차 출처 읽기
 
-카드 `실무 기준`을 쓰기 전에 원문을 직접 읽는다. 사이트마다 본문과 날짜를 얻는 길이 다르다.
+카드 `실무 기준`을 쓰기 전에 원문을 직접 읽는다. 사이트마다 본문과 날짜를 얻는 길이 다르다. `python scripts/check_sources.py --card "ux > 표제어"`가 카드의 원문을 아래 길대로(논문과 사라진 글은 빼고) 받아 글로 저장한다.
 
 | 출처 | 본문 읽기 | 표기할 날짜 |
 | --- | --- | --- |
 | Apple HIG | 웹 페이지는 JavaScript로 그려져 비어 온다. `https://developer.apple.com/tutorials/data/design/human-interface-guidelines/<slug>.json`을 읽는다(예: `gestures.json`). | JSON `metadata.customMetadata.alert-date` → `(YYYY년 M월 D일 변경 기록 기준)` |
 | Apple 개발자 문서(SwiftUI 등) | `https://developer.apple.com/tutorials/data/documentation/<경로>.json` | 지원 버전은 JSON `metadata.platforms` → `(Apple 문서 표기 기준 iOS …)` |
-| Material 3 | m3.material.io는 JavaScript로만 그려져 본문을 읽을 수 없다. Material Components for Android 문서(예: `github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md`)를 인용한다. | 그 파일의 마지막 커밋 날짜 → `(YYYY년 M월 D일 갱신)`, 해당 라이브러리 버전 |
+| Material 3 | m3.material.io는 JavaScript로 그려진다. 크롬을 화면 없이 실행하면 대부분 읽힌다(`chrome --headless=new --virtual-time-budget=20000 --dump-dom <주소>`). 시간 초과로 끝내 안 열리는 쪽은 Material Components for Android 문서(예: `github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md`)를 인용한다. | m3 쪽은 `(YYYY년 M월 D일 확인)`. Android 문서는 그 파일의 마지막 커밋 날짜 → `(YYYY년 M월 D일 갱신)`, 해당 라이브러리 버전 |
 | W3C WCAG 이해 문서 | 바로 읽힌다. | 페이지 아래 `Date: Updated …` → `(WCAG 2.2, 레벨, YYYY년 M월 D일 갱신)` |
 | MDN | 바로 읽힌다. | 페이지 아래 `This page was last modified on …` → `(YYYY년 M월 D일 수정본)` |
 | web.dev · Chrome for Developers | 바로 읽힌다. | 페이지 아래 `Last updated …`, 저자 전원 |
+| 논문(PMC, Springer 등) | 자동 읽기를 막으면 Europe PMC에서 읽는다. `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:<DOI>&resultType=core&format=json`이 초록을, 공개 논문은 `https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/fullTextXML`이 전문을 준다. | 저자와 발행 연도 |
+| 사라진 글 | `https://web.archive.org/web/2026/<옛 주소>`에서 무슨 말이었는지 읽고, 같은 말을 하는 살아 있는 글을 찾아 연결한다. 못 찾으면 `card-care.md`의 「원문이 없어졌다」를 따른다. | 새로 연결한 글의 날짜 |
 
 - 주장은 그 문장을 실제로 담은 페이지에 붙인다. 같은 사이트의 다른 페이지(예: HIG Motion과 HIG Accessibility)에 있으면 그 페이지를 인용한다.
 - 같은 URL은 모든 카드에서 같은 날짜를 쓴다. 빌드가 검사한다(`check_source_dates`).

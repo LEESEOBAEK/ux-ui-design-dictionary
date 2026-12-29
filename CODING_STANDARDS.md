@@ -1,6 +1,6 @@
 # Coding Standards
 
-Review-time judgement calls for this multi-context repository (`/` dictionary app and `showcase/` visual preview album). Mechanical rules live in `scripts/validate_dictionary_html.py` (built HTML), `scripts/check_classification.py` (fields and card homes), `scripts/check_card_care.py` (sources and check dates), `scripts/check_layout.mjs` (overflow, covered controls, broken labels) and `showcase/scripts/validate-entries.mjs`; add new mechanical rules there rather than here.
+Review-time judgement calls for this multi-context repository (`/` dictionary app and `showcase/` visual preview album). Mechanical rules live in `scripts/validate_dictionary_html.py` (built HTML), `scripts/check_classification.py` (fields and card homes), `scripts/check_card_care.py` (sources and check dates), `scripts/check_layout.mjs` (overflow, covered controls, broken labels), `scripts/check_sources.py` (dead links and quotes missing from their pages; needs the internet, run by hand) and `showcase/scripts/validate-entries.mjs`; add new mechanical rules there rather than here.
 
 ## Context boundaries
 
