@@ -200,7 +200,7 @@
 [기간·지역] 범위에서 [질문]을 조사하고, 결과는 [형식]으로 줘. 범위 밖 내용은 넣지 마.
 
 #### 실무 기준
-[지우미션, 딥 리서치용 프롬프트 작성 시 고려할 사항](https://jiwumission.org/ai-deepresearch/)은 역할, 목표와 맥락, 작업 지시와 분석 틀, 결과물 형식, 범위와 제약의 다섯 요소를 들고 위 예문 쌍을 싣는다. [Anthropic, Best practices for prompt engineering](https://claude.com/resources/articles/best-practices-for-prompt-engineering)도 지시에 이유를 붙이면 모델이 더 잘 따른다고 쓴다.
+[지우미션, 딥 리서치용 프롬프트 작성 시 고려할 사항](https://web.archive.org/web/20260215135817/https://jiwumission.org/ai-deepresearch/)(2026년 2월 15일 보관본, 원래 글은 내려감)은 역할, 목표와 맥락, 작업 지시와 분석 틀, 결과물 형식, 범위와 제약의 다섯 요소를 들고 위 예문 쌍을 싣는다. [Anthropic, Best practices for prompt engineering](https://claude.com/resources/articles/best-practices-for-prompt-engineering)도 지시에 이유를 붙이면 모델이 더 잘 따른다고 쓴다.
 
 ### 제약 조건 (Constraints)
 
@@ -864,7 +864,7 @@ AI가 '최근' 자료라고 가져온 글의 날짜가 몇 달, 몇 년 전이�
 - 정제 기록 (Cleaning Log) | 무엇을 지웠는지 남기는 같은 습관이다
 
 #### 실무 기준
-[The PRISMA 2020 flow diagram, explained](https://www.ottersr.com/guides/prisma-flow-diagram)는 "Records that refer to the same report are duplicates."라고 정의하고, "Duplicates are counted as records removed before screening, so count them before you delete them."이라고 쓴다. 숫자 맞추기 규칙은 "each box must equal the box above it minus what was removed"다.
+[The PRISMA 2020 flow diagram, explained](https://www.ottersr.com/guides/prisma-flow-diagram)는 "Records that refer to the same report are duplicates."라고 정의하고, "Duplicates are counted as records removed before screening, so count them before you delete them."이라고 쓴다. 숫자 맞추기 규칙은 "each box must equal the box above it minus what was removed"다([PRISMA Flow Diagram Explained With an Example](https://ijcrt.org/blog_ijcrt/prisma-flow-diagram-explained-with-an-example.html)).
 
 ### 제외 사유 (Reason for Exclusion)
 
@@ -1042,7 +1042,7 @@ KCI에서 논문이 실린 학술지가 어떤 평가 단계에 있는지 나타
 - 크랩 테스트 (CRAAP Test) | 체크리스트로 한 페이지를 따지는 방식과 비교된다
 
 #### 실무 기준
-[SIFT – Persuasion Atlas](https://persuasionatlas.com/sift/)는 "Three of its four moves require leaving the page", "SIFT hands students verbs instead"(체크리스트 대신 동사를 준다)라고 쓴다. 네 동작은 Mike Caulfield의 Four Moves이고, [Clark College Library](https://clark.libguides.com/evaluating-information/SIFT)가 정리한다.
+[SIFT – Persuasion Atlas](https://persuasionatlas.com/posts/sift)는 "Three of its four moves require leaving the page", "SIFT hands students verbs instead"(체크리스트 대신 동사를 준다)라고 쓴다. 네 동작은 Mike Caulfield의 Four Moves이고, [Clark College Library](https://clark.libguides.com/evaluating-information/SIFT)가 정리한다.
 
 ### 래터럴 리딩 (Lateral Reading)
 
@@ -1210,7 +1210,7 @@ AI가 붙인 인용이 조회되는지, 이름 댄 그 문헌이 맞는지, 인�
 - 재인용 (Secondary Citation) | 원문을 직접 열어 보는 같은 습관이다
 
 #### 실무 기준
-[Hallucinated case law](https://verdict.io/blog/hallucinated-case-law)는 "An attorney checking the citation might verify that the case exists and move on"을 실패로 들고, 점검이 네 부분이라고 하지만 발췌로 확인한 것은 위 세 가지다. [1,227 Fabricated Citations and Counting](https://blog.platinumids.com/blog/ai-hallucination-crisis-courts-2026)은 법원 사건에서 나온 AI 인용 오류를 가짜 인용 1,022건, 실제 판례에 없는 인용문 323건, 판시 왜곡 492건으로 집계한다. [Plagiarism Tools Miss Hallucinated Citations](https://www.briefcatch.com/blog/blog-plagiarism-tools-miss-hallucinated-citations)는 표절 검사기가 Mata 사건의 가짜 판례 6건을 잡지 못했다고 쓴다. 이 카드는 인용 확인 절차만 다루고 법적 평가는 하지 않는다.
+[Hallucinated case law](https://verdict.io/blog/hallucinated-case-law)는 위 세 가지에 "그 판례가 문장을 뒷받침하는가"를 더해 네 부분으로 나누고, 앞의 셋은 원문과 대조할 수 있지만 넷째는 변호사의 판단이라고 쓴다. 조회되지 않는다고 모두 가짜는 아니니 "없다"와 "여기서는 못 찾았다"를 나누라고 한다. [Damien Charlotin, AI Hallucination Cases](https://www.damiencharlotin.com/hallucinations/)(2026년 12월 29일 확인)는 법원 결정 2,478건을 모았고, 가짜 인용이 2,009건, 없는 인용문이 652건, 내용 왜곡이 1,050건이다. 한 사건이 여러 유형에 들 수 있다. [Plagiarism Tools Miss Hallucinated Citations](https://www.briefcatch.com/blog/blog-plagiarism-tools-miss-hallucinated-citations)는 표절 검사기가 Mata 사건의 가짜 판례 6건을 잡지 못했다고 쓴다. 이 카드는 인용 확인 절차만 다루고 법적 평가는 하지 않는다.
 
 ### 철회 논문 (Retracted Paper)
 
@@ -1306,7 +1306,7 @@ AI가 붙인 인용이 조회되는지, 이름 댄 그 문헌이 맞는지, 인�
 시장 조사에서는 직접 모은 정성 자료와 기존 정량 자료를 비교하는 것도 교차 검증이라 한다. 데이터 과학의 교차 검증(cross-validation)은 모델을 평가하는 방법으로 다른 뜻이다.
 
 #### 실무 기준
-[한국언론진흥재단 팩트체크 기고문](https://kpf.or.kr/front/research/consumerDetail.do?seq=592620)은 "검증하고자 하는 아이템 고갈에 대한 또 다른 해법은 교차 검증과 협업을 적극 활용하는 것이다"라고 쓰고, [세계의 시장조사](https://www.globalresearchdata.kr/market-research-methodology/)는 "서로 다른 자료를 교차 검증함으로써"라고 쓴다. 삼각검증(triangulation)이라는 말은 개인 연구 노트에 한 줄로만 나온다.
+[한국언론진흥재단 팩트체크 기고문](https://kpf.or.kr/front/research/consumerDetail.do?seq=592620)은 "검증하고자 하는 아이템 고갈에 대한 또 다른 해법은 교차 검증과 협업을 적극 활용하는 것이다"라고 쓰고, [세계의 시장조사](https://www.globalresearchdata.kr/market-research-methodology/)는 "서로 다른 자료를 교차 검증함으로써"라고 쓴다.
 
 
 ## 6. 뽑고 다듬기
@@ -1517,7 +1517,7 @@ AI가 붙인 인용이 조회되는지, 이름 댄 그 문헌이 맞는지, 인�
 - 정제 기록 (Cleaning Log) | 삭제하거나 대체했다면 판단 근거와 영향을 남긴다
 
 #### 실무 기준
-빈 값의 뜻은 수집 방식과 변수에 따라 달라진다. MCAR·MAR·MNAR은 결측이 어떤 정보와 관련되는지 설명하는 가정으로, 표에서 보이는 패턴만으로 모두 판별할 수 없다. [UND Library, Data Cleaning](https://libguides.und.edu/digitalscholarship/data-cleaning)
+빈 값의 뜻은 수집 방식과 변수에 따라 달라진다. [UND Library, Data Cleaning](https://libguides.und.edu/digitalscholarship/data-cleaning)은 빈 값이 N/A, 0, 빈칸처럼 입력한 사람마다 다르게 적힌다고 쓴다. MCAR·MAR·MNAR은 값이 빠질 확률이 무엇에 달렸는지로 결측을 나눈 말이다. [van Buuren, Flexible Imputation of Missing Data](https://stefvanbuuren.name/fimd/sec-MCAR.html)는 누구나 확률이 같은 MCAR은 현실에서 드물고, 우리가 모르는 이유로 빠지는 MNAR은 알아채기 어려울 수 있다고 쓴다.
 
 ### 정제 기록 (Cleaning Log)
 
@@ -1912,7 +1912,7 @@ AI가 붙인 인용이 조회되는지, 이름 댄 그 문헌이 맞는지, 인�
 - 최신성 (Currency) | 확인 날짜와 자료가 다루는 기간을 각각 기록한다
 
 #### 실무 기준
-접근 날짜는 확인 시점이며 발행일과 다르다. 보관 서비스가 저장한 시점과 내용이 실제 인용한 판본과 일치하는지도 확인한다. [CASRAI, Link Rot in Citations and How to Prevent It](https://casrai.org/guides/link-rot-in-citations-and-how-to-prevent-it)
+접근 날짜는 확인 시점이며 발행일과 다르다. 보관 서비스가 저장한 시점과 내용이 실제 인용한 판본과 일치하는지도 확인한다. [CASRAI, Link Rot in Citations and How to Prevent It](https://web.archive.org/web/20261206020536/https://casrai.org/guides/link-rot-in-citations-and-how-to-prevent-it)(2026년 12월 6일 보관본, 원래 글은 내려감)은 자료를 처음 쓸 때 바로 보관하고, 접근 날짜를 적고, 원래 주소와 보관본 주소를 함께 남기라고 한다.
 
 ### 검색 기록 (Search Log)
 
