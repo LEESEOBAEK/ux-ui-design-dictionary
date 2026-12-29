@@ -10,6 +10,8 @@
   var NAME_BONUS = 0.3;
   var FIRST_SYLLABLE_WEIGHT = 0.3;
   var LENGTH_PENALTY = 0.3;
+  // Fixed, not measured: a live average would lift every other card's score whenever one card gains text.
+  var TYPICAL_CARD_SIZE = 150;
   // Particles and endings carry no topic, so "버튼이" and "버튼을" compare as the same word.
   var WORD_ENDING = /(?:으로는|에서는|에서만|에게는|으로|에서|에게|까지|부터|처럼|보다|하고|이나|라고|는데|은데|인데|했는데|습니다|합니다|입니다|세요|어요|아요|나요|네요|이|가|을|를|은|는|에|의|도|만|와|과|로|고|며|면|요|다|서)$/u;
 
@@ -113,7 +115,6 @@
     var wordsNeeded = Math.min(3, Math.ceil(pairedWords.length * 2 / 3));
 
     var cards = entries.map(readCard);
-    var averageSize = cards.reduce(function (sum, card) { return sum + card.weights.size; }, 0) / (cards.length || 1);
     var rarity = new Map(queryParts.map(function (part) {
       var count = cards.filter(function (card) { return card.weights.has(part); }).length;
       var value = Math.log(1 + (cards.length - count + 0.5) / (count + 0.5));
@@ -135,7 +136,7 @@
 
       var score = queryParts.reduce(function (sum, part) {
         return sum + rarity.get(part) * (card.weights.get(part) || 0);
-      }, 0) / queryTotal / (1 - LENGTH_PENALTY + LENGTH_PENALTY * card.weights.size / averageSize);
+      }, 0) / queryTotal / (1 - LENGTH_PENALTY + LENGTH_PENALTY * card.weights.size / TYPICAL_CARD_SIZE);
       if (name) score += NAME_BONUS;
       if (score < minScore) return;
 
