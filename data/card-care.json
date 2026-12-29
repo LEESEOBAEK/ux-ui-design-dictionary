@@ -76,7 +76,9 @@
       "본보기 그대로 따르기 (Follow the Reference)": "2026-12-28",
       "다음 대화로 넘겨주기 (Handoff Note)": "2026-12-28",
       "승인 요청 판단하기 (Permission Prompt)": "2026-12-28",
-      "사용 한도 (Usage Limit)": "2026-12-28"
+      "사용 한도 (Usage Limit)": "2026-12-28",
+      "대화 나누기 (One Chat per Task)": "2026-12-29",
+      "답의 합격 기준 (Evals)": "2026-12-29"
     },
     "marketing": {
       "포지셔닝 (Positioning)": "2026-12-28",
@@ -148,7 +150,10 @@
       "키프레임 (Keyframe)": "2026-12-28",
       "이음새 없는 반복 (Seamless Loop)": "2026-12-28",
       "장면 길이 (Shot Duration)": "2026-12-28",
-      "코덱과 비트레이트 (Codec / Bitrate)": "2026-12-28"
+      "코덱과 비트레이트 (Codec / Bitrate)": "2026-12-28",
+      "움직임의 세기 (Motion Strength)": "2026-12-29",
+      "콘티 (Storyboard)": "2026-12-29",
+      "자막 (Captions / Subtitles)": "2026-12-29"
     },
     "local-ai": {
       "모델 카드 (Model Card)": "2026-12-28",
@@ -162,7 +167,9 @@
       "생성 속도 (Tokens per Second)": "2026-12-28",
       "멀티모달 (Multimodal)": "2026-12-28",
       "실행기 (Inference Engine)": "2026-12-28",
-      "OpenAI 호환 주소 (OpenAI-compatible API)": "2026-12-28"
+      "OpenAI 호환 주소 (OpenAI-compatible API)": "2026-12-28",
+      "모델 파일 형식 (GGUF)": "2026-12-29",
+      "도구 호출 (Tool Calling)": "2026-12-29"
     },
     "computer": {
       "백그라운드 프로세스 (Background Process)": "2026-12-28",
@@ -176,7 +183,10 @@
       "관리자 권한 (UAC)": "2026-12-28",
       "숨김 파일과 확장자 (Hidden Files / File Extension)": "2026-12-28",
       "사용 중인 파일 (File in Use)": "2026-12-28",
-      "가상 디스크 (Virtual Disk)": "2026-12-28"
+      "가상 디스크 (Virtual Disk)": "2026-12-28",
+      "저장 공간 정리 (Disk Cleanup)": "2026-12-29",
+      "도커 이미지와 컨테이너 (Docker Image / Container)": "2026-12-29",
+      "WSL (Windows Subsystem for Linux)": "2026-12-29"
     }
   },
   "outdated": {},

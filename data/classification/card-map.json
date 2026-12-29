@@ -522,6 +522,16 @@
     {"dictionary": "ai", "term": "본보기 그대로 따르기 (Follow the Reference)", "home": "working-with-ai", "alsoIn": ["ai-dev"], "tools": ["ai-assistant"], "reason": "AI에게 참고한 것과 같게 만들라고 시키던 중"},
     {"dictionary": "ai", "term": "다음 대화로 넘겨주기 (Handoff Note)", "home": "working-with-ai", "alsoIn": ["ai-dev"], "tools": ["ai-assistant"], "reason": "하던 일을 새 대화에서 이어 가려던 중"},
     {"dictionary": "ai", "term": "승인 요청 판단하기 (Permission Prompt)", "home": "working-with-ai", "alsoIn": ["ai-dev"], "tools": ["ai-assistant"], "reason": "AI가 허락을 구하는 창에 답하던 중"},
-    {"dictionary": "ai", "term": "사용 한도 (Usage Limit)", "home": "working-with-ai", "alsoIn": ["ai-dev"], "tools": ["ai-assistant"], "reason": "AI 서비스를 쓰다 한도에 막힌 중"}
+    {"dictionary": "ai", "term": "사용 한도 (Usage Limit)", "home": "working-with-ai", "alsoIn": ["ai-dev"], "tools": ["ai-assistant"], "reason": "AI 서비스를 쓰다 한도에 막힌 중"},
+    {"dictionary": "media", "term": "움직임의 세기 (Motion Strength)", "home": "compositing-motion", "alsoIn": ["animation"], "tools": ["ai-media"], "reason": "그림을 움직이게 했더니 너무 움직이거나 거의 멈춰 있던 중"},
+    {"dictionary": "media", "term": "콘티 (Storyboard)", "home": "video-planning", "alsoIn": ["directing", "content-social"], "tools": [], "reason": "영상을 만들기 전에 어떤 장면을 어떤 차례로 보여 줄지 정하던 중"},
+    {"dictionary": "media", "term": "자막 (Captions / Subtitles)", "home": "editing", "alsoIn": ["accessibility", "content-social"], "tools": [], "reason": "영상에 들어갈 말을 화면에 글로 넣던 중"},
+    {"dictionary": "local-ai", "term": "모델 파일 형식 (GGUF)", "home": "working-with-ai", "alsoIn": [], "tools": ["local-ai"], "reason": "받은 모델 파일이 내 프로그램에서 안 열리던 중"},
+    {"dictionary": "local-ai", "term": "도구 호출 (Tool Calling)", "home": "working-with-ai", "alsoIn": ["ai-dev"], "tools": ["local-ai"], "reason": "내 모델이 검색이나 파일 읽기를 못 하던 중"},
+    {"dictionary": "computer", "term": "저장 공간 정리 (Disk Cleanup)", "home": "computer-use", "alsoIn": [], "tools": ["windows"], "reason": "디스크가 꽉 차서 지울 것을 고르던 중"},
+    {"dictionary": "computer", "term": "도커 이미지와 컨테이너 (Docker Image / Container)", "home": "infra", "alsoIn": ["computer-use", "dev-common"], "tools": ["docker"], "reason": "내려받은 프로그램을 도커로 띄우고 치우던 중"},
+    {"dictionary": "computer", "term": "WSL (Windows Subsystem for Linux)", "home": "computer-use", "alsoIn": ["infra", "dev-common"], "tools": ["windows"], "reason": "리눅스에서만 되는 도구를 윈도우에서 쓰던 중"},
+    {"dictionary": "ai", "term": "대화 나누기 (One Chat per Task)", "home": "working-with-ai", "alsoIn": ["ai-dev"], "tools": ["ai-assistant"], "reason": "한 대화에서 여러 일을 시켜 답이 섞이던 중"},
+    {"dictionary": "ai", "term": "답의 합격 기준 (Evals)", "home": "working-with-ai", "alsoIn": ["ai-dev", "software-testing"], "tools": ["ai-assistant"], "reason": "AI가 준 답을 믿고 써도 되는지 가리던 중"}
   ]
 }
