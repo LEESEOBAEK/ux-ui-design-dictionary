@@ -29,7 +29,7 @@ class TestCardCare(unittest.TestCase):
     def test_each_planted_mistake_is_named(self) -> None:
         checked = next(iter(self.table["checkedOn"]["ai"]))
         undated = self.table["undated"]["research"][0]
-        unsourced = self.table["unsourced"]["dev"][0]
+        sourced = next(iter(self.table["checkedOn"]["dev"]))
 
         def new_card(sources):
             return lambda t, c: c.update({("ai", "새 카드"): care.Card(sources, None)})
@@ -45,7 +45,7 @@ class TestCardCare(unittest.TestCase):
             "ai > 새 카드: 출처가 없음": new_card([]),
             "ai > 새 카드: 확인일이 없음": new_card(["https://example.com"]),
             "카드 글의 확인일": lambda t, c: t["checkedOn"]["ai"].update({checked: "2026-12-01"}),
-            "출처가 있으니 출처 없음 목록에서": lambda t, c: c.update({("dev", unsourced): care.Card(["https://a.b"], None)}),
+            "출처가 있으니 출처 없음 목록에서": lambda t, c: t["unsourced"]["dev"].append(sourced),
             "확인일이 있으니 확인일 없음 목록에서": lambda t, c: t["checkedOn"].setdefault("research", {}).update(
                 {undated: "2026-12-28"}
             ),
