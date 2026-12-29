@@ -2517,7 +2517,7 @@ assert.deepEqual(new Set(order("컨텍스트").slice(0, 2)), new Set(["same-r", 
         )
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
 
-    def test_search_without_results_asks_about_close_situations_one_at_a_time(self) -> None:
+    def test_search_without_results_shows_close_situations_to_pick_from(self) -> None:
         result = subprocess.run(
             ["node", "-e", r"""
 const assert = require("node:assert/strict");
@@ -2527,7 +2527,7 @@ const vm = require("node:vm");
 const data = fs.readFileSync(process.argv[2], "utf8").match(/<script id="ux-dictionary-data" type="application\/json">([\s\S]*?)<\/script>/)[1];
 const nodes = new Map();
 let focused = null;
-for (const id of ["ux-dictionary-data", "ask-back", "ask-back-question", "ask-back-yes", "ask-back-no", "ask-back-again"]) {
+for (const id of ["ux-dictionary-data", "ask-back", "ask-back-question", "ask-back-choices", "ask-back-none", "ask-back-again"]) {
   nodes.set(id, {
     id, innerHTML: "", hidden: false, listeners: {},
     addEventListener(name, listener) { this.listeners[name] = listener; }, focus() { focused = id; },
@@ -2551,12 +2551,14 @@ app.loadData();
 app.getModules().askBack(app);
 const panel = nodes.get("ask-back");
 const question = nodes.get("ask-back-question");
+const choices = nodes.get("ask-back-choices");
 const click = id => nodes.get(id).listeners.click();
+const pick = index => choices.listeners.click({ target: { closest: () => ({ dataset: { askBackChoice: String(index) } }) } });
 const stopTyping = () => { const runs = [...pending.values()]; pending.clear(); runs.forEach(run => run()); };
 const query = "검색어를 넓히면 쓸데없는 게 잔뜩 나오고 좁히면 꼭 봐야 할 논문이 빠져요. 어느 쪽에 맞춰야 하나요";
 
 assert.equal(panel.hidden, true);
-// Nothing is asked while the reader is still typing.
+// Nothing is shown while the reader is still typing.
 app.search(query.slice(0, -3));
 app.search(query);
 assert.equal(pending.size, 1);
@@ -2565,26 +2567,24 @@ stopTyping();
 assert.equal(panel.hidden, false);
 const cards = context.window.rankDictionarySituations.askBackCards(query, app.browse.allEntries).slice(0, 3);
 assert.equal(cards.length, 3);
-assert.ok(question.innerHTML.includes("1 / 3"));
-assert.ok(question.innerHTML.includes("딱 맞는 카드는 없어서"));
-assert.ok(question.innerHTML.includes(app.renderInlineMarkdown(cards[0].fields["상황 문장"][0])));
-assert.ok(!question.innerHTML.includes(cards[0].term));
+assert.ok(question.innerHTML.includes("딱 맞는 카드는 없어요"));
+const showsAll = () => cards.every(card => choices.innerHTML.includes(app.renderInlineMarkdown(card.fields["상황 문장"][0])));
+assert.ok(showsAll());
+assert.ok(cards.every(card => !choices.innerHTML.includes(card.term)));
 
-click("ask-back-no");
-assert.ok(question.innerHTML.includes("2 / 3"));
-// Opening the card keeps the reader at the same question.
-click("ask-back-yes");
-assert.equal(app.state.activeTermId, cards[1].id);
+// Opening a card keeps the choices, so the reader can try another one.
+pick(2);
+assert.equal(app.state.activeTermId, cards[2].id);
 assert.equal(panel.hidden, false);
-assert.ok(question.innerHTML.includes("2 / 3"));
-click("ask-back-no");
-click("ask-back-no");
+assert.ok(showsAll());
+click("ask-back-none");
 assert.ok(question.innerHTML.includes("찾지 못했어요"));
-assert.equal(nodes.get("ask-back-no").hidden, true);
+assert.equal(choices.innerHTML, "");
+assert.equal(nodes.get("ask-back-none").hidden, true);
 assert.equal(focused, "ask-back-again");
 click("ask-back-again");
-assert.ok(question.innerHTML.includes("1 / 3"));
-assert.equal(focused, "ask-back-no");
+assert.ok(showsAll());
+assert.equal(focused, "ask-back-none");
 
 // With results, or with nothing close, there is no question. Results that only a filter hides are not asked about either.
 app.search("모달");
@@ -2601,6 +2601,61 @@ app.search("");
 assert.equal(pending.size, 0);
 assert.equal(panel.hidden, true);
 """, str(REPO_ROOT / WEB_ROOT_REL / "js"), str(REPO_ROOT / "docs/references/ux-ui-design-dictionary.html")],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
+    def test_missed_searches_are_kept_only_when_they_look_missed(self) -> None:
+        result = subprocess.run(
+            ["node", "-e", r"""
+const assert = require("node:assert/strict");
+const create = require(process.argv[1]);
+let saved = null;
+let clock = 0;
+const start = () => { saved = null; const missed = create({ read: () => saved, write: value => { saved = structuredClone(value); } }, () => clock); missed.turn(true); return missed; };
+const rows = missed => missed.load().rows.map(row => [row.query, row.reason, row.next, row.opened]);
+
+let missed = start();
+missed.settle("환불", ["환불 확인"], false);
+missed.open("환불 확인");
+missed.settle("버튼 두 번", ["멱등성"], false);
+assert.deepEqual(rows(missed), [], "an opened card is not a miss");
+
+// Letters added, or a Korean letter that changes while typing, continue the same search.
+missed = start();
+missed.settle("저장 벝", [], true);
+missed.settle("저장 버튼을 두 번", ["멱등성"], false);
+assert.deepEqual(rows(missed), []);
+
+// Said again in other words: the first words, the next words and the card that ended it.
+missed = start();
+missed.settle("가게 색깔", ["색 대비"], false);
+missed.settle("남들과 다른 점", ["포지셔닝"], false);
+missed.open("포지셔닝");
+assert.deepEqual(rows(missed), [["가게 색깔", "reworded", "남들과 다른 점", "포지셔닝"]]);
+
+// A search long after is about something else.
+missed = start();
+missed.settle("가게 색깔", ["색 대비"], false);
+clock += 61000;
+missed.settle("남들과 다른 점", ["포지셔닝"], false);
+assert.deepEqual(rows(missed), []);
+
+// No card, then 「여기 없어요」. The same words twice stay one row.
+missed = start();
+missed.settle("가게 색깔", [], true);
+missed.noneFits();
+assert.deepEqual(rows(missed), [["가게 색깔", "none", undefined, undefined]]);
+missed.settle("메뉴판 글씨", [], true);
+missed.settle("가게 색깔", [], true);
+assert.deepEqual(rows(missed).map(row => row[0]), ["메뉴판 글씨", "가게 색깔"]);
+const report = create.buildReport(missed.load().rows);
+assert.ok(report.startsWith("못 찾은 말 2개") && report.includes("다시 찾은 말: 가게 색깔"));
+missed.remove("가게 색깔");
+assert.equal(missed.load().rows.length, 1);
+missed.clear();
+assert.deepEqual(missed.load(), { on: true, rows: [] });
+""", str(REPO_ROOT / WEB_ROOT_REL / "js/02g-missed-searches.js")],
             capture_output=True, text=True, encoding="utf-8",
         )
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)

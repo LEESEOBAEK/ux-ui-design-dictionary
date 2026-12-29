@@ -55,14 +55,8 @@
 
     openButton.addEventListener("click", function () { panel.showPopover(); });
 
-    // Popovers open in the middle of the screen; put this one under its button.
     panel.addEventListener("beforetoggle", function (event) {
-      if (event.newState !== "open") return;
-      var anchor = document.getElementById("more-btn").getBoundingClientRect();
-      var width = Math.min(380, window.innerWidth - 24);
-      panel.style.width = width + "px";
-      panel.style.top = anchor.bottom + 8 + "px";
-      panel.style.left = Math.max(12, Math.min(anchor.left, window.innerWidth - width - 12)) + "px";
+      if (event.newState === "open") app.placeUnderMenu(panel);
     });
 
     input.addEventListener("input", syncResult);

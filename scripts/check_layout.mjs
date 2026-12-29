@@ -18,6 +18,9 @@ import { parseArgs } from "node:util";
 
 const WIDTHS = [320, 390, 719, 720, 900, 1280];
 
+// No card fits this sentence, and the one that helps is the third choice. The choices appear once typing stops.
+const ASK_BACK_QUERY = "동네에 카페가 열 군데가 넘는데 우리 가게만의 색깔을 뭘로 잡아야 할지 모르겠어요";
+
 /* Each state is run in the page on a fresh load. Add one when a screen gains a state worth guarding. */
 const STATES = {
   home: "",
@@ -77,6 +80,59 @@ const STATES = {
     if (copied !== draft.value) throw Error("편집 내용 누락");
   `,
   empty: "app.setFilters({ tool: 'unity' }); app.search('핵심 루프')",
+  "ask-back": `
+    app.search(${JSON.stringify(ASK_BACK_QUERY)});
+    return new Promise((done) => setTimeout(done, 500)).then(() => {
+      if (document.querySelectorAll(".ask-back-choice").length !== 3) throw Error("되묻기 상황 누락");
+    });
+  `,
+  "ask-back-card": `
+    app.search(${JSON.stringify(ASK_BACK_QUERY)});
+    return new Promise((done) => setTimeout(done, 500)).then(() => {
+      const places = () => [...document.querySelectorAll(".ask-back-choice")].map((choice) => {
+        const { left, top, width, height } = choice.getBoundingClientRect();
+        return [left, top + scrollY, width, height].map(Math.round).join();
+      }).join(" ");
+      const before = places();
+      document.querySelectorAll(".ask-back-choice span")[5].click();
+      if (app.state.activeTermId !== "marketing:포지셔닝 (Positioning)") throw Error("되묻기 연결 오류");
+      return new Promise((done) => setTimeout(done, 300)).then(() => {
+        if (innerWidth >= 720 && places() !== before) throw Error("카드를 열 때 상황 상자가 움직임: " + before + " → " + places());
+      });
+    });
+  `,
+  "first-visit": "if (!document.getElementById('missed-question').open) throw Error('첫 방문 질문 누락')",
+  "first-visit-yes": `
+    document.querySelector("#missed-question [value=yes]").click();
+    return new Promise((done) => setTimeout(done, 100)).then(() => {
+      if (!app.readStorage("uxdict.missedSearches.v1", {}).on) throw Error("모아 두기를 골랐는데 꺼져 있음");
+    });
+  `,
+  "first-visit-no": `
+    document.querySelector("#missed-question [value=no]").click();
+    return new Promise((done) => setTimeout(done, 100)).then(() => {
+      if (app.readStorage("uxdict.missedSearches.v1", { on: true }).on) throw Error("괜찮아요를 골랐는데 켜짐");
+    });
+  `,
+  missed: `
+    const click = (id) => document.getElementById(id).click();
+    const later = (ms) => new Promise((done) => setTimeout(done, ms));
+    const rows = () => app.readStorage("uxdict.missedSearches.v1", { rows: [] }).rows;
+    const query = ${JSON.stringify(ASK_BACK_QUERY)};
+    app.search(query);
+    return later(1700).then(() => {
+      if (rows().length) throw Error("켜기 전에 모음");
+      click("missed-open-btn");
+      click("missed-toggle");
+      click("ask-back-none");
+      if (rows().length !== 1 || rows()[0].reason !== "none") throw Error("여기 없어요 기록 누락");
+      app.search("포지셔닝");
+      app.openCard(app.getResults().entries[0]);
+      if (rows()[0].next !== "포지셔닝" || !rows()[0].opened.startsWith("포지셔닝")) throw Error("다시 찾은 말 기록 누락");
+      if (!document.getElementById("missed-panel").matches(":popover-open")) click("missed-open-btn");
+      if (document.querySelectorAll(".missed-list li").length !== 1) throw Error("목록 누락");
+    });
+  `,
   picker: "document.querySelector('#field-picker-btn').click()",
   card: "app.openCard(app.getDictionary('dev').entries[0])",
   comparison: "app.openCard(app.getEntryById('ch05-01-empty-state'))",
@@ -121,8 +177,8 @@ async function measure() {
   const extra = document.documentElement.scrollWidth - document.documentElement.clientWidth;
   if (extra > 0) problems.push(`화면이 옆으로 ${extra}px 넘침`);
 
-  // While a dialog is open only its own controls can be used.
-  const scope = document.querySelector("dialog[open]") ||
+  // While a dialog or a menu panel is open only its own controls can be used.
+  const scope = document.querySelector("dialog[open], [popover]:popover-open") ||
     [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].find((panel) => panel.checkVisibility({ visibilityProperty: true })) || document.body;
   const controls = [...scope.querySelectorAll("button, select, summary, a[href], input")].filter((element) =>
     element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !element.disabled && !element.closest("[inert]") &&
@@ -233,6 +289,7 @@ try {
       scriptErrors = [];
       await open();
       await run("localStorage.clear()");
+      if (!state.startsWith("first-visit")) await run(`localStorage.setItem("uxdict.missedSearches.v1", '{"on":false,"rows":[]}')`);
       await open();
       await run(`(() => { const app = window.UXDictApp; ${STATES[state]} })()`);
       await wait(350);

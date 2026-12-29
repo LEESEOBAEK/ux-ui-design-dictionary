@@ -65,9 +65,115 @@
   white-space: pre-wrap;
 }
 
+.missed-question {
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: var(--space-6);
+  overflow: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-elevated);
+  color: var(--on-surface);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.missed-question::backdrop {
+  background: var(--scrim);
+}
+
+.missed-question h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.missed-question p {
+  margin: var(--space-3) 0 0;
+}
+
+.missed-question ul {
+  margin: var(--space-3) 0 0;
+  padding-inline-start: 20px;
+  color: var(--on-surface-muted);
+  font-size: var(--text-sm);
+}
+
+.missed-question .missed-actions {
+  margin-top: var(--space-4);
+}
+
+.missed-question .missed-actions button {
+  flex: 1 1 0;
+}
+
+.missed-question .missed-question-note {
+  color: var(--on-surface-muted);
+  font-size: var(--text-xs);
+}
+
+.missed-title {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.field-panel .missed-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  margin: 0;
+  cursor: pointer;
+}
+
+.field-panel .missed-toggle input {
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+}
+
+.missed-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.missed-list li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border-subtle);
+  overflow-wrap: anywhere;
+}
+
+.missed-list small {
+  display: block;
+  color: var(--on-surface-muted);
+  font-size: var(--text-xs);
+}
+
+.missed-list button {
+  flex-shrink: 0;
+}
+
+.missed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.missed-actions[hidden] {
+  display: none;
+}
+
 /* Without popover support the panel would sit open in the page */
 @supports not selector(:popover-open) {
   .field-panel,
+  #missed-open-btn,
   #field-open-btn {
     display: none;
   }

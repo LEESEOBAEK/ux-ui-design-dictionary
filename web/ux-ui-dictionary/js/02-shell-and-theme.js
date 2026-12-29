@@ -98,6 +98,14 @@
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && menu.open) closeMenu();
     });
+    /* Popovers open in the middle of the screen; the ones opened from this menu go under its button, right edges in line. */
+    app.placeUnderMenu = function (panel) {
+      var anchor = menuButton.getBoundingClientRect();
+      var width = Math.min(380, anchor.right - 12);
+      panel.style.width = width + "px";
+      panel.style.top = anchor.bottom + 8 + "px";
+      panel.style.left = anchor.right - width + "px";
+    };
     basketButton.addEventListener("click", function () {
       if (app.state.promptBasket.length) app.emit("prompt:open");
       else app.showToast("담은 카드가 없습니다. 카드에서 「프롬프트에 담기」를 먼저 눌러 주세요.", "info");

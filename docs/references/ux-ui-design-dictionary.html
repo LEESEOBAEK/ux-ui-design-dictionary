@@ -1033,15 +1033,14 @@ color: var(--on-surface-muted);
 font-size: var(--text-sm);
 }
 @media (min-width: 720px) {
-.browse-split:not([data-empty]),
-.browse-split:has(.inspector-root[data-open="true"]) {
+.browse-split {
 display: grid;
 grid-template-columns: minmax(230px, 31%) minmax(0, 1fr);
 gap: var(--space-6);
 align-items: start;
 }
-.browse-split[data-empty] .browse-list {
-max-width: 640px;
+.browse-split[data-empty] {
+grid-template-columns: minmax(230px, 40%) minmax(0, 1fr);
 }
 .browse-split:not([data-empty]) .browse-list {
 position: sticky;
@@ -1153,10 +1152,29 @@ margin-top: var(--space-3);
 .ask-back-step {
 margin: 0 0 4px;
 }
-.ask-back-situations {
-margin: var(--space-3) 0;
-padding-inline-start: 20px;
-line-height: 1.7;
+.ask-back-choices {
+display: grid;
+gap: var(--space-2);
+margin-top: var(--space-3);
+}
+.ask-back-choices:empty {
+display: none;
+}
+.ask-back-choice {
+display: grid;
+gap: 4px;
+padding: var(--space-3);
+border: 1px solid var(--border-subtle);
+border-radius: var(--radius-md);
+background: var(--surface);
+color: var(--on-surface);
+font: inherit;
+line-height: 1.6;
+text-align: start;
+cursor: pointer;
+}
+.ask-back-choice:hover {
+border-color: var(--primary);
 }
 .ask-ai-title,
 .ask-ai-desc {
@@ -1510,8 +1528,97 @@ background: var(--surface-container);
 font: 400 var(--text-xs)/1.6 var(--font-sans);
 white-space: pre-wrap;
 }
+.missed-question {
+width: min(440px, calc(100% - 32px));
+max-height: calc(100% - 32px);
+margin: auto;
+padding: var(--space-6);
+overflow: auto;
+border: 1px solid var(--border-subtle);
+border-radius: var(--radius-lg);
+background: var(--surface-elevated);
+color: var(--on-surface);
+line-height: 1.6;
+word-break: keep-all;
+}
+.missed-question::backdrop {
+background: var(--scrim);
+}
+.missed-question h2 {
+margin: 0;
+font-size: var(--text-lg);
+}
+.missed-question p {
+margin: var(--space-3) 0 0;
+}
+.missed-question ul {
+margin: var(--space-3) 0 0;
+padding-inline-start: 20px;
+color: var(--on-surface-muted);
+font-size: var(--text-sm);
+}
+.missed-question .missed-actions {
+margin-top: var(--space-4);
+}
+.missed-question .missed-actions button {
+flex: 1 1 0;
+}
+.missed-question .missed-question-note {
+color: var(--on-surface-muted);
+font-size: var(--text-xs);
+}
+.missed-title {
+margin: 0;
+font-size: var(--text-md);
+}
+.field-panel .missed-toggle {
+display: flex;
+align-items: center;
+gap: var(--space-2);
+min-height: var(--touch-min);
+margin: 0;
+cursor: pointer;
+}
+.field-panel .missed-toggle input {
+width: 20px;
+min-height: 20px;
+height: 20px;
+accent-color: var(--primary);
+}
+.missed-list {
+margin: 0;
+padding: 0;
+list-style: none;
+}
+.missed-list li {
+display: flex;
+align-items: flex-start;
+justify-content: space-between;
+gap: var(--space-2);
+padding: var(--space-2) 0;
+border-top: 1px solid var(--border-subtle);
+overflow-wrap: anywhere;
+}
+.missed-list small {
+display: block;
+color: var(--on-surface-muted);
+font-size: var(--text-xs);
+}
+.missed-list button {
+flex-shrink: 0;
+}
+.missed-actions {
+display: flex;
+flex-wrap: wrap;
+gap: var(--space-2);
+margin-top: var(--space-3);
+}
+.missed-actions[hidden] {
+display: none;
+}
 @supports not selector(:popover-open) {
 .field-panel,
+#missed-open-btn,
 #field-open-btn {
 display: none;
 }
@@ -13101,6 +13208,7 @@ body.is-modal-open{overflow:hidden}
           <button id="guide-trigger" type="button" data-action="open-guide-modal">사용법<small>사전마다 3분 안에 익히기</small></button>
           <button id="basket-open-btn" type="button">담은 카드 요청문<small id="basket-open-note"></small></button>
           <button id="field-open-btn" type="button">분야 카드 만들기 요청문<small>없는 분야를 내 AI로 정리하기</small></button>
+          <button id="missed-open-btn" type="button">못 찾은 말 모으기<small id="missed-open-note"></small></button>
           <button id="theme-toggle" type="button"><span id="theme-toggle-label">어두운 화면으로</span></button>
         </div>
       </details>
@@ -13122,6 +13230,35 @@ body.is-modal-open{overflow:hidden}
         </div>
       </form>
     </div>
+
+    <div id="missed-panel" class="field-panel" popover role="dialog" aria-labelledby="missed-title">
+      <h2 id="missed-title" class="missed-title">못 찾은 말 모으기</h2>
+      <p class="field-warning">검색했는데 맞는 카드를 못 찾은 것 같은 말을 이 기기에만 모아요. 밖으로 보내지 않아요.</p>
+      <label class="missed-toggle"><input id="missed-toggle" type="checkbox"> 모으기</label>
+      <p id="missed-empty" class="field-warning"></p>
+      <ul id="missed-list" class="missed-list"></ul>
+      <div id="missed-actions" class="missed-actions" hidden>
+        <button id="missed-copy" class="primary-btn" type="button">못 찾은 말 복사</button>
+        <button id="missed-clear" class="secondary-btn" type="button">모두 지우기</button>
+      </div>
+    </div>
+
+    <dialog id="missed-question" class="missed-question" aria-labelledby="missed-question-title" aria-describedby="missed-question-desc">
+      <form method="dialog">
+        <h2 id="missed-question-title">못 찾은 말을 모아 둘까요?</h2>
+        <p id="missed-question-desc">맞는 카드를 못 찾은 것 같으면, 그때 검색한 말을 이 기기에 적어 둡니다. 나중에 복사해서 사전을 고치는 데 쓸 수 있어요.</p>
+        <ul>
+          <li>적는 것은 검색한 말, 나온 카드, 연 카드예요.</li>
+          <li>이 기기에만 두고 밖으로 보내지 않아요.</li>
+          <li>「더 보기 → 못 찾은 말 모으기」에서 언제든 끄거나 지울 수 있어요.</li>
+        </ul>
+        <div class="missed-actions">
+          <button class="primary-btn" type="submit" value="yes">모아 두기</button>
+          <button class="secondary-btn" type="submit" value="no">괜찮아요</button>
+        </div>
+        <p class="missed-question-note">「괜찮아요」를 눌러도 사전은 똑같이 쓸 수 있어요.</p>
+      </form>
+    </dialog>
 
     <main id="main-content" class="app-canvas" tabindex="-1">
       <section class="browse-bar" data-browse-bar aria-label="찾는 조건">
@@ -13165,10 +13302,10 @@ body.is-modal-open{overflow:hidden}
 
           <section id="ask-back" class="ask-back" aria-label="비슷한 상황 확인" hidden>
             <div id="ask-back-question" aria-live="polite"></div>
+            <div id="ask-back-choices" class="ask-back-choices"></div>
             <div class="ask-back-actions">
-              <button id="ask-back-yes" class="primary-btn" type="button">네, 카드 보기</button>
-              <button id="ask-back-no" class="secondary-btn" type="button">아니에요</button>
-              <button id="ask-back-again" class="secondary-btn" type="button" hidden>처음부터 다시 보기</button>
+              <button id="ask-back-none" class="secondary-btn" type="button">여기 없어요</button>
+              <button id="ask-back-again" class="secondary-btn" type="button" hidden>다시 보기</button>
             </div>
           </section>
 
@@ -13398,6 +13535,8 @@ promptBasket: [],
 promptSpecs: {},
 theme: "system"
 },
+readStorage: safeReadStorage,
+writeStorage: safeWriteStorage,
 escapeHtml: function (value) {
 return String(value == null ? "" : value)
 .replace(/&/g, "&amp;")
@@ -14038,6 +14177,14 @@ if (menu.open && !menu.contains(event.target)) menu.open = false;
 document.addEventListener("keydown", function (event) {
 if (event.key === "Escape" && menu.open) closeMenu();
 });
+/* Popovers open in the middle of the screen; the ones opened from this menu go under its button, right edges in line. */
+app.placeUnderMenu = function (panel) {
+var anchor = menuButton.getBoundingClientRect();
+var width = Math.min(380, anchor.right - 12);
+panel.style.width = width + "px";
+panel.style.top = anchor.bottom + 8 + "px";
+panel.style.left = anchor.right - width + "px";
+};
 basketButton.addEventListener("click", function () {
 if (app.state.promptBasket.length) app.emit("prompt:open");
 else app.showToast("담은 카드가 없습니다. 카드에서 「프롬프트에 담기」를 먼저 눌러 주세요.", "info");
@@ -14390,12 +14537,7 @@ preview.textContent = buildFieldRequest(field());
 }
 openButton.addEventListener("click", function () { panel.showPopover(); });
 panel.addEventListener("beforetoggle", function (event) {
-if (event.newState !== "open") return;
-var anchor = document.getElementById("more-btn").getBoundingClientRect();
-var width = Math.min(380, window.innerWidth - 24);
-panel.style.width = width + "px";
-panel.style.top = anchor.bottom + 8 + "px";
-panel.style.left = Math.max(12, Math.min(anchor.left, window.innerWidth - width - 12)) + "px";
+if (event.newState === "open") app.placeUnderMenu(panel);
 });
 input.addEventListener("input", syncResult);
 form.addEventListener("submit", function (event) {
@@ -14454,6 +14596,212 @@ ok ? "success" : "info"
 );
 });
 });
+});
+})(typeof window === "undefined" ? globalThis : window);
+/* 02g-missed-searches.js — Keeps the searches that seem to have found nothing, on this device only, when the reader agrees to it */
+(function (root) {
+"use strict";
+var STORAGE_KEY = "uxdict.missedSearches.v1";
+var SETTLED_MS = 1500; // a shorter stop is still typing
+var REWORDED_WITHIN_MS = 60000; // later than this, the next search is more likely about something else
+var ROWS_KEPT = 200;
+var REASONS = {
+empty: "맞는 카드가 안 나옴",
+none: "비슷한 상황에서 「여기 없어요」를 누름",
+reworded: "카드를 안 열고 말을 바꿔 다시 찾음"
+};
+/* One search is the other with letters added or taken off. The last letter may differ: Korean changes it while typing. */
+function isStillTyping(before, after) {
+var shorter = Math.min(before.length, after.length);
+var same = 0;
+while (same < shorter && before[same] === after[same]) same += 1;
+return same > 0 && same >= shorter - 1;
+}
+/* No DOM, so tests run it directly. `store` reads and writes { on, rows }; the newest row is last. */
+function createMissedSearches(store, now) {
+var last = null;
+function load() {
+var saved = store.read();
+return { on: Boolean(saved && saved.on), rows: saved && Array.isArray(saved.rows) ? saved.rows : [] };
+}
+function change(edit) {
+var saved = load();
+edit(saved);
+saved.rows = saved.rows.slice(-ROWS_KEPT);
+store.write(saved);
+}
+function remove(query) {
+change(function (saved) { saved.rows = saved.rows.filter(function (row) { return row.query !== query; }); });
+}
+function add(search, reason) {
+change(function (saved) {
+saved.rows = saved.rows.filter(function (row) { return row.query !== search.query; });
+saved.rows.push({ query: search.query, reason: reason, shown: search.shown });
+});
+search.kept = true;
+}
+function patch(query, values) {
+change(function (saved) {
+saved.rows.forEach(function (row) { if (row.query === query) Object.assign(row, values); });
+});
+}
+return {
+load: load,
+remove: remove,
+clear: function () { change(function (saved) { saved.rows = []; }); },
+turn: function (on) {
+last = null;
+change(function (saved) { saved.on = on; });
+},
+/* The reader stopped at this search. `shown` names the first cards, `empty` says no card fits. */
+settle: function (query, shown, empty) {
+if (query.length < 2 || (last && last.query === query)) return;
+var before = last;
+last = { query: query, shown: shown, at: now(), opened: false, kept: false, answers: null };
+if (before && !before.opened) {
+if (isStillTyping(before.query, query)) {
+if (before.kept) remove(before.query);
+last.answers = before.answers;
+} else if (last.at - before.at <= REWORDED_WITHIN_MS) {
+if (!before.kept) add(before, "reworded");
+last.answers = before.query;
+}
+if (last.answers) patch(last.answers, { next: query });
+}
+if (empty) add(last, "empty");
+},
+open: function (term) {
+if (!last || last.opened) return;
+last.opened = true;
+if (last.kept) patch(last.query, { opened: term });
+if (last.answers) patch(last.answers, { opened: term });
+},
+noneFits: function () {
+if (last && last.kept) patch(last.query, { reason: "none" });
+}
+};
+}
+function describe(row) {
+return [REASONS[row.reason] || REASONS.empty]
+.concat(row.next ? "다시 찾은 말: " + row.next : [], row.opened ? "연 카드: " + row.opened : []);
+}
+function buildReport(rows) {
+return "못 찾은 말 " + rows.length + "개\n\n" + rows.map(function (row, index) {
+return [(index + 1) + ". " + row.query]
+.concat(describe(row), row.shown.length ? "먼저 나온 카드: " + row.shown.join(", ") : [])
+.join("\n   - ");
+}).join("\n");
+}
+createMissedSearches.buildReport = buildReport;
+if (typeof module === "object" && module.exports) {
+module.exports = createMissedSearches;
+return;
+}
+root.UXDictApp.registerModule("missedSearches", function (app) {
+var panel = document.getElementById("missed-panel");
+var openButton = document.getElementById("missed-open-btn");
+var note = document.getElementById("missed-open-note");
+var toggle = document.getElementById("missed-toggle");
+var emptyNote = document.getElementById("missed-empty");
+var list = document.getElementById("missed-list");
+var actions = document.getElementById("missed-actions");
+var copyButton = document.getElementById("missed-copy");
+var clearButton = document.getElementById("missed-clear");
+var noneButton = document.getElementById("ask-back-none");
+if (!panel || !openButton || !note || !toggle || !emptyNote || !list || !actions || !copyButton || !clearButton) return;
+var missed = createMissedSearches({
+read: function () { return app.readStorage(STORAGE_KEY, null); },
+write: function (value) { app.writeStorage(STORAGE_KEY, value); }
+}, Date.now);
+var timer = null;
+var waiting = "";
+var openedId = app.state.activeTermId;
+function render() {
+var saved = missed.load();
+toggle.checked = saved.on;
+note.textContent = (saved.on ? "켜짐" : "꺼짐") + (saved.rows.length ? " · " + saved.rows.length + "개" : "");
+emptyNote.hidden = saved.rows.length > 0;
+emptyNote.textContent = saved.on ? "아직 모인 말이 없어요." : "켜면 그때부터 모아요.";
+actions.hidden = !saved.rows.length;
+list.innerHTML = saved.rows.slice().reverse().map(function (row) {
+return "<li><div><strong>" + app.escapeHtml(row.query) + "</strong>" +
+describe(row).map(function (line) { return "<small>" + app.escapeHtml(line) + "</small>"; }).join("") +
+'</div><button type="button" class="text-btn" data-missed-remove="' + app.escapeHtml(row.query) +
+'" aria-label="' + app.escapeHtml(row.query) + ' 빼기">빼기</button></li>';
+}).join("");
+}
+function settleNow() {
+window.clearTimeout(timer);
+if (!waiting || !missed.load().on) return;
+var results = app.getResults();
+missed.settle(waiting, results.entries.slice(0, 3).map(function (entry) { return entry.term; }), !results.pool.length);
+waiting = "";
+render();
+}
+function sync() {
+var query = (app.state.searchQuery || "").trim();
+if (query !== sync.query) {
+sync.query = query;
+waiting = query;
+window.clearTimeout(timer);
+if (query) timer = window.setTimeout(settleNow, SETTLED_MS);
+}
+if (app.state.activeTermId === openedId) return;
+openedId = app.state.activeTermId;
+if (!openedId || !query || !missed.load().on) return;
+settleNow();
+missed.open(app.getEntryById(openedId).term);
+render();
+}
+openButton.addEventListener("click", function () {
+render();
+panel.showPopover();
+});
+panel.addEventListener("beforetoggle", function (event) {
+if (event.newState === "open") app.placeUnderMenu(panel);
+});
+toggle.addEventListener("change", function () {
+missed.turn(toggle.checked);
+render();
+});
+list.addEventListener("click", function (event) {
+var button = event.target.closest("[data-missed-remove]");
+if (!button) return;
+missed.remove(button.dataset.missedRemove);
+render();
+(list.querySelector("button") || toggle).focus();
+});
+copyButton.addEventListener("click", function () {
+app.copyToClipboard(buildReport(missed.load().rows), function (ok) {
+app.showToast(ok ? "못 찾은 말을 복사했습니다." : "복사가 막혔습니다. 브라우저의 복사 권한을 확인해 주세요.", ok ? "success" : "info");
+});
+});
+clearButton.addEventListener("click", function () {
+if (!window.confirm("모은 말을 모두 지울까요? 되돌릴 수 없어요.")) return;
+missed.clear();
+render();
+toggle.focus();
+});
+if (noneButton) noneButton.addEventListener("click", function () {
+settleNow();
+if (missed.load().on) missed.noneFits();
+render();
+});
+app.subscribe(sync);
+sync();
+render();
+/* The first visit asks once. Closing the question without a choice counts as no. */
+var question = document.getElementById("missed-question");
+if (!question || typeof question.showModal !== "function" || app.readStorage(STORAGE_KEY, null)) return;
+missed.turn(false);
+if (!app.readStorage(STORAGE_KEY, null)) return; // nothing can be kept here, so there is nothing to ask
+question.addEventListener("close", function () {
+if (question.returnValue !== "yes") return;
+missed.turn(true);
+render();
+app.showToast("이제 못 찾은 말을 이 기기에 모아요. 「더 보기」에서 볼 수 있어요.", "success");
+});
+question.showModal();
 });
 })(typeof window === "undefined" ? globalThis : window);
 /* 03-browse-controls.js — What to make, field, filters, the chosen conditions and the making order */
@@ -14890,48 +15238,49 @@ search.focus();
 });
 });
 })();
-/* 03c-ask-back.js — When a search finds no card, ask about the closest situations one at a time */
+/* 03c-ask-back.js — When a search finds no card, show the closest situations to pick from */
 (function () {
 "use strict";
 if (!window.UXDictApp) return;
 var TYPING_PAUSE_MS = 400;
 var SITUATIONS_SHOWN = 2;
-var CARDS_ASKED = 3;
+var CARDS_SHOWN = 3;
 window.UXDictApp.registerModule("askBack", function (app) {
 var panel = document.getElementById("ask-back");
 var question = document.getElementById("ask-back-question");
-var yesBtn = document.getElementById("ask-back-yes");
-var noBtn = document.getElementById("ask-back-no");
+var choices = document.getElementById("ask-back-choices");
+var noneBtn = document.getElementById("ask-back-none");
 var againBtn = document.getElementById("ask-back-again");
-if (!panel || !question || !yesBtn || !noBtn || !againBtn) return;
+if (!panel || !question || !choices || !noneBtn || !againBtn) return;
 var askedQuery = "";
 var cards = [];
-var step = 0;
 var timer = null;
-function renderQuestion() {
-var card = cards[step];
-yesBtn.hidden = !card;
-noBtn.hidden = !card;
-againBtn.hidden = Boolean(card);
-if (!card) {
+function renderChoices() {
+noneBtn.hidden = false;
+againBtn.hidden = true;
+question.innerHTML = '<p class="ask-back-step">딱 맞는 카드는 없어요</p>' +
+'<h2 class="ask-back-title">' + (cards.length > 1 ? "이 중에 비슷한 상황이 있나요?" : "혹시 이런 상황인가요?") + "</h2>";
+choices.innerHTML = cards.map(function (card, index) {
+return '<button class="ask-back-choice" type="button" data-ask-back-choice="' + index + '">' +
+card.fields["상황 문장"].slice(0, SITUATIONS_SHOWN).map(function (text) {
+return "<span>" + app.renderInlineMarkdown(text) + "</span>";
+}).join("") + "</button>";
+}).join("");
+}
+function renderNotFound() {
+noneBtn.hidden = true;
+againBtn.hidden = false;
+choices.innerHTML = "";
 question.innerHTML = '<h2 class="ask-back-title">맞는 카드를 찾지 못했어요</h2>' +
 '<p class="ask-back-step">아래 요청문으로 쓰는 AI에게 물어보거나, 상황을 다르게 적어 보세요.</p>';
-return;
-}
-question.innerHTML = '<p class="ask-back-step">딱 맞는 카드는 없어서 하나씩 여쭤볼게요 · ' + (step + 1) + " / " + cards.length + "</p>" +
-'<h2 class="ask-back-title">혹시 이런 상황인가요?</h2><ul class="ask-back-situations">' +
-card.fields["상황 문장"].slice(0, SITUATIONS_SHOWN).map(function (text) {
-return "<li>" + app.renderInlineMarkdown(text) + "</li>";
-}).join("") + "</ul>";
 }
 function show(query) {
-var next = window.rankDictionarySituations.askBackCards(query, app.browse.allEntries).slice(0, CARDS_ASKED);
+var next = window.rankDictionarySituations.askBackCards(query, app.browse.allEntries).slice(0, CARDS_SHOWN);
 var same = query === askedQuery && next.length === cards.length && next.every(function (card, index) { return card === cards[index]; });
 askedQuery = query;
 if (!same) {
 cards = next;
-step = 0;
-if (cards.length) renderQuestion();
+if (cards.length) renderChoices();
 }
 panel.hidden = !cards.length;
 }
@@ -14950,16 +15299,17 @@ return;
 panel.hidden = true;
 timer = window.setTimeout(function () { show(query); }, TYPING_PAUSE_MS);
 }
-yesBtn.addEventListener("click", function () { app.openCard(cards[step]); });
-noBtn.addEventListener("click", function () {
-step += 1;
-renderQuestion();
-if (!cards[step]) againBtn.focus();
+choices.addEventListener("click", function (event) {
+var choice = event.target.closest("[data-ask-back-choice]");
+if (choice) app.openCard(cards[Number(choice.dataset.askBackChoice)]);
+});
+noneBtn.addEventListener("click", function () {
+renderNotFound();
+againBtn.focus();
 });
 againBtn.addEventListener("click", function () {
-step = 0;
-renderQuestion();
-noBtn.focus();
+renderChoices();
+noneBtn.focus();
 });
 app.subscribe(sync);
 sync();

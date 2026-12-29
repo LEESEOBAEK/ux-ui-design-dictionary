@@ -1,52 +1,54 @@
-/* 03c-ask-back.js — When a search finds no card, ask about the closest situations one at a time */
+/* 03c-ask-back.js — When a search finds no card, show the closest situations to pick from */
 (function () {
   "use strict";
 
   if (!window.UXDictApp) return;
 
-  // Wait until typing stops, so the question does not change with every letter.
+  // Wait until typing stops, so the choices do not change with every letter.
   var TYPING_PAUSE_MS = 400;
   var SITUATIONS_SHOWN = 2;
-  var CARDS_ASKED = 3;
+  var CARDS_SHOWN = 3;
 
   window.UXDictApp.registerModule("askBack", function (app) {
     var panel = document.getElementById("ask-back");
     var question = document.getElementById("ask-back-question");
-    var yesBtn = document.getElementById("ask-back-yes");
-    var noBtn = document.getElementById("ask-back-no");
+    var choices = document.getElementById("ask-back-choices");
+    var noneBtn = document.getElementById("ask-back-none");
     var againBtn = document.getElementById("ask-back-again");
-    if (!panel || !question || !yesBtn || !noBtn || !againBtn) return;
+    if (!panel || !question || !choices || !noneBtn || !againBtn) return;
 
     var askedQuery = "";
     var cards = [];
-    var step = 0;
     var timer = null;
 
-    function renderQuestion() {
-      var card = cards[step];
-      yesBtn.hidden = !card;
-      noBtn.hidden = !card;
-      againBtn.hidden = Boolean(card);
-      if (!card) {
-        question.innerHTML = '<h2 class="ask-back-title">맞는 카드를 찾지 못했어요</h2>' +
-          '<p class="ask-back-step">아래 요청문으로 쓰는 AI에게 물어보거나, 상황을 다르게 적어 보세요.</p>';
-        return;
-      }
-      question.innerHTML = '<p class="ask-back-step">딱 맞는 카드는 없어서 하나씩 여쭤볼게요 · ' + (step + 1) + " / " + cards.length + "</p>" +
-        '<h2 class="ask-back-title">혹시 이런 상황인가요?</h2><ul class="ask-back-situations">' +
-        card.fields["상황 문장"].slice(0, SITUATIONS_SHOWN).map(function (text) {
-          return "<li>" + app.renderInlineMarkdown(text) + "</li>";
-        }).join("") + "</ul>";
+    function renderChoices() {
+      noneBtn.hidden = false;
+      againBtn.hidden = true;
+      question.innerHTML = '<p class="ask-back-step">딱 맞는 카드는 없어요</p>' +
+        '<h2 class="ask-back-title">' + (cards.length > 1 ? "이 중에 비슷한 상황이 있나요?" : "혹시 이런 상황인가요?") + "</h2>";
+      choices.innerHTML = cards.map(function (card, index) {
+        return '<button class="ask-back-choice" type="button" data-ask-back-choice="' + index + '">' +
+          card.fields["상황 문장"].slice(0, SITUATIONS_SHOWN).map(function (text) {
+            return "<span>" + app.renderInlineMarkdown(text) + "</span>";
+          }).join("") + "</button>";
+      }).join("");
+    }
+
+    function renderNotFound() {
+      noneBtn.hidden = true;
+      againBtn.hidden = false;
+      choices.innerHTML = "";
+      question.innerHTML = '<h2 class="ask-back-title">맞는 카드를 찾지 못했어요</h2>' +
+        '<p class="ask-back-step">아래 요청문으로 쓰는 AI에게 물어보거나, 상황을 다르게 적어 보세요.</p>';
     }
 
     function show(query) {
-      var next = window.rankDictionarySituations.askBackCards(query, app.browse.allEntries).slice(0, CARDS_ASKED);
+      var next = window.rankDictionarySituations.askBackCards(query, app.browse.allEntries).slice(0, CARDS_SHOWN);
       var same = query === askedQuery && next.length === cards.length && next.every(function (card, index) { return card === cards[index]; });
       askedQuery = query;
       if (!same) {
         cards = next;
-        step = 0;
-        if (cards.length) renderQuestion();
+        if (cards.length) renderChoices();
       }
       panel.hidden = !cards.length;
     }
@@ -68,16 +70,17 @@
       timer = window.setTimeout(function () { show(query); }, TYPING_PAUSE_MS);
     }
 
-    yesBtn.addEventListener("click", function () { app.openCard(cards[step]); });
-    noBtn.addEventListener("click", function () {
-      step += 1;
-      renderQuestion();
-      if (!cards[step]) againBtn.focus();
+    choices.addEventListener("click", function (event) {
+      var choice = event.target.closest("[data-ask-back-choice]");
+      if (choice) app.openCard(cards[Number(choice.dataset.askBackChoice)]);
+    });
+    noneBtn.addEventListener("click", function () {
+      renderNotFound();
+      againBtn.focus();
     });
     againBtn.addEventListener("click", function () {
-      step = 0;
-      renderQuestion();
-      noBtn.focus();
+      renderChoices();
+      noneBtn.focus();
     });
 
     app.subscribe(sync);
