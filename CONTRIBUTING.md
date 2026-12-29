@@ -139,3 +139,4 @@ python scripts/check.py
 3. `python scripts/check.py`를 실행해 통과를 확인합니다.
 4. 화면이나 검색의 동작을 바꾸는 큰 변경은 합치기 전에 코드 검토를 받습니다. [검토 기준](CODING_STANDARDS.md)과 계획서에 견주어 보고, 나온 문제를 고친 뒤 합칩니다.
 5. Pull Request 템플릿에 맞춰 PR을 제출해 주세요. `main`에 병합되면 GitHub Actions(`pages.yml`)가 자동으로 검증 및 GitHub Pages 배포를 수행합니다.
+6. 관리자는 병합 뒤 `python scripts/publish_cloudflare.py`를 실행합니다. GitHub Pages에 올라간 파일을 그대로 두 번째 사이트(https://ux-ui-design-dictionary.pages.dev/)에 올리고 두 사이트의 파일이 같은지 견줍니다. `gh`와 `wrangler` 로그인이 필요합니다. `--compare-only`는 올리지 않고 견주기만 합니다.
