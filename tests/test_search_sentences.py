@@ -38,7 +38,7 @@ class TestSearchSentences(unittest.TestCase):
         self.page.write_text(DATA.sub(edit, PAGE.read_text(encoding="utf-8")), encoding="utf-8")
 
     @staticmethod
-    def without_text(entries: list[dict]) -> list[dict]:
+    def without_inpainting_text(entries: list[dict]) -> list[dict]:
         return [{**entry, "fields": {}, "description": ""} if entry["term"].startswith("인페인팅") else entry
                 for entry in entries]
 
@@ -48,7 +48,7 @@ class TestSearchSentences(unittest.TestCase):
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
 
     def test_a_lost_sentence_fails_and_is_named_with_its_card(self) -> None:
-        self.write_page(self.without_text)
+        self.write_page(self.without_inpainting_text)
         result = run("--page", self.page)
         self.assertEqual(result.returncode, 1, msg=result.stdout + result.stderr)
         self.assertIn("간판 글씨 하나 바꿔달랬더니 그림 전체가 새로 그려져버림", result.stdout)
@@ -60,10 +60,13 @@ class TestSearchSentences(unittest.TestCase):
         result = run("--page", self.page, "--sentences", self.sentences, "--record")
         self.assertEqual(result.returncode, 1, msg=result.stdout + result.stderr)
         self.assertIn("인페인팅", result.stdout)
+        self.assertIn("간판 글씨 하나 바꿔달랬더니 그림 전체가 새로 그려져버림", result.stdout)
         self.assertEqual(self.sentences.read_bytes(), before)
 
     def test_recording_accepts_the_loss_and_then_reports_the_gain(self) -> None:
-        self.write_page(self.without_text)
+        run("--sentences", self.sentences, "--record")
+        before = self.sentences.read_bytes()
+        self.write_page(self.without_inpainting_text)
         self.assertEqual(run("--page", self.page, "--sentences", self.sentences, "--record").returncode, 0)
         self.assertEqual(run("--page", self.page, "--sentences", self.sentences).returncode, 0)
 
@@ -72,7 +75,7 @@ class TestSearchSentences(unittest.TestCase):
         self.assertIn("간판 글씨 하나 바꿔달랬더니 그림 전체가 새로 그려져버림", gained.stdout)
 
         self.assertEqual(run("--sentences", self.sentences, "--record").returncode, 0)
-        self.assertEqual(self.sentences.read_bytes(), SENTENCES.read_bytes())
+        self.assertEqual(self.sentences.read_bytes(), before)
 
 
 if __name__ == "__main__":
