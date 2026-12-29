@@ -24,7 +24,7 @@ from build_dictionary_html import build_payload  # noqa: E402
 
 TABLE_REL = Path("data/card-care.json")
 # Cards older than the table. The lists may only shrink: fill a card, take it off the list, lower the number.
-LEGACY_COUNTS = {"unsourced": 72, "undated": 275}
+LEGACY_COUNTS = {"unsourced": 52, "undated": 275}
 LIST_NAMES = {"unsourced": "출처 없음", "undated": "확인일 없음"}
 CHECKED_IN_TEXT_RE = re.compile(r"(20\d\d)년 ?(\d{1,2})월 ?(\d{1,2})일 ?확인")
 SOON = timedelta(days=30)
