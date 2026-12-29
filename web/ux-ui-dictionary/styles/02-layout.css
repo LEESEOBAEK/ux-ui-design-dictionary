@@ -1418,3 +1418,16 @@ html:has(.field-picker[open]) {
   border-color: var(--primary);
   color: var(--primary);
 }
+
+.conversion-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--surface-container);
+  font-size: var(--text-base);
+}
+
+.conversion-choices strong {
+  flex-basis: 100%;
+}

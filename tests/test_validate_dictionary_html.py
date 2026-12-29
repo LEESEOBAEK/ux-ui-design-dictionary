@@ -1237,6 +1237,18 @@ const misused = { id: "misused", term: "Spinner", dictionary: "ux", fields: { "�
 const shown = rank("회전 그림만 무한히 나와요", [...named, misused], "ux").results[0];
 assert.equal(shown.entry.id, "misused");
 assert.ok(!shown.text.includes("회전"));
+
+// Words that mean the same find the same card, and the card with the searcher's own word comes first.
+const launch = { id: "launch", term: "성과", dictionary: "ux", fields: { "상황 문장": ["출시했는데 반응을 모르겠어"] } };
+const opened = { id: "opened", term: "성적", dictionary: "ux", fields: { "상황 문장": ["런칭했는데 반응을 모르겠어"] } };
+const license = { id: "license", term: "이용 조건", dictionary: "ux", fields: { "별칭": ["오픈 웨이트"] } };
+const swapped = [...entries, launch, license];
+assert.equal(rank("런칭했는데 반응을 모르겠어", swapped, "ux").results[0].entry.id, "launch");
+assert.deepEqual(rank("런칭했는데 반응을 모르겠어", [...swapped, opened], "ux").results.map(match => match.entry.id), ["opened", "launch"]);
+// "오픈" in a fixed name is not a launch, but the whole name still finds its card.
+assert.ok(!rank("오픈", swapped, "ux").results.some(match => match.entry.id === "license"));
+assert.ok(!rank("런칭", swapped, "ux").results.some(match => match.entry.id === "license"));
+assert.equal(rank("오픈 웨이트", swapped, "ux").results[0].entry.id, "license");
 """, str(ranker)],
             capture_output=True, text=True, encoding="utf-8",
         )
@@ -1558,6 +1570,7 @@ const escapeAmpersand = text => text.replace(/&/g, "&amp;");
 const linkedCardAttr = id => 'data-linked-card="' + escapeAmpersand(id) + '"';
 const saveFailureQuery = "연결이 끊겨 저장 실패가 떴어. 같은 화면에서 다시 시도할 수 있게 내가 쓴 내용이 남아 있어야 해.";
 const examples = [
+  ["planning", "주문을 취소했는데 돈이 안 들어왔어요.", "환불 확인 (Refund Tracking)", "멱등성 (Idempotency)", "dev"],
   ["research", "조사할 주제는 있는데 뭘 물어봐야 할지 모르겠어", "리서치 퀘스천 (Research Question)", "JTBD (Jobs To Be Done)", "ux"],
   ["research", "주제가 너무 크다는 말을 들었어", "주제 좁히기 (Narrowing a Topic)", "스코프 (Scope)", "dev"],
   ...relatedTerms.map(term => ["test", invariantQuery, "불변 조건 (Invariant)", term, "dev"]),
@@ -1598,6 +1611,12 @@ for (const [sourceDictionary, query, source, term, dictionaryId] of examples) {
   assert.match(detail, /함께 살필 상황/);
   assert.match(detail, /href="https?:\/\//);
   assert.ok(detail.includes(linkedCardAttr(target.id)));
+  if (source === "환불 확인 (Refund Tracking)") {
+    assert.match(detail, /환불 시작일/, "Stripe 기준일 누락");
+    assert.match(detail, /시작일을 명시하지/, "PayPal 기준일 불확실성 누락");
+    assert.ok(sourceCard.fields["헷갈리는 말"].some(item => item.targetId === target.id), "환불 → 멱등성 연결 누락");
+    assert.ok(target.fields["헷갈리는 말"].some(item => item.targetId === sourceCard.id), "멱등성 → 환불 연결 누락");
+  }
   clickLink(target.id);
   assert.equal(app.getContextDictionary().id, dictionaryId);
   assert.equal(app.state.activeTermId, target.id);
