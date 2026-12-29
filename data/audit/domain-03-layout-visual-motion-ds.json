@@ -216,18 +216,21 @@
       "status": "Verified",
       "sources": [
         "https://developer.mozilla.org/en-US/docs/Web/CSS/letter-spacing",
-        "https://m3.material.io/styles/typography/applying-type"
+        "https://m3.material.io/styles/typography/applying-type",
+        "https://practicaltypography.com/letterspacing.html",
+        "https://m3.material.io/styles/typography/type-scale-tokens"
       ],
-      "notes": "글자 간 수평 간격 정의와 큰 제목의 좁은 자간·작은 대문자 라벨의 넓은 자간 원칙이 MDN 및 Material Design 3 타이포그래피 가이드와 일치한다."
+      "notes": "글자 간 수평 간격 정의와 큰 제목의 좁은 자간·작은 대문자 라벨의 넓은 자간 원칙이 MDN 및 Material Design 3 타이포그래피 가이드와 일치한다. 2026-12-29 확인: 대문자 자간의 근거를 더했다(\"always add 5–12% extra letterspacing to text in all caps or small caps\")."
     },
     {
       "id": "ch07-05-measure",
       "status": "Corrected",
       "sources": [
         "https://baymard.com/blog/line-length-readability",
-        "https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html"
+        "https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html",
+        "http://webtypography.net/2.1.2"
       ],
-      "notes": "원문의 '영문 50~75자, 한글 30~45자'는 Baymard(50~75자)와 근접하지만 Robert Bringhurst 고전 기준(45~75자, 이상치 66자)과 WCAG 1.4.8(AAA)의 명시적 상한(영문 80자 이하, CJK 한·중·일 40자 이하)을 누락했으며 한글 45자는 WCAG 1.4.8 CJK 40자 상한을 초과한다.",
+      "notes": "원문의 '영문 50~75자, 한글 30~45자'는 Baymard(50~75자)와 근접하지만 Robert Bringhurst 고전 기준(45~75자, 이상치 66자)과 WCAG 1.4.8(AAA)의 명시적 상한(영문 80자 이하, CJK 한·중·일 40자 이하)을 누락했으며 한글 45자는 WCAG 1.4.8 CJK 40자 상한을 초과한다. 2026-12-29 확인: 45~75자와 66자의 근거로 Bringhurst 인용문을 더했다.",
       "proposed_description": "한 줄에 들어가는 글자 수. 가독성을 위해 영문은 `45~75자`(Bringhurst·Baymard 기준, 이상치 66자)를 권장하며, WCAG 1.4.8(AAA)은 영문 `80자 이하`·CJK(한·중·일) `40자 이하`를 상한으로 규정한다."
     },
     {
@@ -290,9 +293,10 @@
       "status": "Verified",
       "sources": [
         "https://www.nngroup.com/articles/flat-design/",
-        "https://www.nngroup.com/articles/neumorphism/"
+        "https://www.uxdesigninstitute.com/blog/neumorphism-in-ui-design/",
+        "https://www.nngroup.com/articles/skeuomorphism/"
       ],
-      "notes": "현실 질감 모방(Skeuomorphism), 장식 배제 평면(Flat), 단색 배경 위 양각·음각 그림자(Neumorphism) 3종의 구분이 NN/g 정의와 일치한다."
+      "notes": "현실 질감 모방(Skeuomorphism), 장식 배제 평면(Flat), 단색 배경 위 양각·음각 그림자(Neumorphism) 3종의 구분이 NN/g 정의와 일치한다. 2026-12-29 확인: 옛 주소가 404라 바꿨다."
     },
     {
       "id": "ch07-13-whitespace-negative-space",
@@ -340,14 +344,13 @@
       "id": "ch08-04-choreography-stagger",
       "status": "Verified",
       "sources": [
-        "https://m3.material.io/styles/motion/transitions/transition-patterns",
         "https://www.nngroup.com/articles/animation-purpose-ux/",
         "https://www.nngroup.com/articles/animation-duration/",
         "https://developer.mozilla.org/en-US/docs/Web/CSS/sibling-index",
         "https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md",
         "https://developer.apple.com/design/human-interface-guidelines/motion"
       ],
-      "notes": "동시에 도는 애니메이션이 주의를 다툰다는 사례가 NN/g Animation 역할 글과, 시차를 둔 움직임을 타임라인으로 공유하라는 권고가 NN/g Duration 글과, 순서에 비례한 지연 예가 MDN sibling-index()와, 전환 패턴 네 가지와 컨테이너 변환 기본 길이가 Material Components for Android Motion 문서와, 애니메이션을 기다리게 하지 말고 취소할 수 있게 하라는 권고가 Apple HIG Motion과 일치한다."
+      "notes": "동시에 도는 애니메이션이 주의를 다툰다는 사례가 NN/g Animation 역할 글과, 시차를 둔 움직임을 타임라인으로 공유하라는 권고가 NN/g Duration 글과, 순서에 비례한 지연 예가 MDN sibling-index()와, 전환 패턴 네 가지와 컨테이너 변환 기본 길이가 Material Components for Android Motion 문서와, 애니메이션을 기다리게 하지 말고 취소할 수 있게 하라는 권고가 Apple HIG Motion과 일치한다. 2026-12-29 확인: M3 전환 패턴 쪽은 열리지 않아 뺐다. 같은 내용은 Material Components for Android 문서에 있다."
     },
     {
       "id": "ch08-05-affordance-signifier",

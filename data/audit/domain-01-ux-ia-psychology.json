@@ -15,18 +15,18 @@
       "term": "User Flow (사용자 흐름)",
       "status": "Verified",
       "sources": [
-        "https://www.nngroup.com/articles/ux-mapping-cheat-sheet/"
+        "https://www.nngroup.com/articles/user-journeys-vs-user-flows/"
       ],
-      "notes": "NN/g UX 매핑 분류에서 특정 과업 달성을 위한 화면·분기 단위 경로 정의와 일치함."
+      "notes": "NN/g UX 매핑 분류에서 특정 과업 달성을 위한 화면·분기 단위 경로 정의와 일치함. 2026-12-29 확인: 옛 링크는 사용자 흐름을 정의하지 않아 정의가 있는 글로 바꿨다(\"A user flow is a set of interactions that describe the typical or ideal set of steps needed to accomplish a common task\")."
     },
     {
       "id": "ch01-03-happy-path-edge-case",
       "term": "Happy Path / Edge Case",
       "status": "Verified",
       "sources": [
-        "https://www.nngroup.com/articles/error-message-guidelines/"
+        "https://www.uxpin.com/studio/blog/what-is-happy-path-in-ux-design/"
       ],
-      "notes": "정상 기본 경로(Happy Path)와 예외·경계 조건(Edge Case) 구분이 실무 UX 및 소프트웨어 설계 기준과 일치함."
+      "notes": "정상 기본 경로(Happy Path)와 예외·경계 조건(Edge Case) 구분이 실무 UX 및 소프트웨어 설계 기준과 일치함. 2026-12-29 확인: 옛 링크에는 두 말이 없어 바꿨다(\"Edge cases are scenarios outside of the expected behavior of users or technology\")."
     },
     {
       "id": "ch01-04-persona",
@@ -51,10 +51,10 @@
       "term": "JTBD (Jobs To Be Done)",
       "status": "Verified",
       "sources": [
-        "https://www.nngroup.com/articles/jobs-to-be-done/",
-        "https://hbr.org/2016/09/know-your-customers-jobs-to-be-done"
+        "https://www.nngroup.com/articles/personas-jobs-be-done/",
+        "https://www.christenseninstitute.org/theory/jobs-to-be-done/"
       ],
-      "notes": "Clayton Christensen(HBR) 및 NN/g의 '과업(Job) 해결을 위해 제품을 고용한다'는 프레임워크 정의와 일치함."
+      "notes": "Clayton Christensen(HBR) 및 NN/g의 '과업(Job) 해결을 위해 제품을 고용한다'는 프레임워크 정의와 일치함. 2026-12-29 확인: NN/g 옛 주소는 404, HBR 글은 본문을 열 수 없어 바꿨다(\"people “hire” products or services when “jobs” arise in their lives\")."
     },
     {
       "id": "ch01-07-mental-model",
@@ -70,18 +70,18 @@
       "term": "Wireframe (와이어프레임)",
       "status": "Verified",
       "sources": [
-        "https://www.nngroup.com/articles/ux-prototype-hi-lo-fidelity/"
+        "https://www.figma.com/resource-library/what-is-wireframing/"
       ],
-      "notes": "시각 장식을 배제하고 정보 배치와 구조에 집중하는 저충실도 초안 정의와 일치함."
+      "notes": "시각 장식을 배제하고 정보 배치와 구조에 집중하는 저충실도 초안 정의와 일치함. 2026-12-29 확인: 옛 링크에는 와이어프레임 설명이 없어 바꿨다(\"A wireframe is a simple blueprint of a screen\")."
     },
     {
       "id": "ch01-09-mockup",
       "term": "Mockup (목업)",
       "status": "Verified",
       "sources": [
-        "https://www.nngroup.com/articles/ux-prototype-hi-lo-fidelity/"
+        "https://www.aha.io/roadmapping/guide/product-management/wireframe-mockup-prototype"
       ],
-      "notes": "색상·타이포그래피·아이콘 등 시각 디자인을 반영한 정적 고충실도 시안 정의와 일치함."
+      "notes": "색상·타이포그래피·아이콘 등 시각 디자인을 반영한 정적 고충실도 시안 정의와 일치함. 2026-12-29 확인: 옛 링크에는 목업 설명이 없어 바꿨다(\"A mockup is a static, detailed visual design … including colors, typography, and icons\")."
     },
     {
       "id": "ch01-10-prototype",
@@ -126,36 +126,37 @@
       "term": "Onboarding (온보딩)",
       "status": "Verified",
       "sources": [
-        "https://www.nngroup.com/articles/mobile-app-onboarding/"
+        "https://www.nngroup.com/articles/mobile-app-onboarding/",
+        "https://www.appcues.com/blog/time-to-value"
       ],
-      "notes": "초기 사용자가 제품 가치를 이해하고 첫 성공에 도달하도록 돕는 안내 흐름 정의와 일치함."
+      "notes": "초기 사용자가 제품 가치를 이해하고 첫 성공에 도달하도록 돕는 안내 흐름 정의와 일치함. 2026-12-29 확인: 첫 성공(aha moment)의 근거로 Appcues 글을 더했다."
     },
     {
       "id": "ch01-15-funnel-drop-off",
       "term": "Funnel / Drop-off (퍼널 / 이탈)",
       "status": "Verified",
       "sources": [
-        "https://www.nngroup.com/articles/analytics-reports-ux-strategists/"
+        "https://support.google.com/analytics/answer/9327974"
       ],
-      "notes": "단계별 전환 흐름(Funnel)과 단계별 이탈률(Drop-off) 정의가 NN/g UX 애널리틱스 기준과 일치함."
+      "notes": "단계별 전환 흐름(Funnel)과 단계별 이탈률(Drop-off) 정의가 NN/g UX 애널리틱스 기준과 일치함. 2026-12-29 확인: 옛 링크는 퍼널 보고서 메뉴만 언급해 Google 애널리틱스 도움말로 바꿨다(\"visualize the steps your users take to complete a task\")."
     },
     {
       "id": "ch01-16-ttv-time-to-value",
       "term": "TTV (Time to Value)",
       "status": "Verified",
       "sources": [
-        "https://www.nngroup.com/articles/ux-metrics-roi/"
+        "https://www.appcues.com/blog/time-to-value"
       ],
-      "notes": "서비스 시작 후 첫 실질적 가치 체감까지 소요되는 시간이라는 표준 프로덕트·UX 지표 정의와 일치함."
+      "notes": "서비스 시작 후 첫 실질적 가치 체감까지 소요되는 시간이라는 표준 프로덕트·UX 지표 정의와 일치함. 2026-12-29 확인: 옛 주소가 404라 바꿨다. \"Time to value (TTV) is the time it takes a new user to experience the core benefit of your product after signing up.\""
     },
     {
       "id": "ch02-01-app-shell",
       "term": "App Shell (앱 셸)",
       "status": "Verified",
       "sources": [
-        "https://developer.chrome.com/docs/workbox/architecture"
+        "https://developer.chrome.com/blog/app-shell"
       ],
-      "notes": "콘텐츠 전환 시에도 유지되는 고정 UI 외곽 프레임(PWA App Shell 모델 포함) 정의와 일치함."
+      "notes": "콘텐츠 전환 시에도 유지되는 고정 UI 외곽 프레임(PWA App Shell 모델 포함) 정의와 일치함. 2026-12-29 확인: 옛 주소가 404라 바꿨다(\"the minimal HTML, CSS, and JavaScript powering a user interface\")."
     },
     {
       "id": "ch02-02-chrome-chrome-less",
@@ -195,7 +196,7 @@
         "https://www.nngroup.com/articles/vertical-nav/",
         "https://m3.material.io/components/navigation-rail/overview"
       ],
-      "notes": "SNB 약어는 한국 실무 관용어이며, 영미권·플랫폼 가이드에서는 Side Navigation, Sidebar, Material Design 3의 Navigation Rail/Drawer 등으로 표기함을 구분 명시.",
+      "notes": "SNB 약어는 한국 실무 관용어이며, 영미권·플랫폼 가이드에서는 Side Navigation, Sidebar, Material Design 3의 Navigation Rail/Drawer 등으로 표기함을 구분 명시. 2026-12-29 확인: M3 Expressive는 내비게이션 드로어 대신 펼친 레일을 권한다.",
       "proposed_description": "화면 좌측 또는 우측에 배치된 세로형 사이드바 메뉴. *(참고: `SNB`는 한국 실무 관용 약어이며, 글로벌 표준에서는 `Side Navigation`, `Sidebar`, Material의 `Navigation Rail/Drawer`로 표기)*"
     },
     {
@@ -213,9 +214,9 @@
       "term": "Hero Section (히어로 영역)",
       "status": "Verified",
       "sources": [
-        "https://www.nngroup.com/articles/image-focused-design/"
+        "https://webservices.courts.ca.gov/design-system/component-library/hero"
       ],
-      "notes": "페이지 최상단 도입부에서 핵심 가치 제안과 주요 CTA를 제시하는 패턴 정의와 일치함."
+      "notes": "페이지 최상단 도입부에서 핵심 가치 제안과 주요 CTA를 제시하는 패턴 정의와 일치함. 2026-12-29 확인: 옛 링크에는 히어로 설명이 없어 바꿨다(\"a large, visually prominent section at the top of a webpage\")."
     },
     {
       "id": "ch02-08-above-the-fold",
@@ -242,9 +243,11 @@
       "term": "Canvas / Outliner / Inspector",
       "status": "Verified",
       "sources": [
-        "https://developer.apple.com/design/human-interface-guidelines/inspectors"
+        "https://developer.apple.com/design/human-interface-guidelines/panels",
+        "https://developer.apple.com/design/human-interface-guidelines/split-views",
+        "https://docs.blender.org/manual/en/latest/editors/outliner/introduction.html"
       ],
-      "notes": "Apple HIG의 Inspector 가이드 및 주요 디자인 툴·IDE의 3분할(Outliner–Canvas–Inspector) 관례와 일치함."
+      "notes": "Apple HIG의 Inspector 가이드 및 주요 디자인 툴·IDE의 3분할(Outliner–Canvas–Inspector) 관례와 일치함. 2026-12-29 확인: HIG Inspectors 쪽이 404라 바꿨다(\"An inspector displays the details of the currently selected item\")."
     },
     {
       "id": "ch02-11-breadcrumb",
@@ -274,7 +277,7 @@
         "https://developer.apple.com/design/human-interface-guidelines/segmented-controls",
         "https://m3.material.io/components/segmented-buttons/overview"
       ],
-      "notes": "Apple HIG Segmented Controls 및 Material Design 3 Segmented Buttons의 보기·옵션 전환 컨트롤 정의와 일치함."
+      "notes": "Apple HIG Segmented Controls 및 Material Design 3 Segmented Buttons의 보기·옵션 전환 컨트롤 정의와 일치함. 2026-12-29 확인: M3는 두 개에서 다섯 개를 말해(\"between two to five items\") 2~4개를 2~5개로 고쳤다."
     },
     {
       "id": "ch02-14-command-palette-cmd-k",
@@ -328,9 +331,9 @@
       "status": "Verified",
       "sources": [
         "https://lawsofux.com/hicks-law/",
-        "https://www.nngroup.com/articles/simplicity-vs-choice/"
+        "https://ixdf.org/literature/topics/hick-s-law"
       ],
-      "notes": "Hick-Hyman Law의 선택지 수·복잡도에 따른 의사결정 시간의 로그 비례 증가 정의와 일치함."
+      "notes": "Hick-Hyman Law의 선택지 수·복잡도에 따른 의사결정 시간의 로그 비례 증가 정의와 일치함. 2026-12-29 확인: 옛 링크에는 힉의 법칙이 없어 바꿨다(\"increases logarithmically with the number of choices\")."
     },
     {
       "id": "ch11-04-miller-s-law-chunking",
@@ -338,9 +341,10 @@
       "status": "Corrected",
       "sources": [
         "https://lawsofux.com/millers-law/",
-        "https://www.nngroup.com/articles/chunking/"
+        "https://www.nngroup.com/articles/chunking/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC2864034/"
       ],
-      "notes": "George Miller(1956)의 7±2를 고정 메뉴 개수 제한처럼 오용하는 통념을 바로잡고, 현대 인지심리학(Nelson Cowan, 2001)의 순수 작업 기억 한계 4±1 및 NN/g·Laws of UX의 청킹(Chunking) 중심 해석을 보강.",
+      "notes": "George Miller(1956)의 7±2를 고정 메뉴 개수 제한처럼 오용하는 통념을 바로잡고, 현대 인지심리학(Nelson Cowan, 2001)의 순수 작업 기억 한계 4±1 및 NN/g·Laws of UX의 청킹(Chunking) 중심 해석을 보강. 2026-12-29 확인: 4±1의 근거로 Cowan 2010을 더했다(\"limited to 3 to 5 meaningful items\").",
       "proposed_description": "George Miller(1956)가 제시한 단기 기억 용량 `7±2`개 개념과, 정보를 의미 단위로 묶는 **Chunking(청킹)** 원칙(예: 카드번호 `4-4-4-4`). *(보완: 현대 인지심리학 Nelson Cowan 연구에서는 순수 작업 기억 한계를 `4±1`개로 보며, 핵심은 \"메뉴를 7개로 제한\"이 아니라 청킹으로 인지 부하를 줄이는 것)*"
     },
     {
