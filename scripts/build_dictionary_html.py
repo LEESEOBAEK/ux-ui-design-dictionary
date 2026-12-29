@@ -400,11 +400,10 @@ def build_markdown_dictionary(path: Path, dictionary_id: str, name: str, config:
     ]
     if len({entry["id"] for entry in entries}) != len(entries):
         raise ValueError(f"{name}에 중복 표제어가 있습니다")
-    if dictionary_id in ("research", "planning", "test", "visibility", "ai", "marketing", "game", "unity", "godot", "unreal", "media", "local-ai", "computer"):
-        for entry in entries:
-            notes = entry["fields"].get(PRACTICE_RULE, "")
-            entry["sources"] = list(dict.fromkeys(REFERENCE_URL_RE.findall(notes)))
-            entry["source_orgs"] = derive_source_orgs(entry["sources"])
+    for entry in entries:
+        notes = entry["fields"].get(PRACTICE_RULE, "")
+        entry["sources"] = list(dict.fromkeys(REFERENCE_URL_RE.findall(notes)))
+        entry["source_orgs"] = derive_source_orgs(entry["sources"])
     return {
         "id": dictionary_id,
         "name": name,
