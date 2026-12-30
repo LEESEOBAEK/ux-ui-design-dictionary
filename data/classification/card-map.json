@@ -551,6 +551,15 @@
     {"dictionary": "ai", "term": "사람 확인 단계 (Human-in-the-Loop Control)", "home": "working-with-ai", "alsoIn": ["ux-ui", "service-planning"], "tools": [], "reason": "중요한 AI 실행 전에 사람이 검토하고 승인하는 멈춤 단계를 설계하던 중"},
     {"dictionary": "ai", "term": "부분 수정 · 다시 생성 (Edit & Regenerate)", "home": "ux-ui", "alsoIn": ["working-with-ai"], "tools": [], "reason": "AI 결과 전체를 덮어쓰지 않고 원하는 부분만 고치거나 다시 뽑게 만들던 중"},
     {"dictionary": "ai", "term": "AI 오류 시 대체 경로 (Graceful AI Failure)", "home": "ux-ui", "alsoIn": ["working-with-ai"], "tools": [], "reason": "AI가 실패해도 사용자가 직접 입력해 작업을 끝낼 우회 길을 설계하던 중"},
-    {"dictionary": "ai", "term": "AI 피드백 모으기 (Explicit & Implicit Feedback)", "home": "ux-ui", "alsoIn": ["working-with-ai", "research"], "tools": [], "reason": "사용자 평가와 수정 기록을 모아 AI 답변 품질을 개선하는 장치를 설계하던 중"}
+    {"dictionary": "ai", "term": "AI 피드백 모으기 (Explicit & Implicit Feedback)", "home": "ux-ui", "alsoIn": ["working-with-ai", "research"], "tools": [], "reason": "사용자 평가와 수정 기록을 모아 AI 답변 품질을 개선하는 장치를 설계하던 중"},
+    {"dictionary": "game", "term": "그레이박싱 · 블록아웃 (Greyboxing / Blockout)", "home": "level-design", "alsoIn": [], "tools": [], "reason": "배경 꾸미기 전에 임시 모양으로 맵 크기와 동선을 시험하던 중"},
+    {"dictionary": "game", "term": "시선 유도 · 랜드마크 (Sightlines & Landmarks)", "home": "level-design", "alsoIn": [], "tools": [], "reason": "플레이어가 길 잃지 않게 공간 배치로 방향을 이끌던 중"},
+    {"dictionary": "game", "term": "레벨 페이싱 (Level Pacing)", "home": "level-design", "alsoIn": ["game-design"], "tools": [], "reason": "한 맵 안에서 긴장 구간과 휴식 구간의 리듬을 배치하던 중"},
+    {"dictionary": "game", "term": "환경 스토리텔링 (Environmental Storytelling)", "home": "story", "alsoIn": ["level-design"], "tools": [], "reason": "긴 대사 대신 공간의 흔적과 배치로 세계관 이야기를 전하던 중"},
+    {"dictionary": "game", "term": "분기 서사 · 합류 구조 (Branching Narrative & Foldback)", "home": "story", "alsoIn": [], "tools": [], "reason": "플레이어 선택에 따라 이야기가 갈라지고 다시 모이게 짜던 중"},
+    {"dictionary": "game", "term": "루도내러티브 조화 · 부조화 (Ludonarrative Harmony / Dissonance)", "home": "story", "alsoIn": ["game-design"], "tools": [], "reason": "게임의 이야기와 실제 플레이 규칙이 서로 맞물리는지 살피던 중"},
+    {"dictionary": "game", "term": "효과음 변주 · 폴리 (Foley & Sound Variation)", "home": "sound-effects", "alsoIn": ["game-audio"], "tools": [], "reason": "반복되는 동작 효과음이 기계처럼 들리지 않게 변주를 주던 중"},
+    {"dictionary": "game", "term": "공간 음향 · 거리 감쇠 (Spatial Audio & Distance Attenuation)", "home": "game-audio", "alsoIn": [], "tools": [], "reason": "소리의 위치와 거리에 따라 크기와 방향감이 달라지게 연결하던 중"},
+    {"dictionary": "game", "term": "오디오 믹싱 · 덕킹 (Audio Mixing & Ducking)", "home": "game-audio", "alsoIn": ["sound-effects"], "tools": [], "reason": "여러 소리를 역할별 버스로 나누고 중요한 소리 때 배경음을 낮추던 중"}
   ]
 }
