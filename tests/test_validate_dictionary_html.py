@@ -1571,7 +1571,7 @@ filterPanel.hidden = false;
 const choose = (key, value) => filterPanel.listeners.change({ target: { dataset: { filter: key }, value: String(value) } });
 const workflowTitles = {
   research: ["질문·출처", "찾기·거르기", "검증·정제", "종합·기록", "다시 보기"],
-  test: ["지킬 기준", "깨질 곳 찾기", "시험 설계", "시험하기", "판정·보고", "고친 뒤 다시 확인"],
+  test: ["지킬 기준", "깨질 곳 찾기", "시험 설계", "시험하기", "판정·보고", "고친 뒤 다시 확인", "몰림·오래 쓰기 시험"],
   dev: ["요청·설계", "구현·수정", "검증·리뷰", "배포·복구", "지시 규칙·뜻이 갈리는 말"]
 };
 for (const [id, titles] of Object.entries(workflowTitles)) {
@@ -1731,7 +1731,8 @@ const testChapters = [
   { chapter: 3, title: "시험 설계", terms: ["테스트 케이스 (Test Case)", "테스트 피라미드 (Test Pyramid)", "테스트 더블 (Test Double)", "픽스처 (Fixture)"] },
   { chapter: 4, title: "시험하기", terms: ["실행 기록 (Test Log)", "스모크/새니티 테스트 (Smoke/Sanity Testing)", "탐색적 테스트 (Exploratory Testing)", "플레이키 테스트 (Flaky Test)"] },
   { chapter: 5, title: "판정·보고", terms: ["판정 보류 (Inconclusive)", "거짓 양성·음성 (False Positive / False Negative)", "테스트 오라클 (Test Oracle)", "결함 보고서 (Defect Report)"] },
-  { chapter: 6, title: "고친 뒤 다시 확인", terms: ["수정 확인 테스트 (Confirmation Testing)", "뮤테이션 테스트 (Mutation Testing)", "릴리스 게이트 (Release Gate)", "회귀 범위 선택 (Impact Analysis)"] }
+  { chapter: 6, title: "고친 뒤 다시 확인", terms: ["수정 확인 테스트 (Confirmation Testing)", "뮤테이션 테스트 (Mutation Testing)", "릴리스 게이트 (Release Gate)", "회귀 범위 선택 (Impact Analysis)"] },
+  { chapter: 7, title: "몰림·오래 쓰기 시험", terms: ["부하·스트레스 테스트 (Load & Stress Testing)", "내구 테스트 (Soak / Endurance Testing)", "스파이크 테스트 (Spike Testing)", "백분위 응답 시간 · 처리량 (p95 / p99 Latency & Throughput)"] }
 ];
 // One row per card, so a chapter may have several rows. `query` may be words the card does not contain verbatim.
 // `linkedFrom` lists [dictionary, term] cards that must link back to this card.
@@ -1872,7 +1873,27 @@ const chapterCases = [
     practice: ["직접 영향", "간접 영향", "항상 돌릴 것", "돌리지 않은 범위"],
     host: "jestjs.io", href: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=31",
     links: [["dev", "회귀 테스트 (Regression Test)"], ["test", "릴리스 게이트 (Release Gate)"]],
-    linkedFrom: [["dev", "회귀 테스트 (Regression Test)"], ["test", "수정 확인 테스트 (Confirmation Testing)"]] }
+    linkedFrom: [["dev", "회귀 테스트 (Regression Test)"], ["test", "수정 확인 테스트 (Confirmation Testing)"]] },
+  { chapter: 7, term: "부하·스트레스 테스트 (Load & Stress Testing)",
+    query: "행사 날 천 명이 한꺼번에 들어와도 서버가 버틸지 미리 확인하고 싶어",
+    practice: ["비기능 시험", "부하 테스트", "스트레스 테스트", "중단 기준"],
+    host: "grafana.com", href: "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-test",
+    links: [["test", "백분위 응답 시간 · 처리량 (p95 / p99 Latency & Throughput)"], ["test", "기준선 (Baseline)"]] },
+  { chapter: 7, term: "내구 테스트 (Soak / Endurance Testing)",
+    query: "하루 종일 켜 두면 점점 느려지다가 멈춰",
+    practice: ["장시간", "자원 소비", "메모리 누수"],
+    host: "grafana.com", href: "https://grafana.com/docs/k6/latest/testing-guides/test-types/soak-testing/",
+    links: [["test", "백분위 응답 시간 · 처리량 (p95 / p99 Latency & Throughput)"], ["test", "기준선 (Baseline)"]] },
+  { chapter: 7, term: "스파이크 테스트 (Spike Testing)",
+    query: "티켓 오픈이나 푸시 알림만 보내면 몇 초 만에 사이트가 바로 먹통이 돼",
+    practice: ["사용량 폭주", "순간 트래픽", "회복 여부"],
+    host: "grafana.com", href: "https://grafana.com/docs/k6/latest/testing-guides/test-types/spike-testing/",
+    links: [["test", "부하·스트레스 테스트 (Load & Stress Testing)"], ["test", "백분위 응답 시간 · 처리량 (p95 / p99 Latency & Throughput)"]] },
+  { chapter: 7, term: "백분위 응답 시간 · 처리량 (p95 / p99 Latency & Throughput)",
+    query: "평균 응답 시간은 0.2초로 빠른데 실제로는 느리다는 불만이 계속 들어와",
+    practice: ["4대 핵심 신호", "99백분위", "포화"],
+    host: "sre.google", href: "https://sre.google/sre-book/monitoring-distributed-systems/",
+    links: [["test", "기준선 (Baseline)"], ["test", "부하·스트레스 테스트 (Load & Stress Testing)"]] }
 ];
 app.setState({ filters: { dictionary: "test" }, searchQuery: "", activeTermId: null });
 assert.deepEqual(

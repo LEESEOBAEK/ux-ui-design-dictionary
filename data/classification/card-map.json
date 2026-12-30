@@ -568,6 +568,14 @@
     {"dictionary": "marketing", "term": "리뷰 신뢰성 · 가짜 리뷰 탐지 (Review Authenticity & Fake Review Moderation)", "home": "community", "alsoIn": ["shop-ops", "marketing"], "tools": [], "reason": "가짜·조작 후기를 걸러내고 실구매 후기 신뢰를 지키던 중"},
     {"dictionary": "marketing", "term": "커뮤니티 운영 규칙 · 모더레이션 (Community Guidelines & Moderation)", "home": "community", "alsoIn": [], "tools": [], "reason": "게시판·채팅방의 행동 규칙과 분쟁 처리 절차를 세우던 중"},
     {"dictionary": "marketing", "term": "영업 파이프라인 · 리드 자격 검증 (Sales Pipeline & Lead Qualification)", "home": "sales", "alsoIn": [], "tools": [], "reason": "문의 고객을 단계별로 관리하고 계약 가능성을 가려내던 중"},
-    {"dictionary": "marketing", "term": "고객 생애 가치 (LTV / CLV, Customer Lifetime Value)", "home": "sales", "alsoIn": ["marketing", "shop-ops"], "tools": [], "reason": "손님 한 명이 거래 기간 전체에 남기는 총 이익을 계산하던 중"}
+    {"dictionary": "marketing", "term": "고객 생애 가치 (LTV / CLV, Customer Lifetime Value)", "home": "sales", "alsoIn": ["marketing", "shop-ops"], "tools": [], "reason": "손님 한 명이 거래 기간 전체에 남기는 총 이익을 계산하던 중"},
+    {"dictionary": "test", "term": "부하·스트레스 테스트 (Load & Stress Testing)", "home": "performance-testing", "alsoIn": [], "tools": [], "reason": "예상 인원이나 한계 이상 접속이 몰릴 때 서버가 버티는지 시험하던 중"},
+    {"dictionary": "test", "term": "내구 테스트 (Soak / Endurance Testing)", "home": "performance-testing", "alsoIn": [], "tools": [], "reason": "보통 부하를 오래 유지해 메모리 누수나 점진적 느려짐을 찾던 중"},
+    {"dictionary": "test", "term": "스파이크 테스트 (Spike Testing)", "home": "performance-testing", "alsoIn": [], "tools": [], "reason": "순간 트래픽 급증 시 버티고 정상 속도로 회복하는지 시험하던 중"},
+    {"dictionary": "test", "term": "백분위 응답 시간 · 처리량 (p95 / p99 Latency & Throughput)", "home": "performance-testing", "alsoIn": ["data-analytics", "backend"], "tools": [], "reason": "평균에 가려진 느린 응답(p95/p99)과 초당 처리량을 함께 재던 중"},
+    {"dictionary": "planning", "term": "인간공학 · 사용 적합성 (Ergonomics / Human Factors)", "home": "product-design", "alsoIn": ["ux-ui"], "tools": [], "reason": "사람의 몸 크기와 습관에 맞춰 실물 제품 모양과 조작을 설계하던 중"},
+    {"dictionary": "planning", "term": "실물 시제품 · 목업 (Physical Prototyping & Mockup)", "home": "product-design", "alsoIn": [], "tools": [], "reason": "양산 전에 모형을 만들어 크기·무게·조립감을 먼저 검증하던 중"},
+    {"dictionary": "planning", "term": "수리 가능성 · 수명 설계 (Design for Repairability & Longevity)", "home": "product-design", "alsoIn": [], "tools": [], "reason": "소모 부품을 쉽게 분해·교체해 오래 쓰게 제품 구조를 짜던 중"},
+    {"dictionary": "planning", "term": "제품-서비스 시스템 (PSS, Product-Service System)", "home": "product-design", "alsoIn": ["service-planning"], "tools": [], "reason": "실물 제품에 앱·구독·유지보수 서비스를 하나로 묶어 설계하던 중"}
   ]
 }

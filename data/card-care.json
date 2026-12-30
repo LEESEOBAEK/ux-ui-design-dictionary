@@ -549,6 +549,10 @@
     "planning": {
       "디스커버리 (Discovery)": "2026-12-29",
       "환불 확인 (Refund Tracking)": "2026-12-29",
+      "인간공학 · 사용 적합성 (Ergonomics / Human Factors)": "2026-12-30",
+      "실물 시제품 · 목업 (Physical Prototyping & Mockup)": "2026-12-30",
+      "수리 가능성 · 수명 설계 (Design for Repairability & Longevity)": "2026-12-30",
+      "제품-서비스 시스템 (PSS, Product-Service System)": "2026-12-30",
       "문제 정의 (Problem Statement)": "2026-12-29",
       "가정 확인하기 (Assumption Testing)": "2026-12-29",
       "우선순위 정하기 (Prioritisation)": "2026-12-29",
@@ -586,7 +590,11 @@
       "수정 확인 테스트 (Confirmation Testing)": "2026-12-29",
       "뮤테이션 테스트 (Mutation Testing)": "2026-12-29",
       "릴리스 게이트 (Release Gate)": "2026-12-23",
-      "회귀 범위 선택 (Impact Analysis)": "2026-12-29"
+      "회귀 범위 선택 (Impact Analysis)": "2026-12-29",
+      "부하·스트레스 테스트 (Load & Stress Testing)": "2026-12-30",
+      "내구 테스트 (Soak / Endurance Testing)": "2026-12-30",
+      "스파이크 테스트 (Spike Testing)": "2026-12-30",
+      "백분위 응답 시간 · 처리량 (p95 / p99 Latency & Throughput)": "2026-12-30"
     },
     "research": {
       "리서치 퀘스천 (Research Question)": "2026-12-29",
