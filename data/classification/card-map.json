@@ -543,6 +543,14 @@
     {"dictionary": "privacy", "term": "강제 행동 · 로그인 월 (Forced Action / Login Wall)", "home": "privacy", "alsoIn": ["ux-ui"], "tools": [], "reason": "공개 화면에서 불필요한 강제 회원가입·로그인 차단을 고치던 중"},
     {"dictionary": "privacy", "term": "확인 수치심 유도 (Confirmshaming)", "home": "ux-ui", "alsoIn": ["privacy"], "tools": [], "reason": "거절 버튼의 불쾌한 죄책감 유도 문구를 중립적으로 고치던 중"},
     {"dictionary": "privacy", "term": "반복 방해 (Nagging)", "home": "ux-ui", "alsoIn": ["privacy"], "tools": [], "reason": "이미 거절한 알림·구독 팝업이 계속 다시 뜨는 문제를 고치던 중"},
-    {"dictionary": "privacy", "term": "권한 범위 점검 · 추적성 (Permission Audit)", "home": "security-check", "alsoIn": ["privacy", "security"], "tools": [], "reason": "기획한 개인정보·권한 규칙이 실제 화면과 서버에 지켜졌는지 점검하던 중"}
+    {"dictionary": "privacy", "term": "권한 범위 점검 · 추적성 (Permission Audit)", "home": "security-check", "alsoIn": ["privacy", "security"], "tools": [], "reason": "기획한 개인정보·권한 규칙이 실제 화면과 서버에 지켜졌는지 점검하던 중"},
+    {"dictionary": "ai", "term": "AI 능력과 한계 미리 알리기 (Capability Disclosure)", "home": "ux-ui", "alsoIn": ["working-with-ai"], "tools": [], "reason": "AI 기능이 잘하는 일과 틀릴 수 있는 한계를 첫 화면에 안내하던 중"},
+    {"dictionary": "ai", "term": "확신도 · 불확실성 표시 (Confidence & Uncertainty Display)", "home": "ux-ui", "alsoIn": ["working-with-ai"], "tools": [], "reason": "AI가 낸 답이 얼마나 확실한지 화면에 드러내 과신을 막던 중"},
+    {"dictionary": "ai", "term": "근거 · 출처 바로 보여 주기 (Inline Citation UI)", "home": "ux-ui", "alsoIn": ["working-with-ai", "research"], "tools": [], "reason": "AI 답변 문장 옆에 출처와 원문 미리보기를 붙여 검증을 돕던 중"},
+    {"dictionary": "ai", "term": "이유 설명 UI (Explainable UI)", "home": "ux-ui", "alsoIn": ["working-with-ai"], "tools": [], "reason": "AI 추천이나 판정이 왜 나왔는지 쉬운 말로 이유를 보여 주던 중"},
+    {"dictionary": "ai", "term": "사람 확인 단계 (Human-in-the-Loop Control)", "home": "working-with-ai", "alsoIn": ["ux-ui", "service-planning"], "tools": [], "reason": "중요한 AI 실행 전에 사람이 검토하고 승인하는 멈춤 단계를 설계하던 중"},
+    {"dictionary": "ai", "term": "부분 수정 · 다시 생성 (Edit & Regenerate)", "home": "ux-ui", "alsoIn": ["working-with-ai"], "tools": [], "reason": "AI 결과 전체를 덮어쓰지 않고 원하는 부분만 고치거나 다시 뽑게 만들던 중"},
+    {"dictionary": "ai", "term": "AI 오류 시 대체 경로 (Graceful AI Failure)", "home": "ux-ui", "alsoIn": ["working-with-ai"], "tools": [], "reason": "AI가 실패해도 사용자가 직접 입력해 작업을 끝낼 우회 길을 설계하던 중"},
+    {"dictionary": "ai", "term": "AI 피드백 모으기 (Explicit & Implicit Feedback)", "home": "ux-ui", "alsoIn": ["working-with-ai", "research"], "tools": [], "reason": "사용자 평가와 수정 기록을 모아 AI 답변 품질을 개선하는 장치를 설계하던 중"}
   ]
 }

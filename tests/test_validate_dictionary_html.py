@@ -2745,7 +2745,7 @@ for (const area of areas) {
   assert.equal(browse.topics(entries, { area: area.id }, true), null);
   assert.equal(browse.topics(entries, { area: area.id, core: true }, false), null);
 }
-assert.deepEqual(topicCount, { "ux-ui": 10, "frontend-web": 8, "dev-common": 8, research: 10 });
+assert.deepEqual(topicCount, { "ux-ui": 11, "frontend-web": 8, "dev-common": 8, research: 10 });
 assert.deepEqual(createBrowse.without({ product: "game", step: "decide", tool: "unity" }, "product"), { tool: "unity" });
 """, str(REPO_ROOT / WEB_ROOT_REL / "js/01b-browse.js"), str(REPO_ROOT / OUTPUT_HTML_REL)],
             capture_output=True, text=True, encoding="utf-8",
