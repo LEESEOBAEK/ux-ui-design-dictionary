@@ -277,7 +277,15 @@
       "승인 요청 판단하기 (Permission Prompt)": "2026-12-28",
       "사용 한도 (Usage Limit)": "2026-12-28",
       "대화 나누기 (One Chat per Task)": "2026-12-29",
-      "답의 합격 기준 (Evals)": "2026-12-29"
+      "답의 합격 기준 (Evals)": "2026-12-29",
+      "AI 능력과 한계 미리 알리기 (Capability Disclosure)": "2026-12-30",
+      "확신도 · 불확실성 표시 (Confidence & Uncertainty Display)": "2026-12-30",
+      "근거 · 출처 바로 보여 주기 (Inline Citation UI)": "2026-12-30",
+      "이유 설명 UI (Explainable UI)": "2026-12-30",
+      "사람 확인 단계 (Human-in-the-Loop Control)": "2026-12-30",
+      "부분 수정 · 다시 생성 (Edit & Regenerate)": "2026-12-30",
+      "AI 오류 시 대체 경로 (Graceful AI Failure)": "2026-12-30",
+      "AI 피드백 모으기 (Explicit & Implicit Feedback)": "2026-12-30"
     },
     "marketing": {
       "포지셔닝 (Positioning)": "2026-12-28",
