@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 try:
     from card_source import (
         ALIASES, CONFUSABLES, DEFINITION, PRACTICE_RULE, RELATED, DEV_DICTIONARY, RESEARCH_DICTIONARY,
-        PLANNING_DICTIONARY, TEST_DICTIONARY, UX_UI_DICTIONARY, VISIBILITY_DICTIONARY, AI_USE_DICTIONARY, MARKETING_DICTIONARY, GAME_DICTIONARY, UNITY_DICTIONARY, GODOT_DICTIONARY, UNREAL_DICTIONARY, MEDIA_DICTIONARY, LOCAL_AI_DICTIONARY, COMPUTER_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
+        PLANNING_DICTIONARY, TEST_DICTIONARY, UX_UI_DICTIONARY, VISIBILITY_DICTIONARY, AI_USE_DICTIONARY, MARKETING_DICTIONARY, GAME_DICTIONARY, UNITY_DICTIONARY, GODOT_DICTIONARY, UNREAL_DICTIONARY, MEDIA_DICTIONARY, LOCAL_AI_DICTIONARY, COMPUTER_DICTIONARY, PRIVACY_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
     )
     from extract_dictionary_manifest import (
         DEFAULT_DICTIONARY_REL,
@@ -26,7 +26,7 @@ try:
 except ImportError:  # pragma: no cover
     from scripts.card_source import (
         ALIASES, CONFUSABLES, DEFINITION, PRACTICE_RULE, RELATED, DEV_DICTIONARY, RESEARCH_DICTIONARY,
-        PLANNING_DICTIONARY, TEST_DICTIONARY, UX_UI_DICTIONARY, VISIBILITY_DICTIONARY, AI_USE_DICTIONARY, MARKETING_DICTIONARY, GAME_DICTIONARY, UNITY_DICTIONARY, GODOT_DICTIONARY, UNREAL_DICTIONARY, MEDIA_DICTIONARY, LOCAL_AI_DICTIONARY, COMPUTER_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
+        PLANNING_DICTIONARY, TEST_DICTIONARY, UX_UI_DICTIONARY, VISIBILITY_DICTIONARY, AI_USE_DICTIONARY, MARKETING_DICTIONARY, GAME_DICTIONARY, UNITY_DICTIONARY, GODOT_DICTIONARY, UNREAL_DICTIONARY, MEDIA_DICTIONARY, LOCAL_AI_DICTIONARY, COMPUTER_DICTIONARY, PRIVACY_DICTIONARY, CardSourceError, DictionaryConfig, parse_dictionary,
     )
     from scripts.extract_dictionary_manifest import (
         DEFAULT_DICTIONARY_REL,
@@ -52,6 +52,7 @@ UNREAL_SOURCE_REL = Path("docs/references/unreal-dictionary.md")
 MEDIA_SOURCE_REL = Path("docs/references/media-dictionary.md")
 LOCAL_AI_SOURCE_REL = Path("docs/references/local-ai-dictionary.md")
 COMPUTER_SOURCE_REL = Path("docs/references/computer-dictionary.md")
+PRIVACY_SOURCE_REL = Path("docs/references/privacy-dictionary.md")
 CLASSIFICATION_DIR_REL = Path("data/classification")
 
 STAGE_NUM_RE = re.compile(r"^(\d+)단계\.")
@@ -375,6 +376,7 @@ def build_payload(repo_root: Path) -> tuple[dict[str, Any], list[str]]:
             build_markdown_dictionary(repo_root / MEDIA_SOURCE_REL, "media", "이미지·영상 만들기 사전", MEDIA_DICTIONARY),
             build_markdown_dictionary(repo_root / LOCAL_AI_SOURCE_REL, "local-ai", "로컬 AI 모델 사전", LOCAL_AI_DICTIONARY),
             build_markdown_dictionary(repo_root / COMPUTER_SOURCE_REL, "computer", "내 컴퓨터·기기 사전", COMPUTER_DICTIONARY),
+            build_markdown_dictionary(repo_root / PRIVACY_SOURCE_REL, "privacy", "개인정보·프라이버시 사전", PRIVACY_DICTIONARY),
         ],
     }
     resolve_confusables(payload["dictionaries"])

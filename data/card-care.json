@@ -30,7 +30,8 @@
     "unreal": "tool",
     "media": "lasting",
     "local-ai": "fast",
-    "computer": "tool"
+    "computer": "tool",
+    "privacy": "fast"
   },
   "kindOverrides": {
     "planning": {"환불 확인 (Refund Tracking)": "fast"},
@@ -628,6 +629,18 @@
       "리빙 리뷰 (Living Systematic Review)": "2026-12-29",
       "최신성 (Currency)": "2026-12-29",
       "정정 (Correction)": "2026-12-29"
+    },
+    "privacy": {
+      "설계 기반 개인정보 보호 (Privacy by Design)": "2026-12-30",
+      "데이터 최소화 (Data Minimization)": "2026-12-30",
+      "개인정보 처리방침 · 수집 항목 고지 (Privacy Notice)": "2026-12-30",
+      "명시적 동의 · 옵트인/옵트아웃 (Opt-in / Opt-out)": "2026-12-30",
+      "동의 철회 · 계정 삭제 경로 (Consent Withdrawal)": "2026-12-30",
+      "쿠키 동의 배너 (Cookie Consent Banner)": "2026-12-30",
+      "강제 행동 · 로그인 월 (Forced Action / Login Wall)": "2026-12-30",
+      "확인 수치심 유도 (Confirmshaming)": "2026-12-30",
+      "반복 방해 (Nagging)": "2026-12-30",
+      "권한 범위 점검 · 추적성 (Permission Audit)": "2026-12-30"
     }
   },
   "outdated": {},

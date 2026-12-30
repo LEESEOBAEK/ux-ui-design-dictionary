@@ -3,14 +3,14 @@
 import copy
 import sys
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import check_card_care as care  # noqa: E402
 
-TODAY = date(2026, 12, 29)
+TODAY = care.today_in_korea()
 
 
 class TestCardCare(unittest.TestCase):
@@ -36,7 +36,7 @@ class TestCardCare(unittest.TestCase):
         plants = {
             "없는 카드: ai > 유령": lambda t, c: t["checkedOn"]["ai"].update({"유령": "2026-12-28"}),
             "없는 카드: dev > 유령": lambda t, c: t["unsourced"]["dev"].append("유령"),
-            "앞날로 적은 확인일": lambda t, c: t["checkedOn"]["ai"].update({checked: "2026-12-30"}),
+            "앞날로 적은 확인일": lambda t, c: t["checkedOn"]["ai"].update({checked: (TODAY + timedelta(days=1)).isoformat()}),
             "날짜가 아님": lambda t, c: t["checkedOn"]["ai"].update({checked: "12월 28일"}),
             "모르는 종류: soon": lambda t, c: t["dictionaries"].update(ai="soon"),
             "모르는 종류: later": lambda t, c: t["kindOverrides"].update({"ai": {checked: "later"}}),

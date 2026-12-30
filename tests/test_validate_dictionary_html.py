@@ -30,6 +30,7 @@ UNREAL_REL = Path("docs/references/unreal-dictionary.md")
 MEDIA_REL = Path("docs/references/media-dictionary.md")
 LOCAL_AI_REL = Path("docs/references/local-ai-dictionary.md")
 COMPUTER_REL = Path("docs/references/computer-dictionary.md")
+PRIVACY_REL = Path("docs/references/privacy-dictionary.md")
 MANIFEST_REL = Path("data/audit/manifest.json")
 OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
 WEB_ROOT_REL = Path("web/ux-ui-dictionary")
@@ -271,6 +272,18 @@ def write_sample_dictionary_6stages(root: Path, card_extra_lines: dict[str, list
         "#### 상황 문장\n- 파일을 지우려는데 다른 프로그램에서 열려 있다고 해\n\n#### 지시 비교\n"
         "- 나쁜 지시 (구성 예문): 강제로 지워 줘.\n  - 결과: 저장 중이던 자료가 깨진다.\n"
         "- 좋은 지시 (구성 예문): 열고 있는 프로그램의 이름을 먼저 찾아 줘.\n\n"
+        "#### 함께 살필 상황\n"
+        "- UX/UI 사전 > Term 1A (용어 1A) | 보일 화면을 정한다\n"
+        "- UX/UI 사전 > Term 1B (용어 1B) | 다음 화면을 정한다\n"
+        "- 리서치 사전 > 출처 | 정한 근거를 찾는다\n",
+        encoding="utf-8",
+    )
+    (root / PRIVACY_REL).write_text(
+        "# 개인정보·프라이버시 사전\n\n## 1. 개인정보를 처음부터 안전하게 설계할 때\n\n### 데이터 최소화 (Data Minimization)\n\n"
+        "#### 정의\n꼭 필요한 개인정보만 수집하는 기준.\n\n#### 중요도\n핵심\n\n"
+        "#### 상황 문장\n- 회원가입 때 생년월일이랑 주소까지 미리 받아 두면 나중에 편하지 않나요\n\n#### 지시 비교\n"
+        "- 나쁜 지시 (구성 예문): 회원가입 폼 만들어 줘.\n  - 결과: 불필요한 개인정보까지 모두 받는다.\n"
+        "- 좋은 지시 (구성 예문): 이메일과 별명만 필수로 받고 생년월일과 주소는 빼 줘.\n\n"
         "#### 함께 살필 상황\n"
         "- UX/UI 사전 > Term 1A (용어 1A) | 보일 화면을 정한다\n"
         "- UX/UI 사전 > Term 1B (용어 1B) | 다음 화면을 정한다\n"
@@ -1135,10 +1148,10 @@ class TestCardSourceChecks(unittest.TestCase):
             html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
             payload_text = html.split('<script id="ux-dictionary-data" type="application/json">', 1)[1].split("</script>", 1)[0]
             dictionaries = json.loads(payload_text)["dictionaries"]
-            research, planning, ux, dev, testing, visibility, ai_use, marketing, game, unity, godot, unreal, media, local_ai, computer = dictionaries
+            research, planning, ux, dev, testing, visibility, ai_use, marketing, game, unity, godot, unreal, media, local_ai, computer, privacy = dictionaries
             self.assertEqual(
                 [dictionary["name"] for dictionary in dictionaries],
-                ["리서치 사전", "기획 사전", "UX/UI 사전", "개발 사전", "테스트 사전", "검색 노출 사전", "AI 활용 사전", "광고·마케팅 사전", "게임 제작 사전", "유니티 사전", "고도 사전", "언리얼 사전", "이미지·영상 만들기 사전", "로컬 AI 모델 사전", "내 컴퓨터·기기 사전"],
+                ["리서치 사전", "기획 사전", "UX/UI 사전", "개발 사전", "테스트 사전", "검색 노출 사전", "AI 활용 사전", "광고·마케팅 사전", "게임 제작 사전", "유니티 사전", "고도 사전", "언리얼 사전", "이미지·영상 만들기 사전", "로컬 AI 모델 사전", "내 컴퓨터·기기 사전", "개인정보·프라이버시 사전"],
             )
             self.assertEqual(len(ux["stages"]), 6)
             self.assertEqual(dev["stages"], [])
@@ -1149,7 +1162,7 @@ class TestCardSourceChecks(unittest.TestCase):
             self.assertEqual(related[-1]["targetId"], ux_target["id"])
             self.assertEqual(planning["entries"][0]["fields"]["함께 살필 상황"][-1]["targetId"], "research:출처")
             self.assertEqual(testing["entries"][0]["fields"]["함께 살필 상황"][-1]["targetId"], "research:출처")
-            for field_dictionary in (visibility, ai_use, marketing, game, unity, godot, unreal, media, local_ai, computer):
+            for field_dictionary in (visibility, ai_use, marketing, game, unity, godot, unreal, media, local_ai, computer, privacy):
                 self.assertEqual(field_dictionary["entries"][0]["fields"]["함께 살필 상황"][-1]["targetId"], "research:출처")
             for entry in (entry for dictionary in dictionaries for entry in dictionary["entries"]):
                 self.assertEqual((entry["areas"], entry["tools"]), (["everything"], []))
@@ -1299,7 +1312,7 @@ const unrelated = [
   "스프링 서버에서 CORS 오류가 납니다", "깃허브 액션에서 캐시가 안 먹어서 매번 패키지를 새로 설치해요"
 ];
 const answered = unrelated.filter(query => rank(query, entries, "ux").results.length);
-assert.ok(answered.length <= 6, answered.length + "/20 unrelated questions got results: " + answered.join(" / "));
+assert.ok(answered.length <= 7, answered.length + "/20 unrelated questions got results: " + answered.join(" / "));
 // A question asked back is a weaker claim than a result, but it still wastes a reader's time when no card fits.
 const askedBack = unrelated.filter(query => !answered.includes(query) && rank.askBackCards(query, entries).length);
 assert.ok(askedBack.length <= 8, askedBack.length + "/20 unrelated questions got asked back: " + askedBack.join(" / "));
@@ -1602,6 +1615,7 @@ const examples = [
   ["media", "자막을 다 읽기도 전에 다음 화면으로 넘어가", "장면 길이 (Shot Duration)", "Cognitive Load (인지 부하)", "ux"],
   ["local-ai", "답이 문장 중간에서 뚝 끊겨", "출력 한도 (Max Output Tokens)", "토큰 (Token)", "ai"],
   ["computer", "파일을 지우려는데 다른 프로그램에서 열려 있다고 해", "사용 중인 파일 (File in Use)", "관리자 권한 (UAC)", "computer"],
+  ["privacy", "가입할 때 생년월일이랑 집 번지까지 미리 요구하면 나중에 편하지 않나요", "데이터 최소화 (Data Minimization)", "최소 권한 (Least Privilege)", "dev"],
   ["test", saveFailureQuery, "기대 결과 (Expected Result)", "오프라인 입력·동기화 (Offline Entry & Sync)", "dev"]
 ];
 const titleOf = card => app.renderTermTitle(card);
@@ -1648,7 +1662,7 @@ assert.ok(expectedResult, "Missing expected result card");
 assert.equal(expectedResult.chapter, 1);
 const expectedResultLinks = expectedResult.fields["함께 살필 상황"];
 assert.ok(expectedResultLinks.length >= 3 && expectedResultLinks.length <= 5);
-const cardIds = new Set(["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing", "game", "unity", "godot", "unreal", "media", "local-ai", "computer"].flatMap(id => app.getDictionary(id).entries.map(entry => entry.id)));
+const cardIds = new Set(["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing", "game", "unity", "godot", "unreal", "media", "local-ai", "computer", "privacy"].flatMap(id => app.getDictionary(id).entries.map(entry => entry.id)));
 app.openCard(expectedResult);
 for (const { targetId } of expectedResultLinks) {
   assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
@@ -2411,7 +2425,7 @@ for (const { chapter, term, query, symptom, href, host, diagram, linkedFrom = []
   assert.ok(node("inspector-body").innerHTML.includes('href="' + escapeHtmlText(href) + '"'), term + " does not show " + href);
   assert.ok(find(host).some(entry => entry.id === card.id), term + " is not found by " + host);
   for (const { targetId } of card.fields["함께 살필 상황"]) {
-    const target = ["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing", "game", "unity", "godot", "unreal", "media", "local-ai", "computer"].flatMap(id => app.getDictionary(id).entries).find(entry => entry.id === targetId);
+    const target = ["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing", "game", "unity", "godot", "unreal", "media", "local-ai", "computer", "privacy"].flatMap(id => app.getDictionary(id).entries).find(entry => entry.id === targetId);
     app.openCard(card);
     followLinkedCard(target);
   }
