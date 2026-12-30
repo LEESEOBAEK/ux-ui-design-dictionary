@@ -1,5 +1,6 @@
 """Card source parser rules added for new dictionaries (ADR-0004): 함께 살필 상황 and 보이는 모습."""
 
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -7,6 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from card_source import (  # noqa: E402
+    FIELD_NAMES,
     RELATED,
     RESEARCH_DICTIONARY,
     VISIBLE_SIGN,
@@ -96,6 +98,12 @@ class TestResearchCardSource(unittest.TestCase):
     def test_related_cannot_point_at_itself(self) -> None:
         errors = self._errors(dictionary(card("하나", ["- 하나 | a", *GOOD_RELATED[2:] * 2])))
         self.assertIn("자기 자신", errors)
+
+    def test_every_field_name_is_documented_in_contributing(self) -> None:
+        contributing = (Path(__file__).resolve().parents[1] / "CONTRIBUTING.md").read_text(encoding="utf8")
+        documented = set(re.findall(r"^\|\s*`([^`]+)`\s*\|", contributing, re.M))
+        missing = [name for name in FIELD_NAMES if name not in documented]
+        self.assertEqual(missing, [], f"CONTRIBUTING.md 카드 원본 형식 표에 누락된 소제목: {missing}")
 
 
 if __name__ == "__main__":

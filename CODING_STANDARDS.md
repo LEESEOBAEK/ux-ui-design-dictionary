@@ -25,6 +25,7 @@ Review-time judgement calls for this multi-context repository (`/` dictionary ap
 - **A chosen filter shows in one place**: The current choice appears once, on the control that sets it (a selected tab, the button that names it). A heading, chip or card line that repeats it is a review finding.
 - **Side-by-side groups share a start line**: Blocks next to each other (list and detail, fields and filters) begin at the same height, and stacked blocks begin at the same left edge. Compare pictures from `check_layout.mjs --shots` at 390 and 1280.
 - **Test behaviour, not source shape**: Tests that check what the JS registers or renders run it in `node:vm` (see the developer 1:1 visuals test). Reading a JS file as text and matching a regex breaks when the code is refactored without changing behaviour.
+- **Instruction comparisons stay on one scenario and keep safety requirements**: In a card's `지시 비교`, keep `나쁜 지시`, `부족한 지시`, and `좋은 지시` on the same situation and target so the contrast holds, and preserve existing accessibility or safety requirements when strengthening `좋은 지시`.
 
 ## Showcase shell (`showcase/src/`)
 
