@@ -354,6 +354,14 @@
         fold("문의 예문", editor) + "</div>";
     }
 
+    function renderDescription(entry, fields) {
+      var definition = '<p class="inspector-desc">' + renderInlineMarkdown(entry.description) + "</p>";
+      if (!fields["쉬운 설명"]) return definition;
+      return '<div class="inspector-desc"><p>' + escapeHtml(fields["쉬운 설명"]) + "</p>" +
+        (fields["예시"] ? "<p><strong>예시</strong> " + escapeHtml(fields["예시"]) + "</p>" : "") +
+        "</div>" + fold("더 자세히", definition);
+    }
+
     function renderEntry(entry) {
       unmountVisualDemo();
       var fields = entry.fields || {};
@@ -373,7 +381,7 @@
       var criteria = renderCriteria(entry, fields);
       var guide = renderGuide(fields, criteria);
       bodyEl.innerHTML =
-        '<p class="inspector-desc">' + renderInlineMarkdown(entry.description) + "</p>" +
+        renderDescription(entry, fields) +
         guide +
         (diagram ? '<section class="inspector-visual-section" data-inspector-visual aria-label="카드 도식">' + diagram + "</section>" : "") +
         fold("직접 만져 보기", demo ? '<div id="inspector-visual-slot" class="inspector-visual-slot"></div>' : "", " data-card-lab") +
