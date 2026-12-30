@@ -24,3 +24,7 @@ Every card records when its sources were last opened. Before re-checking cards, 
 
 - Coding standards (review judgement calls): `CODING_STANDARDS.md`.
 - Dictionary checks: `python scripts/check.py` (build → contract → classification → card care → tests → screens in Chrome; the last two read the built HTML). Details in `CONTRIBUTING.md`. Showcase checks: `cd showcase && npm run build` (entry validation, typecheck, state tests, Vite build; entry protocol in `showcase/docs/adr/`).
+
+### Communication
+
+Reply in plain, short Korean using `GLOSSARY.md` terms; explain technical metrics (IDF, SHA-256, regression) in everyday words.

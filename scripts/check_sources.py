@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import csv
+import gzip
 import hashlib
 import html
 import json
@@ -158,6 +159,8 @@ def fetch_plain(url: str) -> Page:
             address = reading_url(url)
             with urllib.request.urlopen(urllib.request.Request(address, headers=HEADERS), timeout=60) as answer:
                 raw, final = answer.read(), answer.url
+            if raw[:2] == b"\x1f\x8b":
+                raw = gzip.decompress(raw)
             if raw[:4] == b"%PDF":
                 text = pdf_text(raw)
             else:

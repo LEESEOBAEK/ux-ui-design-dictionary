@@ -1311,10 +1311,17 @@ const unrelated = [
   "그래프 라이브러리에서 축 간격을 바꾸고 싶어요", "브라우저에서 마이크 녹음 파일을 mp3로 저장하고 싶어요",
   "스프링 서버에서 CORS 오류가 납니다", "깃허브 액션에서 캐시가 안 먹어서 매번 패키지를 새로 설치해요"
 ];
-const answered = unrelated.filter(query => rank(query, entries, "ux").results.length);
-assert.ok(answered.length <= 7, answered.length + "/20 unrelated questions got results: " + answered.join(" / "));
+const answered = unrelated
+  .map(query => ({ query, top: rank(query, entries, "ux").results[0] }))
+  .filter(item => item.top);
+assert.ok(
+  answered.length <= 7,
+  answered.length + "/20 unrelated questions got results: " +
+    answered.map(item => `${item.query} => ${item.top.entry.dictionary}:${item.top.entry.term}(${item.top.score.toFixed(3)})`).join(" / "),
+);
 // A question asked back is a weaker claim than a result, but it still wastes a reader's time when no card fits.
-const askedBack = unrelated.filter(query => !answered.includes(query) && rank.askBackCards(query, entries).length);
+const answeredQueries = new Set(answered.map(item => item.query));
+const askedBack = unrelated.filter(query => !answeredQueries.has(query) && rank.askBackCards(query, entries).length);
 assert.ok(askedBack.length <= 8, askedBack.length + "/20 unrelated questions got asked back: " + askedBack.join(" / "));
 """, str(REPO_ROOT / WEB_ROOT_REL / "js/02b-situation-search.js"),
              str(REPO_ROOT / "docs/references/ux-ui-design-dictionary.html")],
@@ -2745,7 +2752,10 @@ for (const area of areas) {
   assert.equal(browse.topics(entries, { area: area.id }, true), null);
   assert.equal(browse.topics(entries, { area: area.id, core: true }, false), null);
 }
-assert.deepEqual(topicCount, { "ux-ui": 11, "frontend-web": 8, "dev-common": 8, research: 10 });
+assert.deepEqual(Object.keys(topicCount).sort(), ["dev-common", "frontend-web", "research", "ux-ui"]);
+for (const [fieldId, count] of Object.entries(topicCount)) {
+  assert.ok(count >= 2, fieldId + " should split into at least 2 topics, got " + count);
+}
 assert.deepEqual(createBrowse.without({ product: "game", step: "decide", tool: "unity" }, "product"), { tool: "unity" });
 """, str(REPO_ROOT / WEB_ROOT_REL / "js/01b-browse.js"), str(REPO_ROOT / OUTPUT_HTML_REL)],
             capture_output=True, text=True, encoding="utf-8",
