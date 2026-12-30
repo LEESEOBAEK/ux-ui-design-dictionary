@@ -560,6 +560,14 @@
     {"dictionary": "game", "term": "루도내러티브 조화 · 부조화 (Ludonarrative Harmony / Dissonance)", "home": "story", "alsoIn": ["game-design"], "tools": [], "reason": "게임의 이야기와 실제 플레이 규칙이 서로 맞물리는지 살피던 중"},
     {"dictionary": "game", "term": "효과음 변주 · 폴리 (Foley & Sound Variation)", "home": "sound-effects", "alsoIn": ["game-audio"], "tools": [], "reason": "반복되는 동작 효과음이 기계처럼 들리지 않게 변주를 주던 중"},
     {"dictionary": "game", "term": "공간 음향 · 거리 감쇠 (Spatial Audio & Distance Attenuation)", "home": "game-audio", "alsoIn": [], "tools": [], "reason": "소리의 위치와 거리에 따라 크기와 방향감이 달라지게 연결하던 중"},
-    {"dictionary": "game", "term": "오디오 믹싱 · 덕킹 (Audio Mixing & Ducking)", "home": "game-audio", "alsoIn": ["sound-effects"], "tools": [], "reason": "여러 소리를 역할별 버스로 나누고 중요한 소리 때 배경음을 낮추던 중"}
+    {"dictionary": "game", "term": "오디오 믹싱 · 덕킹 (Audio Mixing & Ducking)", "home": "game-audio", "alsoIn": ["sound-effects"], "tools": [], "reason": "여러 소리를 역할별 버스로 나누고 중요한 소리 때 배경음을 낮추던 중"},
+    {"dictionary": "marketing", "term": "장바구니 이탈 · 결제 복구 (Cart Abandonment & Recovery)", "home": "shop-ops", "alsoIn": ["ux-ui", "marketing"], "tools": [], "reason": "장바구니에 담은 손님이 결제 직전에 나가는 원인을 줄이던 중"},
+    {"dictionary": "marketing", "term": "재고 동기화 · 품절 주문 방지 (Inventory Sync & Overselling Prevention)", "home": "shop-ops", "alsoIn": [], "tools": [], "reason": "여러 판매처 재고를 맞춰 품절 상품 초과 주문을 막던 중"},
+    {"dictionary": "marketing", "term": "주문·교환·환불 정책 (Returns & Refund Policy)", "home": "shop-ops", "alsoIn": ["customer-support"], "tools": [], "reason": "쇼핑몰의 취소·교환·환불 기준과 배송비 부담 규칙을 정하던 중"},
+    {"dictionary": "marketing", "term": "리텐션 · 코호트 분석 (Retention & Cohort Analysis)", "home": "shop-ops", "alsoIn": ["data-analytics", "marketing"], "tools": [], "reason": "시기별 첫 구매 손님이 다시 돌아와 재구매하는지 추적하던 중"},
+    {"dictionary": "marketing", "term": "리뷰 신뢰성 · 가짜 리뷰 탐지 (Review Authenticity & Fake Review Moderation)", "home": "community", "alsoIn": ["shop-ops", "marketing"], "tools": [], "reason": "가짜·조작 후기를 걸러내고 실구매 후기 신뢰를 지키던 중"},
+    {"dictionary": "marketing", "term": "커뮤니티 운영 규칙 · 모더레이션 (Community Guidelines & Moderation)", "home": "community", "alsoIn": [], "tools": [], "reason": "게시판·채팅방의 행동 규칙과 분쟁 처리 절차를 세우던 중"},
+    {"dictionary": "marketing", "term": "영업 파이프라인 · 리드 자격 검증 (Sales Pipeline & Lead Qualification)", "home": "sales", "alsoIn": [], "tools": [], "reason": "문의 고객을 단계별로 관리하고 계약 가능성을 가려내던 중"},
+    {"dictionary": "marketing", "term": "고객 생애 가치 (LTV / CLV, Customer Lifetime Value)", "home": "sales", "alsoIn": ["marketing", "shop-ops"], "tools": [], "reason": "손님 한 명이 거래 기간 전체에 남기는 총 이익을 계산하던 중"}
   ]
 }
