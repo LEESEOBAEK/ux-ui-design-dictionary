@@ -313,7 +313,16 @@
       "프로파일링 (Profiling)": "2026-12-28",
       "드로우 콜 (Draw Call)": "2026-12-28",
       "오브젝트 풀링 (Object Pooling)": "2026-12-28",
-      "게임물 등급분류 (Game Rating)": "2026-12-28"
+      "게임물 등급분류 (Game Rating)": "2026-12-28",
+      "그레이박싱 · 블록아웃 (Greyboxing / Blockout)": "2026-12-30",
+      "시선 유도 · 랜드마크 (Sightlines & Landmarks)": "2026-12-30",
+      "레벨 페이싱 (Level Pacing)": "2026-12-30",
+      "환경 스토리텔링 (Environmental Storytelling)": "2026-12-30",
+      "분기 서사 · 합류 구조 (Branching Narrative & Foldback)": "2026-12-30",
+      "루도내러티브 조화 · 부조화 (Ludonarrative Harmony / Dissonance)": "2026-12-30",
+      "효과음 변주 · 폴리 (Foley & Sound Variation)": "2026-12-30",
+      "공간 음향 · 거리 감쇠 (Spatial Audio & Distance Attenuation)": "2026-12-30",
+      "오디오 믹싱 · 덕킹 (Audio Mixing & Ducking)": "2026-12-30"
     },
     "unity": {
       "프리팹 (Prefab)": "2026-12-28",
