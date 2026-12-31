@@ -165,6 +165,13 @@
       "original_description": "사용자가 서비스를 시작한 뒤 첫 번째 실질적 가치를 얻기까지 걸리는 시간."
     },
     {
+      "id": "ch01-17-sus-system-usability-scale",
+      "chapter": 1,
+      "domain_id": "ux-ia-psychology",
+      "term": "SUS (System Usability Scale, 사용성 점수)",
+      "original_description": "제품을 써 본 사람에게 정해진 열 문항을 물어, 쓰기 쉬웠는지를 0점에서 100점으로 나타내는 설문."
+    },
+    {
       "id": "ch02-01-app-shell",
       "chapter": 2,
       "domain_id": "ux-ia-psychology",
@@ -562,6 +569,13 @@
       "domain_id": "hud-components-states",
       "term": "Dirty State & Unsaved Changes Guard",
       "original_description": "사용자가 수정 후 아직 저장하지 않은 상태(`Dirty`)를 감지해 이탈 시 확인 경고를 띄우는 보호 패턴."
+    },
+    {
+      "id": "ch05-11-alert-prioritization",
+      "chapter": 5,
+      "domain_id": "hud-components-states",
+      "term": "Alert Prioritization (경고 우선순위)",
+      "original_description": "한꺼번에 뜨는 경고를 놓쳤을 때의 피해에 따라 나누고, 할 일이 없는 경고는 빼는 일."
     },
     {
       "id": "ch06-01-grid-system-column-gutter-margin",

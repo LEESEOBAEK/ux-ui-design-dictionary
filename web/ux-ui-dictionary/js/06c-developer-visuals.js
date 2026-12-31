@@ -85,6 +85,17 @@
       label(139, 116, "직전 정상 버전으로 복구");
   });
 
+  register("복구 목표 (RTO / RPO)", "사고 전 마지막 백업까지의 간격은 RPO, 사고 뒤 다시 열기까지의 시간은 RTO이다.", function () {
+    return path("M25 66H255") +
+      dot(50, 66, "dev-accent") + dot(140, 66, "dev-alert") + dot(230, 66, "dev-accent") +
+      label(50, 90, "마지막 백업") +
+      label(140, 90, "사고") +
+      label(230, 90, "다시 열기") +
+      path("M54 42v-6h80v6 M146 42v-6h80v6", "dev-accent") +
+      label(94, 26, "잃는 자료 RPO") +
+      label(186, 26, "멈춘 시간 RTO");
+  });
+
   register("계획 모드 (Plan Mode)", "계획을 검토하고 승인한 뒤 구현을 시작한다.", function () {
     return node(16, 43, 67, "계획 작성") +
       arrow(88, 57, 104) +

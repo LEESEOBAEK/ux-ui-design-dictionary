@@ -417,6 +417,16 @@
         "https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event"
       ],
       "notes": "MDN Window beforeunload 이벤트 공식 문서의 미저장 변경사항 이탈 경고 보호 패턴과 일치함."
+    },
+    {
+      "id": "ch05-11-alert-prioritization",
+      "term": "Alert Prioritization (경고 우선순위)",
+      "status": "Verified",
+      "sources": [
+        "https://www.hse.gov.uk/pubns/chis6.pdf",
+        "https://sre.google/sre-book/monitoring-distributed-systems/"
+      ],
+      "notes": "영국 산업안전보건청 안내문의 경보 우선순위 기준과 일치함. \"Base priorities on the potential consequences if the operator fails to respond.\""
     }
   ]
 }

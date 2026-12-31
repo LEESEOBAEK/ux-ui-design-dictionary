@@ -2,7 +2,6 @@
 
 import json
 import re
-import shutil
 import subprocess
 import tempfile
 import unittest
@@ -25,7 +24,10 @@ class TestSearchSentences(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.page = Path(folder.name, "page.html")
         self.sentences = Path(folder.name, "sentences.json")
-        shutil.copy(SENTENCES, self.sentences)
+        # Only the sentences these tests are about: emptying one card shifts word weights enough to flip unrelated near ties.
+        sentences = json.loads(SENTENCES.read_text(encoding="utf-8"))
+        about_inpainting = [sentence for sentence in sentences if sentence["answers"] == ["인페인팅"]]
+        self.sentences.write_text(json.dumps(about_inpainting, ensure_ascii=False), encoding="utf-8")
 
     def write_page(self, change) -> None:
         """Save a copy of the built page after `change` edits the list of cards of each dictionary."""

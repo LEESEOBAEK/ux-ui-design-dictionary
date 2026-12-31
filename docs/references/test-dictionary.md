@@ -1204,4 +1204,4 @@ API 응답 시간 목표를 "평균 200ms" 대신 "초당 500요청(처리량)�
 - UX/UI 사전 > Performance Budget (성능 예산) | 화면에서 사용자가 기다릴 수 있는 시간 한도와 서버 응답 목표를 맞춘다.
 
 #### 실무 기준
-[Google SRE Book의 분산 시스템 모니터링 장](https://sre.google/sre-book/monitoring-distributed-systems/)(2026년 12월 30일 확인)은 모니터링의 4대 핵심 신호로 지연 시간(latency), 트래픽(traffic), 오류(errors), 포화도(saturation)를 들며, 1분 같은 짧은 구간에서 **99백분위(p99) 응답 시간**을 재면 시스템 포화의 매우 이른 신호를 잡을 수 있다고 설명한다. [Microsoft Azure 성능 테스트 문서](https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-test)(2026년 12월 30일 확인)도 성능 저하를 조기에 찾아내고 서비스 수준 협약(SLA)에 맞춰 유지하는 데 성능 측정이 쓰인다고 안내한다. 평균값만 보지 말고 처리량·오류율·p95·p99를 한 세트로 보고한다.
+[Google SRE Book의 분산 시스템 모니터링 장](https://sre.google/sre-book/monitoring-distributed-systems/)(2026년 12월 31일 확인)은 모니터링의 4대 핵심 신호로 지연 시간(latency), 트래픽(traffic), 오류(errors), 포화도(saturation)를 들며, 1분 같은 짧은 구간에서 **99백분위(p99) 응답 시간**을 재면 시스템 포화의 매우 이른 신호를 잡을 수 있다고 설명한다. [Microsoft Azure 성능 테스트 문서](https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-test)(2026년 12월 30일 확인)도 성능 저하를 조기에 찾아내고 서비스 수준 협약(SLA)에 맞춰 유지하는 데 성능 측정이 쓰인다고 안내한다. 평균값만 보지 말고 처리량·오류율·p95·p99를 한 세트로 보고한다.

@@ -34,7 +34,9 @@
     "privacy": "fast"
   },
   "kindOverrides": {
-    "planning": {"환불 확인 (Refund Tracking)": "fast"},
+    "planning": {
+      "환불 확인 (Refund Tracking)": "fast"
+    },
     "media": {
       "참조 이미지 (Reference Image)": "fast",
       "여러 장의 일관성 (Consistency)": "fast",
@@ -65,6 +67,9 @@
     },
     "test": {
       "실행 기록 (Test Log)": "tool"
+    },
+    "research": {
+      "제작 이력 (Content Credentials / C2PA)": "fast"
     }
   },
   "checkedOn": {
@@ -244,7 +249,9 @@
       "Progressive Rendering / Streaming (점진 렌더링)": "2026-12-23",
       "FOUC / FOUT": "2026-12-29",
       "Jank / Frame Drop": "2026-12-29",
-      "Performance Budget (성능 예산)": "2026-12-23"
+      "Performance Budget (성능 예산)": "2026-12-23",
+      "SUS (System Usability Scale, 사용성 점수)": "2026-12-31",
+      "Alert Prioritization (경고 우선순위)": "2026-12-31"
     },
     "visibility": {
       "SEO (Search Engine Optimization)": "2026-12-28",
@@ -278,7 +285,7 @@
       "승인 요청 판단하기 (Permission Prompt)": "2026-12-28",
       "사용 한도 (Usage Limit)": "2026-12-28",
       "대화 나누기 (One Chat per Task)": "2026-12-29",
-      "답의 합격 기준 (Evals)": "2026-12-29",
+      "답의 합격 기준 (Evals)": "2026-12-31",
       "AI 능력과 한계 미리 알리기 (Capability Disclosure)": "2026-12-30",
       "확신도 · 불확실성 표시 (Confidence & Uncertainty Display)": "2026-12-30",
       "근거 · 출처 바로 보여 주기 (Inline Citation UI)": "2026-12-30",
@@ -286,7 +293,9 @@
       "사람 확인 단계 (Human-in-the-Loop Control)": "2026-12-30",
       "부분 수정 · 다시 생성 (Edit & Regenerate)": "2026-12-30",
       "AI 오류 시 대체 경로 (Graceful AI Failure)": "2026-12-30",
-      "AI 피드백 모으기 (Explicit & Implicit Feedback)": "2026-12-30"
+      "AI 피드백 모으기 (Explicit & Implicit Feedback)": "2026-12-30",
+      "채점자 고르기 (LLM-as-a-Judge)": "2026-12-31",
+      "대화 기억 (AI Memory)": "2026-12-31"
     },
     "marketing": {
       "포지셔닝 (Positioning)": "2026-12-28",
@@ -341,7 +350,8 @@
       "LOD (Level of Detail)": "2026-12-31",
       "길찾기 · 내비메시 (Pathfinding / NavMesh)": "2026-12-31",
       "행동 트리 (Behavior Tree)": "2026-12-31",
-      "이펙트 예산 (VFX Budget)": "2026-12-31"
+      "이펙트 예산 (VFX Budget)": "2026-12-31",
+      "맵 나눠 불러오기 (World Streaming)": "2026-12-31"
     },
     "unity": {
       "프리팹 (Prefab)": "2026-12-28",
@@ -397,7 +407,7 @@
     },
     "local-ai": {
       "모델 카드 (Model Card)": "2026-12-28",
-      "GPU 메모리 (VRAM)": "2026-12-28",
+      "GPU 메모리 (VRAM)": "2026-12-31",
       "양자화 (Quantization)": "2026-12-28",
       "전문가 혼합 (MoE)": "2026-12-28",
       "벤치마크 (Benchmark)": "2026-12-28",
@@ -560,7 +570,8 @@
       "Pn 규칙 (Pn Rule)": "2026-12-29",
       "D-n 규칙 (D-n Label)": "2026-12-29",
       "스코프 (Scope)": "2026-12-29",
-      "맥락 / 결정 / 결과 (ADR 본문)": "2026-12-29"
+      "맥락 / 결정 / 결과 (ADR 본문)": "2026-12-29",
+      "복구 목표 (RTO / RPO)": "2026-12-31"
     },
     "planning": {
       "디스커버리 (Discovery)": "2026-12-29",
@@ -579,7 +590,8 @@
       "결정 역할 나누기 (DACI)": "2026-12-29",
       "사전 부검 (Pre-mortem)": "2026-12-29",
       "성공 지표 (Success Metrics)": "2026-12-29",
-      "회고 (Retrospective)": "2026-12-29"
+      "회고 (Retrospective)": "2026-12-29",
+      "바로 멈추고 고치기 (Jidoka / Stop the Line)": "2026-12-31"
     },
     "test": {
       "불변 조건 (Invariant)": "2026-12-29",
@@ -677,7 +689,8 @@
       "갱신 (Update)": "2026-12-29",
       "리빙 리뷰 (Living Systematic Review)": "2026-12-29",
       "최신성 (Currency)": "2026-12-29",
-      "정정 (Correction)": "2026-12-29"
+      "정정 (Correction)": "2026-12-29",
+      "제작 이력 (Content Credentials / C2PA)": "2026-12-31"
     },
     "privacy": {
       "설계 기반 개인정보 보호 (Privacy by Design)": "2026-12-30",
