@@ -39,7 +39,8 @@
       "참조 이미지 (Reference Image)": "fast",
       "여러 장의 일관성 (Consistency)": "fast",
       "인페인팅 (Inpainting)": "fast",
-      "키프레임 (Keyframe)": "fast"
+      "키프레임 (Keyframe)": "fast",
+      "라우드니스 맞추기 (Loudness Normalization)": "fast"
     },
     "dev": {
       "CLAUDE.md / AGENTS.md": "fast",
@@ -330,7 +331,17 @@
       "루도내러티브 조화 · 부조화 (Ludonarrative Harmony / Dissonance)": "2026-12-30",
       "효과음 변주 · 폴리 (Foley & Sound Variation)": "2026-12-30",
       "공간 음향 · 거리 감쇠 (Spatial Audio & Distance Attenuation)": "2026-12-30",
-      "오디오 믹싱 · 덕킹 (Audio Mixing & Ducking)": "2026-12-30"
+      "오디오 믹싱 · 덕킹 (Audio Mixing & Ducking)": "2026-12-30",
+      "리토폴로지 (Retopology)": "2026-12-31",
+      "UV 펼치기 · 이음선 (UV Unwrapping & Seams)": "2026-12-31",
+      "텍스처 굽기 (Texture Baking)": "2026-12-31",
+      "금속성 · 거칠기 (PBR Metallic-Roughness)": "2026-12-31",
+      "스킨 웨이트 (Skin Weights)": "2026-12-31",
+      "실시간 조명 · 구운 조명 (Realtime / Baked Lighting)": "2026-12-31",
+      "LOD (Level of Detail)": "2026-12-31",
+      "길찾기 · 내비메시 (Pathfinding / NavMesh)": "2026-12-31",
+      "행동 트리 (Behavior Tree)": "2026-12-31",
+      "이펙트 예산 (VFX Budget)": "2026-12-31"
     },
     "unity": {
       "프리팹 (Prefab)": "2026-12-28",
@@ -340,7 +351,9 @@
       "실행 순서 (Execution Order)": "2026-12-28",
       "코루틴 (Coroutine)": "2026-12-28",
       "렌더 파이프라인 (Render Pipeline)": "2026-12-28",
-      "어드레서블 (Addressables)": "2026-12-28"
+      "어드레서블 (Addressables)": "2026-12-28",
+      "임포트 규칙 자동화 (AssetPostprocessor)": "2026-12-31",
+      "에디트 모드 · 플레이 모드 테스트 (Edit Mode / Play Mode Tests)": "2026-12-31"
     },
     "godot": {
       "씬과 노드 (Scene / Node)": "2026-12-28",
@@ -377,7 +390,10 @@
       "코덱과 비트레이트 (Codec / Bitrate)": "2026-12-28",
       "움직임의 세기 (Motion Strength)": "2026-12-29",
       "콘티 (Storyboard)": "2026-12-29",
-      "자막 (Captions / Subtitles)": "2026-12-29"
+      "자막 (Captions / Subtitles)": "2026-12-29",
+      "로그 촬영 (Log Recording)": "2026-12-31",
+      "색 관리 (Color Management)": "2026-12-31",
+      "라우드니스 맞추기 (Loudness Normalization)": "2026-12-31"
     },
     "local-ai": {
       "모델 카드 (Model Card)": "2026-12-28",
