@@ -352,7 +352,7 @@
 - 코덱과 비트레이트 (Codec / Bitrate) | 많이 다듬을 영상이면 압축이 너무 심하지 않은지 본다.
 
 #### 실무 기준
-[소니의 S-Log 안내](https://helpguide.sony.net/di/pp/v1/en/contents/TP0000909108.html)(2026년 12월 31일 확인)는 S-Log가 찍은 뒤 색을 다듬는 것을 전제로 만든 방식이라고 설명한다. 찍는 동안에는 보통보다 대비가 낮아 보인다. 그러니 뿌연 것만으로 잘못 찍었다고 보지 않고, 어떤 설정으로 찍었는지부터 확인한다. 찍을 때 보기 어려우면 화면에만 보통 대비로 보여 주는 기능을 켠다. [소니의 픽처 프로필 안내](https://helpguide.sony.net/di/pp/v1/en/contents/TP0000909106.html)(2026년 12월 31일 확인)는 편집할 시간이 넉넉하거나 짧은 작품이면 되도록 밋밋하게 찍으라고 하고, 편집 프로그램이 모든 것을 고칠 수는 없다고 한다. 색을 다듬을 시간이 없으면 보통 방식으로 찍는 편이 낫다. [소니의 감마 설명](https://helpguide.sony.net/di/pp/v1/en/contents/TP0000909109.html)(2026년 12월 31일 확인)에 따르면 S-Log2와 S-Log3는 둘 다 다듬기를 전제로 하며, S-Log3가 어두운 곳에서 중간 밝기까지의 단계를 더 잘 살린다.
+[소니의 S-Log 안내](https://helpguide.sony.net/di/pp/v1/en/contents/TP0000909108.html)(2026년 12월 31일 확인)는 S-Log가 찍은 뒤 색을 다듬는 것을 전제로 만든 방식이라고 설명한다. 찍는 동안에는 보통보다 대비가 낮아 보인다. 그러니 뿌연 것만으로 잘못 찍었다고 보지 않고, 어떤 설정으로 찍었는지부터 확인한다. 찍을 때 보기 어려우면 화면에만 보통 대비로 보여 주는 기능을 켠다. [소니의 픽처 프로필 안내](https://helpguide.sony.net/di/pp/v1/en/contents/TP0000909106.html)(2026년 12월 31일 확인)는 편집할 시간이 넉넉하거나 짧은 작품이면 되도록 밋밋하게 찍으라고 하고, 편집 프로그램이 모든 것을 고칠 수는 없다고 한다. 시간이 빠듯하거나 긴 작품이면 완성할 모습에 되도록 가깝게 찍는다. [소니의 감마 설명](https://helpguide.sony.net/di/pp/v1/en/contents/TP0000909109.html)(2026년 12월 31일 확인)에 따르면 S-Log2와 S-Log3는 둘 다 다듬기를 전제로 하며, S-Log3가 어두운 곳에서 중간 밝기까지의 단계를 더 잘 살린다.
 
 ### 색 관리 (Color Management)
 
@@ -396,7 +396,7 @@
 - 코덱과 비트레이트 (Codec / Bitrate) | 내보낼 때 색 공간 설정도 함께 확인한다.
 
 #### 실무 기준
-[크리타 색 관리 안내](https://docs.krita.org/en/general_concepts/colors/color_managed_workflow.html)(2026년 12월 31일 확인)는 색 관리가 기기끼리 같은 색이 제대로 옮겨지게 하는 일이라고 설명한다. 순서는 카메라 같은 입력을 작업용 색 공간으로 바꾸고, 거기서 편집한 뒤, 화면이나 인쇄에 맞는 색 공간으로 내보내는 것이다. 영상에서는 [ACES 문서](https://docs.acescentral.com/)(2026년 12월 31일 확인)가 카메라끼리 색 맞추기를 쉽게 하는 것을 쓰임으로 든다. [ACES 입력 변환 설명](https://docs.acescentral.com/system-components/input-transforms/)(2026년 12월 31일 확인)은 카메라마다 맞는 변환으로 공통 기준에 옮긴다고 한다. 꼭 ACES를 써야 하는 것은 아니다. [블렌더 5.3 색 공간 설명](https://docs.blender.org/manual/en/latest/render/color_management/color_spaces.html)(2026년 12월 31일 확인)처럼 프로그램이 파일의 색 공간을 짐작해 주기도 하는데, 틀릴 수 있으니 클립마다 찍은 설정과 같은지 본다. 기준을 맞춘 다음에도 조명이나 렌즈 때문에 남는 차이는 따로 다듬는다.
+[크리타 색 관리 안내](https://docs.krita.org/en/general_concepts/colors/color_managed_workflow.html)(2026년 12월 31일 확인)는 색 관리가 기기끼리 같은 색이 제대로 옮겨지게 하는 일이라고 설명한다. 순서는 카메라 같은 입력을 작업용 색 공간으로 바꾸고, 거기서 편집한 뒤, 화면이나 인쇄에 맞는 색 공간으로 내보내는 것이다. 영상에서는 [ACES 문서](https://docs.acescentral.com/)(2026년 12월 31일 확인)가 카메라끼리 색 맞추기를 쉽게 하는 것을 쓰임으로 든다. [ACES 입력 변환 설명](https://docs.acescentral.com/system-components/input-transforms/)(2026년 12월 31일 확인)은 카메라마다 맞는 변환으로 공통 기준에 옮긴다고 한다. 꼭 ACES를 써야 하는 것은 아니다. [블렌더 5.3 색 공간 설명](https://docs.blender.org/manual/en/latest/render/color_management/color_spaces.html)(2026년 12월 31일 확인)처럼 프로그램이 파일의 색 공간을 짐작해 주기도 하는데, 틀릴 수 있으니 클립마다 찍은 설정과 같은지 본다. 기준을 맞춘 다음에도 조명이나 렌즈 때문에 남는 차이는 따로 다듬는다. 이 마지막 말은 원문이 아니라 이 사전의 제안이다.
 
 ## 3. 움직이게 하고 내보내기
 
@@ -697,4 +697,4 @@
 - 자막 (Captions / Subtitles) | 소리를 못 켜는 사람도 내용을 알 수 있게 한다.
 
 #### 실무 기준
-[유럽방송연합 R 128 권고](https://tech.ebu.ch/docs/r/r128.pdf)(2026년 12월 31일 확인)는 가장 큰 순간(피크)만 맞추면 프로그램마다 들리는 크기가 크게 달라지고, 이것이 시청자 불만의 가장 큰 까닭이라고 한다. 그래서 전체의 평균 크기를 재서 -23.0 LUFS로 맞추고, 만들 때 트루 피크는 -1 dBTP를 넘지 않게 한다. 이 숫자는 방송 기준이다. 올리는 곳마다 기준이 다르다. [스포티파이 안내](https://support.spotify.com/us/artists/article/loudness-normalization/)(2026년 12월 31일 확인)는 음악을 -14 LUFS로 맞춰 들려주고, [애플 팟캐스트 안내](https://podcasters.apple.com/support/893-audio-requirements)(2026년 12월 31일 확인)는 -16 LKFS에 위아래 1dB를 권한다(LKFS는 LUFS와 같은 단위다). [유튜브 도움말](https://support.google.com/youtube/answer/14106294?hl=en)(2026년 12월 31일 확인)에는 보는 동안 큰 소리와 작은 소리의 차이를 줄이는 기능이 있지만, 올릴 때 맞출 숫자는 이 쪽에 없다. 숫자가 없는 곳에 올린다면 내 영상끼리라도 같은 크기로 맞춘다. [오더시티 안내](https://support.audacityteam.org/audio-editing/loudness-normalization)(2026년 12월 31일 확인)에서 피크 맞추기와 라우드니스 맞추기는 서로 다른 메뉴다.
+[유럽방송연합 R 128 권고](https://tech.ebu.ch/docs/r/r128.pdf)(2026년 12월 31일 확인)는 가장 큰 순간(피크)만 맞추면 프로그램마다 들리는 크기가 크게 달라지고, 이것이 시청자 불만의 가장 큰 까닭이라고 한다. 그래서 전체의 평균 크기를 재서 -23.0 LUFS로 맞추고, 만들 때 트루 피크는 -1 dBTP를 넘지 않게 한다. 이 숫자는 방송 기준이다. 올리는 곳마다 기준이 다르다. [스포티파이 안내](https://support.spotify.com/us/artists/article/loudness-normalization/)(2026년 12월 31일 확인)는 기본 설정에서 음악을 -14 LUFS로 맞춰 들려주고, [애플 팟캐스트 안내](https://podcasters.apple.com/support/893-audio-requirements)(2026년 12월 31일 확인)는 -16 LKFS에 위아래 1dB를 권한다(LKFS는 LUFS와 같은 단위다). [유튜브 도움말](https://support.google.com/youtube/answer/14106294?hl=en)(2026년 12월 31일 확인)에는 보는 동안 큰 소리와 작은 소리의 차이를 줄이는 기능이 있지만, 올릴 때 맞출 숫자는 이 쪽에 없다. 숫자가 없는 곳에 올린다면 내 영상끼리라도 같은 크기로 맞춘다. [오더시티 안내](https://support.audacityteam.org/audio-editing/loudness-normalization)(2026년 12월 31일 확인)에서 피크 맞추기와 라우드니스 맞추기는 서로 다른 메뉴다.

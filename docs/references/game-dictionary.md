@@ -575,12 +575,12 @@
 - 언리얼 사전 > 소프트 레퍼런스 (Soft Reference) | 언리얼에서 구역 속 자료가 다른 자료를 줄줄이 끌고 오는지 본다.
 
 #### 실무 기준
-[언리얼의 월드 파티션 문서](https://dev.epicgames.com/documentation/en-us/unreal-engine/world-partition-in-unreal-engine)(2026년 12월 31일 확인)는 맵을 격자 칸으로 나누고, 플레이어 같은 기준점과의 거리에 따라 칸을 저절로 부르고 내린다고 한다. 늘 필요한 것은 칸에 넣지 않는다. 순간 이동할 때는 도착할 곳을 먼저 부른다. 불러올 필요가 없는 작은 맵에 쓰면 오히려 느려질 수 있다. [유니티의 여러 씬 문서](https://docs.unity.com/en-us/engine/6000.0/manual/working-with-scenes/multi-scene-editing)(2026년 12월 31일 확인)도 불러오며 이어지는 넓은 세계를 만들 때 씬 여러 개를 함께 쓴다고 한다. 구역 크기에 정답은 없다. 가장 빨리 움직일 때도 빈 땅이 안 보이는지 해 보고 정한다.
+[언리얼의 월드 파티션 문서](https://dev.epicgames.com/documentation/en-us/unreal-engine/world-partition-in-unreal-engine)(2026년 12월 31일 확인)는 맵을 격자 칸으로 나누고, 플레이어 같은 기준점과의 거리에 따라 칸을 저절로 부르고 내린다고 한다. 늘 필요한 것은 칸에 넣지 않는다. 순간 이동할 때는 도착할 곳을 먼저 부르게 설정할 수 있다. 불러올 필요가 없는 작은 맵에 쓰면 오히려 느려질 수 있다. [유니티의 여러 씬 문서](https://docs.unity.com/en-us/engine/6000.0/manual/working-with-scenes/multi-scene-editing)(2026년 12월 31일 확인)도 불러오며 이어지는 넓은 세계를 만들 때 에디터에서 씬 여러 개를 함께 열어 고칠 수 있다고 한다. 구역 크기에 정답은 없다. 가장 빨리 움직일 때도 빈 땅이 안 보이는지 해 보고 정한다.
 
 ### 이펙트 예산 (VFX Budget)
 
 #### 정의
-폭발, 연기, 불꽃 같은 이펙트가 한 화면에서 쓸 수 있는 양을 미리 정하고, 넘으면 덜 중요한 것부터 줄이는 일.
+폭발, 연기, 불꽃 같은 이펙트가 한 화면에서 쓸 수 있는 양을 미리 정하고, 넘으면 멀리 있는 것을 빼거나 개수를 줄이는 일.
 
 #### 쉬운 설명
 한 화면에 쓸 불꽃놀이 값을 정해 두고, 넘칠 것 같으면 멀리 있는 것부터 안 쏘는 방법입니다.
@@ -619,7 +619,7 @@
 - 오브젝트 풀링 (Object Pooling) | 되풀이해 나오는 이펙트를 돌려 쓴다.
 
 #### 실무 기준
-[언리얼 이펙트 예산 문서](https://dev.epicgames.com/documentation/en-us/unreal-engine/performance-budgeting-using-effect-types-in-niagara-for-unreal-engine)(2026년 12월 31일 확인)는 장면에 따라 이펙트의 일이 크게 달라지므로, 정한 거리나 한도를 넘는 것을 그리지 않게 하라고 안내한다. 쓰는 양이 늘수록 보여 줄 거리를 줄이거나 개수를 줄이는 설정이 있다. 엔진이 달라도 양을 정하는 자리는 있다. [유니티 6000.7 파티클 문서](https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-main-module)(2026년 12월 31일 확인)에는 한 번에 있을 수 있는 최대 개수와 화면 밖에서 계산을 멈출지 고르는 설정이 있다. 화면 밖에서 멈추는 것이 가장 가볍지만, 한 번만 나오는 이펙트는 계속 계산하는 편이 나을 수 있다. [고도 파티클 문서](https://docs.godotengine.org/en/stable/tutorials/3d/particles/properties.html)(2026년 12월 31일 확인)도 개수를 늘리면 성능이 든다고 한다. 개수만 볼 일은 아니다. [고도 GPU 최적화 문서](https://docs.godotengine.org/en/stable/tutorials/performance/gpu_optimization.html)(2026년 12월 31일 확인)는 투명한 물체가 여러 겹 겹칠 때 특히 비싸다고 하므로, 연기처럼 크고 반투명한 것부터 줄여 본다.
+[언리얼 이펙트 예산 문서](https://dev.epicgames.com/documentation/en-us/unreal-engine/performance-budgeting-using-effect-types-in-niagara-for-unreal-engine)(2026년 12월 31일 확인)는 장면에 따라 이펙트가 주는 부담이 크게 달라질 수 있으니, 정한 거리나 한도를 넘는 것을 그리지 않게 할 수도 있다고 안내한다. 쓰는 양이 늘수록 보여 줄 거리를 줄이거나 개수를 줄이는 설정이 있다. 엔진이 달라도 양을 정하는 자리는 있다. [유니티 6000.7 파티클 문서](https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-main-module)(2026년 12월 31일 확인)에는 한 번에 있을 수 있는 최대 개수와 화면 밖에서 계산을 멈출지 고르는 설정이 있다. 화면 밖에서 멈추는 것이 가장 가볍지만, 한 번만 나오는 이펙트는 계속 계산하는 편이 나을 수 있다. [고도 파티클 문서](https://docs.godotengine.org/en/stable/tutorials/3d/particles/properties.html)(2026년 12월 31일 확인)도 개수를 늘리면 성능이 든다고 한다. 개수만 볼 일은 아니다. [고도 GPU 최적화 문서](https://docs.godotengine.org/en/stable/tutorials/performance/gpu_optimization.html)(2026년 12월 31일 확인)는 투명한 물체가 여러 겹 겹칠 때 특히 비싸다고 하므로, 연기처럼 크고 반투명한 것부터 줄여 본다.
 
 ### 게임물 등급분류 (Game Rating)
 
@@ -1285,7 +1285,7 @@
 - LOD (Level of Detail) | 멀리서 쓰는 단순한 모델에서도 관절이 괜찮은지 본다.
 
 #### 실무 기준
-[블렌더 5.3 웨이트 페인트 설명](https://docs.blender.org/manual/en/latest/sculpt_paint/weight_paint/introduction.html)(2026년 12월 31일 확인)은 뼈가 메시에 주는 영향을 점마다 값으로 정하며, 변형에 쓰려면 한 점에 들어간 값의 합이 보통 1이어야 한다고 한다. 값이 낮은 곳은 파랑, 높은 곳은 빨강으로 보인다. [뼈대 연결 설명](https://docs.blender.org/manual/en/latest/animation/armatures/skinning/parenting.html)(2026년 12월 31일 확인)은 자동 연결이 쉽지만 원하지 않는 모양으로 변형될 때가 많다고 한다. 그럴 때는 점의 값을 손으로 고친다. [유니티 6000.7 캐릭터 모델 안내](https://docs.unity.com/en-us/engine/6000.7/manual/assets-and-media/asset-types/models/creating-dccassets/using-humanoid-chars)(2026년 12월 31일 확인)는 자동으로 시작하고, 간단한 움직임으로 시험하며, 조금씩 고치라고 권한다. 유니티는 기본으로 한 점에 뼈를 네 개까지 쓴다. [언리얼의 스킨 웨이트 프로필 문서](https://dev.epicgames.com/documentation/en-us/unreal-engine/skin-weight-profiles-in-unreal-engine)(2026년 12월 31일 확인)에는 발을 들 때 코트가 뚫려 보이는 문제를 다른 웨이트로 줄이는 예가 있다.
+[블렌더 5.3 웨이트 페인트 설명](https://docs.blender.org/manual/en/latest/sculpt_paint/weight_paint/introduction.html)(2026년 12월 31일 확인)은 뼈가 메시에 주는 영향을 점마다 값으로 정하며, 변형에 쓰려면 한 점에 들어간 값의 합이 보통 1이어야 한다고 한다. 값이 낮은 곳은 파랑, 높은 곳은 빨강으로 보인다. [뼈대 연결 설명](https://docs.blender.org/manual/en/latest/animation/armatures/skinning/parenting.html)(2026년 12월 31일 확인)은 자동 연결이 쉽지만 원하지 않는 모양으로 변형될 때가 많다고 한다. 그럴 때는 점의 값을 손으로 고친다. [유니티 6000.7 캐릭터 모델 안내](https://docs.unity.com/en-us/engine/6000.7/manual/assets-and-media/asset-types/models/creating-dccassets/using-humanoid-chars)(2026년 12월 31일 확인)는 자동으로 시작하고, 간단한 움직임으로 시험하며, 조금씩 고치라고 권한다. 유니티는 기본으로 한 점에 뼈를 네 개까지 쓴다. [언리얼의 스킨 웨이트 프로필 문서](https://dev.epicgames.com/documentation/en-us/unreal-engine/skin-weight-profiles-in-unreal-engine)(2026년 12월 31일 확인)에는 성능이 낮은 기기에서 코트의 흔들림을 껐을 때, 발을 들면 다리가 코트를 뚫고 나와 보이는 문제를 다른 웨이트로 줄이는 예가 있다.
 
 ### 실시간 조명 · 구운 조명 (Realtime / Baked Lighting)
 
@@ -1375,4 +1375,4 @@
 - UX/UI 사전 > Performance Budget (성능 예산) | 장면마다 쓸 수 있는 면의 한도를 정한다.
 
 #### 실무 기준
-[유니티 6000.7 LOD 문서](https://docs.unity.com/en-us/engine/6000.7/manual/analysis/graphics-performance-profiling/lod/level-of-detail)(2026년 12월 31일 확인)는 LOD가 없으면 물체가 화면에서 몇 픽셀로 작아져도 같은 모델을 그대로 그린다고 설명한다. LOD는 작아질수록 면, 재질, 그리는 부품의 수를 줄이며, 가장 자세한 단계를 LOD0이라고 부른다. 유니티에는 두 방식이 있다. 메시 LOD는 모델을 들여올 때 자동으로 만들 수 있고 메모리를 적게 쓰지만 드로우 콜은 줄이지 않는다. LOD 그룹은 단계마다 모델을 따로 만들어야 하지만 재질까지 줄일 수 있다. 단계가 바뀌는 순간은 기본으로 눈에 띄므로, 두 단계를 섞어 넘기는 기능을 켠다. [고도의 메시 LOD 문서](https://docs.godotengine.org/en/stable/tutorials/3d/mesh_lod.html)(2026년 12월 31일 확인)도 3D 장면을 들여올 때 단순한 모델을 자동으로 만들어 쓰고, 켠 때와 끈 때를 견주어 보게 한다. 언리얼의 [나나이트](https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-virtualized-geometry-in-unreal-engine)(2026년 12월 31일 확인)를 쓰는 모델은 단계를 엔진이 자동으로 다룬다.
+[유니티 6000.7 LOD 문서](https://docs.unity.com/en-us/engine/6000.7/manual/analysis/graphics-performance-profiling/lod/level-of-detail)(2026년 12월 31일 확인)는 LOD가 없으면 물체가 화면에서 몇 픽셀로 작아져도 같은 모델을 그대로 그린다고 설명한다. 물체가 화면에서 작아질수록 LOD는 면, 재질, 그리는 부품 가운데 하나 이상의 수를 줄일 수 있으며, 가장 자세한 단계를 LOD0이라고 부른다. 유니티에는 두 방식이 있다. 메시 LOD는 모델을 들여올 때 자동으로 만들 수 있고 메모리를 적게 쓰지만 드로우 콜은 줄이지 않는다. LOD 그룹은 단계마다 모델을 따로 만들어야 하지만 재질까지 줄일 수 있다. 단계가 바뀌는 순간은 기본으로 눈에 띄므로, 두 단계를 섞어 넘기는 기능을 켠다. [고도의 메시 LOD 문서](https://docs.godotengine.org/en/stable/tutorials/3d/mesh_lod.html)(2026년 12월 31일 확인)도 3D 장면을 들여올 때 단순한 모델을 자동으로 만들어 쓰고, 켠 때와 끈 때를 견주어 보게 한다. 언리얼의 [나나이트](https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-virtualized-geometry-in-unreal-engine)(2026년 12월 31일 확인)를 쓰는 모델은 단계를 엔진이 자동으로 다룬다.
