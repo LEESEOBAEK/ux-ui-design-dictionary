@@ -591,6 +591,14 @@
     {"dictionary": "media", "term": "로그 촬영 (Log Recording)", "home": "filming", "alsoIn": ["color-grading"], "tools": [], "reason": "카메라로 찍으면서 밝기와 촬영 방식을 정하던 중"},
     {"dictionary": "media", "term": "색 관리 (Color Management)", "home": "color-grading", "alsoIn": [], "tools": [], "reason": "여러 카메라로 찍은 장면끼리 색을 맞추던 중"},
     {"dictionary": "media", "term": "라우드니스 맞추기 (Loudness Normalization)", "home": "recording-mixing", "alsoIn": ["editing"], "tools": [], "reason": "영상의 마지막 소리 크기를 맞추던 중"},
-    {"dictionary": "unity", "term": "에디트 모드 · 플레이 모드 테스트 (Edit Mode / Play Mode Tests)", "home": "game-qa", "alsoIn": ["gameplay"], "tools": ["unity"], "reason": "고칠 때마다 같은 전투가 제대로 되는지 되풀이해 시험하던 중"}
+    {"dictionary": "unity", "term": "에디트 모드 · 플레이 모드 테스트 (Edit Mode / Play Mode Tests)", "home": "game-qa", "alsoIn": ["gameplay"], "tools": ["unity"], "reason": "고칠 때마다 같은 전투가 제대로 되는지 되풀이해 시험하던 중"},
+    {"dictionary": "ai", "term": "채점자 고르기 (LLM-as-a-Judge)", "home": "working-with-ai", "alsoIn": ["ai-dev"], "tools": ["ai-assistant"], "reason": "AI가 쓴 답을 누구에게 채점시킬지 정하던 중"},
+    {"dictionary": "ai", "term": "대화 기억 (AI Memory)", "home": "working-with-ai", "alsoIn": ["privacy"], "tools": ["ai-assistant"], "reason": "AI가 나를 기억하는 것을 보고 지우던 중"},
+    {"dictionary": "research", "term": "제작 이력 (Content Credentials / C2PA)", "home": "research", "alsoIn": ["copyright"], "tools": [], "reason": "받은 그림이 어디서 왔는지 따지던 중"},
+    {"dictionary": "ux", "term": "SUS (System Usability Scale, 사용성 점수)", "home": "ux-ui", "alsoIn": ["research"], "tools": [], "reason": "고친 화면이 쓰기 쉬워졌는지 점수로 재던 중"},
+    {"dictionary": "ux", "term": "Alert Prioritization (경고 우선순위)", "home": "ux-ui", "alsoIn": ["service-ops"], "tools": [], "reason": "관리 화면에 뜨는 경고를 나누고 줄이던 중"},
+    {"dictionary": "dev", "term": "복구 목표 (RTO / RPO)", "home": "infra", "alsoIn": ["service-ops"], "tools": [], "reason": "큰 사고에 대비해 서버와 백업을 준비하던 중"},
+    {"dictionary": "planning", "term": "바로 멈추고 고치기 (Jidoka / Stop the Line)", "home": "project-management", "alsoIn": [], "tools": [], "reason": "여러 단계로 나눈 일을 끝까지 끌고 가던 중"},
+    {"dictionary": "game", "term": "맵 나눠 불러오기 (World Streaming)", "home": "gameplay", "alsoIn": ["environment-art"], "tools": [], "reason": "넓은 맵을 불러오며 메모리를 다루던 중"}
   ]
 }

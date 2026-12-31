@@ -647,6 +647,21 @@
         label(247, 128, "근거 병기", "research-diagram-note");
     });
 
+  register("제작 이력 (Content Credentials / C2PA)",
+    "받은 파일에 제작 이력이 있는지 본다. 있으면 누가 서명했고 어떤 도구로 만들고 고쳤는지 읽는다. 없으면 가짜로 단정하지 않고 알 수 없음으로 두고 처음 올라온 곳을 찾는다.",
+    function () {
+      return node(8, 54, 58, "받은 파일") +
+        arrow(68, 68, 84) +
+        node(86, 54, 70, "이력 확인", "dev-accent") +
+        path("M156 68H168") +
+        elbowArrow(168, 68, 186, 38, "vh", "dev-accent") +
+        label(229, 18, "이력 있음", "research-diagram-note") +
+        node(188, 24, 82, "서명 · 도구", "dev-accent") +
+        elbowArrow(168, 68, 186, 98, "vh", "dev-dashed") +
+        node(188, 84, 82, "알 수 없음", "dev-dashed") +
+        label(229, 128, "처음 올라온 곳 찾기", "research-diagram-note");
+    });
+
   /* 6장 · 뽑고 다듬기 */
   register("추출표 (Data Extraction Form)",
     "여러 문헌에서 ID, 대상, 결과, 근거를 같은 항목과 기준으로 추출표에 기록하고 시범 적용으로 애매한 칸을 수정한다.",

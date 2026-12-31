@@ -688,6 +688,31 @@
     );
   });
 
+  V.registerCardVisual("ch05-11-alert-prioritization", function () {
+    return kit.uxSvg(
+      "많은 경고를 세 단계로 나눠 지금 할 일만 맨 위에 크게 띄우는 도식",
+      '<rect x="30" y="14" width="180" height="32" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.8"/>' +
+        '<text x="42" y="34" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--danger)">지금 할 일 1</text>' +
+        '<rect x="30" y="54" width="180" height="18" rx="5" fill="var(--surface)" stroke="var(--warning)" stroke-width="1.2"/>' +
+        '<text x="42" y="66.5" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--on-surface)">오늘 볼 일 6</text>' +
+        '<rect x="30" y="80" width="180" height="18" rx="5" fill="var(--surface)" stroke="var(--border-subtle)" stroke-width="1.2"/>' +
+        '<text x="42" y="92.5" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--on-surface)">기록만 33</text>'
+    );
+  });
+
+  V.registerCardVisual("ch01-17-sus-system-usability-scale", function () {
+    return kit.uxSvg(
+      "같은 열 문항으로 고치기 전과 뒤의 사용성 점수를 0점에서 100점 사이에서 견주는 도식",
+      '<text x="30" y="37" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--on-surface)">전 58</text>' +
+        '<rect x="70" y="26" width="140" height="14" rx="7" fill="var(--border-subtle)"/>' +
+        '<rect x="70" y="26" width="81" height="14" rx="7" fill="var(--warning)"/>' +
+        '<text x="30" y="65" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--on-surface)">뒤 71</text>' +
+        '<rect x="70" y="54" width="140" height="14" rx="7" fill="var(--border-subtle)"/>' +
+        '<rect x="70" y="54" width="99" height="14" rx="7" fill="var(--cat-accent)"/>' +
+        '<text x="70" y="90" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--on-surface)">0</text>' + '<text x="210" y="90" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--on-surface)" text-anchor="end">100</text>'
+    );
+  });
+
   /* --- Migrated Ch1–Ch4 Card Diagrams (from 10-labs-ch1-4.js) --- */
 
   /* 1. Persona */

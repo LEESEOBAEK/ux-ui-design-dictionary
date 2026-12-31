@@ -1402,7 +1402,7 @@ documentEvents.DOMContentLoaded();
 const find = query => { app.setState({ filters: {}, searchQuery: query, activeTermId: null }); return app.getResults().entries; };
 const listIn = filters => { app.setState({ filters, searchQuery: "", activeTermId: null }); return app.getResults().entries; };
 const research = app.getDictionary("research");
-assert.equal(research.entries.length, 65);
+assert.equal(research.entries.length, 66);
 assert.equal(research.chapters.length, 9);
 const visuals = context.window.UXDictVisuals;
 assert.match(visuals.renderCardVisual(app.getDictionary("dev").entries[0]), /<svg/);
@@ -1459,6 +1459,7 @@ const diagrams = [
   ["철회 논문 (Retracted Paper)", ["공식 철회", "인용 계속 누적", "목록에서 제외"], null],
   ["팩트체크 6단계", ["1. 아이템 찾기", "4. 진술문 작성", "6. 결과 작성"], null],
   ["교차 검증", ["다른 기관", "근거 대조", "불일치"], null],
+  ["제작 이력 (Content Credentials / C2PA)", ["이력 확인", "서명 · 도구", "알 수 없음"], null],
   ["추출표 (Data Extraction Form)", ["문헌 A", "대상", "시범 적용으로 애매한 칸 수정"], null],
   ["값 출처 표시 (Derived Value Flag)", ["결과값", "값 출처", "계산값"], null],
   ["독립 이중 추출 (Duplicate Extraction)", ["원자료", "검토자 A", "대조 · 합의"], null],

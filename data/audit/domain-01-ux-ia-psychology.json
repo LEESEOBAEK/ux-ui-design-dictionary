@@ -150,6 +150,16 @@
       "notes": "서비스 시작 후 첫 실질적 가치 체감까지 소요되는 시간이라는 표준 프로덕트·UX 지표 정의와 일치함. 2026-12-29 확인: 옛 주소가 404라 바꿨다. \"Time to value (TTV) is the time it takes a new user to experience the core benefit of your product after signing up.\""
     },
     {
+      "id": "ch01-17-sus-system-usability-scale",
+      "term": "SUS (System Usability Scale, 사용성 점수)",
+      "status": "Verified",
+      "sources": [
+        "https://hell.meiert.org/core/pdf/sus.pdf",
+        "https://www.nngroup.com/articles/measuring-perceived-usability/"
+      ],
+      "notes": "만든 사람의 원문이 말하는 점수 계산과 일치함. \"SUS scores have a range of 0 to 100.\""
+    },
+    {
       "id": "ch02-01-app-shell",
       "term": "App Shell (앱 셸)",
       "status": "Verified",
