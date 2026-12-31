@@ -693,16 +693,19 @@
       "제작 이력 (Content Credentials / C2PA)": "2026-12-31"
     },
     "privacy": {
-      "설계 기반 개인정보 보호 (Privacy by Design)": "2026-12-30",
-      "데이터 최소화 (Data Minimization)": "2026-12-30",
-      "개인정보 처리방침 · 수집 항목 고지 (Privacy Notice)": "2026-12-30",
-      "명시적 동의 · 옵트인/옵트아웃 (Opt-in / Opt-out)": "2026-12-30",
-      "동의 철회 · 계정 삭제 경로 (Consent Withdrawal)": "2026-12-30",
+      "설계 기반 개인정보 보호 (Privacy by Design)": "2026-12-31",
+      "데이터 최소화 (Data Minimization)": "2026-12-31",
+      "개인정보 처리방침 · 수집 항목 고지 (Privacy Notice)": "2026-12-31",
+      "명시적 동의 · 옵트인/옵트아웃 (Opt-in / Opt-out)": "2026-12-31",
+      "동의 철회 · 계정 삭제 경로 (Consent Withdrawal)": "2026-12-31",
       "쿠키 동의 배너 (Cookie Consent Banner)": "2026-12-30",
       "강제 행동 · 로그인 월 (Forced Action / Login Wall)": "2026-12-30",
       "확인 수치심 유도 (Confirmshaming)": "2026-12-30",
       "반복 방해 (Nagging)": "2026-12-30",
-      "권한 범위 점검 · 추적성 (Permission Audit)": "2026-12-30"
+      "권한 범위 점검 · 추적성 (Permission Audit)": "2026-12-30",
+      "내 정보 요청 받기 (열람 · 정정 · 처리정지, Data Subject Request)": "2026-12-31",
+      "개인정보 유출 알림 (Data Breach Notification)": "2026-12-31",
+      "받은 목적으로만 쓰기 (Purpose Limitation)": "2026-12-31"
     }
   },
   "outdated": {},

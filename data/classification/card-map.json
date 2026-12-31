@@ -599,6 +599,9 @@
     {"dictionary": "ux", "term": "Alert Prioritization (경고 우선순위)", "home": "ux-ui", "alsoIn": ["service-ops"], "tools": [], "reason": "관리 화면에 뜨는 경고를 나누고 줄이던 중"},
     {"dictionary": "dev", "term": "복구 목표 (RTO / RPO)", "home": "infra", "alsoIn": ["service-ops"], "tools": [], "reason": "큰 사고에 대비해 서버와 백업을 준비하던 중"},
     {"dictionary": "planning", "term": "바로 멈추고 고치기 (Jidoka / Stop the Line)", "home": "project-management", "alsoIn": [], "tools": [], "reason": "여러 단계로 나눈 일을 끝까지 끌고 가던 중"},
-    {"dictionary": "game", "term": "맵 나눠 불러오기 (World Streaming)", "home": "gameplay", "alsoIn": ["environment-art"], "tools": [], "reason": "넓은 맵을 불러오며 메모리를 다루던 중"}
+    {"dictionary": "game", "term": "맵 나눠 불러오기 (World Streaming)", "home": "gameplay", "alsoIn": ["environment-art"], "tools": [], "reason": "넓은 맵을 불러오며 메모리를 다루던 중"},
+    {"dictionary": "privacy", "term": "내 정보 요청 받기 (열람 · 정정 · 처리정지, Data Subject Request)", "home": "privacy", "alsoIn": ["customer-support"], "tools": [], "reason": "회원이 보낸 개인정보 요청에 답하던 중"},
+    {"dictionary": "privacy", "term": "개인정보 유출 알림 (Data Breach Notification)", "home": "privacy", "alsoIn": ["security"], "tools": [], "reason": "개인정보가 샌 사고를 회원과 기관에 알리던 중"},
+    {"dictionary": "privacy", "term": "받은 목적으로만 쓰기 (Purpose Limitation)", "home": "privacy", "alsoIn": ["marketing"], "tools": [], "reason": "이미 받은 고객 정보를 다른 일에 쓰려던 중"}
   ]
 }
