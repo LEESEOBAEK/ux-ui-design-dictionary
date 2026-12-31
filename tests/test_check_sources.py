@@ -27,6 +27,14 @@ class TestReading(unittest.TestCase):
             sources.reading_url("https://github.com/a/b/blob/main/x.md"), "https://raw.githubusercontent.com/a/b/main/x.md"
         )
 
+    def test_a_korean_law_is_read_where_its_articles_are(self) -> None:
+        self.assertEqual(
+            sources.reading_url("https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=283839&efYd=20260911"),
+            "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=283839&efYd=20260911",
+        )
+        other = "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000280130"
+        self.assertEqual(sources.reading_url(other), other)
+
     def test_html_and_apple_json_become_plain_text(self) -> None:
         self.assertEqual(sources.html_text("<head><title>x</title></head><p>A &amp; <b>B</b></p><script>no</script>").strip(), "A & B")
         node = {"type": "paragraph", "inlineContent": [{"type": "text", "text": "Use "}, {"type": "codeVoice", "code": "gap"}]}
