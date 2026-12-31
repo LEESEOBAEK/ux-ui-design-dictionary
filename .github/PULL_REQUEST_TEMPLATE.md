@@ -14,8 +14,5 @@
 - [ ] **Zero-Dependency 유지**: HTML 앱 내부에 외부 CDN·폰트·스크립트·이미지 요청이 없습니다.
 - [ ] **번들 크기 제한**: 단일 HTML 번들 크기가 4 MiB(4,194,304바이트) 이하입니다.
 - [ ] **모션 & 토큰 규약**: `transition: all` 및 `vh`/`dvh` 단위 미사용, 3단계 `prefers-reduced-motion` 및 시맨틱 컬러 토큰을 준수합니다.
-- [ ] **로컬 검증 4종 통과(`python scripts/check.py`로 한 번에)**:
-  - `python scripts/build_dictionary_html.py`
-  - `python scripts/validate_dictionary_html.py --mode all`
-  - `python scripts/check_classification.py`
-  - `python -m unittest discover -s tests -q`
+- [ ] **로컬 검증 통과**: `python scripts/check.py`
+- [ ] **근거 견주기**(카드의 정의·숫자·인용을 바꾼 경우): 검토자 ___, 받쳐 줌 _ / 더 세게 말함 _ / 근거 없음 _ (`docs/agents/primary-sources.md`)

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Extract the UX/UI design dictionary into a structured audit manifest."""
+"""Add the UX/UI dictionary's new cards to the audit manifest.
+
+Entries already in the manifest stay as they are: `original_description` is the text from before the audit, and
+audit records and pictures refer to the ids. Without a manifest it writes a full one."""
 
 from __future__ import annotations
 
@@ -142,10 +145,49 @@ def build_manifest(markdown_text: str) -> dict[str, Any]:
     }
 
 
+def removed_ids(repo_root: Path, manifest: dict[str, Any]) -> set[str]:
+    """Entries the audit took out of the dictionary; they have no card any more."""
+    paths = [repo_root / domain["audit_file"] for domain in manifest["domains"]]
+    audits = [json.loads(path.read_text(encoding="utf-8")) for path in paths if path.exists()]
+    return {item["id"] for audit in audits for item in audit["entries"] if item["status"] == "Removed"}
+
+
+def add_new_cards(manifest: dict[str, Any], fresh: dict[str, Any], removed: set[str]) -> list[dict[str, Any]]:
+    """Put cards the manifest lacks after the card before them in the source, and return their entries."""
+    def key(entry: dict[str, Any]) -> tuple[int, str]:
+        return entry["chapter"], entry["term"]
+
+    in_source = {key(entry) for entry in fresh["entries"]}
+    gone = [entry for entry in manifest["entries"] if key(entry) not in in_source and entry["id"] not in removed]
+    if gone:
+        raise CardSourceError(
+            [
+                f"매니페스트의 '{entry['term']}'({entry['id']})이(가) {entry['chapter']}장 원본에 없습니다. "
+                "이름이나 장을 바꿨으면 매니페스트의 그 항목을 직접 고칩니다"
+                for entry in gone
+            ]
+        )
+
+    entries = manifest["entries"]
+    known = {key(entry) for entry in entries}
+    added: list[dict[str, Any]] = []
+    previous: tuple[int, str] | None = None
+    for entry in fresh["entries"]:
+        if key(entry) not in known:
+            # Numbers are never reused, so an id keeps meaning one card even when cards are out of order.
+            used = [int(item["id"].split("-")[1]) for item in entries if item["chapter"] == entry["chapter"]]
+            slug = make_slug(entry["term"])
+            entry_id = f"ch{entry['chapter']:02d}-{max(used, default=0) + 1:02d}" + (f"-{slug}" if slug else "")
+            entry = {**entry, "id": entry_id}
+            at = next(index for index, item in enumerate(entries) if key(item) == previous)
+            entries.insert(at + 1, entry)
+            added.append(entry)
+        previous = key(entry)
+    return added
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Extract UX/UI design dictionary entries into the audit manifest."
-    )
+    parser = argparse.ArgumentParser(description="Add new UX/UI dictionary cards to the audit manifest.")
     parser.add_argument(
         "--repo-root",
         type=Path,
@@ -161,18 +203,24 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     markdown_text = dict_path.read_text(encoding="utf-8")
+    manifest_path = repo_root / DEFAULT_MANIFEST_REL
     try:
-        manifest = build_manifest(markdown_text)
+        fresh = build_manifest(markdown_text)
+        if manifest_path.exists():
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            added = add_new_cards(manifest, fresh, removed_ids(repo_root, manifest))
+        else:
+            manifest, added = fresh, fresh["entries"]
     except CardSourceError as exc:
         for message in exc.errors:
             print(f"ERROR: {message}", file=sys.stderr)
         return 1
 
-    manifest_path = repo_root / DEFAULT_MANIFEST_REL
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
 
     counts_by_domain: dict[str, int] = {d["id"]: 0 for d in manifest["domains"]}
@@ -180,9 +228,12 @@ def main(argv: list[str] | None = None) -> int:
         counts_by_domain[entry["domain_id"]] += 1
 
     print(
-        f"OK: Extracted {len(manifest['entries'])} entries into {DEFAULT_MANIFEST_REL.as_posix()} "
+        f"OK: Added {len(added)}, {len(manifest['entries'])} entries in {DEFAULT_MANIFEST_REL.as_posix()} "
         f"({', '.join(f'{k}={v}' for k, v in counts_by_domain.items())})"
     )
+    if len(added) < len(manifest["entries"]):
+        for entry in added:
+            print(f"  {entry['id']}  {entry['term']}")
     return 0
 
 

@@ -8,7 +8,8 @@
 2. `homeRules`를 읽고, 그 일에 가까운 분야 두세 개의 `definition`, `includes`, `excludes`를 견주어 `home`을 하나 고른다. 말의 출신이나 말이 다루는 물건이 아니라 하던 일로 고른다.
 3. 다른 분야에서도 분명히 쓰면 `alsoIn`에, 특정 도구에서만 쓰면 `tools`에 적는다. 도구를 적어도 `home`은 있어야 한다.
 4. `card-care.md`대로 `data/card-care.json`에 확인일을 적는다.
-5. `python scripts/check_classification.py`와 `python scripts/check_card_care.py`가 통과하면 끝이다.
+5. `python scripts/check_card_parts.py`를 돌린다. 분류와 확인일 말고도 사전마다 더 필요한 것(UX/UI는 매니페스트·검수 항목·그림, 개발과 리서치는 그림)을 모든 카드에 대해 한 번에 알려 준다. UX/UI 카드는 `python scripts/extract_dictionary_manifest.py`를 먼저 돌려 매니페스트에 더하고, 나온 id로 검수 항목과 그림을 만든다.
+6. `primary-sources.md`의 「합치기 전에 다른 눈으로 견주기」를 마치고 `python scripts/check.py`가 통과하면 끝이다.
 
 맞는 분야가 없으면 가장 가까운 곳에 넣지 말고 아래 「분야 더하기」로 간다. 상황 문장이 여러 일에 걸쳐 고르기 어려우면 카드가 두 장이어야 하는지 먼저 본다.
 
