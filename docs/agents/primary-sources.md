@@ -10,11 +10,22 @@
 | W3C WCAG 이해 문서 | 바로 읽힌다. | 페이지 아래 `Date: Updated …` → `(WCAG 2.2, 레벨, YYYY년 M월 D일 갱신)` |
 | MDN | 바로 읽힌다. | 페이지 아래 `This page was last modified on …` → `(YYYY년 M월 D일 수정본)` |
 | web.dev · Chrome for Developers | 바로 읽힌다. | 페이지 아래 `Last updated …`, 저자 전원 |
+| 국가법령정보센터 | `check_sources.py`가 `lsInfoP.do?lsiSeq=<번호>&efYd=<시행일>` 주소의 본문을 받는다. | `(YYYY년 M월 D일 확인)` |
 | 논문(PMC, Springer 등) | 자동 읽기를 막으면 Europe PMC에서 읽는다. `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:<DOI>&resultType=core&format=json`이 초록을, 공개 논문은 `https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/fullTextXML`이 전문을 준다. | 저자와 발행 연도 |
 | 사라진 글 | `https://web.archive.org/web/2026/<옛 주소>`에서 무슨 말이었는지 읽고, 같은 말을 하는 살아 있는 글을 찾아 연결한다. 못 찾으면 `card-care.md`의 「원문이 없어졌다」를 따른다. | 새로 연결한 글의 날짜 |
 
 - 주장은 그 문장을 실제로 담은 페이지에 붙인다. 같은 사이트의 다른 페이지(예: HIG Motion과 HIG Accessibility)에 있으면 그 페이지를 인용한다.
 - 같은 URL은 모든 카드에서 같은 날짜를 쓴다. 빌드가 검사한다(`check_source_dates`).
-- 주장을 뒷받침하는 원문 문장을 그 카드의 audit 항목(`data/audit/domain-*.json`) `notes`에 그대로 옮긴다. 리뷰어는 이 문장과 카드 문장을 대조하고, 원문 사이트는 표본만 다시 읽는다.
-- audit 파일이 없는 사전은 티켓의 원문 문장 표에 적는다.
+- 주장을 뒷받침하는 원문 문장을 그 카드의 audit 항목(`data/audit/domain-*.json`) `notes`에 그대로 옮긴다.
+- audit 파일이 없는 사전은 근거표(`.scratch/<작업>/evidence.csv`, 모양은 `card-care.md`의 「때가 된 카드 보기」)에 적는다.
 - 날짜를 찾을 수 없을 때만 `(YYYY년 M월 D일 확인)`을 쓴다.
+
+## 합치기 전에 다른 눈으로 견주기
+
+낱말만 견주는 `check_sources.py`는 원문 문장이 주장을 받쳐 주는지 모른다. 그래서 카드를 쓰지 않은 사람이나 에이전트(새 스레드, 하위 작업)가 바뀐 카드를 견준다.
+
+1. 검토자에게 바뀐 카드 이름, 근거표나 audit `notes`, 받아 둔 원문(`.scratch/card-sources/`)을 준다. 쓴 사람의 설명은 주지 않는다.
+2. 검토자는 카드 글에서 시작한다. `정의`, `주의`, `맥락 예외`, `실무 기준`의 주장을 하나씩 세고, 주장마다 받쳐 주는 원문 문장을 찾는다. 근거표에 없는 주장도 센다.
+3. 주장마다 셋 중 하나로 적는다: **받쳐 줌**, **더 세게 말함**(원문의 조건이나 "~일 수 있다"가 빠짐), **근거 없음**. 결과는 `.scratch/<작업>/source-review.md`에 남긴다.
+4. 뒤의 둘은 카드 글을 원문에 맞추거나 다른 원문을 찾거나 뺀다. 고친 주장은 검토자가 다시 본다.
+5. PR에 검토자와 세 가지 개수를 적는다. 검토를 못 했으면 못 했다고 적는다.

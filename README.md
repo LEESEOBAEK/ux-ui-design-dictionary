@@ -177,8 +177,10 @@ python scripts/check.py
 │       └── js/                               # 번호순 Vanilla JS 모듈 (01-state.js ~ 99-bootstrap.js)
 ├── scripts/
 │   ├── card_source.py                        # 카드 원본(마크다운) 읽기·검사 모듈 (모든 사전 공용)
-│   ├── extract_dictionary_manifest.py        # 매니페스트 추출기
+│   ├── extract_dictionary_manifest.py        # 새 카드를 매니페스트에 더하기
 │   ├── build_dictionary_html.py              # 단일 HTML 인라인 번들러
+│   ├── check.py                              # 전체 검사 실행기
+│   ├── check_card_parts.py                   # 카드에 아직 없는 것을 한 번에 알리는 검사기
 │   ├── check_classification.py               # 분류 검사기
 │   ├── check_card_care.py                    # 카드를 다시 볼 때를 알리는 검사기
 │   └── validate_dictionary_html.py           # Zero-Dependency·접근성·모션·랩 계약 검증기

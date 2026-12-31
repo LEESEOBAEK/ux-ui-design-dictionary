@@ -54,6 +54,27 @@ LOCAL_AI_SOURCE_REL = Path("docs/references/local-ai-dictionary.md")
 COMPUTER_SOURCE_REL = Path("docs/references/computer-dictionary.md")
 PRIVACY_SOURCE_REL = Path("docs/references/privacy-dictionary.md")
 CLASSIFICATION_DIR_REL = Path("data/classification")
+UX_ID = "ux"
+
+# Every dictionary in the order the page lists them. Field dictionaries come after the activity dictionaries (ADR-0006).
+DICTIONARY_SOURCES: tuple[tuple[Path, str, str, DictionaryConfig], ...] = (
+    (RESEARCH_SOURCE_REL, "research", "리서치 사전", RESEARCH_DICTIONARY),
+    (PLANNING_SOURCE_REL, "planning", "기획 사전", PLANNING_DICTIONARY),
+    (DEFAULT_DICTIONARY_REL, "ux", "UX/UI 사전", UX_UI_DICTIONARY),
+    (DEV_SOURCE_REL, "dev", "개발 사전", DEV_DICTIONARY),
+    (TEST_SOURCE_REL, "test", "테스트 사전", TEST_DICTIONARY),
+    (VISIBILITY_SOURCE_REL, "visibility", "검색 노출 사전", VISIBILITY_DICTIONARY),
+    (AI_USE_SOURCE_REL, "ai", "AI 활용 사전", AI_USE_DICTIONARY),
+    (MARKETING_SOURCE_REL, "marketing", "광고·마케팅 사전", MARKETING_DICTIONARY),
+    (GAME_SOURCE_REL, "game", "게임 제작 사전", GAME_DICTIONARY),
+    (UNITY_SOURCE_REL, "unity", "유니티 사전", UNITY_DICTIONARY),
+    (GODOT_SOURCE_REL, "godot", "고도 사전", GODOT_DICTIONARY),
+    (UNREAL_SOURCE_REL, "unreal", "언리얼 사전", UNREAL_DICTIONARY),
+    (MEDIA_SOURCE_REL, "media", "이미지·영상 만들기 사전", MEDIA_DICTIONARY),
+    (LOCAL_AI_SOURCE_REL, "local-ai", "로컬 AI 모델 사전", LOCAL_AI_DICTIONARY),
+    (COMPUTER_SOURCE_REL, "computer", "내 컴퓨터·기기 사전", COMPUTER_DICTIONARY),
+    (PRIVACY_SOURCE_REL, "privacy", "개인정보·프라이버시 사전", PRIVACY_DICTIONARY),
+)
 
 STAGE_NUM_RE = re.compile(r"^(\d+)단계\.")
 CHAPTER_REF_RE = re.compile(r"(\d+)장")
@@ -61,7 +82,7 @@ TRAILING_CHAPTER_PARENS_RE = re.compile(r"\s*\*\([^)]*장[^)]*\)\*\s*$")
 SCRIPT_CLOSE_RE = re.compile(r"</script", re.IGNORECASE)
 BACKTICK_RE = re.compile(r"`([^`]+)`")
 PAREN_NOTE_RE = re.compile(r"\s*\([^)]*\)")
-CONFUSABLE_DICTIONARY_RE = re.compile(r"^(.+)\s+\[(UX/UI 사전|개발 사전|리서치 사전|테스트 사전)\]$")
+CONFUSABLE_DICTIONARY_RE = re.compile(r"^(.+)\s+\[([^\]]+ 사전)\]$")
 REFERENCE_URL_RE = re.compile(r"\]\((https?://[^)\s]+)\)", re.IGNORECASE)
 
 SOURCE_ORG_MAP: dict[str, str] = {
@@ -360,23 +381,10 @@ def build_payload(repo_root: Path) -> tuple[dict[str, Any], list[str]]:
             "workflow_guide": workflow_guide_record,
         },
         "dictionaries": [
-            build_markdown_dictionary(repo_root / RESEARCH_SOURCE_REL, "research", "리서치 사전", RESEARCH_DICTIONARY),
-            build_markdown_dictionary(repo_root / PLANNING_SOURCE_REL, "planning", "기획 사전", PLANNING_DICTIONARY),
-            {"id": "ux", "name": "UX/UI 사전", "stages": stages, "chapters": chapters, "entries": entries},
-            build_markdown_dictionary(repo_root / DEV_SOURCE_REL, "dev", "개발 사전", DEV_DICTIONARY),
-            build_markdown_dictionary(repo_root / TEST_SOURCE_REL, "test", "테스트 사전", TEST_DICTIONARY),
-            # Field dictionaries come after the activity dictionaries and open from 「분야 찾기」, not from a tab (ADR-0006).
-            build_markdown_dictionary(repo_root / VISIBILITY_SOURCE_REL, "visibility", "검색 노출 사전", VISIBILITY_DICTIONARY),
-            build_markdown_dictionary(repo_root / AI_USE_SOURCE_REL, "ai", "AI 활용 사전", AI_USE_DICTIONARY),
-            build_markdown_dictionary(repo_root / MARKETING_SOURCE_REL, "marketing", "광고·마케팅 사전", MARKETING_DICTIONARY),
-            build_markdown_dictionary(repo_root / GAME_SOURCE_REL, "game", "게임 제작 사전", GAME_DICTIONARY),
-            build_markdown_dictionary(repo_root / UNITY_SOURCE_REL, "unity", "유니티 사전", UNITY_DICTIONARY),
-            build_markdown_dictionary(repo_root / GODOT_SOURCE_REL, "godot", "고도 사전", GODOT_DICTIONARY),
-            build_markdown_dictionary(repo_root / UNREAL_SOURCE_REL, "unreal", "언리얼 사전", UNREAL_DICTIONARY),
-            build_markdown_dictionary(repo_root / MEDIA_SOURCE_REL, "media", "이미지·영상 만들기 사전", MEDIA_DICTIONARY),
-            build_markdown_dictionary(repo_root / LOCAL_AI_SOURCE_REL, "local-ai", "로컬 AI 모델 사전", LOCAL_AI_DICTIONARY),
-            build_markdown_dictionary(repo_root / COMPUTER_SOURCE_REL, "computer", "내 컴퓨터·기기 사전", COMPUTER_DICTIONARY),
-            build_markdown_dictionary(repo_root / PRIVACY_SOURCE_REL, "privacy", "개인정보·프라이버시 사전", PRIVACY_DICTIONARY),
+            {"id": dictionary_id, "name": name, "stages": stages, "chapters": chapters, "entries": entries}
+            if dictionary_id == UX_ID
+            else build_markdown_dictionary(repo_root / rel, dictionary_id, name, config)
+            for rel, dictionary_id, name, config in DICTIONARY_SOURCES
         ],
     }
     resolve_confusables(payload["dictionaries"])
@@ -438,7 +446,10 @@ def resolve_confusables(dictionaries: list[dict[str, Any]]) -> None:
             qualifier = CONFUSABLE_DICTIONARY_RE.fullmatch(term)
             if qualifier:
                 term, dictionary_name = qualifier.groups()
-                destination = dictionary_ids[dictionary_name]
+                destination = dictionary_ids.get(dictionary_name)
+                if destination is None:
+                    errors.append(f"'{entry['term']}' 카드의 헷갈리는 말 '{item['term']}': 없는 사전입니다: {dictionary_name}")
+                    continue
                 item["term"] = term
             else:
                 destination = None

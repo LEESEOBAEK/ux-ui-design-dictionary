@@ -327,6 +327,13 @@ def _parse_confusables(lines: list[str], where: str, errors: list[str]) -> list[
                 f"{where}: '- 표제어 | 짧은 뜻 | 이럴 땐 이 말' (위로 올릴 땐 끝에 '| 위') 형식이 아닙니다: {raw!r}"
             )
             continue
+        dictionary, arrow, term = (part.strip() for part in parts[0].partition(" > "))
+        if arrow:
+            errors.append(
+                f"{where}: '{parts[0]}'은(는) 카드로 이어지지 않습니다. '{term}'만 적습니다. "
+                f"같은 표제어가 두 사전에 있을 때만 '{term} [{dictionary}]'로 적습니다"
+            )
+            continue
         items.append({"term": parts[0], "meaning": parts[1], "hint": parts[2], "pinned": pinned})
     return items
 

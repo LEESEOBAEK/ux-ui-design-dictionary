@@ -1188,6 +1188,17 @@ class TestCardSourceChecks(unittest.TestCase):
             html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
             self.assertIn(f'"targetId":"dev:{shared}"', html)
 
+    def test_confusable_written_like_a_related_link_fails_and_shows_the_right_form(self) -> None:
+        res = self._build_with({"Term 3A (용어 3A)": ["#### 헷갈리는 말", "- 개발 사전 > 롤백 (Rollback) | 되돌리기 | 배포할 때"]})
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("Term 3A (용어 3A)", res.stderr)
+        self.assertIn("'롤백 (Rollback)'만 적습니다", res.stderr)
+
+    def test_confusable_naming_an_unknown_dictionary_fails(self) -> None:
+        res = self._build_with({"Term 3A (용어 3A)": ["#### 헷갈리는 말", "- 롤백 [없는 사전] | 되돌리기 | 배포할 때"]})
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("없는 사전입니다: 없는 사전", res.stderr)
+
     def test_build_rejects_unresolved_related_link_to_another_dictionary(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -1332,9 +1343,10 @@ assert.ok(askedBack.length <= 8, askedBack.length + "/20 unrelated questions got
 
 class TestSearchResults(unittest.TestCase):
     def test_built_situation_search_opens_cards_and_cross_dictionary_links(self) -> None:
+        research_cards = len(re.findall(r"^### ", (REPO_ROOT / RESEARCH_REL).read_text(encoding="utf-8"), re.M))
         result = subprocess.run(
             # The script is too long for a Windows command line, so it goes in on stdin.
-            ["node", "-", str(REPO_ROOT / OUTPUT_HTML_REL)], input=r"""
+            ["node", "-", str(REPO_ROOT / OUTPUT_HTML_REL), str(research_cards)], input=r"""
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
@@ -1402,7 +1414,7 @@ documentEvents.DOMContentLoaded();
 const find = query => { app.setState({ filters: {}, searchQuery: query, activeTermId: null }); return app.getResults().entries; };
 const listIn = filters => { app.setState({ filters, searchQuery: "", activeTermId: null }); return app.getResults().entries; };
 const research = app.getDictionary("research");
-assert.equal(research.entries.length, 66);
+assert.equal(research.entries.length, Number(process.argv[3]));
 assert.equal(research.chapters.length, 9);
 const visuals = context.window.UXDictVisuals;
 assert.match(visuals.renderCardVisual(app.getDictionary("dev").entries[0]), /<svg/);

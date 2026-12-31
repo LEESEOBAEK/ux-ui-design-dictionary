@@ -4,6 +4,7 @@
  *
  *   node scripts/check_layout.mjs                       check every state at every width
  *   node scripts/check_layout.mjs --shots DIR           also save a picture of each
+ *   node scripts/check_layout.mjs --part 1/3            check one third of the widths; check.py runs the parts side by side
  *   node scripts/check_layout.mjs --state topics,card --width 390 --dark --shots DIR
  *
  * Needs Chrome or Edge (CHROME_PATH overrides the search) and Node 22+. No packages. Without a browser it is skipped
@@ -146,12 +147,18 @@ const STATES = {
 const { values: options } = parseArgs({
   options: {
     html: { type: "string" }, shots: { type: "string" }, state: { type: "string" }, width: { type: "string" },
+    part: { type: "string", default: "1/1" },
     dark: { type: "boolean", default: false },
   },
 });
 const root = resolve(fileURLToPath(import.meta.url), "../..");
 const page = pathToFileURL(resolve(options.html ?? join(root, "docs/references/ux-ui-design-dictionary.html"))).href;
-const widths = options.width ? options.width.split(",").map(Number) : WIDTHS;
+const [part, parts] = options.part.split("/").map(Number);
+if (!(part >= 1 && part <= parts)) {
+  console.error("--part는 1/3처럼 씁니다.");
+  process.exit(2);
+}
+const widths = (options.width ? options.width.split(",").map(Number) : WIDTHS).filter((_, index) => index % parts === part - 1);
 const states = options.state ? options.state.split(",") : Object.keys(STATES);
 if (states.some((name) => !(name in STATES))) {
   console.error(`모르는 상태입니다. 고를 수 있는 것: ${Object.keys(STATES).join(", ")}`);
@@ -230,7 +237,7 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function connect() {
   const portFile = join(profile, "DevToolsActivePort");
-  for (let tries = 0; tries < 150; tries += 1) {
+  for (let tries = 0; tries < 300; tries += 1) {
     if (existsSync(portFile)) {
       const port = readFileSync(portFile, "utf8").split("\n")[0];
       const tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((target) => target.type === "page");
@@ -238,7 +245,7 @@ async function connect() {
     }
     await wait(100);
   }
-  throw new Error("크롬이 15초 안에 열리지 않았습니다.");
+  throw new Error("크롬이 30초 안에 열리지 않았습니다.");
 }
 
 let failures = 0;
@@ -317,4 +324,4 @@ if (failures) {
   console.error(`화면 검사에서 ${failures}곳이 걸렸습니다. --shots 폴더 --state 이름 --width 폭 으로 그림을 볼 수 있습니다.`);
   process.exit(1);
 }
-console.log(`OK: 화면 검사 통과(상태 ${states.length}개 × 폭 ${widths.length}개)`);
+console.log(`OK: 화면 검사 통과(상태 ${states.length}개 × 폭 ${widths.join(", ")})`);
