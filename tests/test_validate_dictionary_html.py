@@ -2788,7 +2788,7 @@ for (const area of areas) {
   assert.equal(browse.topics(entries, { area: area.id }, true), null);
   assert.equal(browse.topics(entries, { area: area.id, core: true }, false), null);
 }
-assert.deepEqual(Object.keys(topicCount).sort(), ["dev-common", "frontend-web", "research", "ux-ui"]);
+assert.deepEqual(Object.keys(topicCount).sort(), ["dev-common", "frontend-web", "research", "ux-ui", "working-with-ai"]);
 for (const [fieldId, count] of Object.entries(topicCount)) {
   assert.ok(count >= 2, fieldId + " should split into at least 2 topics, got " + count);
 }

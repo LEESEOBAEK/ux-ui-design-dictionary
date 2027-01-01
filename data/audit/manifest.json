@@ -795,6 +795,13 @@
       "original_description": "요소를 비워 두어 정보 그룹을 구분하고 시선의 휴식과 고급스러움을 만드는 공간."
     },
     {
+      "id": "ch07-14-reference-point",
+      "chapter": 7,
+      "domain_id": "layout-visual-motion-ds",
+      "term": "숫자를 기준과 함께 보여 주기 (Reference Point)",
+      "original_description": "숫자 옆에 목표, 지난 기간, 보통 범위처럼 견줄 값을 함께 두어 그 숫자가 높은지 낮은지 알게 하는 표시."
+    },
+    {
       "id": "ch08-01-micro-interaction",
       "chapter": 8,
       "domain_id": "layout-visual-motion-ds",
