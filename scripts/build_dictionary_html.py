@@ -387,9 +387,10 @@ def build_payload(repo_root: Path) -> tuple[dict[str, Any], list[str]]:
             for rel, dictionary_id, name, config in DICTIONARY_SOURCES
         ],
     }
-    resolve_confusables(payload["dictionaries"])
-    resolve_related(payload["dictionaries"])
-    check_source_dates(payload["dictionaries"])
+    # Gather every kind before stopping, so one build names all the cross-card mistakes.
+    errors = [error for check in (resolve_confusables, resolve_related, check_source_dates) for error in check(payload["dictionaries"])]
+    if errors:
+        raise CardSourceError(errors)
     return payload, parsed.warnings
 
 
@@ -426,7 +427,7 @@ def build_markdown_dictionary(path: Path, dictionary_id: str, name: str, config:
     }
 
 
-def resolve_confusables(dictionaries: list[dict[str, Any]]) -> None:
+def resolve_confusables(dictionaries: list[dict[str, Any]]) -> list[str]:
     entries = [entry for dictionary in dictionaries for entry in dictionary["entries"]]
     dictionary_ids = {dictionary["name"]: dictionary["id"] for dictionary in dictionaries}
     by_term: dict[str, list[dict[str, Any]]] = {}
@@ -467,11 +468,10 @@ def resolve_confusables(dictionaries: list[dict[str, Any]]) -> None:
         if (target["id"], source["id"]) not in pairs:
             errors.append(f"헷갈리는 말 '{source['term']}' ↔ '{target['term']}': 양쪽 카드에 서로를 적어야 합니다")
         item["targetId"] = target["id"]
-    if errors:
-        raise CardSourceError(errors)
+    return errors
 
 
-def resolve_related(dictionaries: list[dict[str, Any]]) -> None:
+def resolve_related(dictionaries: list[dict[str, Any]]) -> list[str]:
     dictionary_names = {dictionary["name"]: dictionary["id"] for dictionary in dictionaries}
     entries = [entry for dictionary in dictionaries for entry in dictionary["entries"]]
     entry_ids = {(entry["dictionary"], entry["term"]): entry["id"] for entry in entries}
@@ -486,15 +486,14 @@ def resolve_related(dictionaries: list[dict[str, Any]]) -> None:
                 errors.append(f"'{entry['term']}' 카드의 '{RELATED}'에 유효하지 않은 대상이 있습니다: {destination}")
             else:
                 item["targetId"] = target_id
-    if errors:
-        raise CardSourceError(errors)
+    return errors
 
 
 CITED_LINK_RE = re.compile(r"\]\((https?://[^)\s]+)\)\(([^)]*)\)")
 KOREAN_DATE_RE = re.compile(r"\d{4}년 \d{1,2}월(?: \d{1,2}일)?")
 
 
-def check_source_dates(dictionaries: list[dict[str, Any]]) -> None:
+def check_source_dates(dictionaries: list[dict[str, Any]]) -> list[str]:
     """A source cited as `[글](url)(… 날짜 …)` carries one date across every card, so readers see one edition."""
     dates: dict[str, dict[str, list[str]]] = {}
     for dictionary in dictionaries:
@@ -503,14 +502,12 @@ def check_source_dates(dictionaries: list[dict[str, Any]]) -> None:
                 date = KOREAN_DATE_RE.search(note)
                 if date:
                     dates.setdefault(url, {}).setdefault(date.group(0), []).append(entry["term"])
-    errors = [
+    return [
         f"출처 {url}의 날짜가 카드마다 다릅니다: "
         + "; ".join(f"{date} ({', '.join(dict.fromkeys(terms))})" for date, terms in by_date.items())
         for url, by_date in dates.items()
         if len(by_date) > 1
     ]
-    if errors:
-        raise CardSourceError(errors)
 
 
 def attach_classification(repo_root: Path, payload: dict[str, Any]) -> None:
