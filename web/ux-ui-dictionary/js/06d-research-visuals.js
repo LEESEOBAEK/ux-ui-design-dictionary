@@ -1057,6 +1057,23 @@
         label(140, 136, "자료 위치와 해석을 분리 기록", "research-diagram-note");
     });
 
+  register("저장한 까닭 남기기 (Save Context)",
+    "자료만 저장하면 나중에 다시 열어도 왜 담았는지 모를 수 있다. 저장할 때 까닭이나 쓸 곳을 한 줄 함께 남기면 다시 열 때 그 줄을 볼 수 있다(예시 · 구성 예문).",
+    function () {
+      return node(10, 18, 72, "자료만 저장") +
+        arrow(86, 32, 128, "dev-dashed") +
+        label(107, 24, "한 달 뒤", "research-diagram-note") +
+        node(132, 18, 138, "왜 담았더라?", "dev-alert") +
+        box(10, 66, 118, 48, "dev-accent") +
+        label(69, 84, "자료 + 한 줄", "research-diagram-cell-head") +
+        label(69, 101, "“표지 색 참고용”", "research-diagram-cell") +
+        arrow(132, 90, 160, "dev-accent") +
+        box(164, 66, 106, 48, "dev-accent") +
+        label(217, 84, "다시 열기", "research-diagram-cell-head") +
+        label(217, 101, "까닭이 함께 보임", "research-diagram-cell") +
+        label(140, 134, "예시 · 구성 예문", "research-diagram-note");
+    });
+
   /* 9장 · 낡은 근거 다시 보기 */
   register("링크 부식 (Link Rot)",
     "시간 축 위 링크 부식. 인용 시점에는 원 자료가 열렸지만 현재는 같은 URL이 접속 불가 상태다. 원 주소를 유지하고 DOI나 보관본으로 대체 경로를 찾는다.",
