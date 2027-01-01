@@ -22,6 +22,7 @@ import csv
 import gzip
 import hashlib
 import html
+import io
 import json
 import os
 import re
@@ -29,7 +30,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 import urllib.request
+import zipfile
 from datetime import date
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -46,6 +49,7 @@ MIN_PAGE = 300  # shorter than this is an empty shell or an error page
 THIN = "본문이 거의 없음"
 UNREADABLE = "열지 못함: "
 REFUSED = f"{UNREADABLE}HTTP Error 403"
+KFTC_NOTICE = "https://www.ftc.go.kr/www/selectBbsNttView.do"  # a notice whose text is in the attached files
 BROWSER_SITES = ("https://m3.material.io/", "https://m2.material.io/")
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0",
@@ -142,6 +146,30 @@ def pdf_text(raw: bytes) -> str:
     return done.stdout.decode("utf-8", "replace")
 
 
+def hwpx_text(raw: bytes) -> str:
+    """The words of a Hangul document (.hwpx), which is a zip of XML, one paragraph a line."""
+    lines = []
+    with zipfile.ZipFile(io.BytesIO(raw)) as document:
+        sections = [name for name in document.namelist() if re.search(r"section\d+\.xml$", name)]
+        for name in sorted(sections, key=lambda name: int(re.findall(r"\d+", name)[-1])):
+            for paragraph in document.read(name).decode("utf-8").split("</hp:p>"):
+                words = "".join(re.findall(r"(?s)<hp:t(?: [^>]*)?(?<!/)>(.*?)</hp:t>", paragraph))
+                lines.append(html.unescape(re.sub(r"<[^>]+>", "", words)).strip())
+    return "\n".join(filter(None, lines))
+
+
+def attached_hwpx(source: str, url: str) -> list[str]:
+    """Addresses of the Hangul documents attached to a Fair Trade Commission notice."""
+    links = re.findall(r'(?s)<a href="([^"]*downloadBbsFile\.do\?[^"]+)"[^>]*>([^<]*)', source)
+    return [urllib.parse.urljoin(url, html.unescape(link)) for link, name in links if ".hwpx" in name]
+
+
+def download(address: str) -> tuple[bytes, str]:
+    with urllib.request.urlopen(urllib.request.Request(address, headers=HEADERS), timeout=60) as answer:
+        raw, final = answer.read(), answer.url
+    return (gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw), final
+
+
 def fetch(url: str) -> Page:
     """Read a page plainly, and once more in Chrome when it came back empty or refused."""
     page = fetch_plain(url)
@@ -160,20 +188,19 @@ def fetch_plain(url: str) -> Page:
             text, final = read_with_browser(url), url
         else:
             address = reading_url(url)
-            with urllib.request.urlopen(urllib.request.Request(address, headers=HEADERS), timeout=60) as answer:
-                raw, final = answer.read(), answer.url
-            if raw[:2] == b"\x1f\x8b":
-                raw = gzip.decompress(raw)
+            raw, final = download(address)
             if raw[:4] == b"%PDF":
                 text = pdf_text(raw)
             else:
-                text = raw.decode("utf-8", "replace")
+                text = source = raw.decode("utf-8", "replace")
                 if address.startswith("https://developer.apple.com/tutorials/data/"):
                     text = apple_text(json.loads(text))
                 elif not address.startswith("https://raw.githubusercontent.com/") and "<" in text[:800]:
                     text = html_text(text)
+                if address.startswith(KFTC_NOTICE):
+                    text = "\n".join([text] + [hwpx_text(download(file)[0]) for file in attached_hwpx(source, address)])
             final = url if final == address else final
-    except (OSError, ValueError, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
         return Page("", url, f"{UNREADABLE}{str(error)[:100]}")
     return Page(text, final, page_problem(text))
 

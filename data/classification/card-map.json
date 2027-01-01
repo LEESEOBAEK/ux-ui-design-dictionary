@@ -543,6 +543,8 @@
     {"dictionary": "privacy", "term": "강제 행동 · 로그인 월 (Forced Action / Login Wall)", "home": "privacy", "alsoIn": ["ux-ui"], "tools": [], "reason": "공개 화면에서 불필요한 강제 회원가입·로그인 차단을 고치던 중"},
     {"dictionary": "privacy", "term": "확인 수치심 유도 (Confirmshaming)", "home": "ux-ui", "alsoIn": ["privacy"], "tools": [], "reason": "거절 버튼의 불쾌한 죄책감 유도 문구를 중립적으로 고치던 중"},
     {"dictionary": "privacy", "term": "반복 방해 (Nagging)", "home": "ux-ui", "alsoIn": ["privacy"], "tools": [], "reason": "이미 거절한 알림·구독 팝업이 계속 다시 뜨는 문제를 고치던 중"},
+    {"dictionary": "privacy", "term": "가짜 긴급 · 한정 표시 (Fake Urgency & Scarcity)", "home": "ux-ui", "alsoIn": ["shop-ops"], "tools": [], "reason": "할인 마감과 남은 재고를 화면에 어떻게 보여 줄지 정하던 중"},
+    {"dictionary": "privacy", "term": "가격 숨기기 (Hidden & Misleading Pricing)", "home": "ux-ui", "alsoIn": ["shop-ops"], "tools": [], "reason": "상품 목록과 결제 화면에 가격, 배송비, 할인을 어떻게 보여 줄지 정하던 중"},
     {"dictionary": "privacy", "term": "권한 범위 점검 · 추적성 (Permission Audit)", "home": "security-check", "alsoIn": ["privacy", "security"], "tools": [], "reason": "기획한 개인정보·권한 규칙이 실제 화면과 서버에 지켜졌는지 점검하던 중"},
     {"dictionary": "ai", "term": "AI 능력과 한계 미리 알리기 (Capability Disclosure)", "home": "ux-ui", "alsoIn": ["working-with-ai"], "tools": [], "reason": "AI 기능이 잘하는 일과 틀릴 수 있는 한계를 첫 화면에 안내하던 중"},
     {"dictionary": "ai", "term": "확신도 · 불확실성 표시 (Confidence & Uncertainty Display)", "home": "ux-ui", "alsoIn": ["working-with-ai"], "tools": [], "reason": "AI가 낸 답이 얼마나 확실한지 화면에 드러내 과신을 막던 중"},

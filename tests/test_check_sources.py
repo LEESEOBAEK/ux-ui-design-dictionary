@@ -6,6 +6,7 @@ import re
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -39,6 +40,24 @@ class TestReading(unittest.TestCase):
         self.assertEqual(sources.html_text("<head><title>x</title></head><p>A &amp; <b>B</b></p><script>no</script>").strip(), "A & B")
         node = {"type": "paragraph", "inlineContent": [{"type": "text", "text": "Use "}, {"type": "codeVoice", "code": "gap"}]}
         self.assertEqual(sources.apple_text({"content": [node], "references": {"r": {"type": "text", "text": "no"}}}), "Use gap\n")
+
+    def test_a_notice_is_read_with_its_attached_hangul_documents(self) -> None:
+        packed = io.BytesIO()
+        with zipfile.ZipFile(packed, "w") as document:
+            document.writestr("Contents/section10.xml", "<hp:p><hp:t>끝</hp:t></hp:p>")
+            document.writestr("Contents/section0.xml", '<hp:p><hp:tab/><hp:t charPrIDRef="1">가격 <hp:fwSpace/>&amp; 재고</hp:t><hp:t/><hp:t>는</hp:t></hp:p>')
+        self.assertEqual(sources.hwpx_text(packed.getvalue()), "가격 & 재고는\n끝")
+
+        notice = f"{sources.KFTC_NOTICE}?key=12&nttSn=1"
+        page = (
+            f'<p>{KOREAN}</p><a href="./downloadBbsFile.do?atchmnflNo=7" class="x">안내서.hwpx &nbsp;</a>'
+            '<a href="./downloadBbsFile.do?atchmnflNo=8" class="x">안내서.pdf</a>'
+        )
+        answers = {notice: page.encode(), "https://www.ftc.go.kr/www/downloadBbsFile.do?atchmnflNo=7": packed.getvalue()}
+        with mock.patch.object(sources, "download", side_effect=lambda address: (answers[address], address)):
+            self.assertIn("가격 & 재고는", sources.fetch_plain(notice).text)
+            answers["https://www.ftc.go.kr/www/downloadBbsFile.do?atchmnflNo=7"] = b"not a document"
+            self.assertIn(sources.UNREADABLE, sources.fetch_plain(notice).problem)
 
     def test_empty_and_missing_pages_are_problems(self) -> None:
         self.assertIn("거의 없음", sources.page_problem("Loading"))
