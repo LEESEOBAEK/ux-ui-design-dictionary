@@ -195,7 +195,7 @@
 - 게임 제작 사전 > 터널링 (Tunneling) | 정해진 간격 사이에 빠른 물체가 벽을 건너뛰는지 확인한다.
 
 #### 실무 기준
-[고도 4.8 문서](https://docs.godotengine.org/en/stable/tutorials/scripting/idle_and_physics_processing.html)(2026년 12월 28일 확인)에 따르면 _process는 화면을 그릴 때마다 불린다. 그래서 1초에 불리는 횟수가 기기와 상황에 따라 달라지고, 빠르기에 delta를 곱해야 한다. _physics_process는 기본으로 1초에 60번, 일정한 간격으로 불린다. 벽이나 바닥처럼 물리와 관련된 움직임은 여기에 넣으라고 한다. [물리 소개 문서](https://docs.godotengine.org/en/stable/tutorials/physics/physics_introduction.html)(2026년 12월 28일 확인)는 여기에서도 필요한 계산에는 delta를 쓰라고 권한다. 1초에 부르는 횟수를 바꾸거나 기기가 못 따라올 때도 맞게 움직이게 하기 위해서다. 다만 캐릭터를 움직이는 move_and_slide()는 흐른 시간을 스스로 넣어 계산하므로 속도에 delta를 또 곱하지 않는다. 중력처럼 속도를 바꾸는 값에는 곱한다. 어디에 넣을지 헷갈리면 "부딪히는가"를 먼저 묻는다.
+[고도 4.8 문서](https://docs.godotengine.org/en/stable/tutorials/scripting/idle_and_physics_processing.html)(2026년 12월 28일 확인)에 따르면 _process는 화면을 그릴 때마다 불린다. 그래서 1초에 불리는 횟수가 기기와 상황에 따라 달라지고, 빠르기에 delta를 곱해야 한다. _physics_process는 기본으로 1초에 60번, 일정한 간격으로 불린다. 벽이나 바닥처럼 물리와 관련된 움직임은 여기에 넣으라고 한다. [물리 소개 문서](https://docs.godotengine.org/en/stable/tutorials/physics/physics_introduction.html)(2026년 12월 28일 확인)는 여기에서도 필요한 계산에는 delta를 쓰라고 권한다. 1초에 부르는 횟수를 바꾸거나 기기가 못 따라올 때도 맞게 움직이게 하기 위해서다. 다만 캐릭터를 움직이는 move_and_slide()는 흐른 시간을 스스로 넣어 계산하므로 속도에 delta를 또 곱하지 않는다. 중력처럼 속도를 바꾸는 값에는 곱한다. 어디에 넣을지 헷갈리면 "부딪히는가"를 먼저 묻는다. (이 사전의 권장)
 
 ### 물리 바디 (Physics Body)
 

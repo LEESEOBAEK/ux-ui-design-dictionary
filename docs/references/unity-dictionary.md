@@ -273,7 +273,7 @@
 - UX/UI 사전 > Loading State / Spinner | 기다리는 동안 화면에 무엇을 보여 줄지 정한다.
 
 #### 실무 기준
-[유니티 6000.7 문서](https://docs.unity.com/en-us/engine/6000.7/manual/scripting/coroutines-section/coroutines)(2026년 12월 28일 확인)는 서서히 사라지는 효과를 예로 든다. 보통 함수는 한 화면 안에 끝까지 돌아서 물체가 한순간에 사라진다. 코루틴은 중간에 쉬었다가 다음 화면에서 이어 하므로 조금씩 흐려진다. 흔한 오해는 코루틴이 따로 돌아간다는 생각이다. 문서는 스레드와 헷갈리지 말라고 못 박는다. 코루틴 안의 무거운 일도 게임과 같은 자리에서 돌아 화면을 멈추게 할 수 있다. 물체를 끄거나 지우면 코루틴도 멈춘다. 스크립트만 끄면 멈추지 않는다. [WaitForSeconds 문서](https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/waitforseconds)(2026년 12월 28일 확인)에 따르면 기다리는 시간은 게임 속도에 따라 늘고 준다. 게임 속도를 절반으로 하면 3초가 6초가 되고, 0으로 멈추면 시간이 흐르지 않는다. 멈춘 동안에도 기다려야 하면 실제 시간으로 재는 WaitForSecondsRealtime을 쓴다.
+[유니티 6000.7 문서](https://docs.unity.com/en-us/engine/6000.7/manual/scripting/coroutines-section/coroutines)(2026년 12월 28일 확인)는 서서히 사라지는 효과를 예로 든다. 보통 함수는 한 화면 안에 끝까지 돌아서 물체가 한순간에 사라진다. 코루틴은 중간에 쉬었다가 다음 화면에서 이어 하므로 조금씩 흐려진다. 코루틴은 게임과 따로 돌아가는 것이 아니다. 문서는 스레드와 헷갈리지 말라고 한다. 코루틴 안의 무거운 일도 게임과 같은 자리에서 돌아 화면을 멈추게 할 수 있다. 물체를 끄거나 지우면 코루틴도 멈춘다. 스크립트만 끄면 멈추지 않는다. [WaitForSeconds 문서](https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/waitforseconds)(2026년 12월 28일 확인)에 따르면 기다리는 시간은 게임 속도에 따라 늘고 준다. 게임 속도를 절반으로 하면 3초가 6초가 되고, 0으로 멈추면 시간이 흐르지 않는다. 멈춘 동안에도 기다려야 하면 실제 시간으로 재는 WaitForSecondsRealtime을 쓴다.
 
 ### 렌더 파이프라인 (Render Pipeline)
 
