@@ -85,13 +85,15 @@ def page_url(url: str) -> str:
 
 def reading_url(url: str) -> str:
     """The address that holds the text: Apple pages are drawn from JSON, GitHub files have a raw address,
-    and a Korean law page (law.go.kr) loads its articles from a second address that needs the date in force (efYd)."""
+    and Korean law and notice pages (law.go.kr) load their articles from a second address; a law also needs its date in force (efYd)."""
     if found := re.match(r"https://developer\.apple\.com/(design|documentation)/([^?#]+)", url):
         return f"https://developer.apple.com/tutorials/data/{found[1]}/{found[2].rstrip('/').lower()}.json"
     if found := re.match(r"https://github\.com/([^/]+/[^/]+)/blob/([^?#]+)", url):
         return f"https://raw.githubusercontent.com/{found[1]}/{found[2]}"
     if re.match(r"https://www\.law\.go\.kr/LSW/lsInfoP\.do\?lsiSeq=\d+&efYd=\d{8}$", url):
         return url.replace("lsInfoP.do", "lsInfoR.do")
+    if re.match(r"https://www\.law\.go\.kr/LSW/admRulInfoP\.do\?admRulSeq=\d+$", url):
+        return url.replace("admRulInfoP.do", "admRulLsInfoR.do")
     return url
 
 
