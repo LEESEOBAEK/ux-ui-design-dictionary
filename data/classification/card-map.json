@@ -524,6 +524,7 @@
     {"dictionary": "computer", "term": "가상 디스크 (Virtual Disk)", "home": "computer-use", "alsoIn": ["infra"], "tools": ["windows"], "reason": "줄어든 디스크 공간을 되찾던 중"},
     {"dictionary": "ai", "term": "본보기 그대로 따르기 (Follow the Reference)", "home": "working-with-ai", "alsoIn": ["ai-dev"], "tools": ["ai-assistant"], "reason": "AI에게 참고한 것과 같게 만들라고 시키던 중"},
     {"dictionary": "ai", "term": "다음 대화로 넘겨주기 (Handoff Note)", "home": "working-with-ai", "alsoIn": ["ai-dev"], "tools": ["ai-assistant"], "reason": "하던 일을 새 대화에서 이어 가려던 중"},
+    {"dictionary": "ai", "term": "AI에 맡길 일 고르기 (Task Delegation)", "home": "working-with-ai", "alsoIn": [], "tools": ["ai-assistant"], "reason": "일을 시작하기 전에 AI에 맡길지 직접 할지 정하던 중"},
     {"dictionary": "ai", "term": "승인 요청 판단하기 (Permission Prompt)", "home": "working-with-ai", "alsoIn": ["ai-dev"], "tools": ["ai-assistant"], "reason": "AI가 허락을 구하는 창에 답하던 중"},
     {"dictionary": "ai", "term": "사용 한도 (Usage Limit)", "home": "working-with-ai", "alsoIn": ["ai-dev"], "tools": ["ai-assistant"], "reason": "AI 서비스를 쓰다 한도에 막힌 중"},
     {"dictionary": "media", "term": "움직임의 세기 (Motion Strength)", "home": "compositing-motion", "alsoIn": ["animation"], "tools": ["ai-media"], "reason": "그림을 움직이게 했더니 너무 움직이거나 거의 멈춰 있던 중"},
