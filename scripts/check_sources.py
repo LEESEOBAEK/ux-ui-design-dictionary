@@ -8,6 +8,7 @@ Needs the internet, so it is not part of ``check.py``. Run it when cards are loo
     python scripts/check_sources.py --card "ux > 카드 이름" --find "grid|column"
     python scripts/check_sources.py --url "https://..." --find "grid|column"     before a card is written
     python scripts/check_sources.py --card "..." --page "https://doi.org/...=paper.pdf"     a paper read elsewhere
+    python scripts/check_sources.py --card "..." --pages pages.txt     several of them, one a line
 
 Fails on a page that cannot be read, a foreign quote that is not on the card's pages, and a mistake
 in the evidence table (``--evidence``), and an update date on a card that is later than the one the page shows. Numbers, code and Korean quotes are only listed: a page may
@@ -48,11 +49,13 @@ from check_card_care import due_cards, load_all, today_in_korea  # noqa: E402
 SAVE_REL = Path(".scratch/card-sources")
 EVIDENCE_COLUMNS = ["카드", "주장", "원문문장", "주소"]
 DEFINITION = "정의"
+NEAR = 15  # letters in a row that make a passage worth showing for a sentence that was not found
 MIN_PAGE = 300  # shorter than this is an empty shell or an error page
 THIN = "본문이 거의 없음"
 UNREADABLE = "열지 못함: "
 REFUSED = f"{UNREADABLE}HTTP Error 403"
 KFTC_NOTICE = "https://www.ftc.go.kr/www/selectBbsNttView.do"  # a notice whose text is in the attached files
+PMC_PAPER_RE = re.compile(r"https://pmc\.ncbi\.nlm\.nih\.gov/articles/(PMC\d+)")
 BROWSER_SITES = ("https://m3.material.io/", "https://m2.material.io/")
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0",
@@ -188,10 +191,14 @@ def download(address: str) -> tuple[bytes, str]:
 
 
 def fetch(url: str) -> Page:
-    """Read a page plainly, and once more in Chrome when it came back empty or refused."""
+    """Read a page plainly. One that came back empty or refused is read again: a PMC paper from Europe PMC, then any page in Chrome."""
     page = fetch_plain(url)
     if url.startswith(BROWSER_SITES) or not page.problem.startswith((THIN, REFUSED)):
         return page
+    if paper := PMC_PAPER_RE.match(url):
+        full = fetch_plain(f"https://www.ebi.ac.uk/europepmc/webservices/rest/{paper[1]}/fullTextXML")
+        if not full.problem:
+            return Page(full.text, url, "")
     try:
         text = read_with_browser(url)
     except (OSError, subprocess.SubprocessError):
@@ -255,6 +262,24 @@ def missing_quotes(words: str, texts: list[str]) -> list[str]:
     return missing
 
 
+def nearest(sentence: str, texts: list[str]) -> str:
+    """Where a page comes closest to a sentence it does not have: the longest part of it that is there, and what follows.
+    A page number or a footer in the middle of a PDF sentence shows up this way."""
+    wanted, best, place, where = squeeze(sentence), 0, 0, ""
+    for text in texts:
+        page, start = squeeze(text), 0
+        for end in range(1, len(wanted) + 1):
+            if (at := page.find(wanted[start:end])) < 0:
+                start += 1  # only a longer part than the best one matters, so the window never shrinks
+            elif end - start > best:
+                best, place, where = end - start, at, text
+    if best < NEAR:
+        return ""
+    letters = [index for index, letter in enumerate(where) if squeeze(letter)]
+    passage = where[letters[place]:][:len(sentence) + 80]
+    return f" | 가장 비슷한 대목: {' '.join(passage.split())}"
+
+
 def missing_details(words: str, texts: list[str]) -> list[str]:
     """Code and numbers on none of the pages."""
     page = "\n".join(texts)
@@ -300,10 +325,10 @@ def date_gaps(entry: dict[str, Any], pages: dict[str, Page]) -> tuple[list[str],
     return wrong, changed
 
 
-def given_page(value: str) -> tuple[str, Page]:
+def given_page(value: str, folder: Path = Path()) -> tuple[str, Page]:
     """A page saved on this computer, given as ADDRESS=FILE, in place of the one the address opens."""
     url, _, name = value.rpartition("=")
-    path = Path(name)
+    path = folder / name
     if not url.startswith("http") or not path.is_file():
         raise argparse.ArgumentTypeError(f"주소=파일 모양이 아니거나 없는 파일: {value}")
     try:
@@ -312,6 +337,15 @@ def given_page(value: str) -> tuple[str, Page]:
     except (OSError, subprocess.SubprocessError) as error:
         raise argparse.ArgumentTypeError(f"{name}: {error}") from error
     return page_url(url), Page(text, page_url(url), page_problem(text))
+
+
+def given_pages(name: str) -> list[tuple[str, Page]]:
+    """The same from a file, one ADDRESS=FILE a line, each file looked for next to the list."""
+    try:
+        lines = Path(name).read_text(encoding="utf-8-sig").splitlines()
+    except (OSError, UnicodeDecodeError) as error:
+        raise argparse.ArgumentTypeError(f"{name}: {error}") from error
+    return [given_page(line.strip(), Path(name).parent) for line in lines if line.strip()]
 
 
 def evidence_errors(rows: list[dict[str, str]], names: list[str], pages: dict[str, Page], sources: dict[str, list[str]]) -> list[str]:
@@ -325,7 +359,7 @@ def evidence_errors(rows: list[dict[str, str]], names: list[str], pages: dict[st
         if url not in map(page_url, sources[name]):
             errors.append(f"{where}: 카드에 없는 주소: {row['주소']}")
         elif not pages[url].problem and (not squeeze(row["원문문장"]) or squeeze(row["원문문장"]) not in squeeze(pages[url].text)):
-            errors.append(f"{where}: 원문에 없는 문장: {row['원문문장']}")
+            errors.append(f"{where}: 원문에 없는 문장: {row['원문문장']}{nearest(row['원문문장'], [pages[url].text])}")
     defined = {row["카드"] for row in rows if row["주장"] == DEFINITION}
     return errors + [f"{name}: 근거표에 {DEFINITION} 줄이 없음" for name in names if name not in defined]
 
@@ -357,6 +391,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--url", action="append", default=[], help="카드에 아직 없는 원문도 받는다. 여러 번 쓸 수 있다")
     parser.add_argument("--page", action="append", default=[], type=given_page, metavar="주소=파일",
                         help="그 주소의 원문으로 이 파일(PDF나 글)을 쓴다. 여러 번 쓸 수 있다")
+    parser.add_argument("--pages", default=[], type=given_pages, metavar="파일",
+                        help="--page를 한 줄에 하나씩 적은 파일. 원문 파일은 이 파일이 있는 폴더에서 찾는다")
     parser.add_argument("--due", action="store_true", help="다시 볼 때가 된 카드를 모두 본다")
     parser.add_argument("--on", type=date.fromisoformat, help="--due를 이 날짜(YYYY-MM-DD) 기준으로 센다")
     parser.add_argument("--evidence", type=Path, help=f"근거표 CSV({','.join(EVIDENCE_COLUMNS)})도 원문과 견준다")
@@ -393,6 +429,10 @@ def main(argv: list[str] | None = None) -> int:
     given = dict(args.page)
     if unknown := given.keys() - set(urls):
         parser.error(f"--page의 주소가 볼 원문에 없음: {', '.join(sorted(unknown))}")
+    listed = dict(args.pages)
+    if unused := listed.keys() - set(urls):
+        print(f"--pages에서 쓰지 않은 주소: {', '.join(sorted(unused))}")
+    given = {**listed, **given}
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
         pages = dict(zip(urls, pool.map(lambda url: given.get(url) or fetch(url), urls)))
     saved = save_pages(root / SAVE_REL, pages)
@@ -415,7 +455,7 @@ def main(argv: list[str] | None = None) -> int:
         quotes = missing_quotes(words, texts)
         if doubts := missing_details(words, texts) + [f'"{quote}"' for quote in quotes if is_korean(quote)]:
             print(f"  {name}: {', '.join(doubts)}")
-        errors += [f"{name}: 원문에 없는 인용문: {quote}" for quote in quotes if not is_korean(quote)]
+        errors += [f"{name}: 원문에 없는 인용문: {quote}{nearest(quote, texts)}" for quote in quotes if not is_korean(quote)]
     gaps = {name: date_gaps(cards[name], pages) for name in names}
     errors += [f"{name}: 원문보다 늦은 갱신일: {line}" for name in names for line in gaps[name][0]]
     if changed := [f"  {name}: {line}" for name in names for line in gaps[name][1]]:
