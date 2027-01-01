@@ -2,6 +2,9 @@
 
 카드 `실무 기준`을 쓰기 전에 원문을 직접 읽는다. 사이트마다 본문과 날짜를 얻는 길이 다르다. `python scripts/check_sources.py --card "ux > 표제어"`가 카드의 원문을 아래 길대로(논문과 사라진 글은 빼고) 받아 글로 저장한다.
 
+- 카드를 쓰기 전 조사할 때: `--url "<주소>" --find "정규식"`. 카드 없이 원문을 받고, 그 말이 있는 줄만 보여 준다.
+- 그 주소로는 전문이 안 열릴 때(논문 등): `--page "<카드에 적은 주소>=<받아 둔 PDF나 글 파일>"`. 그 파일을 원문으로 삼아 견준다.
+
 | 출처 | 본문 읽기 | 표기할 날짜 |
 | --- | --- | --- |
 | Apple HIG | 웹 페이지는 JavaScript로 그려져 비어 온다. `https://developer.apple.com/tutorials/data/design/human-interface-guidelines/<slug>.json`을 읽는다(예: `gestures.json`). | JSON `metadata.customMetadata.alert-date` → `(YYYY년 M월 D일 변경 기록 기준)` |
@@ -10,9 +13,10 @@
 | W3C WCAG 이해 문서 | 바로 읽힌다. | 페이지 아래 `Date: Updated …` → `(WCAG 2.2, 레벨, YYYY년 M월 D일 갱신)` |
 | MDN | 바로 읽힌다. | 페이지 아래 `This page was last modified on …` → `(YYYY년 M월 D일 수정본)` |
 | web.dev · Chrome for Developers | 바로 읽힌다. | 페이지 아래 `Last updated …`, 저자 전원 |
+| Microsoft Learn | 바로 읽힌다. | 페이지에 보이는 `Last updated on …` → `(YYYY년 M월 D일 갱신)`. 페이지 코드에 숨은 `updated_at`, `ms.date`는 이 날짜와 다를 수 있다 |
 | 국가법령정보센터 | `check_sources.py`가 `lsInfoP.do?lsiSeq=<번호>&efYd=<시행일>` 주소의 본문을 받는다. | `(YYYY년 M월 D일 확인)` |
 | 공정거래위원회 공지 | `check_sources.py`가 공지 주소(`ftc.go.kr/www/selectBbsNttView.do?…`)의 글과 첨부된 한글 파일(`.hwpx`)의 본문을 함께 받는다. 카드에는 공지 주소를 적는다. | `(YYYY년 M월 D일 확인)` |
-| 논문(PMC, Springer 등) | 자동 읽기를 막으면 Europe PMC에서 읽는다. `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:<DOI>&resultType=core&format=json`이 초록을, 공개 논문은 `https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/fullTextXML`이 전문을 준다. | 저자와 발행 연도 |
+| 논문(PMC, Springer 등) | 자동 읽기를 막으면 Europe PMC에서 읽는다. `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:<DOI>&resultType=core&format=json`이 초록을, 공개 논문은 `https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/fullTextXML`이 전문을 준다. 거기에도 없으면 `https://api.openalex.org/works/doi:<DOI>`의 `locations`에서 저자 기관 저장소의 공개본을 찾아 받고 `--page`로 넘긴다. | 저자와 발행 연도 |
 | 사라진 글 | `https://web.archive.org/web/2026/<옛 주소>`에서 무슨 말이었는지 읽고, 같은 말을 하는 살아 있는 글을 찾아 연결한다. 못 찾으면 `card-care.md`의 「원문이 없어졌다」를 따른다. | 새로 연결한 글의 날짜 |
 
 - 주장은 그 문장을 실제로 담은 페이지에 붙인다. 같은 사이트의 다른 페이지(예: HIG Motion과 HIG Accessibility)에 있으면 그 페이지를 인용한다.

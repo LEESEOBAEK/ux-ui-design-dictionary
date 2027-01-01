@@ -8,6 +8,7 @@ venv/
 
 # Build & deploy output
 _site/
+dist/
 
 # OS files
 .DS_Store
