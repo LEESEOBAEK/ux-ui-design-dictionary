@@ -73,6 +73,24 @@ class TestReading(unittest.TestCase):
                 mock.patch.object(sources, "read_with_browser", return_value=PAGE):
             self.assertEqual(sources.fetch("https://a.example/x"), sources.Page(PAGE, "https://a.example/x", ""))
 
+    def test_a_paper_pmc_will_not_show_is_read_from_europe_pmc(self) -> None:
+        url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC123/"
+        full = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC123/fullTextXML"
+        answers = {url: b"<p>Checking your browser</p>", full: f"<article><p>{PAGE}</p></article>".encode()}
+
+        def download(address: str) -> tuple[bytes, str]:
+            if address not in answers:
+                raise OSError("HTTP Error 500")
+            return answers[address], address
+
+        with mock.patch.object(sources, "download", side_effect=download), \
+                mock.patch.object(sources, "read_with_browser", return_value="Checking your browser"):
+            page = sources.fetch(url)
+            self.assertEqual((page.problem, page.final_url), ("", url))
+            self.assertIn("A grid is a set of columns.", page.text)
+            del answers[full]
+            self.assertIn(sources.THIN, sources.fetch(url).problem)
+
 
 class TestComparing(unittest.TestCase):
     def test_quotes_match_despite_punctuation_and_gaps(self) -> None:
@@ -116,7 +134,16 @@ class TestComparing(unittest.TestCase):
         self.assertIn("정의 줄이 없음", errors())
         self.assertIn("원문에 없는 문장", errors({**row, "원문문장": "A grid is a set of rows."}))
         self.assertIn("원문에 없는 문장", errors({**row, "원문문장": ""}))
+        cut = errors({**row, "원문문장": "A grid is a set of columns. 05 frontiersin.org Use 1,000 ms at most"})
+        self.assertIn("가장 비슷한 대목: A grid is a set of columns. Use 1,000 ms", cut)
+        self.assertNotIn("비슷한", errors({**row, "원문문장": "Nothing like it"}))
         self.assertIn("카드에 없는 주소", errors({**row, "주소": "https://b.example/"}))
+
+    def test_the_closest_passage_starts_before_the_first_difference(self) -> None:
+        page = "More words. Shared products are often misused, due to users not feeling a sense of ownership."
+        self.assertIn("often misused, due to", sources.nearest("Shared products are often abused, due to users not feeling a sense of ownership", [page]))
+        korean = "안내입니다. 목표 금액을 못 채우면 결제되지 않습니다."
+        self.assertIn("못 채우면 결제되지", sources.nearest("목표 금액을 채우지 못하면 결제되지 않습니다", [korean]))
 
 
 class TestDates(unittest.TestCase):
@@ -188,6 +215,22 @@ class TestCommand(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 sources.main(["--repo-root", root, "--card", "ux > 격자", "--page", f"https://b.example/={saved}"])
         self.assertIn("볼 원문에 없음", out.getvalue())
+
+    def test_a_list_of_saved_files_stands_in_for_the_pages(self) -> None:
+        out = io.StringIO()
+        payload = {"dictionaries": [{"id": "ux", "entries": [self.ENTRY]}]}
+        with tempfile.TemporaryDirectory() as root, mock.patch.object(sources, "build_payload", return_value=(payload, None)), \
+                mock.patch.object(sources, "fetch", side_effect=AssertionError("the saved file was not used")), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            Path(root, "paper.txt").write_text(PAGE, encoding="utf-8")
+            listed = Path(root, "pages.txt")
+            listed.write_text("https://a.example/x=paper.txt\n\nhttps://b.example/=paper.txt\n", encoding="utf-8")
+            self.assertEqual(sources.main(["--repo-root", root, "--card", "ux > 격자", "--pages", str(listed)]), 0)
+            self.assertIn("쓰지 않은 주소: https://b.example/", out.getvalue())
+            listed.write_text("https://a.example/x=gone.txt\n", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                sources.main(["--repo-root", root, "--card", "ux > 격자", "--pages", str(listed)])
+        self.assertIn("gone.txt", out.getvalue())
 
 
 if __name__ == "__main__":

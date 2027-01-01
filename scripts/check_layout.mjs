@@ -6,6 +6,7 @@
  *   node scripts/check_layout.mjs --shots DIR           also save a picture of each
  *   node scripts/check_layout.mjs --part 1/3            check one third of the widths; check.py runs the parts side by side
  *   node scripts/check_layout.mjs --state topics,card --width 390 --dark --shots DIR
+ *   node scripts/check_layout.mjs --card "planning > 표제어" --width 1280 --shots DIR     one card, in a window tall enough to show it
  *
  * Needs Chrome or Edge (CHROME_PATH overrides the search) and Node 22+. No packages. Without a browser it is skipped
  * on a personal machine and fails in CI.
@@ -152,20 +153,35 @@ const STATES = {
 
 const { values: options } = parseArgs({
   options: {
+    card: { type: "string", multiple: true, default: [] },
     html: { type: "string" }, shots: { type: "string" }, state: { type: "string" }, width: { type: "string" },
     part: { type: "string", default: "1/1" },
     dark: { type: "boolean", default: false },
   },
 });
 const root = resolve(fileURLToPath(import.meta.url), "../..");
-const page = pathToFileURL(resolve(options.html ?? join(root, "docs/references/ux-ui-design-dictionary.html"))).href;
+const htmlFile = resolve(options.html ?? join(root, "docs/references/ux-ui-design-dictionary.html"));
+const page = pathToFileURL(htmlFile).href;
 const [part, parts] = options.part.split("/").map(Number);
 if (!(part >= 1 && part <= parts)) {
   console.error("--part는 1/3처럼 씁니다.");
   process.exit(2);
 }
 const widths = (options.width ? options.width.split(",").map(Number) : WIDTHS).filter((_, index) => index % parts === part - 1);
-const states = options.state ? options.state.split(",") : Object.keys(STATES);
+const cardStates = options.card.map((name) => name.replace(/[^\p{L}\p{N}]+/gu, "-")); // also the picture's file name
+if (options.card.length) {
+  const data = readFileSync(htmlFile, "utf8").match(/<script id="ux-dictionary-data" type="application\/json">([\s\S]*?)<\/script>/)[1];
+  const ids = new Map(JSON.parse(data).dictionaries.flatMap(({ entries }) => entries).map((entry) => [`${entry.dictionary} > ${entry.term}`, entry.id]));
+  const unknown = options.card.filter((name) => !ids.has(name));
+  if (unknown.length) {
+    console.error(`없는 카드: ${unknown.join(", ")}`);
+    process.exit(2);
+  }
+  options.card.forEach((name, index) => { STATES[cardStates[index]] = `app.openCard(app.getEntryById(${JSON.stringify(ids.get(name))}))`; });
+}
+const chosenStates = [...(options.state ? options.state.split(",") : []), ...cardStates];
+const states = chosenStates.length ? chosenStates : Object.keys(STATES);
+const windowHeight = (state) => (cardStates.includes(state) ? 2300 : 800); // the tallest card at 390px is about 2,260
 if (states.some((name) => !(name in STATES))) {
   console.error(`모르는 상태입니다. 고를 수 있는 것: ${Object.keys(STATES).join(", ")}`);
   process.exit(2);
@@ -297,8 +313,8 @@ try {
   if (options.shots) mkdirSync(options.shots, { recursive: true });
 
   for (const width of widths) {
-    await send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: false });
     for (const state of states) {
+      await send("Emulation.setDeviceMetricsOverride", { width, height: windowHeight(state), deviceScaleFactor: 1, mobile: false });
       scriptErrors = [];
       await open();
       await run("localStorage.clear()");
