@@ -156,7 +156,7 @@
 - 기획 사전 > 성공 지표 (Success Metrics) | 알리기와 팔기 가운데 이번 광고의 목적을 먼저 고른다.
 
 #### 실무 기준
-CPC는 클릭 한 번마다, CPM은 1,000번 보일 때마다 드는 비용이다. CPA는 구매나 가입 같은 행동 한 번에 드는 비용이다. [구글 애즈의 CPC 도움말](https://support.google.com/google-ads/answer/116495?hl=ko)(2026년 12월 28일 확인)은 클릭 한 번에 낼 수 있는 가장 큰 금액을 정하며, 실제로는 그보다 적게 낼 때가 많다고 한다. [구글 애즈의 CPM 도움말](https://support.google.com/google-ads/answer/6310?hl=ko)(2026년 12월 28일 확인)은 보인 횟수 1,000회마다 내는 방식이라고 설명한다. CPA라는 이름이 붙었다고 팔릴 때만 돈을 내는 것은 아니다. [카카오모먼트 안내](https://kakaobusiness.gitbook.io/main/ad/moment)(2026년 12월 28일 확인)는 CPA 목표를 골라도 돈은 클릭 한 번마다 낸다고 적는다. [구글 애즈의 타겟 CPA](https://support.google.com/google-ads/answer/6268632?hl=ko)(2026년 12월 28일 확인)도 바라는 평균 비용을 정해 두는 자동 입찰이다. 그래서 고르기 전에 "무엇이 일어날 때 돈이 나가는가"를 광고 회사의 안내에서 확인한다.
+CPC는 클릭 한 번마다, CPM은 1,000번 보일 때마다 드는 비용이다. CPA는 구매나 가입 같은 행동 한 번에 드는 비용이다. [구글 애즈의 CPC 도움말](https://support.google.com/google-ads/answer/116495?hl=ko)(2026년 12월 28일 확인)은 클릭 한 번에 낼 가장 큰 금액을 정하며, 실제로는 그보다 적게 낼 때가 많다고 한다. 다만 입찰가 조정이나 향상된 CPC 입찰을 쓰면 정한 금액이 가장 큰 금액이 아닐 수 있다. [구글 애즈의 CPM 도움말](https://support.google.com/google-ads/answer/6310?hl=ko)(2026년 12월 28일 확인)은 보인 횟수 1,000회마다 내는 방식이라고 설명한다. CPA라는 이름이 붙었다고 팔릴 때만 돈을 내는 것은 아니다. [카카오모먼트 안내](https://kakaobusiness.gitbook.io/main/ad/moment)(2026년 12월 28일 확인)는 CPA 목표를 골라도 돈은 클릭 한 번마다 낸다고 적는다. [구글 애즈의 타겟 CPA](https://support.google.com/google-ads/answer/6268632?hl=ko)(2026년 12월 28일 확인)도 바라는 평균 비용을 정해 두는 자동 입찰이다. 반대로 카카오모먼트에는 채널 추가 같은 행동이 일어날 때마다 돈을 내는 CPA 방식도 있다. 그래서 고르기 전에 "무엇이 일어날 때 돈이 나가는가"를 광고 회사의 안내에서 확인한다. (이 사전의 권장)
 
 ### 리타기팅 (Retargeting)
 
