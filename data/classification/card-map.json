@@ -588,6 +588,7 @@
     {"dictionary": "planning", "term": "제품이 버려지는 까닭 나누기 (Product Obsolescence)", "home": "product-design", "alsoIn": [], "tools": [], "reason": "제품이 고장도 아닌데 왜 버려지는지 까닭을 알아내려던 중"},
     {"dictionary": "planning", "term": "수리 가능성 · 수명 설계 (Design for Repairability & Longevity)", "home": "product-design", "alsoIn": [], "tools": [], "reason": "소모 부품을 쉽게 분해·교체해 오래 쓰게 제품 구조를 짜던 중"},
     {"dictionary": "planning", "term": "제품-서비스 시스템 (PSS, Product-Service System)", "home": "product-design", "alsoIn": ["service-planning"], "tools": [], "reason": "실물 제품에 앱·구독·유지보수 서비스를 하나로 묶어 설계하던 중"},
+    {"dictionary": "planning", "term": "크라우드펀딩 · 먼저 돈을 모아 만들기 (Crowdfunding)", "home": "merchandise-planning", "alsoIn": ["product-design", "project-management"], "tools": [], "reason": "만들 돈을 먼저 모으려고 목표 금액과 보낼 날을 정하던 중"},
     {"dictionary": "game", "term": "리토폴로지 (Retopology)", "home": "character-modeling", "alsoIn": [], "tools": [], "reason": "조각한 캐릭터를 움직이기 좋은 면으로 다시 만들던 중"},
     {"dictionary": "game", "term": "UV 펼치기 · 이음선 (UV Unwrapping & Seams)", "home": "material-texture", "alsoIn": [], "tools": [], "reason": "모델 겉면을 펼쳐 무늬를 입히던 중"},
     {"dictionary": "game", "term": "텍스처 굽기 (Texture Baking)", "home": "material-texture", "alsoIn": ["technical-art"], "tools": [], "reason": "자세한 모델의 굴곡을 가벼운 모델의 그림에 담던 중"},
