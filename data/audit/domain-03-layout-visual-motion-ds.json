@@ -256,9 +256,10 @@
       "status": "Verified",
       "sources": [
         "https://m3.material.io/styles/color/roles",
-        "https://developer.apple.com/design/human-interface-guidelines/color"
+        "https://developer.apple.com/design/human-interface-guidelines/color",
+        "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html"
       ],
-      "notes": "색상명이 아닌 역할(Primary, Neutral, Success, Warning, Danger/Error 등)로 컬러를 정의하는 개념이 Material Design 3 및 Apple HIG 시맨틱 컬러 체계와 일치한다."
+      "notes": "색상명이 아닌 역할(Primary, Neutral, Success, Warning, Danger/Error 등)로 컬러를 정의하는 개념이 Material Design 3 및 Apple HIG 시맨틱 컬러 체계와 일치한다. 색만으로 알리지 않는 기준은 WCAG 2.2 1.4.1과 일치한다. \"Color is not used as the only visual means of conveying information\""
     },
     {
       "id": "ch07-09-surface-on-surface",
@@ -305,6 +306,15 @@
         "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/"
       ],
       "notes": "빈 공간을 활용해 정보 그룹을 분리하고 가독성·시선 휴식을 만드는 개념이 NN/g 시각 디자인 원칙과 일치한다."
+    },
+    {
+      "id": "ch07-14-reference-point",
+      "status": "Verified",
+      "sources": [
+        "https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-kpi",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC5891666/"
+      ],
+      "notes": "Power BI KPI 안내의 목표와 견주는 표시와 일치한다. \"The intention of the KPI is to help you evaluate the current value and status of a metric against a defined target.\" 기준을 더한 실험은 병원 검사 결과만 다뤘다. \"Providing the harm anchor reference point significantly reduced perceived urgency of close-to-normal alanine aminotransferase and creatinine results ( P values <.001) but not generally for platelet count results.\""
     },
     {
       "id": "ch08-01-micro-interaction",

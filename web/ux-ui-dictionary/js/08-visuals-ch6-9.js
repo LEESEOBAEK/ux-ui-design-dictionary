@@ -583,6 +583,20 @@
     );
   });
 
+  /* 7.14 Reference Point */
+  V.registerCardVisual("ch07-14-reference-point", function () {
+    return kit.uxSvg(
+      "이번 달 72점을 지난달 65점, 목표 80점과 한 줄에서 견주는 도식",
+      '<text x="128" y="36" text-anchor="middle" font-family="var(--font-sans)" font-size="22" font-weight="800" fill="var(--cat-accent)">72</text>' +
+        '<rect x="40" y="52" width="160" height="10" rx="5" fill="var(--border-subtle)"/>' +
+        '<rect x="40" y="52" width="88" height="10" rx="5" fill="var(--cat-accent)"/>' +
+        '<path d="M100 46v22" stroke="var(--on-surface-muted)" stroke-width="2"/>' +
+        '<path d="M160 46v22" stroke="var(--on-surface)" stroke-width="2"/>' +
+        '<text x="100" y="82" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--on-surface)">지난달 65</text>' +
+        '<text x="160" y="82" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--on-surface)">목표 80</text>'
+    );
+  });
+
   /* ========================================================================
      CHAPTER 8: Motion & Micro-interaction (15 bespoke SVG diagrams)
      ======================================================================== */
