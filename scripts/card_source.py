@@ -141,6 +141,7 @@ MEDIA_DICTIONARY = replace(RESEARCH_DICTIONARY, label="이미지·영상 만들�
 LOCAL_AI_DICTIONARY = replace(RESEARCH_DICTIONARY, label="로컬 AI 모델")
 COMPUTER_DICTIONARY = replace(RESEARCH_DICTIONARY, label="내 컴퓨터·기기")
 PRIVACY_DICTIONARY = replace(RESEARCH_DICTIONARY, label="개인정보·프라이버시")
+CONTRACT_TAX_DICTIONARY = replace(RESEARCH_DICTIONARY, label="계약·세금")
 
 
 @dataclass

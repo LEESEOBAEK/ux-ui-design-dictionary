@@ -31,6 +31,7 @@ MEDIA_REL = Path("docs/references/media-dictionary.md")
 LOCAL_AI_REL = Path("docs/references/local-ai-dictionary.md")
 COMPUTER_REL = Path("docs/references/computer-dictionary.md")
 PRIVACY_REL = Path("docs/references/privacy-dictionary.md")
+CONTRACT_TAX_REL = Path("docs/references/contract-tax-dictionary.md")
 MANIFEST_REL = Path("data/audit/manifest.json")
 OUTPUT_HTML_REL = Path("docs/references/ux-ui-design-dictionary.html")
 WEB_ROOT_REL = Path("web/ux-ui-dictionary")
@@ -284,6 +285,18 @@ def write_sample_dictionary_6stages(root: Path, card_extra_lines: dict[str, list
         "#### 상황 문장\n- 회원가입 때 생년월일이랑 주소까지 미리 받아 두면 나중에 편하지 않나요\n\n#### 지시 비교\n"
         "- 나쁜 지시 (구성 예문): 회원가입 폼 만들어 줘.\n  - 결과: 불필요한 개인정보까지 모두 받는다.\n"
         "- 좋은 지시 (구성 예문): 이메일과 별명만 필수로 받고 생년월일과 주소는 빼 줘.\n\n"
+        "#### 함께 살필 상황\n"
+        "- UX/UI 사전 > Term 1A (용어 1A) | 보일 화면을 정한다\n"
+        "- UX/UI 사전 > Term 1B (용어 1B) | 다음 화면을 정한다\n"
+        "- 리서치 사전 > 출처 | 정한 근거를 찾는다\n",
+        encoding="utf-8",
+    )
+    (root / CONTRACT_TAX_REL).write_text(
+        "# 계약·세금 사전\n\n## 1. 남의 것을 가져다 쓸 때\n\n### 오픈소스 조건 (Open Source License)\n\n"
+        "#### 정의\n공개한 코드를 쓸 때 지킬 조건.\n\n#### 중요도\n핵심\n\n"
+        "#### 상황 문장\n- 무료 코드를 썼는데 내 코드도 공개해야 해?\n\n#### 지시 비교\n"
+        "- 나쁜 지시 (구성 예문): 오픈소스 문제없는지 봐 줘.\n  - 결과: 어떻게 내놓을지 몰라 조건을 가릴 수 없다.\n"
+        "- 좋은 지시 (구성 예문): 라이브러리마다 라이선스를 표로 적어 줘.\n\n"
         "#### 함께 살필 상황\n"
         "- UX/UI 사전 > Term 1A (용어 1A) | 보일 화면을 정한다\n"
         "- UX/UI 사전 > Term 1B (용어 1B) | 다음 화면을 정한다\n"
@@ -1148,10 +1161,10 @@ class TestCardSourceChecks(unittest.TestCase):
             html = (root / OUTPUT_HTML_REL).read_text(encoding="utf-8")
             payload_text = html.split('<script id="ux-dictionary-data" type="application/json">', 1)[1].split("</script>", 1)[0]
             dictionaries = json.loads(payload_text)["dictionaries"]
-            research, planning, ux, dev, testing, visibility, ai_use, marketing, game, unity, godot, unreal, media, local_ai, computer, privacy = dictionaries
+            research, planning, ux, dev, testing, visibility, ai_use, marketing, game, unity, godot, unreal, media, local_ai, computer, privacy, contract_tax = dictionaries
             self.assertEqual(
                 [dictionary["name"] for dictionary in dictionaries],
-                ["리서치 사전", "기획 사전", "UX/UI 사전", "개발 사전", "테스트 사전", "검색 노출 사전", "AI 활용 사전", "광고·마케팅 사전", "게임 제작 사전", "유니티 사전", "고도 사전", "언리얼 사전", "이미지·영상 만들기 사전", "로컬 AI 모델 사전", "내 컴퓨터·기기 사전", "개인정보·프라이버시 사전"],
+                ["리서치 사전", "기획 사전", "UX/UI 사전", "개발 사전", "테스트 사전", "검색 노출 사전", "AI 활용 사전", "광고·마케팅 사전", "게임 제작 사전", "유니티 사전", "고도 사전", "언리얼 사전", "이미지·영상 만들기 사전", "로컬 AI 모델 사전", "내 컴퓨터·기기 사전", "개인정보·프라이버시 사전", "계약·세금 사전"],
             )
             self.assertEqual(len(ux["stages"]), 6)
             self.assertEqual(dev["stages"], [])
@@ -1162,7 +1175,7 @@ class TestCardSourceChecks(unittest.TestCase):
             self.assertEqual(related[-1]["targetId"], ux_target["id"])
             self.assertEqual(planning["entries"][0]["fields"]["함께 살필 상황"][-1]["targetId"], "research:출처")
             self.assertEqual(testing["entries"][0]["fields"]["함께 살필 상황"][-1]["targetId"], "research:출처")
-            for field_dictionary in (visibility, ai_use, marketing, game, unity, godot, unreal, media, local_ai, computer, privacy):
+            for field_dictionary in (visibility, ai_use, marketing, game, unity, godot, unreal, media, local_ai, computer, privacy, contract_tax):
                 self.assertEqual(field_dictionary["entries"][0]["fields"]["함께 살필 상황"][-1]["targetId"], "research:출처")
             for entry in (entry for dictionary in dictionaries for entry in dictionary["entries"]):
                 self.assertEqual((entry["areas"], entry["tools"]), (["everything"], []))
@@ -1704,7 +1717,7 @@ assert.ok(expectedResult, "Missing expected result card");
 assert.equal(expectedResult.chapter, 1);
 const expectedResultLinks = expectedResult.fields["함께 살필 상황"];
 assert.ok(expectedResultLinks.length >= 3 && expectedResultLinks.length <= 5);
-const cardIds = new Set(["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing", "game", "unity", "godot", "unreal", "media", "local-ai", "computer", "privacy"].flatMap(id => app.getDictionary(id).entries.map(entry => entry.id)));
+const cardIds = new Set(["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing", "game", "unity", "godot", "unreal", "media", "local-ai", "computer", "privacy", "contract-tax"].flatMap(id => app.getDictionary(id).entries.map(entry => entry.id)));
 app.openCard(expectedResult);
 for (const { targetId } of expectedResultLinks) {
   assert.ok(cardIds.has(targetId), "Unknown related card " + targetId);
@@ -2488,7 +2501,7 @@ for (const { chapter, term, query, symptom, href, host, diagram, linkedFrom = []
   assert.ok(node("inspector-body").innerHTML.includes('href="' + escapeHtmlText(href) + '"'), term + " does not show " + href);
   assert.ok(find(host).some(entry => entry.id === card.id), term + " is not found by " + host);
   for (const { targetId } of card.fields["함께 살필 상황"]) {
-    const target = ["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing", "game", "unity", "godot", "unreal", "media", "local-ai", "computer", "privacy"].flatMap(id => app.getDictionary(id).entries).find(entry => entry.id === targetId);
+    const target = ["ux", "dev", "research", "planning", "test", "visibility", "ai", "marketing", "game", "unity", "godot", "unreal", "media", "local-ai", "computer", "privacy", "contract-tax"].flatMap(id => app.getDictionary(id).entries).find(entry => entry.id === targetId);
     app.openCard(card);
     followLinkedCard(target);
   }
