@@ -3,7 +3,7 @@
    results, among the cards asked back. Exits 1 and names each sentence that does not lead to its card.
 
    node tests/own_situations.js [--page FILE]
-   node tests/own_situations.js --card "planning > 표제어"     only show the place of each sentence of this card (0: not found); may be repeated */
+   node tests/own_situations.js --card "planning > 표제어"     only show the place of each sentence of this card (0: not among the cards shown); may be repeated */
 "use strict";
 
 const fs = require("node:fs");

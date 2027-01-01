@@ -139,6 +139,12 @@ class TestComparing(unittest.TestCase):
         self.assertNotIn("비슷한", errors({**row, "원문문장": "Nothing like it"}))
         self.assertIn("카드에 없는 주소", errors({**row, "주소": "https://b.example/"}))
 
+    def test_the_closest_passage_starts_before_the_first_difference(self) -> None:
+        page = "More words. Shared products are often misused, due to users not feeling a sense of ownership."
+        self.assertIn("often misused, due to", sources.nearest("Shared products are often abused, due to users not feeling a sense of ownership", [page]))
+        korean = "안내입니다. 목표 금액을 못 채우면 결제되지 않습니다."
+        self.assertIn("못 채우면 결제되지", sources.nearest("목표 금액을 채우지 못하면 결제되지 않습니다", [korean]))
+
 
 class TestDates(unittest.TestCase):
     URL = "https://a.example/x"

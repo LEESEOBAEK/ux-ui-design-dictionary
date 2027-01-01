@@ -49,7 +49,7 @@ from check_card_care import due_cards, load_all, today_in_korea  # noqa: E402
 SAVE_REL = Path(".scratch/card-sources")
 EVIDENCE_COLUMNS = ["카드", "주장", "원문문장", "주소"]
 DEFINITION = "정의"
-NEAR = 15  # letters in a row that make a passage worth showing for a sentence that was not found
+NEAR = (6, 15)  # a passage is worth showing when a third of the sentence is there in one piece, within these limits
 MIN_PAGE = 300  # shorter than this is an empty shell or an error page
 THIN = "본문이 거의 없음"
 UNREADABLE = "열지 못함: "
@@ -263,21 +263,29 @@ def missing_quotes(words: str, texts: list[str]) -> list[str]:
 
 
 def nearest(sentence: str, texts: list[str]) -> str:
-    """Where a page comes closest to a sentence it does not have: the longest part of it that is there, and what follows.
+    """Where a page comes closest to a sentence it does not have: the longest part of it that is there, and what is around it.
     A page number or a footer in the middle of a PDF sentence shows up this way."""
-    wanted, best, place, where = squeeze(sentence), 0, 0, ""
+    wanted, best, place, source = squeeze(sentence), 0, 0, ""
     for text in texts:
         page, start = squeeze(text), 0
         for end in range(1, len(wanted) + 1):
             if (at := page.find(wanted[start:end])) < 0:
                 start += 1  # only a longer part than the best one matters, so the window never shrinks
             elif end - start > best:
-                best, place, where = end - start, at, text
-    if best < NEAR:
+                best, place, source = end - start, max(0, at - start), text  # where the whole sentence would begin
+    fewest, most = NEAR
+    if best < min(most, max(fewest, len(wanted) // 3)):
         return ""
-    letters = [index for index, letter in enumerate(where) if squeeze(letter)]
-    passage = where[letters[place]:][:len(sentence) + 80]
-    return f" | 가장 비슷한 대목: {' '.join(passage.split())}"
+    letters = [index for index, letter in enumerate(source) if squeeze(letter)]
+    begin = letters[place]
+    while begin and not source[begin - 1].isspace():
+        begin -= 1
+    return " ".join(source[begin:begin + len(sentence) + 80].split())
+
+
+def not_found(sentence: str, texts: list[str]) -> str:
+    passage = nearest(sentence, texts)
+    return f"{sentence} | 가장 비슷한 대목: {passage}" if passage else sentence
 
 
 def missing_details(words: str, texts: list[str]) -> list[str]:
@@ -359,7 +367,7 @@ def evidence_errors(rows: list[dict[str, str]], names: list[str], pages: dict[st
         if url not in map(page_url, sources[name]):
             errors.append(f"{where}: 카드에 없는 주소: {row['주소']}")
         elif not pages[url].problem and (not squeeze(row["원문문장"]) or squeeze(row["원문문장"]) not in squeeze(pages[url].text)):
-            errors.append(f"{where}: 원문에 없는 문장: {row['원문문장']}{nearest(row['원문문장'], [pages[url].text])}")
+            errors.append(f"{where}: 원문에 없는 문장: {not_found(row['원문문장'], [pages[url].text])}")
     defined = {row["카드"] for row in rows if row["주장"] == DEFINITION}
     return errors + [f"{name}: 근거표에 {DEFINITION} 줄이 없음" for name in names if name not in defined]
 
@@ -455,7 +463,7 @@ def main(argv: list[str] | None = None) -> int:
         quotes = missing_quotes(words, texts)
         if doubts := missing_details(words, texts) + [f'"{quote}"' for quote in quotes if is_korean(quote)]:
             print(f"  {name}: {', '.join(doubts)}")
-        errors += [f"{name}: 원문에 없는 인용문: {quote}{nearest(quote, texts)}" for quote in quotes if not is_korean(quote)]
+        errors += [f"{name}: 원문에 없는 인용문: {not_found(quote, texts)}" for quote in quotes if not is_korean(quote)]
     gaps = {name: date_gaps(cards[name], pages) for name in names}
     errors += [f"{name}: 원문보다 늦은 갱신일: {line}" for name in names for line in gaps[name][0]]
     if changed := [f"  {name}: {line}" for name in names for line in gaps[name][1]]:
