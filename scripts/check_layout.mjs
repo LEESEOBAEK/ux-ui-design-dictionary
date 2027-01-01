@@ -17,6 +17,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import fullName from "./card_name.cjs";
 
 const WIDTHS = [320, 390, 719, 720, 900, 1280];
 
@@ -168,16 +169,21 @@ if (!(part >= 1 && part <= parts)) {
   process.exit(2);
 }
 const widths = (options.width ? options.width.split(",").map(Number) : WIDTHS).filter((_, index) => index % parts === part - 1);
-const cardStates = options.card.map((name) => name.replace(/[^\p{L}\p{N}]+/gu, "-")); // also the picture's file name
+const cardStates = [];
 if (options.card.length) {
   const data = readFileSync(htmlFile, "utf8").match(/<script id="ux-dictionary-data" type="application\/json">([\s\S]*?)<\/script>/)[1];
   const ids = new Map(JSON.parse(data).dictionaries.flatMap(({ entries }) => entries).map((entry) => [`${entry.dictionary} > ${entry.term}`, entry.id]));
-  const unknown = options.card.filter((name) => !ids.has(name));
+  const names = options.card.map((name) => fullName(name, [...ids.keys()]));
+  const unknown = names.filter((name) => !ids.has(name));
   if (unknown.length) {
     console.error(`없는 카드: ${unknown.join(", ")}`);
     process.exit(2);
   }
-  options.card.forEach((name, index) => { STATES[cardStates[index]] = `app.openCard(app.getEntryById(${JSON.stringify(ids.get(name))}))`; });
+  for (const name of names) {
+    const state = name.replace(/[^\p{L}\p{N}]+/gu, "-"); // also the picture's file name
+    cardStates.push(state);
+    STATES[state] = `app.openCard(app.getEntryById(${JSON.stringify(ids.get(name))}))`;
+  }
 }
 const chosenStates = [...(options.state ? options.state.split(",") : []), ...cardStates];
 const states = chosenStates.length ? chosenStates : Object.keys(STATES);

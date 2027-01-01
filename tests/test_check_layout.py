@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-CARD = "planning > 디스커버리 (Discovery)"
+CARD = "planning > 디스커버리"  # the English part in brackets may be left out
 
 
 def run(*args: object) -> subprocess.CompletedProcess[str]:

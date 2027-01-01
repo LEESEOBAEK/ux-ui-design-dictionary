@@ -11,6 +11,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { parseArgs } = require("node:util");
 const rank = require("../web/ux-ui-dictionary/js/02b-situation-search.js");
+const fullName = require("../scripts/card_name.cjs");
 
 const { values: options } = parseArgs({ options: {
   card: { type: "string", multiple: true, default: [] },
@@ -28,7 +29,8 @@ function shownCards(query) {
 
 const names = cards => cards.map(card => card.term).join(" / ") || "nothing";
 
-const chosen = options.card.map(name => [name, entries.find(entry => `${entry.dictionary} > ${entry.term}` === name)]);
+const byName = new Map(entries.map(entry => [`${entry.dictionary} > ${entry.term}`, entry]));
+const chosen = options.card.map(name => fullName(name, [...byName.keys()])).map(name => [name, byName.get(name)]);
 const unknown = chosen.filter(([, entry]) => !entry).map(([name]) => name);
 if (unknown.length) {
   console.error(`No such card: ${unknown.join(", ")}`);
