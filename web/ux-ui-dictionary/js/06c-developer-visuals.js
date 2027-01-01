@@ -144,6 +144,7 @@
   register("인증·인가 (Authentication / Authorization)", "요청이 들어오면 신원 인증과 접근 권한 인가를 차례로 검사한다.", flow("요청 진입", "1. 인증", "2. 인가", "로그인 확인과 권한 검사를 둘 다 거친다"));
   register("HTTP 상태 코드 (HTTP Status Code)", "응답 성격에 따라 2xx 성공, 4xx 요청 오류, 5xx 서버 오류로 구분한다.", tri("HTTP 상태 코드", "2xx 성공", "4xx 요청오류", "5xx 서버오류"));
   register("멱등성 (Idempotency)", "같은 요청 키가 여러 번 들어와도 한 번만 반영하고 동일 결과를 반환한다.", flow("동일 요청", "키 대조", "1회만 반영", "중복 클릭·재시도에도 결과 동일"));
+  register("다시 시도하는 간격 벌리기 (Exponential Backoff & Jitter)", "실패하면 점점 더 오래, 저마다 다르게 기다렸다 다시 보내고 정한 횟수에서 멈춘다.", flow("요청 실패", "늦춰 재시도", "횟수 끝 멈춤", "1초 → 2초 → 4초 안에서 저마다 다르게"));
   register("API 계약 (API Contract)", "경로, 필드 타입, 에러 형식을 클라이언트와 서버가 미리 합의한다.", checklist("API 계약", ["경로·메서드", "필드·타입", "에러 형식"], "양측 합의"));
 
   // Chapter 2: 고치기 (14)
@@ -208,6 +209,7 @@
   register("클로즈 키워드 (Closes #123)", "PR이 기본 브랜치에 머지되면 연결된 이슈가 자동 종료된다.", flow("Closes #123", "main 머지", "이슈 자동 닫힘", "다른 브랜치에선 유지"));
   register("체인지로그 (Changelog)", "버전별 변경을 사용자 언어로 분류해 기록한다.", stack("CHANGELOG [1.4.0]", [["Added: 새 기능", "dev-accent"], ["Changed: 동작 변경", ""], ["Fixed: 오류 수정", ""]], "git log와 구분"));
   register("킬 스위치 (Kill Switch) / 피처 플래그 (Feature Flag)", "재배포 없이 문제 기능만 즉시 꺼서 전체를 살린다.", gate("장애 발생", "기능 플래그", "주문 유지", "추천 영역만 즉시 OFF", "dev-alert"));
+  register("감당할 만큼만 들여보내기 (Waiting Room / Load Shedding)", "자리가 있으면 들이고, 없으면 대기 화면에 세우거나 돌려보낸다.", gate("접속 몰림", "자리?", "들어감", "대기 화면 또는 돌려보내기"));
   register("롤아웃 (Rollout)", "일부 트래픽부터 단계적으로 열어 지표를 확인한다.", flow("10% 오픈", "지표 확인", "100% 확대", "단계적 노출로 위험 축소"));
   register("슈퍼시드 (Superseded)", "기존 ADR 본문은 보존하고 상태만 새 ADR로 연결한다.", pair("ADR-0007", "Superseded", "ADR-0012", "Accepted (현재)", "", "dev-accent", "결정 이력 보존"));
   register("앱 심사 (App Review) 기간", "코드 수정 후 스토어 심사를 거쳐야 고객에게 복구된다.", flow("코드 수정", "스토어 심사", "고객 복구", "복구 안내에 심사 시간 포함"));
