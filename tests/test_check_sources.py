@@ -33,7 +33,11 @@ class TestReading(unittest.TestCase):
             sources.reading_url("https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=283839&efYd=20260911"),
             "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=283839&efYd=20260911",
         )
-        other = "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000280130"
+        self.assertEqual(
+            sources.reading_url("https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000280130"),
+            "https://www.law.go.kr/LSW/admRulLsInfoR.do?admRulSeq=2100000280130",
+        )
+        other = "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=283839"
         self.assertEqual(sources.reading_url(other), other)
 
     def test_html_and_apple_json_become_plain_text(self) -> None:
