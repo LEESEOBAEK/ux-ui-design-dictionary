@@ -6,6 +6,7 @@
  *   node scripts/check_layout.mjs --shots DIR           also save a picture of each
  *   node scripts/check_layout.mjs --part 1/3            check one third of the widths; check.py runs the parts side by side
  *   node scripts/check_layout.mjs --state topics,card --width 390 --dark --shots DIR
+ *   node scripts/check_layout.mjs --card "planning > 표제어" --width 1280 --shots DIR     one card, in a window tall enough to show it
  *
  * Needs Chrome or Edge (CHROME_PATH overrides the search) and Node 22+. No packages. Without a browser it is skipped
  * on a personal machine and fails in CI.
@@ -152,6 +153,7 @@ const STATES = {
 
 const { values: options } = parseArgs({
   options: {
+    card: { type: "string", multiple: true, default: [] },
     html: { type: "string" }, shots: { type: "string" }, state: { type: "string" }, width: { type: "string" },
     part: { type: "string", default: "1/1" },
     dark: { type: "boolean", default: false },
@@ -165,7 +167,16 @@ if (!(part >= 1 && part <= parts)) {
   process.exit(2);
 }
 const widths = (options.width ? options.width.split(",").map(Number) : WIDTHS).filter((_, index) => index % parts === part - 1);
-const states = options.state ? options.state.split(",") : Object.keys(STATES);
+const cardState = (name) => name.replace(/[^\p{L}\p{N}]+/gu, "-"); // also the picture's file name
+for (const name of options.card) {
+  const [dictionary, term] = name.split(/ > (.*)/);
+  STATES[cardState(name)] = `
+    const card = app.getDictionary(${JSON.stringify(dictionary)})?.entries.find((entry) => entry.term === ${JSON.stringify(term ?? "")});
+    if (!card) throw Error("없는 카드: " + ${JSON.stringify(name)});
+    app.openCard(card);
+  `;
+}
+const states = options.card.length ? options.card.map(cardState) : options.state ? options.state.split(",") : Object.keys(STATES);
 if (states.some((name) => !(name in STATES))) {
   console.error(`모르는 상태입니다. 고를 수 있는 것: ${Object.keys(STATES).join(", ")}`);
   process.exit(2);
@@ -297,7 +308,7 @@ try {
   if (options.shots) mkdirSync(options.shots, { recursive: true });
 
   for (const width of widths) {
-    await send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: false });
+    await send("Emulation.setDeviceMetricsOverride", { width, height: options.card.length ? 2100 : 800, deviceScaleFactor: 1, mobile: false });
     for (const state of states) {
       scriptErrors = [];
       await open();

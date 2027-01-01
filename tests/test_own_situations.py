@@ -36,6 +36,24 @@ class TestOwnSituations(unittest.TestCase):
         self.assertIn("3 of 4", result.stdout)
         self.assertIn("t > 라: 결제 버튼을 눌렀는데 멈췄어", result.stdout)
 
+    def test_a_chosen_card_shows_the_place_of_each_of_its_sentences(self) -> None:
+        cards = [
+            {"id": "t:가", "dictionary": "t", "term": "가", "description": "결제", "chapter": 1,
+             "fields": {"상황 문장": ["결제 버튼을 눌렀는데 멈췄어", "이 사진의 배경을 지우고 싶어"]}},
+            {"id": "t:나", "dictionary": "t", "term": "나", "description": "사진", "chapter": 1,
+             "fields": {"상황 문장": ["사진 배경을 지우고 싶어"]}},
+        ]
+        data = json.dumps({"dictionaries": [{"id": "t", "entries": cards}]}, ensure_ascii=False)
+        with tempfile.TemporaryDirectory() as folder:
+            page = Path(folder, "page.html")
+            page.write_text(f'<script id="ux-dictionary-data" type="application/json">{data}</script>', encoding="utf-8")
+            result = run("--page", page, "--card", "t > 가")
+            unknown = run("--page", page, "--card", "t > 다")
+        self.assertIn("1 | 결제 버튼을 눌렀는데 멈췄어 => 가", result.stdout)
+        self.assertNotIn("| 사진 배경을 지우고 싶어", result.stdout)
+        self.assertEqual(unknown.returncode, 2)
+        self.assertIn("t > 다", unknown.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
