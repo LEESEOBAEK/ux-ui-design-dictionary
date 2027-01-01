@@ -569,6 +569,8 @@
     {"dictionary": "game", "term": "레벨 페이싱 (Level Pacing)", "home": "level-design", "alsoIn": ["game-design"], "tools": [], "reason": "한 맵 안에서 긴장 구간과 휴식 구간의 리듬을 배치하던 중"},
     {"dictionary": "game", "term": "환경 스토리텔링 (Environmental Storytelling)", "home": "story", "alsoIn": ["level-design"], "tools": [], "reason": "긴 대사 대신 공간의 흔적과 배치로 세계관 이야기를 전하던 중"},
     {"dictionary": "game", "term": "분기 서사 · 합류 구조 (Branching Narrative & Foldback)", "home": "story", "alsoIn": [], "tools": [], "reason": "플레이어 선택에 따라 이야기가 갈라지고 다시 모이게 짜던 중"},
+    {"dictionary": "game", "term": "스토리렛 · 이야기 조각 고르기 (Storylets)", "home": "story", "alsoIn": ["game-design"], "tools": [], "reason": "조건에 맞는 이야기를 골라 나오게 짜던 중"},
+    {"dictionary": "game", "term": "AI에게 대사만 맡기기 (Symbolically Grounded Dialogue)", "home": "story", "alsoIn": [], "tools": [], "reason": "게임 이야기에서 AI가 쓸 몫과 규칙이 정할 몫을 나누던 중"},
     {"dictionary": "game", "term": "루도내러티브 조화 · 부조화 (Ludonarrative Harmony / Dissonance)", "home": "story", "alsoIn": ["game-design"], "tools": [], "reason": "게임의 이야기와 실제 플레이 규칙이 서로 맞물리는지 살피던 중"},
     {"dictionary": "game", "term": "효과음 변주 · 폴리 (Foley & Sound Variation)", "home": "sound-effects", "alsoIn": ["game-audio"], "tools": [], "reason": "반복되는 동작 효과음이 기계처럼 들리지 않게 변주를 주던 중"},
     {"dictionary": "game", "term": "공간 음향 · 거리 감쇠 (Spatial Audio & Distance Attenuation)", "home": "game-audio", "alsoIn": [], "tools": [], "reason": "소리의 위치와 거리에 따라 크기와 방향감이 달라지게 연결하던 중"},
