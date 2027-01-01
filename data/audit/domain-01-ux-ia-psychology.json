@@ -458,10 +458,11 @@
       "status": "Corrected",
       "sources": [
         "https://www.deceptive.design/",
-        "https://www.nngroup.com/articles/deceptive-patterns/"
+        "https://www.nngroup.com/articles/deceptive-patterns/",
+        "https://www.ftc.go.kr/www/selectBbsNttView.do?key=12&bordCd=3&nttSn=48089"
       ],
-      "notes": "원저자 Harry Brignull(2010) 출처와 함께, 최근 deceptive.design 및 NN/g 등 업계 표준에서 Dark Pattern 대신 Deceptive Patterns(기만적 패턴) 명칭을 병행·권장하는 최신 용어 변화를 반영.",
-      "proposed_description": "해지 버튼 숨기기, 몰래 체크된 유료 옵션처럼 사용자를 기만해 원치 않는 행동을 유도하는 비윤리적 UX(Harry Brignull, 2010 명명). 최근 원저자(`deceptive.design`)와 NN/g 등에서는 **Deceptive Patterns(기만적 패턴)**라는 용어를 권장한다."
+      "notes": "원저자 Harry Brignull(2010) 출처와 함께, 최근 deceptive.design 및 NN/g 등 업계 표준에서 Dark Pattern 대신 Deceptive Patterns(기만적 패턴) 명칭을 쓰는 최신 용어 변화를 반영. 2027-01-01 확인: 속이는 것만이 아니라 밀어붙이는 화면도 들어가도록 정의를 넓힘(\"features of apps, websites and AI systems that stop you doing what you want or push you into harmful decisions\"). 공정거래위원회 안내서의 네 묶음(편취형·오도형·방해형·압박형)을 더함(\"다크패턴은 그 행위의 핵심적 작용 방식과 소비자 피해의 양태·효과 등에 따라 4개 범주, 13개 유형으로 구분되며\").",
+      "proposed_description": "해지 버튼 숨기기, 몰래 체크된 유료 옵션, 거절해도 계속 묻기처럼 사용자를 속이거나 밀어붙여 원치 않는 선택으로 이끄는 화면 설계(Harry Brignull, 2010 명명). 최근 원저자의 사이트(`deceptive.design`)와 NN/g는 **Deceptive Patterns(기만적 패턴)**라는 말을 쓴다."
     }
   ]
 }
