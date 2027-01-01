@@ -535,6 +535,8 @@
     {"dictionary": "computer", "term": "WSL (Windows Subsystem for Linux)", "home": "computer-use", "alsoIn": ["infra", "dev-common"], "tools": ["windows"], "reason": "리눅스에서만 되는 도구를 윈도우에서 쓰던 중"},
     {"dictionary": "ai", "term": "대화 나누기 (One Chat per Task)", "home": "working-with-ai", "alsoIn": ["ai-dev"], "tools": ["ai-assistant"], "reason": "한 대화에서 여러 일을 시켜 답이 섞이던 중"},
     {"dictionary": "ai", "term": "답의 합격 기준 (Evals)", "home": "working-with-ai", "alsoIn": ["ai-dev", "software-testing"], "tools": ["ai-assistant"], "reason": "AI가 준 답을 믿고 써도 되는지 가리던 중"},
+    {"dictionary": "ai", "term": "AI 판정이 누구에게 불리한지 보기 (Subgroup Accuracy)", "home": "working-with-ai", "alsoIn": ["ai-dev"], "tools": ["ai-assistant"], "reason": "AI의 판정이 어떤 사람들에게 더 자주 틀리는지 확인하던 중"},
+    {"dictionary": "ai", "term": "AI에 맡기다 실력 잃기 (Skill Erosion)", "home": "working-with-ai", "alsoIn": [], "tools": ["ai-assistant"], "reason": "AI에게 맡기던 일을 직접 하려다 못 하게 된 것을 알아챈 중"},
     {"dictionary": "privacy", "term": "설계 기반 개인정보 보호 (Privacy by Design)", "home": "privacy", "alsoIn": ["service-planning", "security"], "tools": [], "reason": "처음 기획할 때 개인정보 기본값과 보호 기준을 정하던 중"},
     {"dictionary": "privacy", "term": "데이터 최소화 (Data Minimization)", "home": "privacy", "alsoIn": ["service-planning", "ux-ui"], "tools": [], "reason": "회원가입이나 입력 폼에서 받을 개인정보 항목을 줄이던 중"},
     {"dictionary": "privacy", "term": "개인정보 처리방침 · 수집 항목 고지 (Privacy Notice)", "home": "privacy", "alsoIn": ["service-planning", "contract-law"], "tools": [], "reason": "수집 목적과 보관 기간을 사용자에게 알리는 문구를 쓰던 중"},
