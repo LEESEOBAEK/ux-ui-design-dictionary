@@ -54,6 +54,22 @@ class TestOwnSituations(unittest.TestCase):
         self.assertEqual(unknown.returncode, 2)
         self.assertIn("t > 다", unknown.stderr)
 
+    def test_a_tried_sentence_shows_its_cards_without_being_on_any(self) -> None:
+        cards = [
+            {"id": "t:가", "dictionary": "t", "term": "가", "description": "결제", "chapter": 1,
+             "fields": {"상황 문장": ["결제 버튼을 눌렀는데 멈췄어"]}},
+            {"id": "t:나", "dictionary": "t", "term": "나", "description": "사진", "chapter": 1,
+             "fields": {"상황 문장": ["사진 배경을 지우고 싶어"]}},
+        ]
+        data = json.dumps({"dictionaries": [{"id": "t", "entries": cards}]}, ensure_ascii=False)
+        with tempfile.TemporaryDirectory() as folder:
+            page = Path(folder, "page.html")
+            page.write_text(f'<script id="ux-dictionary-data" type="application/json">{data}</script>', encoding="utf-8")
+            result = run("--page", page, "--try", "결제 버튼이 멈췄어", "--try", "사진 배경을 지워 줘")
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+        self.assertRegex(result.stdout, r"(?m)^결제 버튼이 멈췄어 => 가\b")
+        self.assertRegex(result.stdout, r"(?m)^사진 배경을 지워 줘 => 나\b")
+
 
 if __name__ == "__main__":
     unittest.main()

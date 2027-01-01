@@ -1199,6 +1199,25 @@ class TestCardSourceChecks(unittest.TestCase):
         self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
         self.assertIn("없는 사전입니다: 없는 사전", res.stderr)
 
+    def test_every_kind_of_cross_card_mistake_is_named_in_one_build(self) -> None:
+        def practice(date: str) -> list[str]:
+            return ["#### 실무 기준", f"예시 [Guide](https://example.org/guide)({date} 갱신)는 짧게 하라고 한다.", ""]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_fixture(root)
+            write_sample_dictionary_6stages(root, {
+                "Term 3A (용어 3A)": [*practice("2025년 1월 7일"), "#### 헷갈리는 말", "- Term 4A (용어 4A) | 짧은 뜻 | 이럴 때"],
+                "Term 4A (용어 4A)": practice("2023년 1월 23일"),
+            })
+            path = root / RESEARCH_REL
+            text = path.read_text(encoding="utf-8")
+            path.write_text(text.replace("UX/UI 사전 > Term 1A (용어 1A)", "없는 사전 > Term 1A (용어 1A)", 1), encoding="utf-8")
+            result = run_cli(BUILD_SCRIPT, root)
+        self.assertEqual(result.returncode, 1, msg=result.stdout + result.stderr)
+        for mistake in ("양쪽 카드", "없는 사전 > Term 1A", "날짜가 카드마다 다릅니다"):
+            self.assertIn(mistake, result.stderr)
+
     def test_build_rejects_unresolved_related_link_to_another_dictionary(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

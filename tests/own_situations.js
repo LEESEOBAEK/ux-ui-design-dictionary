@@ -3,7 +3,8 @@
    results, among the cards asked back. Exits 1 and names each sentence that does not lead to its card.
 
    node tests/own_situations.js [--page FILE]
-   node tests/own_situations.js --card "planning > 표제어"     only show the place of each sentence of this card (0: not among the cards shown); may be repeated */
+   node tests/own_situations.js --card "planning > 표제어"     only show the place of each sentence of this card (0: not among the cards shown); may be repeated
+   node tests/own_situations.js --try "문장"                   only show the cards any sentence leads to, such as a new wording; may be repeated */
 "use strict";
 
 const fs = require("node:fs");
@@ -13,6 +14,7 @@ const rank = require("../web/ux-ui-dictionary/js/02b-situation-search.js");
 
 const { values: options } = parseArgs({ options: {
   card: { type: "string", multiple: true, default: [] },
+  try: { type: "string", multiple: true, default: [] },
   page: { type: "string", default: path.join(__dirname, "../docs/references/ux-ui-design-dictionary.html") }
 } });
 const html = fs.readFileSync(options.page, "utf8");
@@ -39,7 +41,8 @@ for (const [name, entry] of chosen) {
     console.log(`  ${cards.indexOf(entry) + 1} | ${sentence} => ${names(cards)}`);
   }
 }
-if (chosen.length) process.exit(0);
+for (const sentence of options.try) console.log(`${sentence} => ${names(shownCards(sentence))}`);
+if (chosen.length || options.try.length) process.exit(0);
 
 let count = 0;
 const missed = [];
