@@ -10,6 +10,7 @@ Issues and specs for this repo live as markdown files in `.scratch/` (or `<conte
 - Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
 - When a ticket's work is committed, tick its checklist and set `Status: done` in the same step. With parallel worktrees, whoever merges into the integration branch does this
+- When only part of an issue is committed, mark that item where the body lists it (`- [x] … (PR #NN)`) as well as in the comments, and check an item against the current card or code before proposing it as open work
 - `.scratch/` is gitignored, so a git worktree has no copy of it: read the spec and tickets by the main checkout's absolute path
 
 ## When a skill says "publish to the issue tracker"

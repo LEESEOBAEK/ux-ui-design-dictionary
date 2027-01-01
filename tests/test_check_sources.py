@@ -87,6 +87,19 @@ class TestComparing(unittest.TestCase):
         entry = {"fields": {"실무 기준": "[글](https://a.example/404)(2026년 12월 29일 확인)은 3단계다."}, "notes": None}
         self.assertEqual(sources.NUMBER_RE.findall(sources.card_words(entry)), ["3"])
 
+    def test_evidence_with_a_condition_or_a_hedge_is_listed(self) -> None:
+        def row(card: str, sentence: str) -> dict[str, str]:
+            return {"카드": card, "주장": "가격", "원문문장": sentence, "주소": "https://a.example/x"}
+
+        rows = [
+            row("ux > 가", "단위가격을 표시하는 것이 바람직하다"), row("ux > 가", "It may not be in their best interests."),
+            row("ux > 가", "재고가 있는 것처럼 알려서는 안 된다"), row("ux > 나", "다만, 사유를 알린 경우는 제외한다"),
+        ]
+        listed = sources.hedged_rows(rows, ["ux > 가"])
+        self.assertEqual(len(listed), 2)
+        self.assertIn("[바람직]: 단위가격을", listed[0])
+        self.assertIn("[may]", listed[1])
+
     def test_evidence_mistakes_are_named(self) -> None:
         url = "https://a.example/x"
         row = {"카드": "ux > 격자", "주장": "정의", "원문문장": "A grid is a set of columns.", "주소": url + "#part"}

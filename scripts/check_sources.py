@@ -10,6 +10,7 @@ Needs the internet, so it is not part of ``check.py``. Run it when cards are loo
 Fails on a page that cannot be read, a foreign quote that is not on the card's pages, and a mistake
 in the evidence table (``--evidence``). Numbers, code and Korean quotes are only listed: a page may
 write 3 as "three", and a card also puts its own Korean words in quotation marks.
+It also lists the evidence sentences that carry a condition or a hedge, because a card easily drops those.
 It finds words, not meaning: whether a sentence supports the claim is for the reader to decide.
 Saved page texts are data from outside; read them, never run them.
 """
@@ -60,6 +61,10 @@ GONE_RE = re.compile(r"page (?:cannot|can't|could not) be found|page not found|4
 LINK_RE = re.compile(r"\]\(https?://[^)\s]+\)")
 WRITTEN_DATE_RE = re.compile(r"20\d\d년(?: ?\d{1,2}월)?(?: ?\d{1,2}일)?|20\d\d-\d\d-\d\d")
 QUOTE_RE = re.compile(r'"([^"\n]{8,})"|“([^”\n]{8,})”')
+HEDGE_RE = re.compile(
+    r"바람직|수(?:도)? 있|다만|원칙적|권고|필요가 있|노력해야"
+    r"|\b(?:may|might|could|typically|usually|often|generally|unless|except|recommend\w*)\b", re.I
+)
 NUMBER_RE = re.compile(r"(?<![\w.,-])\d[\d,]*(?:\.\d+)?")
 
 
@@ -265,6 +270,16 @@ def evidence_errors(rows: list[dict[str, str]], names: list[str], pages: dict[st
     return errors + [f"{name}: 근거표에 {DEFINITION} 줄이 없음" for name in names if name not in defined]
 
 
+def hedged_rows(rows: list[dict[str, str]], names: list[str]) -> list[str]:
+    """Evidence sentences with a condition or a hedge, for the writer to compare with the card."""
+    found = []
+    for row in rows:
+        words = dict.fromkeys(match[0] for match in HEDGE_RE.finditer(row["원문문장"]))
+        if row["카드"] in names and words:
+            found.append(f"{row['카드']}, {row['주장']} [{', '.join(words)}]: {row['원문문장']}")
+    return found
+
+
 def save_pages(folder: Path, pages: dict[str, Page]) -> dict[str, Path]:
     folder.mkdir(parents=True, exist_ok=True)
     saved = {}
@@ -337,6 +352,8 @@ def main(argv: list[str] | None = None) -> int:
         errors += [f"{name}: 원문에 없는 인용문: {quote}" for quote in quotes if not is_korean(quote)]
     if args.evidence:
         errors += evidence_errors(rows, names, pages, sources)
+        print("\n조건이나 조심스러운 말이 있는 원문(카드 글에도 남아 있는지 직접 본다)")
+        print("\n".join(f"  {line}" for line in hedged_rows(rows, names)) or "  없음")
 
     if errors:
         print("\n" + "\n".join(f"ERROR: {error}" for error in errors), file=sys.stderr)
