@@ -14,7 +14,7 @@
 | MDN | 바로 읽힌다. | 페이지 아래 `This page was last modified on …` → `(YYYY년 M월 D일 수정본)` |
 | web.dev · Chrome for Developers | 바로 읽힌다. | 페이지 아래 `Last updated …`, 저자 전원 |
 | Microsoft Learn | 바로 읽힌다. | 페이지에 보이는 `Last updated on …` → `(YYYY년 M월 D일 갱신)`. 페이지 코드에 숨은 `updated_at`, `ms.date`는 이 날짜와 다를 수 있다 |
-| 국가법령정보센터 | `check_sources.py`가 `lsInfoP.do?lsiSeq=<번호>&efYd=<시행일>` 주소의 본문을 받는다. | `(YYYY년 M월 D일 확인)` |
+| 국가법령정보센터 | `check_sources.py --law "개인정보 보호법 시행령"`이 지금 시행 중인 본문을 받고, 카드에 적을 주소(`lsInfoP.do?lsiSeq=<번호>&efYd=<시행일>`)를 보여 준다. 법이 "대통령령으로 정한다"고 하면 시행령도 받는다. | `(YYYY년 M월 D일 확인)` |
 | 공정거래위원회 공지 | `check_sources.py`가 공지 주소(`ftc.go.kr/www/selectBbsNttView.do?…`)의 글과 첨부된 한글 파일(`.hwpx`)의 본문을 함께 받는다. 카드에는 공지 주소를 적는다. | `(YYYY년 M월 D일 확인)` |
 | 논문(PMC, Springer 등) | PMC가 자동 읽기를 막으면 `check_sources.py`가 Europe PMC의 전문을 받는다. 다른 곳이 막으면 직접 Europe PMC에서 읽는다. `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:<DOI>&resultType=core&format=json`이 초록을, 공개 논문은 `https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/fullTextXML`이 전문을 준다. 거기에도 없으면 `https://api.openalex.org/works/doi:<DOI>`의 `locations`에서 저자 기관 저장소의 공개본을 찾아 받고 `--page`로 넘긴다. | 저자와 발행 연도 |
 | 사라진 글 | `https://web.archive.org/web/2026/<옛 주소>`에서 무슨 말이었는지 읽고, 같은 말을 하는 살아 있는 글을 찾아 연결한다. 못 찾으면 `card-care.md`의 「원문이 없어졌다」를 따른다. | 새로 연결한 글의 날짜 |

@@ -68,6 +68,29 @@ class TestReading(unittest.TestCase):
         self.assertIn("없는 쪽", sources.page_problem("Page not found. " + "x " * 400))
         self.assertEqual(sources.page_problem(PAGE), "")
 
+    def test_a_page_that_turns_programs_away_is_a_problem(self) -> None:
+        for shown in ("Making sure you're not a bot!", "Unusual Traffic Detected (Error 418)",
+                      "There was a problem providing the content you requested"):
+            self.assertIn("막음", sources.page_problem(f"{shown}\n{'Contact support. ' * 40}"))
+        self.assertEqual(sources.page_problem("An article about unusual traffic detected by sites. " + PAGE * 10), "")
+
+    def test_a_law_is_found_by_its_name(self) -> None:
+        page = (
+            '<input type="hidden" id="frm_lsiSeq" name="lsiSeq" value="292285" />'
+            '<input type="hidden" id="frm_efYd" name="efYd" value="20261201" />'
+            '<input type="hidden" id="lsNm" value="가나 법률 시행령" />'
+        )
+        with mock.patch.object(sources, "download", side_effect=lambda address: (page.encode(), address)) as download:
+            self.assertEqual(sources.law_url("가나 법률 시행령"), "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=292285&efYd=20261201")
+            self.assertTrue(download.call_args[0][0].isascii())
+            with self.assertRaises(ValueError):
+                sources.law_url("가나 법률")
+
+    def test_a_card_can_be_named_without_its_english_part(self) -> None:
+        cards = ["ux > 격자 (Grid)", "ux > 탭 (Tab)", "ux > 탭 (Tap)"]
+        self.assertEqual(sources.full_name("ux > 격자", cards), "ux > 격자 (Grid)")
+        self.assertEqual(sources.full_name("ux > 탭", cards), "ux > 탭")
+
     def test_an_empty_page_is_read_again_in_the_browser(self) -> None:
         with mock.patch.object(sources, "fetch_plain", return_value=sources.Page("", "u", f"{sources.THIN}(0자)")), \
                 mock.patch.object(sources, "read_with_browser", return_value=PAGE):

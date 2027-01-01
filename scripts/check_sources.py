@@ -7,6 +7,7 @@ Needs the internet, so it is not part of ``check.py``. Run it when cards are loo
     python scripts/check_sources.py --card "ux > 카드 이름"
     python scripts/check_sources.py --card "ux > 카드 이름" --find "grid|column"
     python scripts/check_sources.py --url "https://..." --find "grid|column"     before a card is written
+    python scripts/check_sources.py --law "개인정보 보호법 시행령" --find "제30조"     the version in force, and its address
     python scripts/check_sources.py --card "..." --page "https://doi.org/...=paper.pdf"     a paper read elsewhere
     python scripts/check_sources.py --card "..." --pages pages.txt     several of them, one a line
 
@@ -39,7 +40,7 @@ import urllib.request
 import zipfile
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import Any, Iterable, NamedTuple
 
 SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
@@ -63,6 +64,13 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9,ko;q=0.8",
 }
 GONE_RE = re.compile(r"page (?:cannot|can't|could not) be found|page not found|404 not found|페이지를 찾을 수 없", re.I)
+# What a site shows a program in place of the page. Only looked for on short pages: an article may be about these words.
+BLOCKED_RE = re.compile(
+    r"making sure you(?:'|’)re not a bot|unusual traffic detected|there was a problem providing the content you requested"
+    r"|checking your browser|just a moment\.\.\.|verify(?:ing)? (?:that )?you are (?:a )?human|enable javascript and cookies to continue", re.I
+)
+BLOCKED_PAGE = 3000
+LAW_PAGE = "https://www.law.go.kr/법령/"
 LINK_RE = re.compile(r"\]\(https?://[^)\s]+\)")
 WRITTEN_DATE_RE = re.compile(r"20\d\d년(?: ?\d{1,2}월)?(?: ?\d{1,2}일)?|20\d\d-\d\d-\d\d")
 QUOTE_RE = re.compile(r'"([^"\n]{8,})"|“([^”\n]{8,})”')
@@ -234,7 +242,24 @@ def page_problem(text: str) -> str:
         return f"{THIN}({len(text.strip())}자)"
     if GONE_RE.search(text[:3000]):
         return "없는 쪽이라고 나옴"
+    if len(text) < BLOCKED_PAGE and BLOCKED_RE.search(text):
+        return f"{UNREADABLE}사이트가 자동 읽기를 막음"
     return ""
+
+
+def law_url(name: str) -> str:
+    """The address of the version of a law or decree in force today. Its page is named after it, without spaces, and hides the number."""
+    source = download(LAW_PAGE.replace("법령", urllib.parse.quote("법령")) + urllib.parse.quote(re.sub(r"\s", "", name)))[0].decode("utf-8", "replace")
+    values = dict(re.findall(r'<input type="hidden" id="(frm_lsiSeq|frm_efYd|lsNm)"[^>]*value="([^"]+)"', source))
+    if len(values) < 3 or squeeze(html.unescape(values["lsNm"])) != squeeze(name):
+        raise ValueError(f"그 이름의 법령이 없음: {name}")
+    return f"https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq={values['frm_lsiSeq']}&efYd={values['frm_efYd']}"
+
+
+def full_name(name: str, cards: Iterable[str]) -> str:
+    """A card may be named without the English part in brackets when only one card fits."""
+    fits = [card for card in cards if card.startswith(f"{name} (")]
+    return fits[0] if name not in cards and len(fits) == 1 else name
 
 
 def is_korean(text: str) -> bool:
@@ -397,6 +422,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo-root", type=Path, default=SCRIPTS.parent)
     parser.add_argument("--card", action="append", default=[], help='볼 카드("사전 id > 표제어"). 여러 번 쓸 수 있다')
     parser.add_argument("--url", action="append", default=[], help="카드에 아직 없는 원문도 받는다. 여러 번 쓸 수 있다")
+    parser.add_argument("--law", action="append", default=[], help="법령 이름으로 지금 시행 중인 본문을 받는다. 여러 번 쓸 수 있다")
     parser.add_argument("--page", action="append", default=[], type=given_page, metavar="주소=파일",
                         help="그 주소의 원문으로 이 파일(PDF나 글)을 쓴다. 여러 번 쓸 수 있다")
     parser.add_argument("--pages", default=[], type=given_pages, metavar="파일",
@@ -410,18 +436,22 @@ def main(argv: list[str] | None = None) -> int:
 
     payload, _ = build_payload(root)
     cards = {f"{part['id']} > {entry['term']}": entry for part in payload["dictionaries"] for entry in part["entries"]}
-    names = list(args.card)
+    names = [full_name(name, cards) for name in args.card]
     if args.due:
         table, _ = load_all(root)
         names += [f"{item.dictionary} > {item.term}" for item in due_cards(table, args.on or today_in_korea())]
     names = list(dict.fromkeys(names))
     if unknown := [name for name in names if name not in cards]:
         parser.error(f"없는 카드: {', '.join(unknown)}")
+    try:
+        args.url += map(law_url, args.law)
+    except (OSError, ValueError) as error:
+        parser.error(f"--law: {error}")
     if not names and not args.url:
         if args.due:
             print("다시 볼 때가 된 카드가 없음")
             return 0
-        parser.error("--card나 --due로 볼 카드를, --url로 볼 원문을 고른다")
+        parser.error("--card나 --due로 볼 카드를, --url이나 --law로 볼 원문을 고른다")
     rows: list[dict[str, str]] = []
     if args.evidence:
         with args.evidence.open(encoding="utf-8-sig", newline="") as handle:

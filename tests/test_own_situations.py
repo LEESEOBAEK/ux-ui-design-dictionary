@@ -38,7 +38,7 @@ class TestOwnSituations(unittest.TestCase):
 
     def test_a_chosen_card_shows_the_place_of_each_of_its_sentences(self) -> None:
         cards = [
-            {"id": "t:가", "dictionary": "t", "term": "가", "description": "결제", "chapter": 1,
+            {"id": "t:가", "dictionary": "t", "term": "가 (Ga)", "description": "결제", "chapter": 1,
              "fields": {"상황 문장": ["결제 버튼을 눌렀는데 멈췄어", "이 사진의 배경을 지우고 싶어"]}},
             {"id": "t:나", "dictionary": "t", "term": "나", "description": "사진", "chapter": 1,
              "fields": {"상황 문장": ["사진 배경을 지우고 싶어"]}},
