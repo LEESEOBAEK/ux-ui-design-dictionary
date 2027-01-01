@@ -626,6 +626,14 @@
     {"dictionary": "contract-tax", "term": "AI로 만들었다고 알리기 (AI Transparency Notice)", "home": "contract-law", "alsoIn": ["working-with-ai"], "tools": [], "reason": "AI를 쓴 서비스를 내놓으며 법에 맞게 알리려던 중"},
     {"dictionary": "contract-tax", "term": "근로계약서와 임금명세서 (Employment Contract & Pay Slip)", "home": "hr", "alsoIn": ["contract-law"], "tools": [], "reason": "알바를 처음 쓰며 건넬 서류를 챙기던 중"},
     {"dictionary": "contract-tax", "term": "외주비에서 세금 떼기 (원천징수, Withholding Tax)", "home": "accounting-tax", "alsoIn": [], "tools": [], "reason": "외주비를 보내며 세금을 얼마나 뗄지 계산하던 중"},
-    {"dictionary": "contract-tax", "term": "부가세 신고 (VAT Return)", "home": "accounting-tax", "alsoIn": [], "tools": [], "reason": "부가세를 신고할 날짜를 찾던 중"}
+    {"dictionary": "contract-tax", "term": "부가세 신고 (VAT Return)", "home": "accounting-tax", "alsoIn": [], "tools": [], "reason": "부가세를 신고할 날짜를 찾던 중"},
+    {"dictionary": "dev", "term": "앱 심사에서 떨어지는 까닭 (App Rejection)", "home": "release-review", "alsoIn": ["mobile"], "tools": [], "reason": "앱 장터에서 거절된 앱을 고쳐 다시 내던 중"},
+    {"dictionary": "dev", "term": "앱이 모으는 정보 신고 (App Privacy Label & Data Safety)", "home": "release-review", "alsoIn": ["privacy"], "tools": [], "reason": "앱을 올리며 모으는 정보를 양식에 적던 중"},
+    {"dictionary": "dev", "term": "권한을 물어보는 때 (Permission Request Timing)", "home": "mobile", "alsoIn": ["ux-ui"], "tools": [], "reason": "앱에서 위치와 카메라 권한을 묻는 순서를 정하던 중"},
+    {"dictionary": "dev", "term": "나갔다 와도 쓰던 것 남기기 (State Restoration)", "home": "mobile", "alsoIn": ["ux-ui"], "tools": [], "reason": "앱이 꺼졌다 켜져도 쓰던 글이 남게 만들던 중"},
+    {"dictionary": "marketing", "term": "조회수가 떨어진 까닭 (Impressions & CTR)", "home": "content-social", "alsoIn": ["video-planning"], "tools": [], "reason": "올린 영상의 조회수가 낮아 까닭을 찾던 중"},
+    {"dictionary": "marketing", "term": "채널 경고와 저작권 신고 (Channel Strikes & Copyright Claims)", "home": "content-social", "alsoIn": ["copyright"], "tools": [], "reason": "유튜브에서 받은 경고에 대응하던 중"},
+    {"dictionary": "planning", "term": "문의에 답할 기한 (SLA, Service Level Agreement)", "home": "customer-support", "alsoIn": [], "tools": [], "reason": "밀린 문의에 답할 차례를 정하던 중"},
+    {"dictionary": "planning", "term": "만족도 묻기 (CSAT · NPS)", "home": "customer-support", "alsoIn": ["research"], "tools": [], "reason": "상담이 끝난 손님에게 만족했는지 묻던 중"}
   ]
 }

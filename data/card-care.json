@@ -64,7 +64,9 @@
       "멈춤 조건 (Stop Condition)": "fast",
       "이슈 템플릿 (Issue Template) / 이슈 폼": "fast",
       "워크트리 (Worktree)": "fast",
-      "계획 모드 (Plan Mode)": "fast"
+      "계획 모드 (Plan Mode)": "fast",
+      "앱 심사에서 떨어지는 까닭 (App Rejection)": "fast",
+      "앱이 모으는 정보 신고 (App Privacy Label & Data Safety)": "fast"
     },
     "test": {
       "실행 기록 (Test Log)": "tool"
@@ -323,7 +325,9 @@
       "리뷰 신뢰성 · 가짜 리뷰 탐지 (Review Authenticity & Fake Review Moderation)": "2027-01-01",
       "커뮤니티 운영 규칙 · 모더레이션 (Community Guidelines & Moderation)": "2026-12-30",
       "영업 파이프라인 · 리드 자격 검증 (Sales Pipeline & Lead Qualification)": "2026-12-30",
-      "고객 생애 가치 (LTV / CLV, Customer Lifetime Value)": "2026-12-30"
+      "고객 생애 가치 (LTV / CLV, Customer Lifetime Value)": "2026-12-30",
+      "조회수가 떨어진 까닭 (Impressions & CTR)": "2027-01-02",
+      "채널 경고와 저작권 신고 (Channel Strikes & Copyright Claims)": "2027-01-02"
     },
     "game": {
       "핵심 루프 (Core Loop)": "2026-12-28",
@@ -583,7 +587,11 @@
       "D-n 규칙 (D-n Label)": "2026-12-29",
       "스코프 (Scope)": "2026-12-29",
       "맥락 / 결정 / 결과 (ADR 본문)": "2026-12-29",
-      "복구 목표 (RTO / RPO)": "2026-12-31"
+      "복구 목표 (RTO / RPO)": "2026-12-31",
+      "앱 심사에서 떨어지는 까닭 (App Rejection)": "2027-01-02",
+      "앱이 모으는 정보 신고 (App Privacy Label & Data Safety)": "2027-01-02",
+      "권한을 물어보는 때 (Permission Request Timing)": "2027-01-02",
+      "나갔다 와도 쓰던 것 남기기 (State Restoration)": "2027-01-02"
     },
     "planning": {
       "디스커버리 (Discovery)": "2026-12-29",
@@ -605,7 +613,9 @@
       "사전 부검 (Pre-mortem)": "2026-12-29",
       "성공 지표 (Success Metrics)": "2026-12-29",
       "회고 (Retrospective)": "2026-12-29",
-      "바로 멈추고 고치기 (Jidoka / Stop the Line)": "2026-12-31"
+      "바로 멈추고 고치기 (Jidoka / Stop the Line)": "2026-12-31",
+      "문의에 답할 기한 (SLA, Service Level Agreement)": "2027-01-02",
+      "만족도 묻기 (CSAT · NPS)": "2027-01-02"
     },
     "test": {
       "불변 조건 (Invariant)": "2026-12-29",

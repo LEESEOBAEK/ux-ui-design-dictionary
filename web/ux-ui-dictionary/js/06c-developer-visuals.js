@@ -140,6 +140,8 @@
   register("작업 지시서 (Work Order)", "목표, 범위, 제약, 검증을 묶어 정확히 실행한다.", checklist("작업 지시서", ["목표·범위", "유지 제약", "검증 명령"], "실행 완료"));
   register("트랜잭션 (Transaction)", "여러 DB 작업을 하나로 묶어 실패 시 전부 되돌린다.", gate("재고·결제", "전부 성공?", "커밋", "하나라도 실패 시 롤백"));
   register("오프라인 입력·동기화 (Offline Entry & Sync)", "오프라인 저장 후 재연결 시 전송하고 중복을 합친다.", flow("기기 저장", "재연결 전송", "중복 병합", "네트워크 단절 대비"));
+  register("권한을 물어보는 때 (Permission Request Timing)", "권한은 그 기능을 쓸 때 묻고, 거절해도 나머지는 쓰게 한다.", gate("기능 누름", "허락?", "기능 쓰기", "다른 길 안내", "dev-accent"));
+  register("나갔다 와도 쓰던 것 남기기 (State Restoration)", "화면이 가려질 때 쓰던 것을 기기에 저장하고 다시 열면 되살린다.", flow("화면 가려짐", "기기에 저장", "되살리기", "그사이 앱이 꺼져도 남는다"));
   register("시크릿 (.env / Secret)", "코드와 예시 파일만 저장소에 올리고 실제 시크릿은 로컬에 분리한다.", group("Git 저장소", "코드·설정", ".env.example", "제외 (로컬)", ".env 시크릿", "실제 API 키"));
   register("인증·인가 (Authentication / Authorization)", "요청이 들어오면 신원 인증과 접근 권한 인가를 차례로 검사한다.", flow("요청 진입", "1. 인증", "2. 인가", "로그인 확인과 권한 검사를 둘 다 거친다"));
   register("HTTP 상태 코드 (HTTP Status Code)", "응답 성격에 따라 2xx 성공, 4xx 요청 오류, 5xx 서버 오류로 구분한다.", tri("HTTP 상태 코드", "2xx 성공", "4xx 요청오류", "5xx 서버오류"));
@@ -214,6 +216,8 @@
   register("슈퍼시드 (Superseded)", "기존 ADR 본문은 보존하고 상태만 새 ADR로 연결한다.", pair("ADR-0007", "Superseded", "ADR-0012", "Accepted (현재)", "", "dev-accent", "결정 이력 보존"));
   register("앱 심사 (App Review) 기간", "코드 수정 후 스토어 심사를 거쳐야 고객에게 복구된다.", flow("코드 수정", "스토어 심사", "고객 복구", "복구 안내에 심사 시간 포함"));
   register("토큰 노출 (Token Exposure)", "키가 유출되면 즉시 폐기·재발급하고 이력과 로그를 정리한다.", flow("키 유출", "폐기·재발급", "이력 정리", "파일 삭제만으로는 유출이 막히지 않는다", "dev-alert"));
+  register("앱 심사에서 떨어지는 까닭 (App Rejection)", "내기 전에 꺼짐, 시험용 계정, 링크를 살핀다.", checklist("내기 전에", ["안 꺼짐", "시험용 계정", "링크 열림"], "심사에 내기"));
+  register("앱이 모으는 정보 신고 (App Privacy Label & Data Safety)", "내 앱과 가져다 쓴 도구가 모으는 정보를 모두 장터 양식에 적는다.", split("장터 양식", "내 앱이 모음", "쓴 도구가 모음", "dev-accent", "dev-accent"));
   register("강제 업데이트 (Force Update)", "최소 지원 버전 미만 앱은 진입을 막고 필수 업데이트를 안내한다.", gate("앱 실행", "최소 버전?", "정상 진입", "강제 업데이트 안내", "dev-alert"));
   register("단계적 출시 (Staged Rollout)", "5% 사용자부터 열어 크래시를 확인한 뒤 100%로 확대한다.", flow("5% 출시", "크래시 확인", "100% 확대", "이상 시 배포 일시 중지"));
 
