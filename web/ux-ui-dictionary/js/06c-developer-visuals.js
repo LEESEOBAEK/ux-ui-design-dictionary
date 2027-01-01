@@ -142,6 +142,7 @@
   register("오프라인 입력·동기화 (Offline Entry & Sync)", "오프라인 저장 후 재연결 시 전송하고 중복을 합친다.", flow("기기 저장", "재연결 전송", "중복 병합", "네트워크 단절 대비"));
   register("권한을 물어보는 때 (Permission Request Timing)", "권한은 그 기능을 쓸 때 묻고, 거절해도 나머지는 쓰게 한다.", gate("기능 누름", "허락?", "기능 쓰기", "다른 길 안내", "dev-accent"));
   register("나갔다 와도 쓰던 것 남기기 (State Restoration)", "화면이 가려질 때 쓰던 것을 기기에 저장하고 다시 열면 되살린다.", flow("화면 가려짐", "기기에 저장", "되살리기", "그사이 앱이 꺼져도 남는다"));
+  register("지도 좌표 기준 (좌표계, Coordinate Reference System)", "자료의 좌표 기준을 찾아 지도가 쓰는 기준으로 바꾼 뒤 올린다.", flow("기준 찾기", "좌표 변환", "지도에 찍기", "기준이 다르면 엉뚱한 곳에 찍힌다"));
   register("시크릿 (.env / Secret)", "코드와 예시 파일만 저장소에 올리고 실제 시크릿은 로컬에 분리한다.", group("Git 저장소", "코드·설정", ".env.example", "제외 (로컬)", ".env 시크릿", "실제 API 키"));
   register("인증·인가 (Authentication / Authorization)", "요청이 들어오면 신원 인증과 접근 권한 인가를 차례로 검사한다.", flow("요청 진입", "1. 인증", "2. 인가", "로그인 확인과 권한 검사를 둘 다 거친다"));
   register("HTTP 상태 코드 (HTTP Status Code)", "응답 성격에 따라 2xx 성공, 4xx 요청 오류, 5xx 서버 오류로 구분한다.", tri("HTTP 상태 코드", "2xx 성공", "4xx 요청오류", "5xx 서버오류"));

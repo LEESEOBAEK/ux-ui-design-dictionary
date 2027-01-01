@@ -634,6 +634,11 @@
     {"dictionary": "marketing", "term": "조회수가 떨어진 까닭 (Impressions & CTR)", "home": "content-social", "alsoIn": ["video-planning"], "tools": [], "reason": "올린 영상의 조회수가 낮아 까닭을 찾던 중"},
     {"dictionary": "marketing", "term": "채널 경고와 저작권 신고 (Channel Strikes & Copyright Claims)", "home": "content-social", "alsoIn": ["copyright"], "tools": [], "reason": "유튜브에서 받은 경고에 대응하던 중"},
     {"dictionary": "planning", "term": "문의에 답할 기한 (SLA, Service Level Agreement)", "home": "customer-support", "alsoIn": [], "tools": [], "reason": "밀린 문의에 답할 차례를 정하던 중"},
-    {"dictionary": "planning", "term": "만족도 묻기 (CSAT · NPS)", "home": "customer-support", "alsoIn": ["research"], "tools": [], "reason": "상담이 끝난 손님에게 만족했는지 묻던 중"}
+    {"dictionary": "planning", "term": "만족도 묻기 (CSAT · NPS)", "home": "customer-support", "alsoIn": ["research"], "tools": [], "reason": "상담이 끝난 손님에게 만족했는지 묻던 중"},
+    {"dictionary": "media", "term": "도트 그림 색 묶기 (팔레트, Indexed Color)", "home": "art-2d", "alsoIn": ["graphic-brand"], "tools": [], "reason": "도트 캐릭터의 색을 여러 벌로 바꾸던 중"},
+    {"dictionary": "media", "term": "자막이 읽히는 속도 (Subtitle Reading Speed)", "home": "media-review", "alsoIn": ["editing"], "tools": [], "reason": "자막을 읽을 시간이 되는지 확인하던 중"},
+    {"dictionary": "planning", "term": "학습 목표 (Learning Outcomes)", "home": "education", "alsoIn": [], "tools": [], "reason": "강의에서 무엇을 가르칠지 정하던 중"},
+    {"dictionary": "dev", "term": "지도 좌표 기준 (좌표계, Coordinate Reference System)", "home": "data-analytics", "alsoIn": ["research"], "tools": [], "reason": "공공데이터를 지도에 올리던 중"},
+    {"dictionary": "planning", "term": "해외 거래 조건 (인코텀즈, Incoterms)", "home": "logistics", "alsoIn": ["shop-ops"], "tools": [], "reason": "해외 거래처에 물건 값을 알려 주던 중"}
   ]
 }

@@ -43,7 +43,9 @@
       "여러 장의 일관성 (Consistency)": "fast",
       "인페인팅 (Inpainting)": "fast",
       "키프레임 (Keyframe)": "fast",
-      "라우드니스 맞추기 (Loudness Normalization)": "fast"
+      "라우드니스 맞추기 (Loudness Normalization)": "fast",
+      "도트 그림 색 묶기 (팔레트, Indexed Color)": "tool",
+      "자막이 읽히는 속도 (Subtitle Reading Speed)": "tool"
     },
     "dev": {
       "CLAUDE.md / AGENTS.md": "fast",
@@ -417,7 +419,9 @@
       "자막 (Captions / Subtitles)": "2026-12-29",
       "로그 촬영 (Log Recording)": "2026-12-31",
       "색 관리 (Color Management)": "2026-12-31",
-      "라우드니스 맞추기 (Loudness Normalization)": "2026-12-31"
+      "라우드니스 맞추기 (Loudness Normalization)": "2026-12-31",
+      "도트 그림 색 묶기 (팔레트, Indexed Color)": "2027-01-02",
+      "자막이 읽히는 속도 (Subtitle Reading Speed)": "2027-01-02"
     },
     "local-ai": {
       "모델 카드 (Model Card)": "2026-12-28",
@@ -591,7 +595,8 @@
       "앱 심사에서 떨어지는 까닭 (App Rejection)": "2027-01-02",
       "앱이 모으는 정보 신고 (App Privacy Label & Data Safety)": "2027-01-02",
       "권한을 물어보는 때 (Permission Request Timing)": "2027-01-02",
-      "나갔다 와도 쓰던 것 남기기 (State Restoration)": "2027-01-02"
+      "나갔다 와도 쓰던 것 남기기 (State Restoration)": "2027-01-02",
+      "지도 좌표 기준 (좌표계, Coordinate Reference System)": "2027-01-02"
     },
     "planning": {
       "디스커버리 (Discovery)": "2026-12-29",
@@ -615,7 +620,9 @@
       "회고 (Retrospective)": "2026-12-29",
       "바로 멈추고 고치기 (Jidoka / Stop the Line)": "2026-12-31",
       "문의에 답할 기한 (SLA, Service Level Agreement)": "2027-01-02",
-      "만족도 묻기 (CSAT · NPS)": "2027-01-02"
+      "만족도 묻기 (CSAT · NPS)": "2027-01-02",
+      "학습 목표 (Learning Outcomes)": "2027-01-02",
+      "해외 거래 조건 (인코텀즈, Incoterms)": "2027-01-02"
     },
     "test": {
       "불변 조건 (Invariant)": "2026-12-29",
