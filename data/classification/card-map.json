@@ -249,6 +249,7 @@
     {"dictionary": "research", "term": "접근 날짜 (Access Date)", "home": "research", "alsoIn": ["writing-editing"], "tools": [], "reason": "인용한 웹페이지의 시점을 남기던 중"},
     {"dictionary": "research", "term": "검색 기록 (Search Log)", "home": "research", "alsoIn": [], "tools": [], "reason": "자료 찾은 과정을 적던 중"},
     {"dictionary": "research", "term": "출처 기록 (Provenance Logging)", "home": "research", "alsoIn": ["working-with-ai"], "tools": [], "reason": "결론이 나온 자료를 따지던 중"},
+    {"dictionary": "research", "term": "저장한 까닭 남기기 (Save Context)", "home": "research", "alsoIn": [], "tools": [], "reason": "모아 둔 자료를 다시 꺼내 보던 중"},
     {"dictionary": "research", "term": "링크 부식 (Link Rot)", "home": "research", "alsoIn": [], "tools": [], "reason": "보고서의 출처 링크를 챙기던 중"},
     {"dictionary": "research", "term": "콘텐츠 드리프트 (Content Drift)", "home": "research", "alsoIn": [], "tools": [], "reason": "인용한 문구를 원문에서 찾던 중"},
     {"dictionary": "research", "term": "갱신 (Update)", "home": "research", "alsoIn": ["writing-editing"], "tools": [], "reason": "옛 보고서를 새 근거로 고치던 중"},
