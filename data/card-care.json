@@ -297,7 +297,9 @@
       "AI 피드백 모으기 (Explicit & Implicit Feedback)": "2026-12-30",
       "채점자 고르기 (LLM-as-a-Judge)": "2026-12-31",
       "대화 기억 (AI Memory)": "2026-12-31",
-      "내 판단 먼저, AI 답은 나중에 (Delayed Prediction)": "2027-01-01"
+      "내 판단 먼저, AI 답은 나중에 (Delayed Prediction)": "2027-01-01",
+      "AI 판정이 누구에게 불리한지 보기 (Subgroup Accuracy)": "2027-01-01",
+      "AI에 맡기다 실력 잃기 (Skill Erosion)": "2027-01-01"
     },
     "marketing": {
       "포지셔닝 (Positioning)": "2026-12-28",
