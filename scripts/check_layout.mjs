@@ -22,6 +22,14 @@ const WIDTHS = [320, 390, 719, 720, 900, 1280];
 // No card fits this sentence, and the one that helps is the third choice. The choices appear once typing stops.
 const ASK_BACK_QUERY = "동네에 카페가 열 군데가 넘는데 우리 가게만의 색깔을 뭘로 잡아야 할지 모르겠어요";
 
+// The answer is kept when the dialog's close event fires, which a busy computer can delay, so wait for the event itself.
+const answerFirstVisit = (value) => `new Promise((done, fail) => {
+  const question = document.getElementById("missed-question");
+  question.addEventListener("close", done, { once: true });
+  setTimeout(() => fail(Error("첫 방문 질문이 닫히지 않음")), 10000);
+  question.querySelector("[value=${value}]").click();
+})`;
+
 /* Each state is run in the page on a fresh load. Add one when a screen gains a state worth guarding. */
 const STATES = {
   home: "",
@@ -104,14 +112,12 @@ const STATES = {
   `,
   "first-visit": "if (!document.getElementById('missed-question').open) throw Error('첫 방문 질문 누락')",
   "first-visit-yes": `
-    document.querySelector("#missed-question [value=yes]").click();
-    return new Promise((done) => setTimeout(done, 100)).then(() => {
+    return ${answerFirstVisit("yes")}.then(() => {
       if (!app.readStorage("uxdict.missedSearches.v1", {}).on) throw Error("모아 두기를 골랐는데 꺼져 있음");
     });
   `,
   "first-visit-no": `
-    document.querySelector("#missed-question [value=no]").click();
-    return new Promise((done) => setTimeout(done, 100)).then(() => {
+    return ${answerFirstVisit("no")}.then(() => {
       if (app.readStorage("uxdict.missedSearches.v1", { on: true }).on) throw Error("괜찮아요를 골랐는데 켜짐");
     });
   `,
