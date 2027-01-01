@@ -591,6 +591,42 @@
         }
       ]
     },
+    "contract-tax": {
+      label: "계약·세금 사전",
+      title: "계약·세금 사전 3분 사용법",
+      subtitle: "남의 것을 쓰고, 일을 맡기고, 돈을 줄 때 무엇을 먼저 확인할지 찾는 흐름",
+      steps: [
+        {
+          num: "1",
+          title: "막힌 일을 그대로 적기",
+          body: "'무료 글꼴을 로고에 써도 돼?', '프리랜서한테 돈 줄 때 세금을 얼마나 떼?'처럼 헷갈리는 말을 그대로 적으세요."
+        },
+        {
+          num: "2",
+          title: "내 사정을 넣어 AI에 묻기",
+          body: "카드의 좋은 지시에서 누가, 누구에게, 언제, 얼마를 내 사정으로 바꾸고, 근거가 된 조항을 함께 적어 달라고 하세요."
+        },
+        {
+          num: "3",
+          title: "공식 원문의 날짜 확인하기",
+          body: "법과 세율은 바뀝니다. 카드에 적힌 확인 날짜를 보고 공식 원문을 다시 연 뒤, 돈이 걸린 일은 전문가에게 확인하세요."
+        }
+      ],
+      examples: [
+        {
+          situation: "무료 글꼴을 로고에 써도 돼?",
+          term: "글꼴·그림을 써도 되는 범위 (Usage Rights)",
+          dictId: "contract-tax",
+          id: "contract-tax:글꼴·그림을 써도 되는 범위 (Usage Rights)"
+        },
+        {
+          situation: "프리랜서한테 돈 줄 때 세금을 얼마나 떼?",
+          term: "외주비에서 세금 떼기 (원천징수, Withholding Tax)",
+          dictId: "contract-tax",
+          id: "contract-tax:외주비에서 세금 떼기 (원천징수, Withholding Tax)"
+        }
+      ]
+    },
     test: {
       label: "테스트 사전",
       title: "테스트 사전 3분 사용법",

@@ -321,14 +321,14 @@ def validate_data_mode(repo_root: Path) -> tuple[list[str], dict[str, Any] | Non
     if (
         not isinstance(dictionaries, list)
         or any(not isinstance(item, dict) for item in dictionaries)
-        or [item.get("id") for item in dictionaries] != ["research", "planning", "ux", "dev", "test", "visibility", "ai", "marketing", "game", "unity", "godot", "unreal", "media", "local-ai", "computer", "privacy"]
+        or [item.get("id") for item in dictionaries] != ["research", "planning", "ux", "dev", "test", "visibility", "ai", "marketing", "game", "unity", "godot", "unreal", "media", "local-ai", "computer", "privacy", "contract-tax"]
     ):
-        errors.append(f"[{html_label}] Expected research, planning, UX/UI, developer, testing, search visibility, AI use, marketing, game making, Unity, Godot, Unreal, image and video making, local AI model, computer, and privacy dictionaries")
+        errors.append(f"[{html_label}] Expected research, planning, UX/UI, developer, testing, search visibility, AI use, marketing, game making, Unity, Godot, Unreal, image and video making, local AI model, computer, privacy, and contract and tax dictionaries")
         return errors, None, html_text
-    research, planning, ux, dev, testing, visibility, ai_use, marketing, game, unity, godot, unreal, media, local_ai, computer, privacy = dictionaries
+    research, planning, ux, dev, testing, visibility, ai_use, marketing, game, unity, godot, unreal, media, local_ai, computer, privacy, contract_tax = dictionaries
     if dev.get("stages") != [] or not dev.get("chapters") or not dev.get("entries"):
         errors.append(f"[{html_label}] Invalid developer dictionary data")
-    for dictionary in (research, planning, testing, visibility, ai_use, marketing, game, unity, godot, unreal, media, local_ai, computer, privacy):
+    for dictionary in (research, planning, testing, visibility, ai_use, marketing, game, unity, godot, unreal, media, local_ai, computer, privacy, contract_tax):
         errors.extend(check_related_dictionary_data(dictionary, dictionaries, html_label))
     errors.extend(check_browse_data(payload, dictionaries, html_label))
     payload.update({key: ux.get(key) for key in ("entries", "chapters", "stages")})

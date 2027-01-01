@@ -618,6 +618,14 @@
     {"dictionary": "game", "term": "맵 나눠 불러오기 (World Streaming)", "home": "gameplay", "alsoIn": ["environment-art"], "tools": [], "reason": "넓은 맵을 불러오며 메모리를 다루던 중"},
     {"dictionary": "privacy", "term": "내 정보 요청 받기 (열람 · 정정 · 처리정지, Data Subject Request)", "home": "privacy", "alsoIn": ["customer-support"], "tools": [], "reason": "회원이 보낸 개인정보 요청에 답하던 중"},
     {"dictionary": "privacy", "term": "개인정보 유출 알림 (Data Breach Notification)", "home": "privacy", "alsoIn": ["security"], "tools": [], "reason": "개인정보가 샌 사고를 회원과 기관에 알리던 중"},
-    {"dictionary": "privacy", "term": "받은 목적으로만 쓰기 (Purpose Limitation)", "home": "privacy", "alsoIn": ["marketing"], "tools": [], "reason": "이미 받은 고객 정보를 다른 일에 쓰려던 중"}
+    {"dictionary": "privacy", "term": "받은 목적으로만 쓰기 (Purpose Limitation)", "home": "privacy", "alsoIn": ["marketing"], "tools": [], "reason": "이미 받은 고객 정보를 다른 일에 쓰려던 중"},
+    {"dictionary": "contract-tax", "term": "오픈소스 조건 (Open Source License)", "home": "copyright", "alsoIn": ["dev-common"], "tools": [], "reason": "공개된 코드를 내 프로그램에 넣어도 되는지 조건을 따지던 중"},
+    {"dictionary": "contract-tax", "term": "글꼴·그림을 써도 되는 범위 (Usage Rights)", "home": "copyright", "alsoIn": [], "tools": [], "reason": "무료 글꼴과 그림을 로고나 상품에 써도 되는지 따지던 중"},
+    {"dictionary": "contract-tax", "term": "외주 결과물은 누구 것인가 (Copyright Assignment)", "home": "contract-law", "alsoIn": ["copyright"], "tools": [], "reason": "외주를 맡기며 결과물의 권리를 계약서에 적던 중"},
+    {"dictionary": "contract-tax", "term": "약관에 넣으면 안 되는 말 (Unfair Terms)", "home": "contract-law", "alsoIn": [], "tools": [], "reason": "서비스 이용 약관을 처음 쓰던 중"},
+    {"dictionary": "contract-tax", "term": "AI로 만들었다고 알리기 (AI Transparency Notice)", "home": "contract-law", "alsoIn": ["working-with-ai"], "tools": [], "reason": "AI를 쓴 서비스를 내놓으며 법에 맞게 알리려던 중"},
+    {"dictionary": "contract-tax", "term": "근로계약서와 임금명세서 (Employment Contract & Pay Slip)", "home": "hr", "alsoIn": ["contract-law"], "tools": [], "reason": "알바를 처음 쓰며 건넬 서류를 챙기던 중"},
+    {"dictionary": "contract-tax", "term": "외주비에서 세금 떼기 (원천징수, Withholding Tax)", "home": "accounting-tax", "alsoIn": [], "tools": [], "reason": "외주비를 보내며 세금을 얼마나 뗄지 계산하던 중"},
+    {"dictionary": "contract-tax", "term": "부가세 신고 (VAT Return)", "home": "accounting-tax", "alsoIn": [], "tools": [], "reason": "부가세를 신고할 날짜를 찾던 중"}
   ]
 }
