@@ -18,6 +18,10 @@ Multi-context layout (`GLOSSARY-MAP.md` at repo root: `/` dictionary app and `sh
 
 Every card has one home field. Before adding, renaming or moving a card, or adding or changing a field, follow `docs/agents/classification.md`.
 
+### Card work
+
+Before making a card or changing what one says, follow `docs/agents/card-work.md`: the order of steps, and when each is done.
+
 ### Card care
 
 Every card records when its sources were last opened. Before re-checking cards, adding a card, or planning a new dictionary, follow `docs/agents/card-care.md`.
