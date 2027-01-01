@@ -6,9 +6,11 @@ Needs the internet, so it is not part of ``check.py``. Run it when cards are loo
     python scripts/check_sources.py --due                         cards that are due today
     python scripts/check_sources.py --card "ux > 카드 이름"
     python scripts/check_sources.py --card "ux > 카드 이름" --find "grid|column"
+    python scripts/check_sources.py --url "https://..." --find "grid|column"     before a card is written
+    python scripts/check_sources.py --card "..." --page "https://doi.org/...=paper.pdf"     a paper read elsewhere
 
 Fails on a page that cannot be read, a foreign quote that is not on the card's pages, and a mistake
-in the evidence table (``--evidence``). Numbers, code and Korean quotes are only listed: a page may
+in the evidence table (``--evidence``), and an update date on a card that is later than the one the page shows. Numbers, code and Korean quotes are only listed: a page may
 write 3 as "three", and a card also puts its own Korean words in quotation marks.
 It also lists the evidence sentences that carry a condition or a hedge, because a card easily drops those.
 It finds words, not meaning: whether a sentence supports the claim is for the reader to decide.
@@ -34,7 +36,7 @@ import tempfile
 import urllib.parse
 import urllib.request
 import zipfile
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -65,6 +67,14 @@ HEDGE_RE = re.compile(
     r"바람직|수(?:도)? 있|다만|원칙적|권고|필요가 있|노력해야"
     r"|\b(?:may|might|could|typically|usually|often|generally|unless|except|recommend\w*)\b", re.I
 )
+# The date a reader sees after "Last updated on" and the like, and the date a card gives for a source (not the day we looked).
+MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+SHOWN_DATE_RE = re.compile(
+    r"(?:last (?:updated|modified)|date:\s*updated|page was last modified)(?:\s+on)?[\s:]*"
+    r"(?:(?P<iso>20\d\d-\d\d-\d\d)|(?P<month>[a-z]{3})[a-z]*\.? (?P<day>\d{1,2}),? (?P<year>20\d\d)"
+    r"|(?P<day2>\d{1,2}) (?P<month2>[a-z]{3})[a-z]*\.?,? (?P<year2>20\d\d))", re.I
+)
+CARD_DATE_RE = re.compile(r"\]\((https?://[^)\s]+)\)\([^)]*?(20\d\d)년 (\d{1,2})월 (\d{1,2})일(?:\)| 갱신| 수정본)")
 NUMBER_RE = re.compile(r"(?<![\w.,-])\d[\d,]*(?:\.\d+)?")
 
 
@@ -256,6 +266,54 @@ def missing_details(words: str, texts: list[str]) -> list[str]:
     return list(dict.fromkeys([f"`{code}`" for code in codes] + found))
 
 
+def shown_date(text: str) -> date | None:
+    """The newest update date the page shows its readers. Dates hidden in the page's head are not read."""
+    found = []
+    for match in SHOWN_DATE_RE.finditer(text):
+        part = match.groupdict()
+        try:
+            if part["iso"]:
+                found.append(date.fromisoformat(part["iso"]))
+            else:
+                month = (part["month"] or part["month2"]).lower()
+                found.append(date(int(part["year"] or part["year2"]), MONTHS.index(month) + 1, int(part["day"] or part["day2"])))
+        except ValueError:
+            continue
+    return max(found, default=None)
+
+
+def date_gaps(entry: dict[str, Any], pages: dict[str, Page]) -> tuple[list[str], list[str]]:
+    """Update dates on the card that are later than the page's own (wrong), and earlier (the page changed since).
+    One day apart is the same date in another time zone."""
+    wrong, changed = [], []
+    for url, *parts in CARD_DATE_RE.findall(entry["fields"].get("실무 기준", "")):
+        page = pages.get(page_url(url))
+        shown = shown_date(page.text) if page and not page.problem else None
+        if not shown:
+            continue
+        written = date(*map(int, parts))
+        line = f"{url}: 카드 {written}, 원문 쪽 {shown}"
+        if written - shown > timedelta(days=1):
+            wrong.append(line)
+        elif shown - written > timedelta(days=1):
+            changed.append(line)
+    return wrong, changed
+
+
+def given_page(value: str) -> tuple[str, Page]:
+    """A page saved on this computer, given as ADDRESS=FILE, in place of the one the address opens."""
+    url, _, name = value.rpartition("=")
+    path = Path(name)
+    if not url.startswith("http") or not path.is_file():
+        raise argparse.ArgumentTypeError(f"주소=파일 모양이 아니거나 없는 파일: {value}")
+    try:
+        raw = path.read_bytes()
+        text = pdf_text(raw) if raw[:4] == b"%PDF" else raw.decode("utf-8", "replace")
+    except (OSError, subprocess.SubprocessError) as error:
+        raise argparse.ArgumentTypeError(f"{name}: {error}") from error
+    return page_url(url), Page(text, page_url(url), page_problem(text))
+
+
 def evidence_errors(rows: list[dict[str, str]], names: list[str], pages: dict[str, Page], sources: dict[str, list[str]]) -> list[str]:
     """Every chosen card has a row for its definition, and every row's sentence is on the page it names."""
     errors = []
@@ -296,6 +354,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--repo-root", type=Path, default=SCRIPTS.parent)
     parser.add_argument("--card", action="append", default=[], help='볼 카드("사전 id > 표제어"). 여러 번 쓸 수 있다')
+    parser.add_argument("--url", action="append", default=[], help="카드에 아직 없는 원문도 받는다. 여러 번 쓸 수 있다")
+    parser.add_argument("--page", action="append", default=[], type=given_page, metavar="주소=파일",
+                        help="그 주소의 원문으로 이 파일(PDF나 글)을 쓴다. 여러 번 쓸 수 있다")
     parser.add_argument("--due", action="store_true", help="다시 볼 때가 된 카드를 모두 본다")
     parser.add_argument("--on", type=date.fromisoformat, help="--due를 이 날짜(YYYY-MM-DD) 기준으로 센다")
     parser.add_argument("--evidence", type=Path, help=f"근거표 CSV({','.join(EVIDENCE_COLUMNS)})도 원문과 견준다")
@@ -312,11 +373,11 @@ def main(argv: list[str] | None = None) -> int:
     names = list(dict.fromkeys(names))
     if unknown := [name for name in names if name not in cards]:
         parser.error(f"없는 카드: {', '.join(unknown)}")
-    if not names:
+    if not names and not args.url:
         if args.due:
             print("다시 볼 때가 된 카드가 없음")
             return 0
-        parser.error("--card나 --due로 볼 카드를 고른다")
+        parser.error("--card나 --due로 볼 카드를, --url로 볼 원문을 고른다")
     rows: list[dict[str, str]] = []
     if args.evidence:
         with args.evidence.open(encoding="utf-8-sig", newline="") as handle:
@@ -328,9 +389,12 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(f"근거표에 없는 카드: {', '.join(sorted(unknown))}")
 
     sources = {name: cards[name].get("sources", []) for name in names}
-    urls = list(dict.fromkeys(page_url(url) for name in names for url in sources[name]))
+    urls = list(dict.fromkeys(page_url(url) for name in names for url in sources[name]) | dict.fromkeys(map(page_url, args.url)))
+    given = dict(args.page)
+    if unknown := given.keys() - set(urls):
+        parser.error(f"--page의 주소가 볼 원문에 없음: {', '.join(sorted(unknown))}")
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
-        pages = dict(zip(urls, pool.map(fetch, urls)))
+        pages = dict(zip(urls, pool.map(lambda url: given.get(url) or fetch(url), urls)))
     saved = save_pages(root / SAVE_REL, pages)
 
     errors = []
@@ -352,6 +416,10 @@ def main(argv: list[str] | None = None) -> int:
         if doubts := missing_details(words, texts) + [f'"{quote}"' for quote in quotes if is_korean(quote)]:
             print(f"  {name}: {', '.join(doubts)}")
         errors += [f"{name}: 원문에 없는 인용문: {quote}" for quote in quotes if not is_korean(quote)]
+    gaps = {name: date_gaps(cards[name], pages) for name in names}
+    errors += [f"{name}: 원문보다 늦은 갱신일: {line}" for name in names for line in gaps[name][0]]
+    if changed := [f"  {name}: {line}" for name in names for line in gaps[name][1]]:
+        print("\n카드를 쓴 뒤 바뀐 원문(다시 읽는다)\n" + "\n".join(changed))
     if args.evidence:
         errors += evidence_errors(rows, names, pages, sources)
         print("\n조건이나 조심스러운 말이 있는 원문(카드 글에도 남아 있는지 직접 본다)")

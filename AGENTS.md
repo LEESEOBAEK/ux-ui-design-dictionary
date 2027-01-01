@@ -1,5 +1,7 @@
 ## Agent skills
 
+When the user invokes a `$<name>` or `/<name>` skill not listed in available skills, check `$HOME/.gemini/skills/` and `$HOME/.agents/skills*` before reporting it missing.
+
 ### Issue tracker
 
 Issues and specs are tracked as local markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`. Start any multi-step implementation by writing its issue file (request quote, completion criteria, checklist) so an interrupted run can resume from it.

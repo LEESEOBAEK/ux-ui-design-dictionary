@@ -119,6 +119,32 @@ class TestComparing(unittest.TestCase):
         self.assertIn("카드에 없는 주소", errors({**row, "주소": "https://b.example/"}))
 
 
+class TestDates(unittest.TestCase):
+    URL = "https://a.example/x"
+
+    def gaps(self, written: str, shown: str) -> tuple[list[str], list[str]]:
+        entry = {"fields": {"실무 기준": f"[글]({self.URL}#part)({written})은 이렇게 말한다."}}
+        return sources.date_gaps(entry, {self.URL: sources.Page(f"{PAGE}\n{shown}", self.URL, "")})
+
+    def test_the_date_readers_see_is_read(self) -> None:
+        for shown in ("Last updated on \n\t2025-08-11", "This page was last modified on Aug 11, 2025 by", "Date: Updated 11 August 2025."):
+            self.assertEqual(str(sources.shown_date(shown)), "2025-08-11", shown)
+        self.assertIsNone(sources.shown_date("Released on 2025-08-11. Last updated on request."))
+
+    def test_a_date_later_than_the_page_is_wrong_and_an_earlier_one_means_it_changed(self) -> None:
+        shown = "Last updated on 2025-08-11"
+        wrong, changed = self.gaps("2026년 11월 24일 갱신", shown)
+        self.assertEqual((len(wrong), changed), (1, []))
+        self.assertIn("카드 2026-11-24, 원문 쪽 2025-08-11", wrong[0])
+        wrong, changed = self.gaps("WCAG 2.2, AA, 2024년 1월 2일 수정본", shown)
+        self.assertEqual((wrong, len(changed)), ([], 1))
+
+    def test_time_zones_and_days_we_looked_are_not_gaps(self) -> None:
+        self.assertEqual(self.gaps("2025년 8월 12일 갱신", "Last updated on 2025-08-11"), ([], []))
+        self.assertEqual(self.gaps("2026년 11월 24일 확인", "Last updated on 2025-08-11"), ([], []))
+        self.assertEqual(self.gaps("2026년 11월 24일 갱신", ""), ([], []))
+
+
 class TestCommand(unittest.TestCase):
     ENTRY = {"term": "격자", "fields": {"실무 기준": 'NN/g: "A grid is a set of columns"'}, "sources": ["https://a.example/x"]}
 
@@ -138,6 +164,30 @@ class TestCommand(unittest.TestCase):
         code, shown = self.run_with(sources.Page("", "https://a.example/x", "열지 못함: HTTP Error 404"))
         self.assertEqual(code, 1)
         self.assertIn("https://a.example/x: 열지 못함", shown)
+
+
+    def test_a_source_is_read_before_any_card_has_it(self) -> None:
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as root, \
+                mock.patch.object(sources, "build_payload", return_value=({"dictionaries": []}, None)), \
+                mock.patch.object(sources, "fetch", return_value=sources.Page(PAGE, "https://a.example/new", "")), \
+                contextlib.redirect_stdout(out):
+            code = sources.main(["--repo-root", root, "--url", "https://a.example/new", "--find", "columns"])
+        self.assertEqual(code, 0)
+        self.assertIn("· A grid is a set of columns.", out.getvalue())
+
+    def test_a_saved_file_stands_in_for_the_page(self) -> None:
+        out = io.StringIO()
+        payload = {"dictionaries": [{"id": "ux", "entries": [self.ENTRY]}]}
+        with tempfile.TemporaryDirectory() as root, mock.patch.object(sources, "build_payload", return_value=(payload, None)), \
+                mock.patch.object(sources, "fetch", side_effect=AssertionError("the saved file was not used")), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            saved = Path(root, "paper.txt")
+            saved.write_text(PAGE, encoding="utf-8")
+            self.assertEqual(sources.main(["--repo-root", root, "--card", "ux > 격자", "--page", f"https://a.example/x={saved}"]), 0)
+            with self.assertRaises(SystemExit):
+                sources.main(["--repo-root", root, "--card", "ux > 격자", "--page", f"https://b.example/={saved}"])
+        self.assertIn("볼 원문에 없음", out.getvalue())
 
 
 if __name__ == "__main__":
