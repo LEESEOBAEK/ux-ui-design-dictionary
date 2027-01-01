@@ -1646,7 +1646,7 @@ API 키, DB 비밀번호, 서명 키처럼 코드 저장소에 직접 적지 않
 - 모듈 경계 (Module Boundary) | 각 모듈이 맡는 책임과 공개 인터페이스의 선 | 결합도를 낮추기 위해 책임과 접근 경로를 나눌 때 모듈 경계를 잡는다. | 위
 
 #### 실무 기준
-[마이크로소프트의 서비스 나누기 글](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis)(2026년 2월 23일)은 다른 서비스를 함께 고치지 않고 하나만 고칠 수 있으면 느슨하게 묶인 것이라고 한다. 최근에 늘 같이 고친 파일이 있다면 묶여 있다는 신호다. [마이크로소프트의 설계 원칙](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/architectural-principles)(2021년 12월 12일)은 겹치는 코드를 억지로 합쳐 잘못 묶느니 겹치는 채로 두는 편이 낫다고 한다. 결합을 모두 없앨 수는 없다.
+[마이크로소프트의 서비스 나누기 글](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis)(2026년 2월 25일 갱신)은 다른 서비스를 함께 고치지 않고 하나만 고칠 수 있으면 느슨하게 묶인 것이라고 한다. 최근에 늘 같이 고친 파일이 있다면 묶여 있다는 신호다. [마이크로소프트의 설계 원칙](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/architectural-principles)(2023년 5월 9일 갱신)은 겹치는 코드를 억지로 합쳐 잘못 묶느니 겹치는 채로 두는 편이 낫다고 한다. 결합을 모두 없앨 수는 없다.
 
 #### 분야
 - 코어
