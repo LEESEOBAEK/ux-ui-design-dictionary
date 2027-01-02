@@ -1908,6 +1908,7 @@ Scott Hurff의 UI 5대 상태 모델에서 데이터가 1~2건만 채워져 아�
 - 오프라인 입력·동기화 (Offline Entry & Sync) | 네트워크 단절 중 기기에 저장하고 재연결 시 중복 병합 전송 | 오프라인 환경에서도 입력 데이터를 잃지 않게 설계할 때 쓴다. | 위
 - Stale-While-Revalidate | 저장된 옛 응답을 먼저 쓰고 뒤에서 새로 받는 캐시 방식 | 내가 바꾼 값을 응답 전에 먼저 보일 땐 Optimistic UI, 전에 읽어 둔 값을 먼저 보일 땐 Stale-While-Revalidate를 쓴다.
 - Prefetching / Optimistic Navigation | 다음에 열 화면의 자료를 미리 받아 두는 기법 | 저장 결과를 응답 전에 먼저 보일 땐 Optimistic UI, 다음 화면의 자료를 미리 받아 이동을 빠르게 할 땐 Prefetching / Optimistic Navigation을 쓴다.
+- 친구 화면과 내 화면이 다를 때 (지연 보상, Lag Compensation) | 여럿이 하는 게임에서 먼저 움직여 보이거나 시간을 되감아, 늦음을 덜 느끼게 하는 방법들 | 웹과 앱에서 저장 결과를 먼저 보일 땐 Optimistic UI, 게임 속 움직임이 서로 어긋날 땐 지연 보상을 본다.
 
 #### 함께 살필 상황
 - Stale-While-Revalidate | 먼저 반영한 변경이 뒤에서 받아 온 옛 응답에 덮여 되돌아가 보이지 않는지 확인한다.
