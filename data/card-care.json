@@ -45,7 +45,9 @@
       "키프레임 (Keyframe)": "fast",
       "라우드니스 맞추기 (Loudness Normalization)": "fast",
       "도트 그림 색 묶기 (팔레트, Indexed Color)": "tool",
-      "자막이 읽히는 속도 (Subtitle Reading Speed)": "tool"
+      "자막이 읽히는 속도 (Subtitle Reading Speed)": "tool",
+      "타일 이어 배경 만들기 (타일맵, Tilemap)": "tool",
+      "움직임 그림 한 장에 모으기 (스프라이트 시트, Sprite Sheet)": "tool"
     },
     "dev": {
       "CLAUDE.md / AGENTS.md": "fast",
@@ -68,7 +70,8 @@
       "워크트리 (Worktree)": "fast",
       "계획 모드 (Plan Mode)": "fast",
       "앱 심사에서 떨어지는 까닭 (App Rejection)": "fast",
-      "앱이 모으는 정보 신고 (App Privacy Label & Data Safety)": "fast"
+      "앱이 모으는 정보 신고 (App Privacy Label & Data Safety)": "fast",
+      "주소를 좌표로 바꾸기 (지오코딩, Geocoding)": "fast"
     },
     "test": {
       "실행 기록 (Test Log)": "tool"
@@ -421,7 +424,9 @@
       "색 관리 (Color Management)": "2026-12-31",
       "라우드니스 맞추기 (Loudness Normalization)": "2026-12-31",
       "도트 그림 색 묶기 (팔레트, Indexed Color)": "2027-01-02",
-      "자막이 읽히는 속도 (Subtitle Reading Speed)": "2027-01-02"
+      "자막이 읽히는 속도 (Subtitle Reading Speed)": "2027-01-02",
+      "타일 이어 배경 만들기 (타일맵, Tilemap)": "2027-01-02",
+      "움직임 그림 한 장에 모으기 (스프라이트 시트, Sprite Sheet)": "2027-01-02"
     },
     "local-ai": {
       "모델 카드 (Model Card)": "2026-12-28",
@@ -596,7 +601,8 @@
       "앱이 모으는 정보 신고 (App Privacy Label & Data Safety)": "2027-01-02",
       "권한을 물어보는 때 (Permission Request Timing)": "2027-01-02",
       "나갔다 와도 쓰던 것 남기기 (State Restoration)": "2027-01-02",
-      "지도 좌표 기준 (좌표계, Coordinate Reference System)": "2027-01-02"
+      "지도 좌표 기준 (좌표계, Coordinate Reference System)": "2027-01-02",
+      "주소를 좌표로 바꾸기 (지오코딩, Geocoding)": "2027-01-02"
     },
     "planning": {
       "디스커버리 (Discovery)": "2026-12-29",
@@ -622,7 +628,9 @@
       "문의에 답할 기한 (SLA, Service Level Agreement)": "2027-01-02",
       "만족도 묻기 (CSAT · NPS)": "2027-01-02",
       "학습 목표 (Learning Outcomes)": "2027-01-02",
-      "해외 거래 조건 (인코텀즈, Incoterms)": "2027-01-02"
+      "해외 거래 조건 (인코텀즈, Incoterms)": "2027-01-02",
+      "수출품 분류 번호 (HS 코드, HS Code)": "2027-01-02",
+      "중간에 확인하기와 마지막 평가 (Formative / Summative Assessment)": "2027-01-02"
     },
     "test": {
       "불변 조건 (Invariant)": "2026-12-29",
