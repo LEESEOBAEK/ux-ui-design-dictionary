@@ -639,6 +639,11 @@
     {"dictionary": "media", "term": "자막이 읽히는 속도 (Subtitle Reading Speed)", "home": "media-review", "alsoIn": ["editing"], "tools": [], "reason": "자막을 읽을 시간이 되는지 확인하던 중"},
     {"dictionary": "planning", "term": "학습 목표 (Learning Outcomes)", "home": "education", "alsoIn": [], "tools": [], "reason": "강의에서 무엇을 가르칠지 정하던 중"},
     {"dictionary": "dev", "term": "지도 좌표 기준 (좌표계, Coordinate Reference System)", "home": "data-analytics", "alsoIn": ["research"], "tools": [], "reason": "공공데이터를 지도에 올리던 중"},
-    {"dictionary": "planning", "term": "해외 거래 조건 (인코텀즈, Incoterms)", "home": "logistics", "alsoIn": ["shop-ops"], "tools": [], "reason": "해외 거래처에 물건 값을 알려 주던 중"}
+    {"dictionary": "planning", "term": "해외 거래 조건 (인코텀즈, Incoterms)", "home": "logistics", "alsoIn": ["shop-ops"], "tools": [], "reason": "해외 거래처에 물건 값을 알려 주던 중"},
+    {"dictionary": "media", "term": "타일 이어 배경 만들기 (타일맵, Tilemap)", "home": "art-2d", "alsoIn": [], "tools": [], "reason": "게임 배경을 작은 그림으로 이어 붙이던 중"},
+    {"dictionary": "media", "term": "움직임 그림 한 장에 모으기 (스프라이트 시트, Sprite Sheet)", "home": "art-2d", "alsoIn": ["animation"], "tools": [], "reason": "걷는 그림 여러 장을 한 파일로 합치던 중"},
+    {"dictionary": "dev", "term": "주소를 좌표로 바꾸기 (지오코딩, Geocoding)", "home": "data-analytics", "alsoIn": ["research"], "tools": [], "reason": "주소 목록을 지도에 찍던 중"},
+    {"dictionary": "planning", "term": "수출품 분류 번호 (HS 코드, HS Code)", "home": "logistics", "alsoIn": ["shop-ops"], "tools": [], "reason": "수출 신고에 적을 번호를 찾던 중"},
+    {"dictionary": "planning", "term": "중간에 확인하기와 마지막 평가 (Formative / Summative Assessment)", "home": "education", "alsoIn": [], "tools": [], "reason": "수강생이 따라오는지 확인하던 중"}
   ]
 }
