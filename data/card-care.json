@@ -92,6 +92,10 @@
     "ux": {
       "Responsive vs Adaptive Design": "tool",
       "Reflow & Zoom (리플로 · 확대)": "tool"
+    },
+    "game": {
+      "발이 미끄러져 보일 때 (풋 슬라이딩, Foot Sliding)": "tool",
+      "평균은 높은데 끊겨 보일 때 (프레임 시간, Frame Time)": "tool"
     }
   },
   "checkedOn": {
@@ -386,7 +390,9 @@
       "길찾기 · 내비메시 (Pathfinding / NavMesh)": "2026-12-31",
       "행동 트리 (Behavior Tree)": "2026-12-31",
       "이펙트 예산 (VFX Budget)": "2026-12-31",
-      "맵 나눠 불러오기 (World Streaming)": "2026-12-31"
+      "맵 나눠 불러오기 (World Streaming)": "2026-12-31",
+      "발이 미끄러져 보일 때 (풋 슬라이딩, Foot Sliding)": "2027-01-02",
+      "평균은 높은데 끊겨 보일 때 (프레임 시간, Frame Time)": "2027-01-02"
     },
     "unity": {
       "프리팹 (Prefab)": "2026-12-28",
@@ -447,7 +453,10 @@
       "인쇄소에 파일 넘기기 (도련, Bleed)": "2027-01-02",
       "앞뒤 그림 비쳐 보며 그리기 (어니언 스킨, Onion Skinning)": "2027-01-02",
       "방송이 자꾸 끊길 때 (Dropped Frames)": "2027-01-02",
-      "시청자와의 시간 차 (지연 시간, Stream Latency)": "2027-01-02"
+      "시청자와의 시간 차 (지연 시간, Stream Latency)": "2027-01-02",
+      "앞 장면이 표정의 뜻을 바꾼다 (쿨레쇼프 효과, Kuleshov Effect)": "2027-01-02",
+      "음악이 장면의 뜻을 바꾼다 (사운드트랙, Soundtrack)": "2027-01-02",
+      "처음 본 예시에 갇히기 (디자인 고착, Design Fixation)": "2027-01-02"
     },
     "local-ai": {
       "모델 카드 (Model Card)": "2026-12-28",

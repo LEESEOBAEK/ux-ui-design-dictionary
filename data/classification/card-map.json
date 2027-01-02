@@ -661,6 +661,11 @@
     {"dictionary": "media", "term": "시청자와의 시간 차 (지연 시간, Stream Latency)", "home": "live-streaming", "alsoIn": [], "tools": [], "reason": "라이브 방송에서 시청자와 말을 주고받던 중"},
     {"dictionary": "contract-tax", "term": "투자 전 가치와 투자 후 가치 (Pre-money / Post-money)", "home": "business-funding", "alsoIn": [], "tools": [], "reason": "투자 제안을 받고 내줄 지분을 셈하던 중"},
     {"dictionary": "contract-tax", "term": "주식 값을 나중에 정하는 투자 (SAFE)", "home": "business-funding", "alsoIn": ["contract-law"], "tools": [], "reason": "회사 값을 정하지 않고 투자받자는 제안을 읽던 중"},
-    {"dictionary": "contract-tax", "term": "창업한 지 몇 년인지 세는 날 (업력)", "home": "business-funding", "alsoIn": [], "tools": [], "reason": "지원사업 공고를 보고 낼 수 있는지 확인하던 중"}
+    {"dictionary": "contract-tax", "term": "창업한 지 몇 년인지 세는 날 (업력)", "home": "business-funding", "alsoIn": [], "tools": [], "reason": "지원사업 공고를 보고 낼 수 있는지 확인하던 중"},
+    {"dictionary": "media", "term": "앞 장면이 표정의 뜻을 바꾼다 (쿨레쇼프 효과, Kuleshov Effect)", "home": "directing", "alsoIn": ["editing"], "tools": [], "reason": "얼굴 장면 앞에 무엇을 둘지 정해 인물의 마음을 보이려던 중"},
+    {"dictionary": "media", "term": "음악이 장면의 뜻을 바꾼다 (사운드트랙, Soundtrack)", "home": "music", "alsoIn": ["editing", "game-audio"], "tools": [], "reason": "장면에 깔 음악을 고르던 중"},
+    {"dictionary": "media", "term": "처음 본 예시에 갇히기 (디자인 고착, Design Fixation)", "home": "concept-art", "alsoIn": ["graphic-brand"], "tools": [], "reason": "참고 그림을 보고 새 생김새를 그리던 중"},
+    {"dictionary": "game", "term": "발이 미끄러져 보일 때 (풋 슬라이딩, Foot Sliding)", "home": "technical-animation", "alsoIn": ["animation"], "tools": [], "reason": "걷는 동작을 캐릭터의 이동에 맞추던 중"},
+    {"dictionary": "game", "term": "평균은 높은데 끊겨 보일 때 (프레임 시간, Frame Time)", "home": "game-graphics", "alsoIn": ["performance-testing"], "tools": [], "reason": "게임 화면이 고르게 나오는지 보던 중"}
   ]
 }
