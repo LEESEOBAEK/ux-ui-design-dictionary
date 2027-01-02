@@ -685,6 +685,12 @@
     {"dictionary": "game", "term": "동작이 뻣뻣하고 가벼워 보일 때 (예비 동작, Anticipation)", "home": "animation", "alsoIn": [], "tools": [], "reason": "앉기나 점프 같은 동작을 만들던 중"},
     {"dictionary": "game", "term": "동작이 바뀔 때 툭 끊기면 (애니메이션 블렌딩, Animation Blending)", "home": "technical-animation", "alsoIn": ["animation"], "tools": [], "reason": "만든 동작을 게임 안에서 잇던 중"},
     {"dictionary": "game", "term": "연기가 바닥에 칼같이 잘려 보일 때 (소프트 파티클, Soft Particles)", "home": "vfx", "alsoIn": ["game-graphics"], "tools": [], "reason": "연기와 불꽃을 장면에 놓던 중"},
-    {"dictionary": "game", "term": "멀리서도 누군지 알아보게 (실루엣, Silhouette)", "home": "concept-art", "alsoIn": ["character-modeling"], "tools": [], "reason": "캐릭터 시안을 그려 견주던 중"}
+    {"dictionary": "game", "term": "멀리서도 누군지 알아보게 (실루엣, Silhouette)", "home": "concept-art", "alsoIn": ["character-modeling"], "tools": [], "reason": "캐릭터 시안을 그려 견주던 중"},
+    {"dictionary": "unity", "term": "내가 만든 도구도 되돌리기가 되게 (에디터 실행 취소, Editor Undo)", "home": "tools-dev", "alsoIn": ["technical-art"], "tools": ["unity"], "reason": "에디터에서 쓸 버튼이나 창을 만들던 중"},
+    {"dictionary": "game", "term": "어떤 휴대폰에서만 꺼질 때 (기기별 시험, Device Testing)", "home": "game-qa", "alsoIn": ["software-testing"], "tools": [], "reason": "내놓기 전에 여러 휴대폰에서 게임을 해 보던 중"},
+    {"dictionary": "game", "term": "배경음악이 처음으로 돌아갈 때 끊기면 (루프 지점, Loop Point)", "home": "music", "alsoIn": ["game-audio"], "tools": [], "reason": "게임에서 되풀이될 배경음악을 내보내 넣던 중"},
+    {"dictionary": "game", "term": "소리와 움직임이 어긋날 때 (싱크, Audio Sync)", "home": "sound-effects", "alsoIn": ["game-audio", "editing"], "tools": [], "reason": "움직임에 맞춰 효과음을 붙이던 중"},
+    {"dictionary": "media", "term": "이어 붙일 컷이 모자랄 때 (커버리지, Coverage)", "home": "video-planning", "alsoIn": ["editing", "filming"], "tools": [], "reason": "촬영 전에 한 장면을 어떤 화면들로 찍을지 정하던 중"},
+    {"dictionary": "media", "term": "반짝이는 상품 찍기 (반사 다루기, Controlling Reflections)", "home": "lighting-film", "alsoIn": ["filming", "shop-ops"], "tools": [], "reason": "반짝이는 상품에 조명을 비추던 중"}
   ]
 }
