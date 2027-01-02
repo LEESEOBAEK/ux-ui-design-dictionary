@@ -47,9 +47,11 @@
       "sources": [
         "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
         "https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html",
-        "https://www.w3.org/WAI/WCAG22/Techniques/failures/F94"
+        "https://www.w3.org/WAI/WCAG22/Techniques/failures/F94",
+        "https://developer.android.com/about/versions/14/features",
+        "https://developer.apple.com/design/human-interface-guidelines/typography"
       ],
-      "notes": "320 CSS px 너비·256 CSS px 높이에서 두 방향 스크롤 없이 보여야 한다는 요구, 1280 CSS px의 400% 확대와 같다는 주석, 두 방향 배치 예외 목록과 예외가 그 부분에만 적용된다는 설명, 표를 자기 스크롤 상자에 넣는 통과 예와 C34는 WCAG 2.2 SC 1.4.10(AA) Understanding 문서와 일치한다. 자막·글자 이미지를 뺀 글자를 200%까지 키워도 손실이 없어야 하고 지원되는 확대 방법 하나로 충분하다는 내용과 F69는 SC 1.4.4(AA) Understanding 문서, 뷰포트 단위로 정한 글자가 확대로 커지지 않는다는 실패는 F94(2026년 3월 9일 갱신)와 일치한다."
+      "notes": "320 CSS px 너비·256 CSS px 높이에서 두 방향 스크롤 없이 보여야 한다는 요구, 1280 CSS px의 400% 확대와 같다는 주석, 두 방향 배치 예외 목록과 예외가 그 부분에만 적용된다는 설명, 표를 자기 스크롤 상자에 넣는 통과 예와 C34는 WCAG 2.2 SC 1.4.10(AA) Understanding 문서와 일치한다. 자막·글자 이미지를 뺀 글자를 200%까지 키워도 손실이 없어야 하고 지원되는 확대 방법 하나로 충분하다는 내용과 F69는 SC 1.4.4(AA) Understanding 문서, 뷰포트 단위로 정한 글자가 확대로 커지지 않는다는 실패는 F94(2026년 3월 9일 갱신)와 일치한다. 2027-01-02 더함: \"Starting in Android 14, the system supports font scaling up to 200%\", \"Remember to always specify text sizes in sp units.\"(Android 14 기능), \"Keep text truncation to a minimum as font size increases.\", \"consider using a stacked layout where text appears above secondary items\", \"macOS doesn’t support Dynamic Type.\"(Apple HIG Typography)."
     },
     {
       "id": "ch10-04-semantic-html",

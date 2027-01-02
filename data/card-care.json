@@ -53,7 +53,9 @@
       "인쇄소에 파일 넘기기 (도련, Bleed)": "tool",
       "앞뒤 그림 비쳐 보며 그리기 (어니언 스킨, Onion Skinning)": "tool",
       "방송이 자꾸 끊길 때 (Dropped Frames)": "tool",
-      "시청자와의 시간 차 (지연 시간, Stream Latency)": "tool"
+      "시청자와의 시간 차 (지연 시간, Stream Latency)": "tool",
+      "색 관리 (Color Management)": "tool",
+      "코덱과 비트레이트 (Codec / Bitrate)": "tool"
     },
     "dev": {
       "CLAUDE.md / AGENTS.md": "fast",
@@ -86,6 +88,10 @@
     },
     "research": {
       "제작 이력 (Content Credentials / C2PA)": "fast"
+    },
+    "ux": {
+      "Responsive vs Adaptive Design": "tool",
+      "Reflow & Zoom (리플로 · 확대)": "tool"
     }
   },
   "checkedOn": {
