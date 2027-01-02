@@ -654,6 +654,8 @@
     {"dictionary": "dev", "term": "앱이 멈췄다고 뜨는 비율 (ANR, Application Not Responding)", "home": "mobile", "alsoIn": [], "tools": [], "reason": "안드로이드 앱이 멈췄다는 창이 떠서 까닭을 찾던 중"},
     {"dictionary": "dev", "term": "출시 전 비공개 시험 (테스터 12명, Closed Testing)", "home": "release-review", "alsoIn": ["mobile"], "tools": [], "reason": "앱을 처음 공개하려고 시험할 사람을 모으던 중"},
     {"dictionary": "marketing", "term": "광고가 제한된 영상 (노란 아이콘, Limited Ads)", "home": "content-social", "alsoIn": [], "tools": [], "reason": "올린 영상에 노란 아이콘이 붙은 중"},
-    {"dictionary": "planning", "term": "틀에서 잘 빠지는 모양 (빼기 기울기, Draft Angle)", "home": "product-design", "alsoIn": [], "tools": [], "reason": "시제품을 공장에서 찍을 모양으로 고치던 중"}
+    {"dictionary": "planning", "term": "틀에서 잘 빠지는 모양 (빼기 기울기, Draft Angle)", "home": "product-design", "alsoIn": [], "tools": [], "reason": "시제품을 공장에서 찍을 모양으로 고치던 중"},
+    {"dictionary": "planning", "term": "어린이 제품의 안전 표시 (KC 인증, Children's Product Safety)", "home": "release-review", "alsoIn": ["product-design"], "tools": [], "reason": "아이들이 쓸 굿즈를 팔기 전에 안전 인증을 챙기던 중"},
+    {"dictionary": "marketing", "term": "판 돈이 들어오는 날 (정산, Seller Settlement)", "home": "shop-ops", "alsoIn": ["accounting-tax"], "tools": [], "reason": "온라인 장터에서 판 돈이 언제 들어오는지 찾던 중"}
   ]
 }

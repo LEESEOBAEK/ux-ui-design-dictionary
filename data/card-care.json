@@ -339,7 +339,8 @@
       "고객 생애 가치 (LTV / CLV, Customer Lifetime Value)": "2026-12-30",
       "조회수가 떨어진 까닭 (Impressions & CTR)": "2027-01-02",
       "채널 경고와 저작권 신고 (Channel Strikes & Copyright Claims)": "2027-01-02",
-      "광고가 제한된 영상 (노란 아이콘, Limited Ads)": "2027-01-02"
+      "광고가 제한된 영상 (노란 아이콘, Limited Ads)": "2027-01-02",
+      "판 돈이 들어오는 날 (정산, Seller Settlement)": "2027-01-02"
     },
     "game": {
       "핵심 루프 (Core Loop)": "2026-12-28",
@@ -646,7 +647,8 @@
       "책 번호와 도서관에 내기 (ISBN · 납본)": "2027-01-02",
       "사이를 두고 다시 보기 (간격 반복, Spaced Repetition)": "2027-01-02",
       "같은 질문을 도움말로 줄이기 (Help Center / Knowledge Base)": "2027-01-02",
-      "틀에서 잘 빠지는 모양 (빼기 기울기, Draft Angle)": "2027-01-02"
+      "틀에서 잘 빠지는 모양 (빼기 기울기, Draft Angle)": "2027-01-02",
+      "어린이 제품의 안전 표시 (KC 인증, Children's Product Safety)": "2027-01-02"
     },
     "test": {
       "불변 조건 (Invariant)": "2026-12-29",
