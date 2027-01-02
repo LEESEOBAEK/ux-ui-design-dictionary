@@ -117,4 +117,68 @@
       return node(8, 20, 48, "창문", "dev-accent") + arrow(60, 34, 84) + ring(100, 34, 12, "dev-alert") + node(150, 20, 56, "카메라") + label(244, 38, "얼굴 어두움") +
         node(8, 80, 48, "창문", "dev-accent") + node(66, 80, 56, "카메라") + arrow(128, 94, 156) + ring(174, 94, 12, "dev-accent") + label(238, 92, "권장: 얼굴에") + label(238, 108, "빛을 받음");
     });
+
+  register("game", "그림자에 줄무늬가 생길 때 (섀도 아크네, Shadow Acne)",
+    "바이어스가 낮으면 상자 옆면에 줄무늬가 생기고, 알맞으면 깨끗하고, 높으면 그림자가 상자에서 떨어진다.",
+    function () {
+      return [[8, 0], [102, 0], [196, 12]].map(function (spot) {
+        return box(spot[0] + 8, 50, 26, 26) + path("M" + spot[0] + " 76h76") + path("M" + (spot[0] + 34 + spot[1]) + " 73h28", "dev-accent");
+      }).join("") + path("M20 58l12 12 M20 66l6 6 M26 54l12 12", "dev-alert") +
+        label(46, 26, "낮음") + label(140, 26, "알맞음") + label(234, 26, "높음") +
+        label(46, 104, "줄무늬") + label(140, 104, "깨끗함") + label(234, 104, "떨어짐");
+    });
+
+  register("game", "겹친 면이 깜빡일 때 (Z 파이팅, Z-fighting)",
+    "포스터가 벽과 같은 자리에 있으면 번갈아 보여 깜빡인다. 벽 앞으로 조금 떼면 멈춘다.",
+    function () {
+      return label(70, 20, "같은 자리") + box(58, 30, 14, 70) + path("M58 46v38", "dev-alert") + label(70, 124, "깜빡임") +
+        arrow(122, 64, 158, "dev-dashed") +
+        label(210, 20, "조금 뗌") + box(206, 30, 14, 70) + path("M196 46v38", "dev-accent") + label(210, 124, "멈춤");
+    });
+
+  register("game", "손발을 한 자리에 붙여 두기 (IK · FK)",
+    "FK는 엉덩이에서 무릎, 발 차례로 돌린다. IK는 발을 바닥에 두면 무릎과 엉덩이가 따라온다.",
+    function () {
+      var leg = "M60 34L82 66L60 98";
+      return path(leg) + dot(60, 34, "dev-accent") + dot(82, 66) + dot(60, 98) + label(60, 18, "FK") + label(100, 38, "1") + label(100, 70, "2") + label(100, 102, "3") + label(66, 130, "위에서 차례로") +
+        '<g transform="translate(140 0)">' + path(leg) + dot(60, 34) + dot(82, 66) + dot(60, 98, "dev-accent") + path("M36 106h48") + label(60, 18, "IK") + label(66, 130, "발을 두면 따라옴") + "</g>";
+    });
+
+  register("game", "동작이 뻣뻣하고 가벼워 보일 때 (예비 동작, Anticipation)",
+    "앉는 동작을 서기, 숙이기, 닿기, 펴기 네 자세로 나눈다. 숙이기에서 윗몸을 앞으로 숙이며 엉덩이를 뒤로 빼기 시작한다.",
+    function () {
+      return [[30, 0, 0], [98, 16, -10, "dev-accent"], [168, 8, -14], [238, -14, -14]].map(function (pose) {
+        var head = pose[0] + pose[1], hip = pose[0] + pose[2];
+        return ring(head, 32, 8, pose[3]) + path("M" + head + " 40L" + hip + " 68L" + (pose[0] + 6) + " 80V100", pose[3]);
+      }).join("") + path("M144 74h22 M214 74h22") +
+        label(32, 124, "서기") + label(102, 124, "숙이기") + label(168, 124, "닿기") + label(234, 124, "펴기");
+    });
+
+  register("game", "동작이 바뀔 때 툭 끊기면 (애니메이션 블렌딩, Animation Blending)",
+    "걷기와 뛰기에서 왼발과 오른발이 닿는 때를 같은 자리에 맞춘 다음 섞는다.",
+    function () {
+      return label(28, 42, "걷기") + path("M56 38H264") + label(28, 92, "뛰기") + path("M56 88H264") +
+        dot(64, 38, "dev-accent") + dot(160, 38) + dot(64, 88, "dev-accent") + dot(160, 88) +
+        path("M64 46V80 M160 46V80", "dev-dashed") + label(64, 20, "왼발") + label(160, 20, "오른발") + label(140, 124, "발 닿는 때를 맞춘 뒤 섞는다");
+    });
+
+  register("game", "연기가 바닥에 칼같이 잘려 보일 때 (소프트 파티클, Soft Particles)",
+    "연기가 바닥과 만나는 곳에 선이 보인다. 바닥에 가까울수록 흐려지게 하면 선이 사라진다.",
+    function () {
+      return ring(70, 62, 30) + path("M20 84h100") + path("M50 84h40", "dev-alert") + label(70, 20, "끄면") + label(70, 118, "선이 보임") +
+        arrow(124, 62, 156, "dev-dashed") +
+        path("M182.5 74A30 30 0 1 1 237.5 74") + path("M182.5 74A30 30 0 0 0 189.6 84 M237.5 74A30 30 0 0 1 230.4 84", "dev-dashed") + path("M160 84h100") + label(210, 20, "켜면") + label(210, 118, "가까울수록 흐림");
+    });
+
+  register("game", "멀리서도 누군지 알아보게 (실루엣, Silhouette)",
+    "세 캐릭터를 윤곽만 남기면 처음에는 모두 같다. 모자, 어깨, 무기를 다르게 하면 구별된다.",
+    function () {
+      return label(28, 36, "전") + label(28, 104, "뒤") +
+        [[90, 20, "dev-alert"], [160, 20, "dev-alert"], [230, 20, "dev-alert"], [90, 88, "dev-accent"], [230, 88, "dev-accent"]].map(function (man) {
+          return ring(man[0], man[1], 7, man[2]) + box(man[0] - 8, man[1] + 9, 16, 22, man[2]);
+        }).join("") + path("M78 82h24L90 64Z", "dev-accent") +
+        ring(160, 88, 7, "dev-accent") + box(144, 97, 32, 22, "dev-accent") +
+        path("M244 78q14 20 0 40Z", "dev-accent") +
+        label(90, 137, "모자") + label(160, 137, "어깨") + label(232, 137, "무기");
+    });
 })();
