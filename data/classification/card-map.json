@@ -672,6 +672,12 @@
     {"dictionary": "dev", "term": "약점이 많을 때 먼저 고칠 것 (CVSS · EPSS · KEV)", "home": "security-check", "alsoIn": ["security"], "tools": [], "reason": "점검에서 나온 약점을 어떤 차례로 고칠지 정하던 중"},
     {"dictionary": "media", "term": "목소리가 깡통처럼 들릴 때 (마이크 거리, Mic Distance)", "home": "recording-mixing", "alsoIn": ["live-streaming"], "tools": [], "reason": "목소리를 녹음하거나 통화하던 중"},
     {"dictionary": "media", "term": "가까이서 찍어 얼굴이 달라 보일 때 (원근 왜곡, Perspective Distortion)", "home": "filming", "alsoIn": [], "tools": [], "reason": "얼굴을 가까이서 찍던 중"},
-    {"dictionary": "game", "term": "얼굴 모양과 재질의 그림체 맞추기 (Shape / Material Stylization)", "home": "character-modeling", "alsoIn": ["material-texture"], "tools": [], "reason": "캐릭터 얼굴의 모양과 피부를 만들던 중"}
+    {"dictionary": "game", "term": "얼굴 모양과 재질의 그림체 맞추기 (Shape / Material Stylization)", "home": "character-modeling", "alsoIn": ["material-texture"], "tools": [], "reason": "캐릭터 얼굴의 모양과 피부를 만들던 중"},
+    {"dictionary": "game", "term": "물건을 잡는 점 (기준점, Pivot / Origin)", "home": "prop-modeling", "alsoIn": ["environment-art"], "tools": [], "reason": "만든 물건을 게임에 놓고 옮기던 중"},
+    {"dictionary": "game", "term": "가져온 물건의 크기와 방향 맞추기 (Import Scale / Axis)", "home": "prop-modeling", "alsoIn": ["environment-art", "character-modeling"], "tools": [], "reason": "만든 물건을 게임 엔진으로 내보내던 중"},
+    {"dictionary": "game", "term": "배경 조각이 틈 없이 이어지게 (모듈 키트, Modular Kit)", "home": "environment-art", "alsoIn": ["level-design"], "tools": [], "reason": "벽과 바닥 조각을 이어 장소를 만들던 중"},
+    {"dictionary": "game", "term": "같은 조각이 되풀이돼 티 날 때 (아트 피로, Art Fatigue)", "home": "environment-art", "alsoIn": ["material-texture"], "tools": [], "reason": "같은 조각을 돌려쓰며 장소를 꾸미던 중"},
+    {"dictionary": "media", "term": "그림자를 부드럽게 (부드러운 빛·딱딱한 빛, Soft / Hard Light)", "home": "lighting-film", "alsoIn": ["filming"], "tools": [], "reason": "촬영장에서 얼굴에 지는 그림자를 다루던 중"},
+    {"dictionary": "media", "term": "뒤가 밝아 얼굴이 까말 때 (역광, Backlight)", "home": "lighting-film", "alsoIn": ["filming"], "tools": [], "reason": "밝은 창이나 해 앞에서 사람을 찍던 중"}
   ]
 }
