@@ -36,7 +36,8 @@
   },
   "kindOverrides": {
     "planning": {
-      "환불 확인 (Refund Tracking)": "fast"
+      "환불 확인 (Refund Tracking)": "fast",
+      "책 번호와 도서관에 내기 (ISBN · 납본)": "fast"
     },
     "media": {
       "참조 이미지 (Reference Image)": "fast",
@@ -47,7 +48,9 @@
       "도트 그림 색 묶기 (팔레트, Indexed Color)": "tool",
       "자막이 읽히는 속도 (Subtitle Reading Speed)": "tool",
       "타일 이어 배경 만들기 (타일맵, Tilemap)": "tool",
-      "움직임 그림 한 장에 모으기 (스프라이트 시트, Sprite Sheet)": "tool"
+      "움직임 그림 한 장에 모으기 (스프라이트 시트, Sprite Sheet)": "tool",
+      "화면용 색과 인쇄용 색 (CMYK)": "tool",
+      "인쇄소에 파일 넘기기 (도련, Bleed)": "tool"
     },
     "dev": {
       "CLAUDE.md / AGENTS.md": "fast",
@@ -426,7 +429,9 @@
       "도트 그림 색 묶기 (팔레트, Indexed Color)": "2027-01-02",
       "자막이 읽히는 속도 (Subtitle Reading Speed)": "2027-01-02",
       "타일 이어 배경 만들기 (타일맵, Tilemap)": "2027-01-02",
-      "움직임 그림 한 장에 모으기 (스프라이트 시트, Sprite Sheet)": "2027-01-02"
+      "움직임 그림 한 장에 모으기 (스프라이트 시트, Sprite Sheet)": "2027-01-02",
+      "화면용 색과 인쇄용 색 (CMYK)": "2026-12-31",
+      "인쇄소에 파일 넘기기 (도련, Bleed)": "2027-01-02"
     },
     "local-ai": {
       "모델 카드 (Model Card)": "2026-12-28",
@@ -630,7 +635,8 @@
       "학습 목표 (Learning Outcomes)": "2027-01-02",
       "해외 거래 조건 (인코텀즈, Incoterms)": "2027-01-02",
       "수출품 분류 번호 (HS 코드, HS Code)": "2027-01-02",
-      "중간에 확인하기와 마지막 평가 (Formative / Summative Assessment)": "2027-01-02"
+      "중간에 확인하기와 마지막 평가 (Formative / Summative Assessment)": "2027-01-02",
+      "책 번호와 도서관에 내기 (ISBN · 납본)": "2027-01-02"
     },
     "test": {
       "불변 조건 (Invariant)": "2026-12-29",
