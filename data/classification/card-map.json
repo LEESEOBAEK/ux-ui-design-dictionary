@@ -592,7 +592,7 @@
     {"dictionary": "planning", "term": "제품이 버려지는 까닭 나누기 (Product Obsolescence)", "home": "product-design", "alsoIn": [], "tools": [], "reason": "제품이 고장도 아닌데 왜 버려지는지 까닭을 알아내려던 중"},
     {"dictionary": "planning", "term": "수리 가능성 · 수명 설계 (Design for Repairability & Longevity)", "home": "product-design", "alsoIn": [], "tools": [], "reason": "소모 부품을 쉽게 분해·교체해 오래 쓰게 제품 구조를 짜던 중"},
     {"dictionary": "planning", "term": "제품-서비스 시스템 (PSS, Product-Service System)", "home": "product-design", "alsoIn": ["service-planning"], "tools": [], "reason": "실물 제품에 앱·구독·유지보수 서비스를 하나로 묶어 설계하던 중"},
-    {"dictionary": "planning", "term": "크라우드펀딩 · 먼저 돈을 모아 만들기 (Crowdfunding)", "home": "merchandise-planning", "alsoIn": ["product-design", "project-management"], "tools": [], "reason": "만들 돈을 먼저 모으려고 목표 금액과 보낼 날을 정하던 중"},
+    {"dictionary": "planning", "term": "크라우드펀딩 · 먼저 돈을 모아 만들기 (Crowdfunding)", "home": "merchandise-planning", "alsoIn": ["product-design", "project-management", "business-funding"], "tools": [], "reason": "만들 돈을 먼저 모으려고 목표 금액과 보낼 날을 정하던 중"},
     {"dictionary": "game", "term": "리토폴로지 (Retopology)", "home": "character-modeling", "alsoIn": [], "tools": [], "reason": "조각한 캐릭터를 움직이기 좋은 면으로 다시 만들던 중"},
     {"dictionary": "game", "term": "UV 펼치기 · 이음선 (UV Unwrapping & Seams)", "home": "material-texture", "alsoIn": [], "tools": [], "reason": "모델 겉면을 펼쳐 무늬를 입히던 중"},
     {"dictionary": "game", "term": "텍스처 굽기 (Texture Baking)", "home": "material-texture", "alsoIn": ["technical-art"], "tools": [], "reason": "자세한 모델의 굴곡을 가벼운 모델의 그림에 담던 중"},
@@ -656,6 +656,11 @@
     {"dictionary": "marketing", "term": "광고가 제한된 영상 (노란 아이콘, Limited Ads)", "home": "content-social", "alsoIn": [], "tools": [], "reason": "올린 영상에 노란 아이콘이 붙은 중"},
     {"dictionary": "planning", "term": "틀에서 잘 빠지는 모양 (빼기 기울기, Draft Angle)", "home": "product-design", "alsoIn": [], "tools": [], "reason": "시제품을 공장에서 찍을 모양으로 고치던 중"},
     {"dictionary": "planning", "term": "어린이 제품의 안전 표시 (KC 인증, Children's Product Safety)", "home": "release-review", "alsoIn": ["product-design"], "tools": [], "reason": "아이들이 쓸 굿즈를 팔기 전에 안전 인증을 챙기던 중"},
-    {"dictionary": "marketing", "term": "판 돈이 들어오는 날 (정산, Seller Settlement)", "home": "shop-ops", "alsoIn": ["accounting-tax"], "tools": [], "reason": "온라인 장터에서 판 돈이 언제 들어오는지 찾던 중"}
+    {"dictionary": "marketing", "term": "판 돈이 들어오는 날 (정산, Seller Settlement)", "home": "shop-ops", "alsoIn": ["accounting-tax"], "tools": [], "reason": "온라인 장터에서 판 돈이 언제 들어오는지 찾던 중"},
+    {"dictionary": "media", "term": "방송이 자꾸 끊길 때 (Dropped Frames)", "home": "live-streaming", "alsoIn": [], "tools": [], "reason": "라이브 방송을 하다가 화면이 끊겨 설정을 맞추던 중"},
+    {"dictionary": "media", "term": "시청자와의 시간 차 (지연 시간, Stream Latency)", "home": "live-streaming", "alsoIn": [], "tools": [], "reason": "라이브 방송에서 시청자와 말을 주고받던 중"},
+    {"dictionary": "contract-tax", "term": "투자 전 가치와 투자 후 가치 (Pre-money / Post-money)", "home": "business-funding", "alsoIn": [], "tools": [], "reason": "투자 제안을 받고 내줄 지분을 셈하던 중"},
+    {"dictionary": "contract-tax", "term": "주식 값을 나중에 정하는 투자 (SAFE)", "home": "business-funding", "alsoIn": ["contract-law"], "tools": [], "reason": "회사 값을 정하지 않고 투자받자는 제안을 읽던 중"},
+    {"dictionary": "contract-tax", "term": "창업한 지 몇 년인지 세는 날 (업력)", "home": "business-funding", "alsoIn": [], "tools": [], "reason": "지원사업 공고를 보고 낼 수 있는지 확인하던 중"}
   ]
 }
