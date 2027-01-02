@@ -98,7 +98,11 @@
     "game": {
       "발이 미끄러져 보일 때 (풋 슬라이딩, Foot Sliding)": "tool",
       "평균은 높은데 끊겨 보일 때 (프레임 시간, Frame Time)": "tool",
-      "친구 화면과 내 화면이 다를 때 (지연 보상, Lag Compensation)": "tool"
+      "친구 화면과 내 화면이 다를 때 (지연 보상, Lag Compensation)": "tool",
+      "물건을 잡는 점 (기준점, Pivot / Origin)": "tool",
+      "가져온 물건의 크기와 방향 맞추기 (Import Scale / Axis)": "tool",
+      "배경 조각이 틈 없이 이어지게 (모듈 키트, Modular Kit)": "tool",
+      "같은 조각이 되풀이돼 티 날 때 (아트 피로, Art Fatigue)": "tool"
     }
   },
   "checkedOn": {
@@ -397,7 +401,11 @@
       "발이 미끄러져 보일 때 (풋 슬라이딩, Foot Sliding)": "2027-01-02",
       "평균은 높은데 끊겨 보일 때 (프레임 시간, Frame Time)": "2027-01-02",
       "친구 화면과 내 화면이 다를 때 (지연 보상, Lag Compensation)": "2027-01-02",
-      "얼굴 모양과 재질의 그림체 맞추기 (Shape / Material Stylization)": "2027-01-02"
+      "얼굴 모양과 재질의 그림체 맞추기 (Shape / Material Stylization)": "2027-01-02",
+      "물건을 잡는 점 (기준점, Pivot / Origin)": "2027-01-02",
+      "가져온 물건의 크기와 방향 맞추기 (Import Scale / Axis)": "2027-01-02",
+      "배경 조각이 틈 없이 이어지게 (모듈 키트, Modular Kit)": "2027-01-02",
+      "같은 조각이 되풀이돼 티 날 때 (아트 피로, Art Fatigue)": "2027-01-02"
     },
     "unity": {
       "프리팹 (Prefab)": "2026-12-28",
@@ -463,7 +471,9 @@
       "음악이 장면의 뜻을 바꾼다 (사운드트랙, Soundtrack)": "2027-01-02",
       "처음 본 예시에 갇히기 (디자인 고착, Design Fixation)": "2027-01-02",
       "목소리가 깡통처럼 들릴 때 (마이크 거리, Mic Distance)": "2027-01-02",
-      "가까이서 찍어 얼굴이 달라 보일 때 (원근 왜곡, Perspective Distortion)": "2027-01-02"
+      "가까이서 찍어 얼굴이 달라 보일 때 (원근 왜곡, Perspective Distortion)": "2027-01-02",
+      "그림자를 부드럽게 (부드러운 빛·딱딱한 빛, Soft / Hard Light)": "2027-01-02",
+      "뒤가 밝아 얼굴이 까말 때 (역광, Backlight)": "2027-01-02"
     },
     "local-ai": {
       "모델 카드 (Model Card)": "2026-12-28",
