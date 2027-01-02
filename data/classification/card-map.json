@@ -678,6 +678,13 @@
     {"dictionary": "game", "term": "배경 조각이 틈 없이 이어지게 (모듈 키트, Modular Kit)", "home": "environment-art", "alsoIn": ["level-design"], "tools": [], "reason": "벽과 바닥 조각을 이어 장소를 만들던 중"},
     {"dictionary": "game", "term": "같은 조각이 되풀이돼 티 날 때 (아트 피로, Art Fatigue)", "home": "environment-art", "alsoIn": ["material-texture"], "tools": [], "reason": "같은 조각을 돌려쓰며 장소를 꾸미던 중"},
     {"dictionary": "media", "term": "그림자를 부드럽게 (부드러운 빛·딱딱한 빛, Soft / Hard Light)", "home": "lighting-film", "alsoIn": ["filming"], "tools": [], "reason": "촬영장에서 얼굴에 지는 그림자를 다루던 중"},
-    {"dictionary": "media", "term": "뒤가 밝아 얼굴이 까말 때 (역광, Backlight)", "home": "lighting-film", "alsoIn": ["filming"], "tools": [], "reason": "밝은 창이나 해 앞에서 사람을 찍던 중"}
+    {"dictionary": "media", "term": "뒤가 밝아 얼굴이 까말 때 (역광, Backlight)", "home": "lighting-film", "alsoIn": ["filming"], "tools": [], "reason": "밝은 창이나 해 앞에서 사람을 찍던 중"},
+    {"dictionary": "game", "term": "그림자에 줄무늬가 생길 때 (섀도 아크네, Shadow Acne)", "home": "lighting-3d", "alsoIn": ["game-graphics"], "tools": [], "reason": "조명을 놓고 그림자를 켜던 중"},
+    {"dictionary": "game", "term": "겹친 면이 깜빡일 때 (Z 파이팅, Z-fighting)", "home": "game-graphics", "alsoIn": ["environment-art", "technical-art"], "tools": [], "reason": "겹친 면 가운데 무엇이 앞에 그려질지 맞추던 중"},
+    {"dictionary": "game", "term": "손발을 한 자리에 붙여 두기 (IK · FK)", "home": "rigging", "alsoIn": ["animation", "technical-animation"], "tools": [], "reason": "뼈대에 손발을 붙여 둘 조종 장치를 넣던 중"},
+    {"dictionary": "game", "term": "동작이 뻣뻣하고 가벼워 보일 때 (예비 동작, Anticipation)", "home": "animation", "alsoIn": [], "tools": [], "reason": "앉기나 점프 같은 동작을 만들던 중"},
+    {"dictionary": "game", "term": "동작이 바뀔 때 툭 끊기면 (애니메이션 블렌딩, Animation Blending)", "home": "technical-animation", "alsoIn": ["animation"], "tools": [], "reason": "만든 동작을 게임 안에서 잇던 중"},
+    {"dictionary": "game", "term": "연기가 바닥에 칼같이 잘려 보일 때 (소프트 파티클, Soft Particles)", "home": "vfx", "alsoIn": ["game-graphics"], "tools": [], "reason": "연기와 불꽃을 장면에 놓던 중"},
+    {"dictionary": "game", "term": "멀리서도 누군지 알아보게 (실루엣, Silhouette)", "home": "concept-art", "alsoIn": ["character-modeling"], "tools": [], "reason": "캐릭터 시안을 그려 견주던 중"}
   ]
 }
