@@ -37,7 +37,8 @@
   "kindOverrides": {
     "planning": {
       "환불 확인 (Refund Tracking)": "fast",
-      "책 번호와 도서관에 내기 (ISBN · 납본)": "fast"
+      "책 번호와 도서관에 내기 (ISBN · 납본)": "fast",
+      "모두에게 같은 질문으로 면접하기 (구조화 면접, Structured Interview)": "fast"
     },
     "media": {
       "참조 이미지 (Reference Image)": "fast",
@@ -81,7 +82,8 @@
       "앱이 모으는 정보 신고 (App Privacy Label & Data Safety)": "fast",
       "주소를 좌표로 바꾸기 (지오코딩, Geocoding)": "fast",
       "앱이 멈췄다고 뜨는 비율 (ANR, Application Not Responding)": "fast",
-      "출시 전 비공개 시험 (테스터 12명, Closed Testing)": "fast"
+      "출시 전 비공개 시험 (테스터 12명, Closed Testing)": "fast",
+      "약점이 많을 때 먼저 고칠 것 (CVSS · EPSS · KEV)": "fast"
     },
     "test": {
       "실행 기록 (Test Log)": "tool"
@@ -95,7 +97,8 @@
     },
     "game": {
       "발이 미끄러져 보일 때 (풋 슬라이딩, Foot Sliding)": "tool",
-      "평균은 높은데 끊겨 보일 때 (프레임 시간, Frame Time)": "tool"
+      "평균은 높은데 끊겨 보일 때 (프레임 시간, Frame Time)": "tool",
+      "친구 화면과 내 화면이 다를 때 (지연 보상, Lag Compensation)": "tool"
     }
   },
   "checkedOn": {
@@ -392,7 +395,9 @@
       "이펙트 예산 (VFX Budget)": "2026-12-31",
       "맵 나눠 불러오기 (World Streaming)": "2026-12-31",
       "발이 미끄러져 보일 때 (풋 슬라이딩, Foot Sliding)": "2027-01-02",
-      "평균은 높은데 끊겨 보일 때 (프레임 시간, Frame Time)": "2027-01-02"
+      "평균은 높은데 끊겨 보일 때 (프레임 시간, Frame Time)": "2027-01-02",
+      "친구 화면과 내 화면이 다를 때 (지연 보상, Lag Compensation)": "2027-01-02",
+      "얼굴 모양과 재질의 그림체 맞추기 (Shape / Material Stylization)": "2027-01-02"
     },
     "unity": {
       "프리팹 (Prefab)": "2026-12-28",
@@ -456,7 +461,9 @@
       "시청자와의 시간 차 (지연 시간, Stream Latency)": "2027-01-02",
       "앞 장면이 표정의 뜻을 바꾼다 (쿨레쇼프 효과, Kuleshov Effect)": "2027-01-02",
       "음악이 장면의 뜻을 바꾼다 (사운드트랙, Soundtrack)": "2027-01-02",
-      "처음 본 예시에 갇히기 (디자인 고착, Design Fixation)": "2027-01-02"
+      "처음 본 예시에 갇히기 (디자인 고착, Design Fixation)": "2027-01-02",
+      "목소리가 깡통처럼 들릴 때 (마이크 거리, Mic Distance)": "2027-01-02",
+      "가까이서 찍어 얼굴이 달라 보일 때 (원근 왜곡, Perspective Distortion)": "2027-01-02"
     },
     "local-ai": {
       "모델 카드 (Model Card)": "2026-12-28",
@@ -634,7 +641,8 @@
       "지도 좌표 기준 (좌표계, Coordinate Reference System)": "2027-01-02",
       "주소를 좌표로 바꾸기 (지오코딩, Geocoding)": "2027-01-02",
       "앱이 멈췄다고 뜨는 비율 (ANR, Application Not Responding)": "2027-01-02",
-      "출시 전 비공개 시험 (테스터 12명, Closed Testing)": "2027-01-02"
+      "출시 전 비공개 시험 (테스터 12명, Closed Testing)": "2027-01-02",
+      "약점이 많을 때 먼저 고칠 것 (CVSS · EPSS · KEV)": "2027-01-02"
     },
     "planning": {
       "디스커버리 (Discovery)": "2026-12-29",
@@ -667,7 +675,8 @@
       "사이를 두고 다시 보기 (간격 반복, Spaced Repetition)": "2027-01-02",
       "같은 질문을 도움말로 줄이기 (Help Center / Knowledge Base)": "2027-01-02",
       "틀에서 잘 빠지는 모양 (빼기 기울기, Draft Angle)": "2027-01-02",
-      "어린이 제품의 안전 표시 (KC 인증, Children's Product Safety)": "2027-01-02"
+      "어린이 제품의 안전 표시 (KC 인증, Children's Product Safety)": "2027-01-02",
+      "모두에게 같은 질문으로 면접하기 (구조화 면접, Structured Interview)": "2027-01-02"
     },
     "test": {
       "불변 조건 (Invariant)": "2026-12-29",

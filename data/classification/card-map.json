@@ -666,6 +666,12 @@
     {"dictionary": "media", "term": "음악이 장면의 뜻을 바꾼다 (사운드트랙, Soundtrack)", "home": "music", "alsoIn": ["editing", "game-audio"], "tools": [], "reason": "장면에 깔 음악을 고르던 중"},
     {"dictionary": "media", "term": "처음 본 예시에 갇히기 (디자인 고착, Design Fixation)", "home": "concept-art", "alsoIn": ["graphic-brand"], "tools": [], "reason": "참고 그림을 보고 새 생김새를 그리던 중"},
     {"dictionary": "game", "term": "발이 미끄러져 보일 때 (풋 슬라이딩, Foot Sliding)", "home": "technical-animation", "alsoIn": ["animation"], "tools": [], "reason": "걷는 동작을 캐릭터의 이동에 맞추던 중"},
-    {"dictionary": "game", "term": "평균은 높은데 끊겨 보일 때 (프레임 시간, Frame Time)", "home": "game-graphics", "alsoIn": ["performance-testing"], "tools": [], "reason": "게임 화면이 고르게 나오는지 보던 중"}
+    {"dictionary": "game", "term": "평균은 높은데 끊겨 보일 때 (프레임 시간, Frame Time)", "home": "game-graphics", "alsoIn": ["performance-testing"], "tools": [], "reason": "게임 화면이 고르게 나오는지 보던 중"},
+    {"dictionary": "game", "term": "친구 화면과 내 화면이 다를 때 (지연 보상, Lag Compensation)", "home": "game-network", "alsoIn": ["gameplay"], "tools": [], "reason": "여럿이 하는 게임에서 서로의 화면을 맞추던 중"},
+    {"dictionary": "planning", "term": "모두에게 같은 질문으로 면접하기 (구조화 면접, Structured Interview)", "home": "hr", "alsoIn": [], "tools": [], "reason": "면접을 보고 누구를 뽑을지 견주던 중"},
+    {"dictionary": "dev", "term": "약점이 많을 때 먼저 고칠 것 (CVSS · EPSS · KEV)", "home": "security-check", "alsoIn": ["security"], "tools": [], "reason": "점검에서 나온 약점을 어떤 차례로 고칠지 정하던 중"},
+    {"dictionary": "media", "term": "목소리가 깡통처럼 들릴 때 (마이크 거리, Mic Distance)", "home": "recording-mixing", "alsoIn": ["live-streaming"], "tools": [], "reason": "목소리를 녹음하거나 통화하던 중"},
+    {"dictionary": "media", "term": "가까이서 찍어 얼굴이 달라 보일 때 (원근 왜곡, Perspective Distortion)", "home": "filming", "alsoIn": [], "tools": [], "reason": "얼굴을 가까이서 찍던 중"},
+    {"dictionary": "game", "term": "얼굴 모양과 재질의 그림체 맞추기 (Shape / Material Stylization)", "home": "character-modeling", "alsoIn": ["material-texture"], "tools": [], "reason": "캐릭터 얼굴의 모양과 피부를 만들던 중"}
   ]
 }
