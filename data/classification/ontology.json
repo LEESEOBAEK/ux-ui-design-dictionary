@@ -842,7 +842,7 @@
       "products": ["video", "animation-work", "ad", "music-work"],
       "definition": "완성한 영상과 소리가 내보낼 기준에 맞는지 확인한다.",
       "includes": ["음량 기준 재기", "깨진 화면과 빠진 자막 찾기", "파일 형식 확인하기"],
-      "excludes": [{"what": "소리 균형을 잡기", "to": "recording-mixing"}, {"what": "장면을 다시 자르기", "to": "editing"}],
+      "excludes": [{"what": "소리 균형을 잡기", "to": "recording-mixing"}, {"what": "장면을 다시 자르기", "to": "editing"}, {"what": "실시간 방송이 끊기는 까닭 찾기", "to": "live-streaming"}],
       "examples": ["방송국에서 음량이 기준에 안 맞는다고 돌려보냈다", "내보낸 영상에 검은 화면이 섞였다", "올리기 전에 자막 오타를 본다"],
       "ncs": [{"code": "08030201", "tasks": ["최종점검"]}, {"code": "20030302", "tasks": ["신호품질관리"]}],
       "sources": [{"title": "Loudness (EBU)", "url": "https://tech.ebu.ch/loudness", "checkedOn": "2026-12-28"}],
@@ -926,9 +926,23 @@
       "products": "all",
       "definition": "채널에 올릴 글, 사진, 영상을 정하고 꾸준히 올린다.",
       "includes": ["올릴 것 정하기", "채널마다 맞게 바꾸기", "반응 보기"],
-      "excludes": [{"what": "돈 내고 광고하기", "to": "marketing"}, {"what": "회원끼리 모이고 이야기하게 하기", "to": "community"}],
+      "excludes": [{"what": "돈 내고 광고하기", "to": "marketing"}, {"what": "회원끼리 모이고 이야기하게 하기", "to": "community"}, {"what": "실시간으로 방송하기", "to": "live-streaming"}],
       "examples": ["인스타에 무엇을 올릴지 모르겠다", "올려도 반응이 없다", "한 영상을 여러 채널에 맞게 자른다"],
       "ncs": [{"code": "20030306", "tasks": ["소셜미디어 기획", "소셜미디어 채널 운영", "소셜미디어 콘텐츠 분석"]}],
+      "sources": [],
+      "status": "confirmed",
+      "draftReason": ""
+    },
+    {
+      "id": "live-streaming",
+      "name": "라이브 방송",
+      "group": "launch-ops",
+      "products": ["video", "game", "shop", "music-work"],
+      "definition": "영상을 실시간으로 내보내고 보는 사람과 주고받는다.",
+      "includes": ["방송 설정 맞추기", "끊김 줄이기", "시청자와의 시간 차 맞추기"],
+      "excludes": [{"what": "만들어 둔 것을 채널에 올리기", "to": "content-social"}, {"what": "완성한 영상 파일을 확인하기", "to": "media-review"}],
+      "examples": ["방송이 자꾸 끊긴다", "채팅 답이 늦게 간다", "방송 전에 무엇을 시험할지 모르겠다"],
+      "ncs": [{"code": "20030306", "tasks": ["소셜미디어 라이브(생방송)운용"]}],
       "sources": [],
       "status": "confirmed",
       "draftReason": ""
@@ -1044,10 +1058,24 @@
       "products": "all",
       "definition": "들어오고 나간 돈을 적고 세금을 낸다.",
       "includes": ["장부 쓰기", "증빙 모으기", "부가세와 소득세 신고"],
-      "excludes": [{"what": "광고비가 값을 했는지 보기", "to": "marketing"}, {"what": "급여 액수 정하기", "to": "hr"}],
+      "excludes": [{"what": "광고비가 값을 했는지 보기", "to": "marketing"}, {"what": "급여 액수 정하기", "to": "hr"}, {"what": "투자나 지원사업으로 돈 구하기", "to": "business-funding"}],
       "examples": ["부가세를 언제 내는지 모르겠다", "영수증을 어떻게 모아야 할지 모르겠다", "이번 달에 남은 돈을 계산한다"],
       "ncs": [{"code": "02030201", "tasks": ["전표관리", "결산처리"]}, {"code": "02030202", "tasks": ["부가가치세 신고", "적격증빙관리"]}],
       "sources": [],
+      "status": "confirmed",
+      "draftReason": ""
+    },
+    {
+      "id": "business-funding",
+      "name": "사업 자금 마련",
+      "group": "business",
+      "products": "all",
+      "definition": "사업에 쓸 돈을 투자나 지원사업으로 구한다.",
+      "includes": ["투자 조건 읽기", "지원사업 자격 확인하기", "내줄 지분 셈하기"],
+      "excludes": [{"what": "들어오고 나간 돈을 적고 세금 내기", "to": "accounting-tax"}, {"what": "계약서 문구 따지기", "to": "contract-law"}],
+      "examples": ["투자받으면 지분이 얼마나 줄지 모르겠다", "지원사업에 낼 수 있는지 모르겠다", "SAFE가 무엇인지 모르겠다"],
+      "ncs": [{"code": "02030102", "tasks": ["자금조달"]}],
+      "sources": [{"title": "중소기업창업 지원법 (국가법령정보센터)", "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=281995&efYd=20260701", "checkedOn": "2027-01-02"}],
       "status": "confirmed",
       "draftReason": ""
     },
@@ -1058,7 +1086,7 @@
       "products": "all",
       "definition": "약속을 계약서로 남기고, 법에 걸리는지 따진다.",
       "includes": ["계약서 읽고 쓰기", "약관", "다툼이 났을 때"],
-      "excludes": [{"what": "남의 그림과 글꼴을 써도 되는지 따지기", "to": "copyright"}, {"what": "개인정보를 법에 맞게 다루기", "to": "privacy"}],
+      "excludes": [{"what": "남의 그림과 글꼴을 써도 되는지 따지기", "to": "copyright"}, {"what": "개인정보를 법에 맞게 다루기", "to": "privacy"}, {"what": "투자 조건을 읽고 내줄 지분 셈하기", "to": "business-funding"}],
       "examples": ["외주 계약서에 무엇을 넣어야 할지 모르겠다", "상대가 약속한 돈을 안 준다", "서비스 약관을 만든다"],
       "ncs": [{"code": "05010201", "tasks": ["지식재산 계약관리"]}],
       "sources": [
@@ -1162,14 +1190,14 @@
     {"id": "composer", "name": "작곡가", "aliases": [], "fields": ["music"], "sources": [], "status": "draft"},
     {"id": "audio-engineer", "name": "음향 엔지니어", "aliases": [], "fields": ["recording-mixing", "media-review"], "sources": [], "status": "draft"},
     {"id": "software-tester", "name": "테스트 담당자", "aliases": ["QA 엔지니어"], "fields": ["software-testing", "performance-testing"], "sources": [], "status": "draft"},
-    {"id": "marketer", "name": "마케터", "aliases": [], "fields": ["marketing", "search-visibility", "content-social"], "sources": [], "status": "draft"},
+    {"id": "marketer", "name": "마케터", "aliases": [], "fields": ["marketing", "search-visibility", "content-social", "live-streaming"], "sources": [], "status": "draft"},
     {"id": "release-manager", "name": "출시 담당자", "aliases": [], "fields": ["release-review", "localization"], "sources": [], "status": "draft"},
     {"id": "support-agent", "name": "고객 응대 담당자", "aliases": [], "fields": ["customer-support", "community"], "sources": [], "status": "draft"},
     {"id": "salesperson", "name": "영업 담당자", "aliases": [], "fields": ["sales"], "sources": [], "status": "draft"},
     {"id": "merchandiser", "name": "상품 기획자", "aliases": ["MD"], "fields": ["merchandise-planning", "product-design"], "sources": [], "status": "draft"},
     {"id": "shop-operator", "name": "쇼핑몰 운영자", "aliases": [], "fields": ["shop-ops", "logistics"], "sources": [], "status": "draft"},
     {"id": "it-support", "name": "전산 지원 담당자", "aliases": [], "fields": ["computer-use"], "sources": [{"title": "Computer User Support Specialists (O*NET)", "url": "https://www.onetonline.org/link/summary/15-1232.00", "checkedOn": "2026-12-28"}], "status": "draft"},
-    {"id": "business-manager", "name": "경영 지원 담당자", "aliases": [], "fields": ["hr", "accounting-tax", "contract-law", "copyright", "privacy", "education"], "sources": [], "status": "draft"}
+    {"id": "business-manager", "name": "경영 지원 담당자", "aliases": [], "fields": ["hr", "accounting-tax", "contract-law", "copyright", "privacy", "education", "business-funding"], "sources": [], "status": "draft"}
   ],
   "stages": [
     {"id": "stage-1", "order": 1, "name": "정하기", "done": "누구를 위해 무엇을 만들지 한 문장으로 말할 수 있다."},
@@ -1451,7 +1479,8 @@
     {"on": "2026-12-31", "what": "게임 QA의 들어가는 것에 자동으로 되풀이해 시험하기를 더함", "why": "게임의 자동 시험 카드가 갈 곳이 애매했다. 버그를 찾는 일이라 사용자가 게임 QA로 정했다"},
     {"on": "2027-01-02", "what": "계약·법률을 확인한 분야로 바꿈", "why": "민법에서 계약을 맺고 일을 맡기고 약속을 어겼을 때의 규칙을, 약관법에서 약관을 알리는 의무와 효력이 없는 조항을 확인했다. 분야의 뜻은 그대로다"},
     {"on": "2027-01-02", "what": "글쓰기·편집의 뜻에 책을 세상에 내는 일을, 들어가는 것에 책 번호 받고 도서관에 내기를 더함", "why": "책 번호와 납본 카드가 갈 곳이 애매했다. 사용자가 새 분야 대신 이 분야를 넓히기로 정했다. 있던 카드의 자리는 그대로다"},
-    {"on": "2027-01-02", "what": "출시·심사의 뜻에 제품 안전 인증을, 들어가는 것에 물건을 팔기 전에 안전 인증받기를, 만드는 것에 실물 제품과 캐릭터·굿즈를 더함", "why": "어린이 제품의 안전 표시 카드가 갈 곳이 애매했다. 사용자가 이 분야를 실물 제품까지 넓히기로 정했다. 있던 카드의 자리는 그대로다"}
+    {"on": "2027-01-02", "what": "출시·심사의 뜻에 제품 안전 인증을, 들어가는 것에 물건을 팔기 전에 안전 인증받기를, 만드는 것에 실물 제품과 캐릭터·굿즈를 더함", "why": "어린이 제품의 안전 표시 카드가 갈 곳이 애매했다. 사용자가 이 분야를 실물 제품까지 넓히기로 정했다. 있던 카드의 자리는 그대로다"},
+    {"on": "2027-01-02", "what": "라이브 방송과 사업 자금 마련을 더하고, 콘텐츠·SNS 운영, 영상·소리 검수, 회계·세무, 계약·법률의 빼는 것에 두 분야를 적음. 크라우드펀딩 카드는 사업 자금 마련에서도 보이게 함", "why": "실시간 방송을 하거나 투자와 지원사업으로 돈을 구하는 카드가 갈 곳이 없었다. 사용자가 계획서로 승인했다. 집을 옮긴 카드는 없다"}
   ],
   "homeRules": [
     "무엇을 보여 줄지, 어떤 부품을 어디에 둘지 고르는 중이면 ux-ui. 보일 모습은 정해졌는데 코드로 그렇게 나오지 않거나 코드 쓰는 법과 화면 속도를 다루면 frontend-web.",

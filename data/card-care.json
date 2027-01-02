@@ -51,7 +51,9 @@
       "움직임 그림 한 장에 모으기 (스프라이트 시트, Sprite Sheet)": "tool",
       "화면용 색과 인쇄용 색 (CMYK)": "tool",
       "인쇄소에 파일 넘기기 (도련, Bleed)": "tool",
-      "앞뒤 그림 비쳐 보며 그리기 (어니언 스킨, Onion Skinning)": "tool"
+      "앞뒤 그림 비쳐 보며 그리기 (어니언 스킨, Onion Skinning)": "tool",
+      "방송이 자꾸 끊길 때 (Dropped Frames)": "tool",
+      "시청자와의 시간 차 (지연 시간, Stream Latency)": "tool"
     },
     "dev": {
       "CLAUDE.md / AGENTS.md": "fast",
@@ -437,7 +439,9 @@
       "움직임 그림 한 장에 모으기 (스프라이트 시트, Sprite Sheet)": "2027-01-02",
       "화면용 색과 인쇄용 색 (CMYK)": "2026-12-31",
       "인쇄소에 파일 넘기기 (도련, Bleed)": "2027-01-02",
-      "앞뒤 그림 비쳐 보며 그리기 (어니언 스킨, Onion Skinning)": "2027-01-02"
+      "앞뒤 그림 비쳐 보며 그리기 (어니언 스킨, Onion Skinning)": "2027-01-02",
+      "방송이 자꾸 끊길 때 (Dropped Frames)": "2027-01-02",
+      "시청자와의 시간 차 (지연 시간, Stream Latency)": "2027-01-02"
     },
     "local-ai": {
       "모델 카드 (Model Card)": "2026-12-28",
@@ -775,7 +779,10 @@
       "AI로 만들었다고 알리기 (AI Transparency Notice)": "2027-01-02",
       "근로계약서와 임금명세서 (Employment Contract & Pay Slip)": "2027-01-02",
       "외주비에서 세금 떼기 (원천징수, Withholding Tax)": "2027-01-02",
-      "부가세 신고 (VAT Return)": "2027-01-02"
+      "부가세 신고 (VAT Return)": "2027-01-02",
+      "투자 전 가치와 투자 후 가치 (Pre-money / Post-money)": "2027-01-02",
+      "주식 값을 나중에 정하는 투자 (SAFE)": "2027-01-02",
+      "창업한 지 몇 년인지 세는 날 (업력)": "2027-01-02"
     }
   },
   "outdated": {},
