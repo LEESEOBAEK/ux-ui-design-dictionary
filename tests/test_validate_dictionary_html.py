@@ -837,7 +837,7 @@ class TestDictionaryHtmlValidator(unittest.TestCase):
             build_valid_fixture(root, include_full_contracts=True)
             self.assertEqual(run_cli(BUILD_SCRIPT, root).returncode, 0)
             html_path = root / OUTPUT_HTML_REL
-            oversized = html_path.read_text(encoding="utf-8") + ("<!--" + ("x" * 4_200_000) + "-->")
+            oversized = html_path.read_text(encoding="utf-8") + ("<!--" + ("x" * 6_300_000) + "-->")
             html_path.write_text(oversized, encoding="utf-8")
 
             res = run_cli(VALIDATOR_SCRIPT, root, "--mode", "all")

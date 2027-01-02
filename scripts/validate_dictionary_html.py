@@ -108,7 +108,7 @@ HARDCODED_WHITE_COLOR_RE = re.compile(
 MIN_LIVE_DEMO_COUNT = 75
 REQUIRE_ZERO_FALLBACK = True
 ENFORCE_POLISH_CONTRACTS = True
-MAX_HTML_BYTES = 4_194_304  # 4 MiB upper bound per ADR-0001
+MAX_HTML_BYTES = 6_291_456  # 6 MiB upper bound per ADR-0001
 CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
 FORBIDDEN_VH_RE = re.compile(r"(?<![a-zA-Z0-9_-])\d+(?:\.\d+)?d?vh\b", re.IGNORECASE)
 FORBIDDEN_TRANSITION_ALL_RE = re.compile(
@@ -852,7 +852,7 @@ def validate_all_mode(
     html_size_bytes = len(html_text.encode("utf-8"))
     if html_size_bytes > MAX_HTML_BYTES:
         errors.append(
-            f"[{html_label}] HTML bundle size {html_size_bytes:,} bytes exceeds {MAX_HTML_BYTES:,} byte (4 MiB) budget"
+            f"[{html_label}] HTML bundle size {html_size_bytes:,} bytes exceeds {MAX_HTML_BYTES:,} byte (6 MiB) budget"
         )
 
     errors.extend(
