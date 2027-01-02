@@ -181,4 +181,59 @@
         path("M244 78q14 20 0 40Z", "dev-accent") +
         label(90, 137, "모자") + label(160, 137, "어깨") + label(232, 137, "무기");
     });
+
+  register("unity", "내가 만든 도구도 되돌리기가 되게 (에디터 실행 취소, Editor Undo)",
+    "바꾸기 전에 기록하면 Ctrl+Z로 원래 크기로 돌아온다. 바꾼 뒤에 기록하면 바뀐 크기만 남는다.",
+    function () {
+      return label(140, 18, "바꾸기 전에 기록한다") +
+        box(22, 62, 22, 22) + label(33, 104, "원래") + arrow(54, 73, 92) + dot(112, 73, "dev-accent") + label(112, 104, "기록") +
+        arrow(130, 73, 168) + box(186, 46, 44, 44, "dev-accent") + label(208, 110, "바꿈") +
+        path("M208 40C180 24 60 24 33 54 M33 54l2 -9 M33 54l8 -5", "dev-dashed") + label(140, 132, "Ctrl+Z를 누르면 원래로");
+    });
+
+  register("game", "어떤 휴대폰에서만 꺼질 때 (기기별 시험, Device Testing)",
+    "휴대폰 네 대에서 같은 보스 방을 해 본다. 그래픽 칩 가인 두 대는 되고, 칩 나인 두 대는 꺼진다.",
+    function () {
+      return [[34, "칩 가", 1], [104, "칩 가", 1], [174, "칩 나", 0], [244, "칩 나", 0]].map(function (phone) {
+        return box(phone[0] - 18, 28, 36, 60, phone[2] ? "dev-accent" : "dev-alert") +
+          path(phone[2] ? "M" + (phone[0] - 9) + " 58l7 8 12 -16" : "M" + (phone[0] - 8) + " 50l16 16 M" + (phone[0] + 8) + " 50l-16 16", phone[2] ? "dev-accent" : "dev-alert") +
+          label(phone[0], 104, phone[1]);
+      }).join("") + label(140, 16, "같은 보스 방") + label(140, 130, "꺼진 기기의 같은 점을 찾는다");
+    });
+
+  register("game", "배경음악이 처음으로 돌아갈 때 끊기면 (루프 지점, Loop Point)",
+    "곡의 앞부분은 한 번만 나온다. 끝까지 가면 맨 앞이 아니라 되풀이 시작점으로 돌아간다.",
+    function () {
+      return box(18, 56, 64, 30) + label(50, 75, "한 번만") + box(82, 56, 178, 30, "dev-accent") + label(171, 75, "되풀이") +
+        path("M256 50C236 20 108 20 86 48 M86 48l2 -10 M86 48l9 -4", "dev-dashed") +
+        path("M82 50v44", "dev-accent") + label(88, 112, "되풀이 시작점") + label(244, 112, "끝");
+    });
+
+  register("game", "소리와 움직임이 어긋날 때 (싱크, Audio Sync)",
+    "발이 땅에 닿는 때에 소리 파일을 틀어도, 파일 앞이 비어 있으면 소리는 늦게 난다. 빈 곳을 자르면 함께 난다.",
+    function () {
+      return label(88, 16, "발이 닿는 때") + path("M88 24V118", "dev-dashed") +
+        label(36, 50, "전") + box(88, 32, 44, 28, "dev-alert") + label(110, 50, "빈 곳") + box(132, 32, 70, 28) + label(167, 50, "발소리") + label(238, 50, "늦음") +
+        label(36, 100, "뒤") + box(88, 82, 70, 28, "dev-accent") + label(123, 100, "발소리") + label(238, 100, "함께");
+    });
+
+  register("media", "이어 붙일 컷이 모자랄 때 (커버리지, Coverage)",
+    "같은 사람을 넓게, 가운데, 가깝게 찍고 손도 따로 찍는다. 말을 자른 곳은 손 화면으로 덮는다.",
+    function () {
+      return [[10, "넓게"], [78, "가운데"], [146, "가깝게"], [214, "손"]].map(function (shot, index) {
+        var x = shot[0] + 28;
+        return box(shot[0], 14, 56, 42, index === 3 ? "dev-accent" : "") + label(x, 72, shot[1]) +
+          (index === 0 ? ring(x, 36, 3) + path("M" + x + " 39v11") : index === 1 ? ring(x, 30, 6) + path("M" + (x - 9) + " 56v-10q9 -9 18 0v10") :
+            index === 2 ? ring(x, 36, 14) : path("M" + (x - 12) + " 48V34h4v-10h5v10h5v-7h5v7h5v14Z", "dev-accent"));
+      }).join("") +
+        box(30, 88, 80, 22) + label(70, 103, "말") + box(110, 88, 50, 22, "dev-accent") + label(135, 103, "손") + box(160, 88, 90, 22) + label(205, 103, "말") +
+        label(140, 131, "자른 곳을 손 화면으로 덮는다");
+    });
+
+  register("media", "반짝이는 상품 찍기 (반사 다루기, Controlling Reflections)",
+    "조명을 바로 비추면 텀블러에 날카로운 점이 비친다. 사이에 흰 천을 두면 부드러운 띠가 비친다.",
+    function () {
+      return label(68, 16, "바로 비추면") + ring(24, 62, 9) + arrow(38, 62, 66) + box(76, 32, 36, 62) + path("M84 58l10 10 M94 58l-10 10 M89 55v16 M81 63h16", "dev-alert") + label(68, 116, "날카로운 점") +
+        label(210, 16, "흰 천을 두면") + ring(158, 62, 9) + path("M186 30v66", "dev-accent") + label(186, 110, "천") + arrow(194, 62, 216) + box(226, 32, 36, 62) + path("M234 40v46 M238 40v46", "dev-accent") + label(228, 130, "부드러운 띠");
+    });
 })();
