@@ -647,6 +647,13 @@
     {"dictionary": "planning", "term": "중간에 확인하기와 마지막 평가 (Formative / Summative Assessment)", "home": "education", "alsoIn": [], "tools": [], "reason": "수강생이 따라오는지 확인하던 중"},
     {"dictionary": "media", "term": "화면용 색과 인쇄용 색 (CMYK)", "home": "graphic-brand", "alsoIn": [], "tools": [], "reason": "포스터를 인쇄하니 화면과 색이 달라진 중"},
     {"dictionary": "media", "term": "인쇄소에 파일 넘기기 (도련, Bleed)", "home": "graphic-brand", "alsoIn": ["product-design"], "tools": [], "reason": "전단지 파일을 인쇄소에 넘기던 중"},
-    {"dictionary": "planning", "term": "책 번호와 도서관에 내기 (ISBN · 납본)", "home": "writing-editing", "alsoIn": [], "tools": [], "reason": "혼자 쓴 책을 내려고 하던 중"}
+    {"dictionary": "planning", "term": "책 번호와 도서관에 내기 (ISBN · 납본)", "home": "writing-editing", "alsoIn": [], "tools": [], "reason": "혼자 쓴 책을 내려고 하던 중"},
+    {"dictionary": "media", "term": "앞뒤 그림 비쳐 보며 그리기 (어니언 스킨, Onion Skinning)", "home": "animation", "alsoIn": [], "tools": [], "reason": "앞 그림에 맞춰 다음 그림을 그리던 중"},
+    {"dictionary": "planning", "term": "사이를 두고 다시 보기 (간격 반복, Spaced Repetition)", "home": "education", "alsoIn": [], "tools": [], "reason": "배운 것을 오래 기억하게 하려던 중"},
+    {"dictionary": "planning", "term": "같은 질문을 도움말로 줄이기 (Help Center / Knowledge Base)", "home": "customer-support", "alsoIn": [], "tools": [], "reason": "매일 오는 같은 질문을 줄이던 중"},
+    {"dictionary": "dev", "term": "앱이 멈췄다고 뜨는 비율 (ANR, Application Not Responding)", "home": "mobile", "alsoIn": [], "tools": [], "reason": "안드로이드 앱이 멈췄다는 창이 떠서 까닭을 찾던 중"},
+    {"dictionary": "dev", "term": "출시 전 비공개 시험 (테스터 12명, Closed Testing)", "home": "release-review", "alsoIn": ["mobile"], "tools": [], "reason": "앱을 처음 공개하려고 시험할 사람을 모으던 중"},
+    {"dictionary": "marketing", "term": "광고가 제한된 영상 (노란 아이콘, Limited Ads)", "home": "content-social", "alsoIn": [], "tools": [], "reason": "올린 영상에 노란 아이콘이 붙은 중"},
+    {"dictionary": "planning", "term": "틀에서 잘 빠지는 모양 (빼기 기울기, Draft Angle)", "home": "product-design", "alsoIn": [], "tools": [], "reason": "시제품을 공장에서 찍을 모양으로 고치던 중"}
   ]
 }

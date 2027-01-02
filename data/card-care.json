@@ -50,7 +50,8 @@
       "타일 이어 배경 만들기 (타일맵, Tilemap)": "tool",
       "움직임 그림 한 장에 모으기 (스프라이트 시트, Sprite Sheet)": "tool",
       "화면용 색과 인쇄용 색 (CMYK)": "tool",
-      "인쇄소에 파일 넘기기 (도련, Bleed)": "tool"
+      "인쇄소에 파일 넘기기 (도련, Bleed)": "tool",
+      "앞뒤 그림 비쳐 보며 그리기 (어니언 스킨, Onion Skinning)": "tool"
     },
     "dev": {
       "CLAUDE.md / AGENTS.md": "fast",
@@ -74,7 +75,9 @@
       "계획 모드 (Plan Mode)": "fast",
       "앱 심사에서 떨어지는 까닭 (App Rejection)": "fast",
       "앱이 모으는 정보 신고 (App Privacy Label & Data Safety)": "fast",
-      "주소를 좌표로 바꾸기 (지오코딩, Geocoding)": "fast"
+      "주소를 좌표로 바꾸기 (지오코딩, Geocoding)": "fast",
+      "앱이 멈췄다고 뜨는 비율 (ANR, Application Not Responding)": "fast",
+      "출시 전 비공개 시험 (테스터 12명, Closed Testing)": "fast"
     },
     "test": {
       "실행 기록 (Test Log)": "tool"
@@ -335,7 +338,8 @@
       "영업 파이프라인 · 리드 자격 검증 (Sales Pipeline & Lead Qualification)": "2026-12-30",
       "고객 생애 가치 (LTV / CLV, Customer Lifetime Value)": "2026-12-30",
       "조회수가 떨어진 까닭 (Impressions & CTR)": "2027-01-02",
-      "채널 경고와 저작권 신고 (Channel Strikes & Copyright Claims)": "2027-01-02"
+      "채널 경고와 저작권 신고 (Channel Strikes & Copyright Claims)": "2027-01-02",
+      "광고가 제한된 영상 (노란 아이콘, Limited Ads)": "2027-01-02"
     },
     "game": {
       "핵심 루프 (Core Loop)": "2026-12-28",
@@ -431,7 +435,8 @@
       "타일 이어 배경 만들기 (타일맵, Tilemap)": "2027-01-02",
       "움직임 그림 한 장에 모으기 (스프라이트 시트, Sprite Sheet)": "2027-01-02",
       "화면용 색과 인쇄용 색 (CMYK)": "2026-12-31",
-      "인쇄소에 파일 넘기기 (도련, Bleed)": "2027-01-02"
+      "인쇄소에 파일 넘기기 (도련, Bleed)": "2027-01-02",
+      "앞뒤 그림 비쳐 보며 그리기 (어니언 스킨, Onion Skinning)": "2027-01-02"
     },
     "local-ai": {
       "모델 카드 (Model Card)": "2026-12-28",
@@ -607,7 +612,9 @@
       "권한을 물어보는 때 (Permission Request Timing)": "2027-01-02",
       "나갔다 와도 쓰던 것 남기기 (State Restoration)": "2027-01-02",
       "지도 좌표 기준 (좌표계, Coordinate Reference System)": "2027-01-02",
-      "주소를 좌표로 바꾸기 (지오코딩, Geocoding)": "2027-01-02"
+      "주소를 좌표로 바꾸기 (지오코딩, Geocoding)": "2027-01-02",
+      "앱이 멈췄다고 뜨는 비율 (ANR, Application Not Responding)": "2027-01-02",
+      "출시 전 비공개 시험 (테스터 12명, Closed Testing)": "2027-01-02"
     },
     "planning": {
       "디스커버리 (Discovery)": "2026-12-29",
@@ -636,7 +643,10 @@
       "해외 거래 조건 (인코텀즈, Incoterms)": "2027-01-02",
       "수출품 분류 번호 (HS 코드, HS Code)": "2027-01-02",
       "중간에 확인하기와 마지막 평가 (Formative / Summative Assessment)": "2027-01-02",
-      "책 번호와 도서관에 내기 (ISBN · 납본)": "2027-01-02"
+      "책 번호와 도서관에 내기 (ISBN · 납본)": "2027-01-02",
+      "사이를 두고 다시 보기 (간격 반복, Spaced Repetition)": "2027-01-02",
+      "같은 질문을 도움말로 줄이기 (Help Center / Knowledge Base)": "2027-01-02",
+      "틀에서 잘 빠지는 모양 (빼기 기울기, Draft Angle)": "2027-01-02"
     },
     "test": {
       "불변 조건 (Invariant)": "2026-12-29",

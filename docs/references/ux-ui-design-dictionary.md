@@ -5660,6 +5660,7 @@ web.dev [Interaction to Next Paint (INP)](https://web.dev/articles/inp)(Jeremy W
 #### 헷갈리는 말
 - INP (Interaction to Next Paint) | 누른 뒤 다음 화면이 그려지기까지의 지연을 재는 지표 | 사용자가 겪은 지연을 재고 목표를 정할 땐 INP, 그 지연을 만든 작업을 찾아 쪼갤 땐 Long Task를 쓴다.
 - Jank / Frame Drop | 스크롤이나 애니메이션 중 프레임을 놓쳐 버벅거리는 현상 | 움직임이 끊겨 보이는 증상을 말할 땐 Jank, 메인 스레드를 50ms 넘게 붙잡은 작업을 가리킬 땐 Long Task를 쓴다.
+- 앱이 멈췄다고 뜨는 비율 (ANR, Application Not Responding) | 안드로이드 앱이 멈춰 누름에 답하지 못한 비율 | 웹 화면이 막힌 작업을 찾을 땐 Long Task, 안드로이드 앱이 멈췄다는 창과 비율을 볼 땐 앱이 멈췄다고 뜨는 비율이다.
 
 #### 함께 살필 상황
 - INP (Interaction to Next Paint) | 작업을 쪼갠 뒤 실제로 누른 다음의 반응이 빨라졌는지 INP로 확인한다.
